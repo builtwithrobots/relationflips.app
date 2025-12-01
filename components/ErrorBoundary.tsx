@@ -1,18 +1,20 @@
 // File: components/ErrorBoundary.tsx
 // Created: 2024-12-01
-// Version: 1.0.0
-// RelationFlips™ - Reusable error boundary component for section-level error handling
+// Version: 1.1.0
+// Last Version: 1.0.0
+// RelationFlips™ - Elite error boundary with comprehensive context logging
 
 'use client';
 
 import React, { Component, ReactNode } from 'react';
 import { AlertTriangle, RefreshCw } from 'lucide-react';
-import { logError } from '@/lib/error-utils';
+import { logError, incrementRetryCount, resetRetryCount } from '@/lib/error-utils';
 
 interface ErrorBoundaryProps {
   children: ReactNode;
   fallback?: ReactNode;
   onError?: (error: Error, errorInfo: React.ErrorInfo) => void;
+  componentName?: string;
 }
 
 interface ErrorBoundaryState {
@@ -37,19 +39,33 @@ export class ErrorBoundary extends Component<ErrorBoundaryProps, ErrorBoundarySt
   }
 
   componentDidCatch(error: Error, errorInfo: React.ErrorInfo) {
-    // Log error for debugging
-    logError(error, 'component-error', { errorInfo });
+    // ELITE ERROR LOGGING with full context
+    logError(error, 'component-error', {
+      component: this.props.componentName || 'ErrorBoundary',
+      errorInfo: {
+        componentStack: errorInfo.componentStack,
+      },
+    });
 
     // Call custom error handler if provided
     this.props.onError?.(error, errorInfo);
   }
 
   resetError = () => {
+    incrementRetryCount();
+    
     this.setState({
       hasError: false,
       error: null,
     });
   };
+
+  componentWillUnmount() {
+    // Reset retry counter when component unmounts successfully
+    if (!this.state.hasError) {
+      resetRetryCount();
+    }
+  }
 
   render() {
     if (this.state.hasError) {
@@ -91,7 +107,7 @@ export class ErrorBoundary extends Component<ErrorBoundaryProps, ErrorBoundarySt
   }
 }
 
-// Hook for functional component error boundaries (using Suspense boundaries)
+// Hook for functional component error boundaries
 export function useErrorHandler() {
   const [error, setError] = React.useState<Error | null>(null);
 
