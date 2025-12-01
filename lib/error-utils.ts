@@ -1,7 +1,7 @@
 // File: lib/error-utils.ts
 // Created: 2024-12-01
-// Version: 1.0.1
-// Last Version: 1.0.0
+// Version: 1.0.2
+// Last Version: 1.0.1
 // RelationFlips™ - Error logging and formatting utilities
 
 type ErrorContext = {
@@ -109,7 +109,7 @@ export function handleAPIError(response: Response): Error {
     case 401:
       return new Error('Please sign in to continue.');
     case 403:
-      return new Error('You don't have permission to access this.');
+      return new Error("You don't have permission to access this.");
     case 404:
       return new Error('Resource not found.');
     case 429:
