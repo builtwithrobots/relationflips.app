@@ -1,6 +1,7 @@
 // File: lib/error-context.ts
 // Created: 2024-12-01
-// Version: 1.0.0
+// Version: 1.0.1
+// Last Version: 1.0.0
 // RelationFlips™ - Elite error context capture for Vercel logs
 
 import { useUser } from '@clerk/nextjs';
@@ -16,7 +17,7 @@ export interface ErrorContext {
   relationFlipsState?: {
     currentQuestionId?: number;
     sessionProgress?: string;
-    vibeLevel?: 'chill' | 'spicy' | 'wild';
+    vibeLevel?: 'chill' | 'bold' | 'wild';
     foundation?: string;
     participantNames?: string[];
     sessionType?: 'couple' | 'group' | 'solo';
@@ -167,7 +168,7 @@ function getDeviceInfo() {
   // Device type
   const isMobile = /iPhone|iPad|iPod|Android/i.test(ua);
   const isTablet = /iPad|Android/i.test(ua) && !/Mobile/i.test(ua);
-  const type = isMobile ? 'mobile' : isTablet ? 'tablet' : 'desktop';
+  const type: 'mobile' | 'tablet' | 'desktop' = isMobile ? 'mobile' : isTablet ? 'tablet' : 'desktop';
   
   // OS
   let os = 'unknown';
