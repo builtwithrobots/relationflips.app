@@ -1,7 +1,7 @@
 // File: lib/error-context.ts
 // Created: 2024-12-01
-// Version: 1.0.1
-// Last Version: 1.0.0
+// Version: 1.0.2
+// Last Version: 1.0.1
 // RelationFlips™ - Elite error context capture for Vercel logs
 
 import { useUser } from '@clerk/nextjs';
@@ -243,9 +243,9 @@ function getNavigationHistory(): string[] {
   // Get from session storage breadcrumbs
   const breadcrumbs = getBreadcrumbs();
   return breadcrumbs
-    .filter(b => b.type === 'navigation')
+    .filter((b: { type: string }) => b.type === 'navigation')
     .slice(-10)
-    .map(b => b.message);
+    .map((b: { message: string }) => b.message);
 }
 
 /**
