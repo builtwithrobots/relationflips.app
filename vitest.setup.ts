@@ -1,9 +1,10 @@
 // File: vitest.setup.ts
 // Created: 2024-12-01
-// Version: 1.0.0
+// Version: 1.1.0
+// Last Version: 1.0.0
 // RelationFlips™ - Vitest Setup File
 
-import { expect, afterEach } from 'vitest';
+import { expect, afterEach, vi } from 'vitest';
 import { cleanup } from '@testing-library/react';
 import * as matchers from '@testing-library/jest-dom/matchers';
 
@@ -15,7 +16,7 @@ afterEach(() => {
   cleanup();
 });
 
-// Mock Next.js router
+// Mock Next.js router (imported vi from vitest explicitly)
 vi.mock('next/navigation', () => ({
   useRouter: () => ({
     push: vi.fn(),
