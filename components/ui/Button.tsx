@@ -1,6 +1,7 @@
 // File: components/ui/Button.tsx
 // Created: 2024-11-30
-// Version: 1.0.0
+// Version: 1.1.0
+// Last Version: 1.0.0
 // RelationFlips™ - Primary Button Component
 
 import Link from 'next/link';
@@ -8,9 +9,15 @@ import clsx from 'clsx';
 
 const baseStyles = {
   solid:
-    'inline-flex justify-center rounded-lg py-2 px-3 text-sm font-semibold transition-colors',
+    'inline-flex justify-center rounded-lg font-semibold transition-colors',
   outline:
-    'inline-flex justify-center rounded-lg border py-[calc(theme(spacing.2)-1px)] px-[calc(theme(spacing.3)-1px)] text-sm transition-colors',
+    'inline-flex justify-center rounded-lg border font-semibold transition-colors',
+};
+
+const sizeStyles = {
+  sm: 'py-1.5 px-3 text-sm',
+  md: 'py-2 px-4 text-base',
+  lg: 'py-3 px-6 text-lg',
 };
 
 const variantStyles = {
@@ -36,8 +43,9 @@ type ButtonProps = (
       variant: 'outline';
       color?: keyof typeof variantStyles.outline;
     }
-) &
-  (
+) & {
+  size?: keyof typeof sizeStyles;
+} & (
     | Omit<React.ComponentPropsWithoutRef<typeof Link>, 'color'>
     | (Omit<React.ComponentPropsWithoutRef<'button'>, 'color'> & {
         href?: undefined;
@@ -47,9 +55,11 @@ type ButtonProps = (
 export function Button({ className, ...props }: ButtonProps) {
   props.variant ??= 'solid';
   props.color ??= 'coral';
+  const size = props.size ?? 'md';
 
   className = clsx(
     baseStyles[props.variant],
+    sizeStyles[size],
     props.variant === 'outline'
       ? variantStyles.outline[props.color]
       : props.variant === 'solid'
