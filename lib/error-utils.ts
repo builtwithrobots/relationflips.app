@@ -1,6 +1,7 @@
 // File: lib/error-utils.ts
 // Created: 2024-12-01
-// Version: 1.0.0
+// Version: 1.0.1
+// Last Version: 1.0.0
 // RelationFlips™ - Error logging and formatting utilities
 
 type ErrorContext = {
@@ -49,8 +50,8 @@ export function formatErrorMessage(error: Error): string {
     'Network request failed': 'Connection issue. Please check your internet.',
     'Failed to fetch': 'Connection issue. Please try again.',
     'Unauthorized': 'Please sign in to continue.',
-    'Forbidden': 'You don't have permission to access this.',
-    'Not found': 'We couldn't find what you're looking for.',
+    'Forbidden': "You don't have permission to access this.",
+    'Not found': "We couldn't find what you're looking for.",
   };
 
   // Check for known error patterns
