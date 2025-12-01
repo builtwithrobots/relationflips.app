@@ -1,11 +1,18 @@
+// File: app/layout.tsx
+// Created: 2024-11-30
+// Version: 1.1.0
+// RelationFlips™ - Root Layout
+
 import { ClerkProvider } from "@clerk/nextjs";
 import type { Appearance } from "@clerk/types";
 import "./globals.css";
 import Script from "next/script";
 import localFont from "next/font/local";
-import { templateMetadata } from "./_template/content/metadata";
 
-export const metadata = templateMetadata;
+export const metadata = {
+  title: 'RelationFlips',
+  description: 'Deepen connections through meaningful conversation',
+};
 
 const geistSans = localFont({
   src: "./fonts/GeistVF.woff",
@@ -17,12 +24,9 @@ const geistMono = localFont({
   variable: "--font-geist-mono",
 });
 
-/**
- * This object can be customized to change Clerk's built-in appearance. To learn more: https://clerk.com/docs/customization/overview
- */
 const clerkAppearanceObject = {
   cssLayerName: "clerk",
-  variables: { colorPrimary: "#000000" },
+  variables: { colorPrimary: "#ff6f61" }, // Coral
   elements: {
     socialButtonsBlockButton:
       "bg-white border-gray-200 hover:bg-transparent hover:border-black text-gray-600 hover:text-black",
