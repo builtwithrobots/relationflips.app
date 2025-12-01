@@ -1,13 +1,14 @@
 // File: app/error.tsx
 // Created: 2024-12-01
-// Version: 1.0.0
-// RelationFlips™ - Route-level error boundary for graceful error handling
+// Version: 1.1.0
+// Last Version: 1.0.0
+// RelationFlips™ - Elite route-level error boundary with comprehensive logging
 
 'use client';
 
 import { useEffect } from 'react';
 import { AlertTriangle, RefreshCw, Home } from 'lucide-react';
-import { logError } from '@/lib/error-utils';
+import { logError, incrementRetryCount } from '@/lib/error-utils';
 
 interface ErrorProps {
   error: Error & { digest?: string };
@@ -16,19 +17,24 @@ interface ErrorProps {
 
 export default function Error({ error, reset }: ErrorProps) {
   useEffect(() => {
-    // Log error for debugging (visible to you, not users)
-    logError(error, 'route-error');
+    // ELITE ERROR LOGGING with full context
+    logError(error, 'route-error', {
+      digest: error.digest,
+    });
   }, [error]);
+
+  const handleReset = () => {
+    incrementRetryCount();
+    reset();
+  };
 
   return (
     <div className="min-h-screen bg-gradient-to-br from-coral-50 via-peach-50 to-white flex items-center justify-center p-4">
       <div className="max-w-md w-full bg-white rounded-2xl shadow-xl p-8 text-center">
-        {/* Error Icon */}
         <div className="inline-flex items-center justify-center w-16 h-16 rounded-full bg-coral-100 mb-6">
           <AlertTriangle className="w-8 h-8 text-coral-600" />
         </div>
 
-        {/* Error Message */}
         <h1 className="text-2xl font-bold text-gray-900 mb-3">
           Something went wrong
         </h1>
@@ -36,10 +42,9 @@ export default function Error({ error, reset }: ErrorProps) {
           Don't worry - this happens sometimes. We've logged the issue and will look into it.
         </p>
 
-        {/* Action Buttons */}
         <div className="flex flex-col sm:flex-row gap-3">
           <button
-            onClick={reset}
+            onClick={handleReset}
             className="flex-1 inline-flex items-center justify-center gap-2 px-6 py-3 bg-coral-600 hover:bg-coral-700 text-white font-medium rounded-lg transition-colors"
           >
             <RefreshCw className="w-4 h-4" />
@@ -54,7 +59,6 @@ export default function Error({ error, reset }: ErrorProps) {
           </a>
         </div>
 
-        {/* Error Reference (for support) */}
         {error.digest && (
           <p className="mt-6 text-xs text-gray-400">
             Reference: {error.digest}
