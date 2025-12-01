@@ -1,8 +1,8 @@
 // File: app/layout.tsx
 // Created: 2024-11-30
-// Version: 1.2.0
-// Last Version: 1.1.0
-// RelationFlips™ - Root Layout
+// Version: 1.3.0
+// Last Version: 1.2.0
+// RelationFlips™ - Root Layout with Elite Error Tracking
 
 // Environment validation MUST be imported first
 import '@/lib/env-init';
@@ -16,6 +16,7 @@ import type { Appearance } from "@clerk/types";
 import "./globals.css";
 import Script from "next/script";
 import localFont from "next/font/local";
+import { ClientInit } from "@/components/ClientInit";
 
 export const metadata = {
   title: 'RelationFlips',
@@ -56,6 +57,7 @@ export default function RootLayout({
     <html lang="en" className={`${geistSans.variable} ${geistMono.variable}`}>
       <ClerkProvider appearance={clerkAppearanceObject}>
         <body className={`min-h-screen flex flex-col antialiased`}>
+          <ClientInit />
           {children}
         </body>
       </ClerkProvider>
