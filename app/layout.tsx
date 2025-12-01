@@ -1,7 +1,15 @@
 // File: app/layout.tsx
 // Created: 2024-11-30
-// Version: 1.1.0
+// Version: 1.2.0
+// Last Version: 1.1.0
 // RelationFlips™ - Root Layout
+
+// Environment validation MUST be imported first
+import '@/lib/env-init';
+import { validateEnvironmentSecurity } from '@/lib/env-security-check';
+
+// Run security checks at startup
+validateEnvironmentSecurity();
 
 import { ClerkProvider } from "@clerk/nextjs";
 import type { Appearance } from "@clerk/types";
@@ -51,7 +59,6 @@ export default function RootLayout({
           {children}
         </body>
       </ClerkProvider>
-
       <Script src="https://cdn.jsdelivr.net/npm/prismjs@1/components/prism-core.min.js" />
       <Script src="https://cdn.jsdelivr.net/npm/prismjs@1/plugins/autoloader/prism-autoloader.min.js" />
     </html>
