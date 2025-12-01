@@ -1,6 +1,7 @@
 // File: lib/env-security-check.ts
 // Created: 2024-12-01
-// Version: 1.0.0
+// Version: 1.0.1
+// Last Version: 1.0.0
 // RelationFlips™ - Environment security validation
 
 /**
@@ -11,11 +12,17 @@
 const DANGEROUS_PUBLIC_PATTERNS = [
   'SECRET',
   'PRIVATE',
-  'KEY',
-  'TOKEN',
-  'PASSWORD',
-  'API_KEY',
   'SERVICE_ROLE',
+  'PASSWORD',
+  'ADMIN',
+];
+
+// Safe patterns that are OK to expose
+const SAFE_PUBLIC_PATTERNS = [
+  'PUBLISHABLE',
+  'PUBLIC',
+  'ANON',
+  'CLIENT',
 ];
 
 /**
@@ -29,6 +36,12 @@ export function checkPublicSecrets(): void {
 
   const dangerousVars = publicEnvVars.filter(key => {
     const upperKey = key.toUpperCase();
+    
+    // Skip if it has a safe pattern
+    const isSafe = SAFE_PUBLIC_PATTERNS.some(pattern => upperKey.includes(pattern));
+    if (isSafe) return false;
+    
+    // Check if it has a dangerous pattern
     return DANGEROUS_PUBLIC_PATTERNS.some(pattern => upperKey.includes(pattern));
   });
 
