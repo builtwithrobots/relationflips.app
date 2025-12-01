@@ -1,6 +1,7 @@
 // File: lib/network-monitor.ts
 // Created: 2024-12-01
-// Version: 1.0.0
+// Version: 1.0.1
+// Last Version: 1.0.0
 // RelationFlips™ - Network request monitoring
 
 interface NetworkRequest {
@@ -79,7 +80,12 @@ export function initNetworkMonitoring(): void {
   const originalFetch = window.fetch;
   window.fetch = async (...args) => {
     const startTime = performance.now();
-    const url = typeof args[0] === 'string' ? args[0] : args[0].url;
+    const urlArg = args[0];
+    const url = typeof urlArg === 'string' 
+      ? urlArg 
+      : urlArg instanceof URL 
+      ? urlArg.toString() 
+      : urlArg.url;
     const method = (args[1]?.method || 'GET').toUpperCase();
     
     try {
