@@ -1,10 +1,12 @@
 // File: components/marketing/Header.tsx
 // Created: 2024-11-30
-// Version: 1.0.0
-// RelationFlips™ - Marketing Header
+// Version: 1.1.0
+// Last Version: 1.0.0
+// RelationFlips™ - Marketing Header (Sticky with Scroll Effects)
 
 'use client';
 
+import { useState, useEffect } from 'react';
 import Link from 'next/link';
 import {
   Popover,
@@ -13,7 +15,7 @@ import {
   PopoverPanel,
 } from '@headlessui/react';
 import { AnimatePresence, motion } from 'framer-motion';
-import { Menu, X, ChevronUp } from '@/lib/icons';
+import { Menu, ChevronUp } from '@/lib/icons';
 import { Button } from '@/components/ui/Button';
 import { Container } from '@/components/ui/Container';
 
@@ -33,25 +35,82 @@ function MobileNavLink(
 }
 
 export function Header() {
+  const [isScrolled, setIsScrolled] = useState(false);
+
+  useEffect(() => {
+    const handleScroll = () => {
+      // Trigger at 10px scroll to avoid flickering
+      setIsScrolled(window.scrollY > 10);
+    };
+
+    // Add scroll listener
+    window.addEventListener('scroll', handleScroll, { passive: true });
+
+    // Check initial scroll position
+    handleScroll();
+
+    // Cleanup
+    return () => window.removeEventListener('scroll', handleScroll);
+  }, []);
+
   return (
-    <header>
+    <header
+      className={`
+        sticky top-0 z-50 
+        transition-all duration-200 ease-in-out
+        ${isScrolled 
+          ? 'bg-white/80 backdrop-blur-md shadow-sm border-b border-gray-200/50' 
+          : 'bg-transparent'
+        }
+      `}
+    >
       <nav>
-        <Container className="relative z-50 flex justify-between py-8">
+        <Container 
+          className={`
+            relative flex justify-between 
+            transition-all duration-200 ease-in-out
+            ${isScrolled ? 'py-4' : 'py-8'}
+          `}
+        >
           <div className="relative z-10 flex items-center gap-16">
-            <Link href="/" aria-label="Home" className="flex items-center gap-2">
-              <span className="text-2xl font-bold text-coral-500">RelationFlips</span>
+            <Link 
+              href="/" 
+              aria-label="Home" 
+              className="flex items-center gap-2"
+            >
+              <span 
+                className={`
+                  font-bold text-coral-500
+                  transition-all duration-200 ease-in-out
+                  ${isScrolled ? 'text-xl' : 'text-2xl'}
+                `}
+              >
+                RelationFlips
+              </span>
             </Link>
             <div className="hidden lg:flex lg:gap-10">
-              <Link href="/#features" className="text-sm font-semibold text-gray-700 hover:text-coral-500">
+              <Link 
+                href="/#features" 
+                className="text-sm font-semibold text-gray-700 hover:text-coral-500 transition-colors duration-200"
+              >
                 Features
               </Link>
-              <Link href="/#products" className="text-sm font-semibold text-gray-700 hover:text-coral-500">
+              <Link 
+                href="/#products" 
+                className="text-sm font-semibold text-gray-700 hover:text-coral-500 transition-colors duration-200"
+              >
                 Products
               </Link>
-              <Link href="/pricing" className="text-sm font-semibold text-gray-700 hover:text-coral-500">
+              <Link 
+                href="/pricing" 
+                className="text-sm font-semibold text-gray-700 hover:text-coral-500 transition-colors duration-200"
+              >
                 Pricing
               </Link>
-              <Link href="/about" className="text-sm font-semibold text-gray-700 hover:text-coral-500">
+              <Link 
+                href="/about" 
+                className="text-sm font-semibold text-gray-700 hover:text-coral-500 transition-colors duration-200"
+              >
                 About
               </Link>
             </div>
@@ -62,7 +121,7 @@ export function Header() {
               {({ open }) => (
                 <>
                   <PopoverButton
-                    className="relative z-10 -m-2 inline-flex items-center rounded-lg stroke-gray-900 p-2 hover:bg-gray-200/50 hover:stroke-gray-600 focus:outline-none active:stroke-gray-900"
+                    className="relative z-10 -m-2 inline-flex items-center rounded-lg stroke-gray-900 p-2 hover:bg-gray-200/50 hover:stroke-gray-600 focus:outline-none active:stroke-gray-900 transition-colors duration-200"
                     aria-label="Toggle site navigation"
                   >
                     {open ? (
