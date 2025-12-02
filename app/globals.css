@@ -1,26 +1,142 @@
+/* File: app/globals.css
+   Created: 2024-11-30
+   Version: 4.2.0
+   Last Version: 4.1.0
+   RelationFlips™ - Complete Design System with Tailwind v4
+   CHANGES: Migrated from .com with performance-optimized animations */
+
 @layer theme, base, clerk, components, utilities;
 @import "tailwindcss";
 
 @theme {
-  --color-primary-600: #6c47ff;
-  --color-primary-700: #5639cc;
-  --color-primary-50: #f4f2ff;
-  --color-success-700: #027a48;
-  --color-success-50: #ecfdf3;
+  /* ================================================================
+     RELATIONFLIPS™ BRAND COLORS - Coral/Peach/Teal
+     ================================================================ */
+  
+  /* PRIMARY - Coral (#ff6f61) */
+  --color-primary-50: #fff5f4;
+  --color-primary-100: #ffe8e6;
+  --color-primary-200: #ffd4d1;
+  --color-primary-300: #ffb3ae;
+  --color-primary-400: #ff8a82;
+  --color-primary-500: #ff6f61;
+  --color-primary-600: #ff5a4a;
+  --color-primary-700: #f04233;
+  --color-primary-800: #d63527;
+  --color-primary-900: #b12d21;
 
+  /* CORAL ALIAS (same as primary) - Use coral-* in components */
+  --color-coral-50: #fff5f4;
+  --color-coral-100: #ffe8e6;
+  --color-coral-200: #ffd4d1;
+  --color-coral-300: #ffb3ae;
+  --color-coral-400: #ff8a82;
+  --color-coral-500: #ff6f61;
+  --color-coral-600: #ff5a4a;
+  --color-coral-700: #f04233;
+  --color-coral-800: #d63527;
+  --color-coral-900: #b12d21;
+
+  /* SECONDARY - Soft Peach (#ffd9c0) */
+  --color-secondary-50: #fffcf9;
+  --color-secondary-100: #fff7f0;
+  --color-secondary-200: #ffede0;
+  --color-secondary-300: #ffe1cc;
+  --color-secondary-400: #ffd9c0;
+  --color-secondary-500: #ffcdb0;
+  --color-secondary-600: #ffb896;
+  --color-secondary-700: #ff9f77;
+  --color-secondary-800: #f5835a;
+  --color-secondary-900: #e06440;
+
+  /* PEACH ALIAS (same as secondary) - Use peach-* in components */
+  --color-peach-50: #fffcf9;
+  --color-peach-100: #fff7f0;
+  --color-peach-200: #ffede0;
+  --color-peach-300: #ffe1cc;
+  --color-peach-400: #ffd9c0;
+  --color-peach-500: #ffcdb0;
+  --color-peach-600: #ffb896;
+  --color-peach-700: #ff9f77;
+  --color-peach-800: #f5835a;
+  --color-peach-900: #e06440;
+
+  /* ACCENT - Deep Teal (#2d7d7d) */
+  --color-accent-50: #f0f9f9;
+  --color-accent-100: #dbf0f0;
+  --color-accent-200: #bfe2e2;
+  --color-accent-300: #93cdcd;
+  --color-accent-400: #5fb1b1;
+  --color-accent-500: #459999;
+  --color-accent-600: #2d7d7d;
+  --color-accent-700: #236666;
+  --color-accent-800: #1e5454;
+  --color-accent-900: #1a4747;
+
+  /* TEAL ALIAS (same as accent) - Use teal-* in components */
+  --color-teal-50: #f0f9f9;
+  --color-teal-100: #dbf0f0;
+  --color-teal-200: #bfe2e2;
+  --color-teal-300: #93cdcd;
+  --color-teal-400: #5fb1b1;
+  --color-teal-500: #459999;
+  --color-teal-600: #2d7d7d;
+  --color-teal-700: #236666;
+  --color-teal-800: #1e5454;
+  --color-teal-900: #1a4747;
+
+  /* NEUTRAL - Light Gray & Charcoal */
+  --color-gray-50: #fafafa;
+  --color-gray-100: #f5f5f5;  /* Background */
+  --color-gray-200: #e5e5e5;
+  --color-gray-300: #d4d4d4;
+  --color-gray-400: #a3a3a3;
+  --color-gray-500: #737373;
+  --color-gray-600: #525252;
+  --color-gray-700: #404040;
+  --color-gray-800: #333333;  /* Text */
+  --color-gray-900: #262626;
+
+  /* WHITE for cards and clean surfaces */
+  --color-white: #ffffff;
+
+  /* SUCCESS/ERROR states (forms/alerts) */
+  --color-success-50: #ecfdf3;
+  --color-success-100: #d1fae5;
+  --color-success-200: #a7f3d0;
+  --color-success-300: #6ee7b7;
+  --color-success-400: #34d399;
+  --color-success-500: #10b981;
+  --color-success-600: #059669;
+  --color-success-700: #027a48;
+  --color-success-800: #065f46;
+  --color-success-900: #064e3b;
+  
+  --color-error-50: #fef2f2;
+  --color-error-100: #fee2e2;
+  --color-error-200: #fecaca;
+  --color-error-300: #fca5a5;
+  --color-error-400: #f87171;
+  --color-error-500: #ef4444;
+  --color-error-600: #dc2626;
+  --color-error-700: #b91c1c;
+  --color-error-800: #991b1b;
+  --color-error-900: #7f1d1d;
+
+  /* Typography - Geist Fonts */
   --font-sans: var(--font-geist-sans);
   --font-mono: var(--font-geist-mono);
+
+  /* Animations */
+  --animate-shimmer: shimmer 2s linear infinite;
 }
 
-/*
-  The default border color has changed to `currentcolor` in Tailwind CSS v4,
-  so we've added these compatibility styles to make sure everything still
-  looks the same as it did with Tailwind CSS v3.
+/* ================================================================
+   BASE STYLES
+   ================================================================ */
 
-  If we ever want to remove these styles, we need to add an explicit border
-  color utility to any element that depends on these defaults.
-*/
 @layer base {
+  /* Border color compatibility for Tailwind CSS v4 */
   *,
   ::after,
   ::before,
@@ -28,7 +144,197 @@
   ::file-selector-button {
     border-color: var(--color-gray-200, currentcolor);
   }
+
+  /* Global body styles */
+  body {
+    background: var(--color-gray-100); /* Light gray #f5f5f5 */
+    color: var(--color-gray-800);      /* Charcoal #333333 */
+    font-family: var(--font-sans);
+  }
+
+  /* Smooth scrolling */
+  html {
+    scroll-behavior: smooth;
+  }
+
+  /* Focus visible styles */
+  *:focus-visible {
+    outline: 2px solid var(--color-coral-500);
+    outline-offset: 2px;
+  }
 }
+
+/* ================================================================
+   RELATIONFLIPS™ PERFORMANCE-OPTIMIZED BACKGROUNDS
+   ================================================================ */
+
+/* STATIC GRADIENT - Instant load, light starting state */
+.relationflips-bg-coral-peach-static {
+  background: linear-gradient(-45deg, 
+    #fff5f4,  /* coral tint - LIGHT */
+    #fffcf9,  /* peach tint - LIGHT */
+    #ffd9c0,  /* soft peach */
+    #fff5f4,  /* coral tint */
+    #fffcf9   /* peach tint */
+  );
+}
+
+/* ANIMATED GRADIENT - CSS only, GPU accelerated, 10s cycle */
+.relationflips-bg-coral-peach-animated {
+  background: linear-gradient(-45deg, 
+    #ff6f61,  /* coral */
+    #ffd9c0,  /* soft peach */
+    #fff5f4,  /* coral tint */
+    #fffcf9   /* peach tint */
+  );
+  background-size: 400% 400%;
+  animation: gradientFlow 10s ease-in-out infinite;
+  will-change: background-position;
+}
+
+/* GPU-accelerated gradient animation */
+@keyframes gradientFlow {
+  0% { 
+    background-position: 0% 50%; 
+  }
+  50% { 
+    background-position: 100% 50%; 
+  }
+  100% { 
+    background-position: 0% 50%; 
+  }
+}
+
+/* Legacy background patterns (keep for .com compatibility) */
+.relationflips-bg-coral-peach {
+  background: linear-gradient(-45deg, 
+    #ff6f61,  /* coral */
+    #ffd9c0,  /* soft peach */
+    #fff5f4,  /* coral tint */
+    #fffcf9   /* peach tint */
+  );
+  background-size: 400% 400%;
+  animation: gradientFlow 10s ease-in-out infinite;
+}
+
+.relationflips-bg-peach-fade {
+  background: linear-gradient(to bottom, 
+    #ffd9c0,  /* soft peach */
+    #f5f5f5   /* light gray */
+  );
+}
+
+.relationflips-bg-teal-fade {
+  background: linear-gradient(135deg, 
+    #2d7d7d,  /* deep teal */
+    #f5f5f5   /* light gray */
+  );
+}
+
+/* Coral to White gradient (cards, modals) */
+.relationflips-bg-coral-white {
+  background: linear-gradient(to bottom, 
+    #fff5f4,  /* coral tint */
+    #ffffff   /* white */
+  );
+}
+
+/* ================================================================
+   UTILITY CLASSES
+   ================================================================ */
+
+/* Text Colors */
+.text-coral { color: var(--color-coral-500); }
+.text-peach { color: var(--color-peach-400); }
+.text-teal { color: var(--color-teal-600); }
+.text-charcoal { color: var(--color-gray-800); }
+
+/* Background Colors */
+.bg-coral { background-color: var(--color-coral-500); }
+.bg-peach { background-color: var(--color-peach-400); }
+.bg-teal { background-color: var(--color-teal-600); }
+.bg-light-gray { background-color: var(--color-gray-100); }
+
+/* ================================================================
+   ANIMATIONS
+   ================================================================ */
+
+/* Shimmer animation for loading states */
+@keyframes shimmer {
+  0% {
+    background-position: -200% 0;
+  }
+  100% {
+    background-position: 200% 0;
+  }
+}
+
+.animate-shimmer {
+  background: linear-gradient(
+    90deg,
+    transparent,
+    rgba(255, 111, 97, 0.1),
+    transparent
+  );
+  background-size: 200% 100%;
+  animation: shimmer 2s linear infinite;
+}
+
+/* Pulse animation for attention */
+@keyframes pulse-coral {
+  0%, 100% {
+    opacity: 1;
+  }
+  50% {
+    opacity: 0.5;
+  }
+}
+
+.animate-pulse-coral {
+  animation: pulse-coral 2s cubic-bezier(0.4, 0, 0.6, 1) infinite;
+}
+
+/* ================================================================
+   FRAMER MOTION HELPERS
+   ================================================================ */
+
+/* GPU acceleration hints for smooth animations */
+.will-change-transform {
+  will-change: transform;
+}
+
+.will-change-opacity {
+  will-change: opacity;
+}
+
+.will-change-transform-opacity {
+  will-change: transform, opacity;
+}
+
+/* Perspective for 3D card flips */
+.perspective-1000 {
+  perspective: 1000px;
+}
+
+.preserve-3d {
+  transform-style: preserve-3d;
+}
+
+.backface-hidden {
+  backface-visibility: hidden;
+}
+
+/* ================================================================
+   CLERK AUTHENTICATION LAYER (keep separate)
+   ================================================================ */
+
+@layer clerk {
+  /* Clerk styles will be injected here */
+}
+
+/* ================================================================
+   LEGACY GRID BACKGROUND (template - can remove later)
+   ================================================================ */
 
 .background {
   overflow: hidden;
