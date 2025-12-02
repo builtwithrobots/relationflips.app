@@ -1,10 +1,12 @@
 // File: components/marketing/Footer.tsx
 // Created: 2024-11-30
-// Version: 1.0.0
+// Version: 1.1.0
+// Last Version: 1.0.0
 // RelationFlips™ - Marketing Footer
+// CHANGES v1.1.0: Replaced Heart icon with MessageSquareHeart for brand consistency
 
 import Link from 'next/link';
-import { Heart } from '@/lib/icons';
+import { MessageSquareHeart } from '@/lib/icons';
 import { Button } from '@/components/ui/Button';
 import { Container } from '@/components/ui/Container';
 import { Input } from '@/components/ui/Input';
@@ -16,7 +18,7 @@ export function Footer() {
         <div className="flex flex-col items-start justify-between gap-y-12 pt-16 pb-6 lg:flex-row lg:items-center lg:py-16">
           <div>
             <div className="flex items-center text-gray-900">
-              <Heart className="h-10 w-10 flex-none fill-coral-500 text-coral-500" />
+              <MessageSquareHeart className="h-10 w-10 flex-none text-coral-500" />
               <div className="ml-4">
                 <p className="text-base font-semibold">RelationFlips</p>
                 <p className="mt-1 text-sm">Deepen connections through conversation.</p>
