@@ -1,8 +1,8 @@
 // File: components/marketing/Header.tsx
 // Created: 2024-11-30
-// Version: 1.1.0
-// Last Version: 1.0.0
-// RelationFlips™ - Marketing Header (Sticky with Scroll Effects)
+// Version: 1.2.0
+// Last Version: 1.1.0
+// RelationFlips™ - Marketing Header (Sticky with Animated Logo)
 
 'use client';
 
@@ -16,6 +16,7 @@ import {
 } from '@headlessui/react';
 import { AnimatePresence, motion } from 'framer-motion';
 import { Menu, ChevronUp } from '@/lib/icons';
+import { MessageSquareHeart } from 'lucide-react';
 import { Button } from '@/components/ui/Button';
 import { Container } from '@/components/ui/Container';
 
@@ -78,16 +79,57 @@ export function Header() {
               aria-label="Home" 
               className="flex items-center gap-2"
             >
-              <span 
+              {/* Animated Heart Icon */}
+              <MessageSquareHeart 
                 className={`
-                  font-bold text-coral-500
+                  text-coral-500
+                  transition-all duration-200 ease-in-out
+                  ${isScrolled ? 'w-5 h-5' : 'w-6 h-6'}
+                `}
+              />
+              
+              {/* Logo Text with Flip Animation */}
+              <div 
+                className={`
+                  font-bold flex items-center
                   transition-all duration-200 ease-in-out
                   ${isScrolled ? 'text-xl' : 'text-2xl'}
                 `}
+                style={{ perspective: '1000px' }}
               >
-                RelationFlips
-              </span>
+                {/* "Relation" - Static Black */}
+                <span className="text-gray-900">
+                  Relation
+                </span>
+                
+                {/* "Flips" - Animated Card Flip */}
+                <motion.span
+                  className="inline-block origin-center"
+                  style={{ 
+                    transformStyle: 'preserve-3d',
+                  }}
+                  animate={{
+                    rotateY: [0, 180, 180, 360],
+                    color: [
+                      '#111827', // gray-900 (black)
+                      '#111827', // hold black during first flip
+                      '#ff6f61', // coral-500 (orange) - back face
+                      '#ff6f61', // hold coral during second flip
+                    ],
+                  }}
+                  transition={{
+                    duration: 2.5,
+                    times: [0, 0.3, 0.7, 1],
+                    repeat: Infinity,
+                    repeatDelay: 1.5,
+                    ease: "easeInOut",
+                  }}
+                >
+                  Flips
+                </motion.span>
+              </div>
             </Link>
+            
             <div className="hidden lg:flex lg:gap-10">
               <Link 
                 href="/#features" 
