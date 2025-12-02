@@ -1,9 +1,9 @@
 // File: components/backgrounds/variants/EliteMesh.tsx
 // Created: 2025-12-01
-// Version: 1.4.0
-// Last Version: 1.3.1
+// Version: 1.5.0
+// Last Version: 1.4.0
 // RelationFlips™ - Elite mesh gradient background with interactive heart animations
-// CHANGES v1.4.0: Perimeter positioning, subtle random fade-in (1.5s), thinner strokes (1.5px)
+// CHANGES v1.5.0: Removed floating icons, kept morphing blobs and click ripples
 
 'use client';
 
@@ -226,9 +226,6 @@ export function EliteMesh({ intensity = 'moderate', isMobile = false }: EliteMes
           />
         ))}
       </AnimatePresence>
-
-      {/* Floating Heart Icons */}
-      <FloatingHearts isMobile={isMobile} />
     </div>
   );
 }
