@@ -1,11 +1,13 @@
 // File: lib/icons.ts
 // Created: 2024-11-30
-// Version: 1.0.0
+// Version: 1.1.0
+// Last Version: 1.0.0
 // RelationFlips™ - Centralized Icon System
-//
+// CHANGES: Added missing foundation icons (ShieldCheck, Compass, HeartHandshake, Telescope)
+
 // CRITICAL: All icons used site-wide must be exported from this file.
 // This ensures consistency and makes global icon changes trivial.
-// Import icons like: import { Heart, Menu } from '@/lib/icons'
+// Import icons like: import { Heart, Menu, Shield } from '@/lib/icons'
 
 export {
   // ==========================================
@@ -17,48 +19,114 @@ export {
   ChevronUp,
   ChevronLeft,
   ChevronRight,
+  ArrowLeft,
+  ArrowRight,
+  Home,
   
   // ==========================================
   // PRODUCTS & FEATURES
   // ==========================================
-  Heart,           // FlipRelationships
+  Heart,           // Intimacy, FlipRelationships
   BookOpen,        // FlipJournal
-  Sparkles,        // FlipGames
-  MessageCircle,   // Conversations
+  Sparkles,        // Playfulness, FlipGames
+  MessageCircle,   // Communication
   Mic,             // Voice recording
   Volume2,         // Audio controls
+  Play,            // Media playback
+  Pause,           // Media pause
   
   // ==========================================
   // USER ACTIONS
   // ==========================================
   Plus,
+  Minus,
   Settings,
   User,
   LogOut,
+  LogIn,
   Edit,
+  Edit2,
   Trash2,
   Check,
+  Copy,
+  Download,
+  Upload,
+  Search,
+  Filter,
+  Share2,
+  RefreshCw,
   
   // ==========================================
   // STATUS & FEEDBACK
   // ==========================================
   AlertCircle,
+  AlertTriangle,
   CheckCircle,
   Info,
   Loader2,         // Loading spinner
+  XCircle,
+  HelpCircle,
   
   // ==========================================
-  // 12 RELATIONSHIP FOUNDATIONS
+  // 12 RELATIONSHIP FOUNDATIONS (Official)
   // ==========================================
-  Shield,          // Trust/Safety
-  Users,           // Communication
-  Lock,            // Boundaries
-  Brain,           // Emotional Intelligence
-  Handshake,       // Respect
-  Award,           // Integrity
-  Laugh,           // Playfulness/Humor
-  Target,          // Vision
+  Shield,          // Trust
+  ShieldCheck,     // Safety
+  Compass,         // Integrity
   Eye,             // Honesty
-  Smile,           // Intimacy
+  HeartHandshake,  // Emotional Intelligence
+  Award,           // Respect
+  Target,          // Boundaries
+  Smile,           // Humor
+  Telescope,       // Vision
+  // Note: Sparkles (Playfulness), Heart (Intimacy), MessageCircle (Communication) already exported above
+  
+  // Legacy foundation icons (from old config - keep for compatibility)
+  Users,           // Old: Communication (now MessageCircle)
+  Lock,            // Old: Boundaries (now Target)
+  Brain,           // Old: Emotional Intelligence (now HeartHandshake)
+  Handshake,       // Old: Respect (now Award)
+  Laugh,           // Old: Playfulness/Humor (now Sparkles/Smile)
+  
+  // ==========================================
+  // CONTENT & MEDIA
+  // ==========================================
+  Image,
+  FileText,
+  File,
+  Folder,
+  Calendar,
+  Clock,
+  Mail,
+  Phone,
+  Link,
+  ExternalLink,
+  
+  // ==========================================
+  // UI ELEMENTS
+  // ==========================================
+  MoreVertical,
+  MoreHorizontal,
+  Star,
+  StarHalf,
+  ThumbsUp,
+  ThumbsDown,
+  TrendingUp,
+  TrendingDown,
+  BarChart,
+  PieChart,
+  Activity,
+  Zap,
+  
+  // ==========================================
+  // SPECIAL
+  // ==========================================
+  Crown,           // Premium features
+  Unlock,          // Unlocked content
+  Gift,            // Gifts, rewards
+  // Note: Lock moved to legacy foundations section
   
 } from 'lucide-react';
+
+// Type exports for TypeScript support
+export type { LucideIcon } from 'lucide-react';
