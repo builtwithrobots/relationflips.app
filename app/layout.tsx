@@ -1,8 +1,9 @@
 // File: app/layout.tsx
 // Created: 2024-11-30
-// Version: 1.4.0
-// Last Version: 1.3.0
-// RelationFlips™ - Root Layout with Elite Error Tracking + Design System Ready
+// Version: 1.5.0
+// Last Version: 1.4.0
+// RelationFlips™ - Root Layout with Elite Error Tracking + Design System Ready + ScrollToTop Button
+// CHANGES v1.5.0: Added ScrollToTop floating action button component
 
 // Environment validation MUST be imported first
 import '@/lib/env-init';
@@ -17,6 +18,7 @@ import "./globals.css";
 import Script from "next/script";
 import localFont from "next/font/local";
 import { ClientInit } from "@/components/ClientInit";
+import { ScrollToTop } from "@/components/ScrollToTop";
 
 export const metadata = {
   title: 'RelationFlips',
@@ -59,6 +61,7 @@ export default function RootLayout({
         <body className="min-h-screen flex flex-col antialiased">
           <ClientInit />
           {children}
+          <ScrollToTop />
         </body>
       </ClerkProvider>
       <Script src="https://cdn.jsdelivr.net/npm/prismjs@1/components/prism-core.min.js" />
