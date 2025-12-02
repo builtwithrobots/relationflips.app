@@ -1,8 +1,9 @@
 // File: components/backgrounds/variants/CoralPeachGradient.tsx
 // Created: 2025-12-01
-// Version: 1.0.0
-// Last Version: N/A (New File)
+// Version: 1.1.0
+// Last Version: 1.0.0
 // RelationFlips™ - Coral/Peach animated gradient background
+// CHANGES v1.1.0: Added particles and enableParallax props for compatibility (not used)
 
 'use client';
 
@@ -11,10 +12,12 @@ import { motion } from 'framer-motion';
 
 interface CoralPeachGradientProps {
   intensity?: 'subtle' | 'moderate' | 'dynamic';
+  particles?: 'none' | 'subtle' | 'moderate' | 'full';
+  enableParallax?: boolean;
   isMobile?: boolean;
 }
 
-export function CoralPeachGradient({ intensity = 'moderate', isMobile = false }: CoralPeachGradientProps) {
+export function CoralPeachGradient({ intensity = 'moderate', particles, enableParallax, isMobile = false }: CoralPeachGradientProps) {
   
   const getDuration = () => {
     switch (intensity) {
