@@ -1,41 +1,46 @@
 // File: app/(marketing)/page.tsx
 // Created: 2024-11-30
-// Version: 1.0.0
+// Version: 1.1.0
+// Last Version: 1.0.0
 // RelationFlips™ - Landing Page
+// CHANGES v1.1.0: Added elite-mesh animated background to Hero section
 
 import { Button } from '@/components/ui/Button';
 import { Container } from '@/components/ui/Container';
 import { Card, CardHeader, CardTitle, CardDescription, CardContent, CardFooter } from '@/components/ui/Card';
 import { Badge } from '@/components/ui/Badge';
 import { Heart, BookOpen, Sparkles, MessageCircle, Mic, Brain } from '@/lib/icons';
+import { AnimatedBackground } from '@/components/backgrounds/AnimatedBackground';
 
 function Hero() {
   return (
-    <div className="relative isolate overflow-hidden bg-gradient-to-b from-coral-50 to-white pt-14">
-      <Container>
-        <div className="mx-auto max-w-2xl py-32 sm:py-48 lg:py-56">
-          <div className="text-center">
-            <Badge variant="coral" className="mb-8">
-              Psychology-backed conversations
-            </Badge>
-            <h1 className="text-4xl font-bold tracking-tight text-gray-900 sm:text-6xl">
-              Deepen your relationships through meaningful conversation
-            </h1>
-            <p className="mt-6 text-lg leading-8 text-gray-600">
-              Transform how you connect with the people who matter most. AI-powered conversation tools designed by relationship psychologists.
-            </p>
-            <div className="mt-10 flex items-center justify-center gap-x-6">
-              <Button href="/sign-up" size="lg">
-                Get started free
-              </Button>
-              <Button href="/#products" variant="outline" size="lg">
-                Explore products
-              </Button>
+    <AnimatedBackground variant="elite-mesh" intensity="moderate">
+      <div className="relative isolate overflow-hidden pt-14">
+        <Container>
+          <div className="mx-auto max-w-2xl py-32 sm:py-48 lg:py-56">
+            <div className="text-center">
+              <Badge variant="coral" className="mb-8">
+                Psychology-backed conversations
+              </Badge>
+              <h1 className="text-4xl font-bold tracking-tight text-gray-900 sm:text-6xl">
+                Deepen your relationships through meaningful conversation
+              </h1>
+              <p className="mt-6 text-lg leading-8 text-gray-600">
+                Transform how you connect with the people who matter most. AI-powered conversation tools designed by relationship psychologists.
+              </p>
+              <div className="mt-10 flex items-center justify-center gap-x-6">
+                <Button href="/sign-up" size="lg">
+                  Get started free
+                </Button>
+                <Button href="/#products" variant="outline" size="lg">
+                  Explore products
+                </Button>
+              </div>
             </div>
           </div>
-        </div>
-      </Container>
-    </div>
+        </Container>
+      </div>
+    </AnimatedBackground>
   );
 }
 
