@@ -1,8 +1,8 @@
 // File: app/layout.tsx
 // Created: 2024-11-30
-// Version: 1.3.0
-// Last Version: 1.2.0
-// RelationFlips™ - Root Layout with Elite Error Tracking
+// Version: 1.4.0
+// Last Version: 1.3.0
+// RelationFlips™ - Root Layout with Elite Error Tracking + Design System Ready
 
 // Environment validation MUST be imported first
 import '@/lib/env-init';
@@ -56,7 +56,7 @@ export default function RootLayout({
   return (
     <html lang="en" className={`${geistSans.variable} ${geistMono.variable}`}>
       <ClerkProvider appearance={clerkAppearanceObject}>
-        <body className={`min-h-screen flex flex-col antialiased`}>
+        <body className="min-h-screen flex flex-col antialiased">
           <ClientInit />
           {children}
         </body>
