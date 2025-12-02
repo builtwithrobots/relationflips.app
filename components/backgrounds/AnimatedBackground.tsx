@@ -1,9 +1,9 @@
 // File: components/backgrounds/AnimatedBackground.tsx
 // Created: 2025-09-30
-// Version: 2.1.0
-// Last Version: 2.0.0
+// Version: 2.2.0
+// Last Version: 2.1.0
 // RelationFlips™ - Zero-Flash Background System with Progressive Enhancement
-// CHANGES v2.1.0: Added 'elite-mesh' variant with interactive hearts and morphing blobs
+// CHANGES v2.2.0: Removed teal-accent variant and TealAccent import (no teal in brand)
 
 'use client';
 
@@ -11,14 +11,13 @@ import React, { useEffect, useState } from 'react';
 import { motion, useReducedMotion } from 'framer-motion';
 import { CoralPeachGradient } from './variants/CoralPeachGradient';
 import { PeachFade } from './variants/PeachFade';
-import { TealAccent } from './variants/TealAccent';
 import { EliteMesh } from './variants/EliteMesh';
 
 // ================================================================
 // TYPES & INTERFACES
 // ================================================================
 
-export type BackgroundVariant = 'coral-peach' | 'peach-fade' | 'teal-accent' | 'elite-mesh' | 'none';
+export type BackgroundVariant = 'coral-peach' | 'peach-fade' | 'elite-mesh' | 'none';
 export type IntensityLevel = 'subtle' | 'moderate' | 'dynamic';
 export type ParticleMode = 'none' | 'subtle' | 'moderate' | 'full';
 
@@ -108,9 +107,6 @@ export function AnimatedBackground({
       case 'peach-fade':
         return <PeachFade />;
       
-      case 'teal-accent':
-        return <TealAccent />;
-      
       case 'elite-mesh':
         return (
           <EliteMesh 
@@ -155,4 +151,4 @@ export function AnimatedBackground({
 // CONVENIENCE EXPORTS
 // ================================================================
 
-export { CoralPeachGradient, PeachFade, TealAccent, EliteMesh };
+export { CoralPeachGradient, PeachFade, EliteMesh };
