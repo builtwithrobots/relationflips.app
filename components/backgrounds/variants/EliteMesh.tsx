@@ -1,8 +1,9 @@
 // File: components/backgrounds/variants/EliteMesh.tsx
 // Created: 2025-12-01
-// Version: 1.0.0
-// Last Version: N/A (New File)
+// Version: 1.1.0
+// Last Version: 1.0.0
 // RelationFlips™ - Elite mesh gradient background with interactive heart animations
+// CHANGES v1.1.0: Fixed TypeScript particle type to include angle property
 
 'use client';
 
@@ -241,7 +242,7 @@ interface FloatingHeartsProps {
 }
 
 function FloatingHearts({ isMobile }: FloatingHeartsProps) {
-  const [burstParticles, setBurstParticles] = useState<Array<{ id: number; x: number; y: number }>>([]);
+  const [burstParticles, setBurstParticles] = useState<Array<{ id: number; x: number; y: number; angle: number }>>([]);
 
   const handleIconClick = (e: React.MouseEvent | React.TouchEvent, iconId: number) => {
     e.stopPropagation();
