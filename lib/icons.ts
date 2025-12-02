@@ -1,13 +1,14 @@
 // File: lib/icons.ts
 // Created: 2024-11-30
-// Version: 1.1.0
-// Last Version: 1.0.0
+// Version: 1.2.0
+// Last Version: 1.1.0
 // RelationFlips™ - Centralized Icon System
-// CHANGES: Added missing foundation icons (ShieldCheck, Compass, HeartHandshake, Telescope)
+// CHANGES v1.2.0: Added MessageSquareHeart for brand logo animation
+// CHANGES v1.1.0: Added missing foundation icons (ShieldCheck, Compass, HeartHandshake, Telescope)
 
 // CRITICAL: All icons used site-wide must be exported from this file.
 // This ensures consistency and makes global icon changes trivial.
-// Import icons like: import { Heart, Menu, Shield } from '@/lib/icons'
+// Import icons like: import { Heart, Menu, Shield, MessageSquareHeart } from '@/lib/icons'
 
 export {
   // ==========================================
@@ -22,6 +23,11 @@ export {
   ArrowLeft,
   ArrowRight,
   Home,
+  
+  // ==========================================
+  // BRANDING
+  // ==========================================
+  MessageSquareHeart,  // Brand logo icon (header)
   
   // ==========================================
   // PRODUCTS & FEATURES
