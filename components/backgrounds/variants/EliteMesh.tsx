@@ -1,9 +1,9 @@
 // File: components/backgrounds/variants/EliteMesh.tsx
 // Created: 2025-12-01
-// Version: 1.3.0
-// Last Version: 1.2.0
+// Version: 1.3.1
+// Last Version: 1.3.0
 // RelationFlips™ - Elite mesh gradient background with interactive heart animations
-// CHANGES v1.3.0: Added MessageSquare icons with cursor tracking, only hearts trigger burst
+// CHANGES v1.3.1: Fixed TypeScript error - moved animation calculation outside animate prop
 
 'use client';
 
@@ -288,10 +288,18 @@ function FloatingHearts({ isMobile }: FloatingHeartsProps) {
     { top: '60%', right: '20%', delay: 5, icon: 'heart' },
   ];
 
+  // Generate random animation values once per icon
+  const iconAnimations = iconData.map(() => ({
+    x: [0, Math.random() * 40 - 20, Math.random() * 30 - 15, 0],
+    y: [0, Math.random() * -30 - 10, Math.random() * 20 - 10, 0],
+    rotate: [0, Math.random() * 15 - 7.5, Math.random() * -10 + 5, 0],
+  }));
+
   return (
     <>
       {iconData.map((icon, index) => {
         const IconComponent = icon.icon === 'heart' ? MessageSquareHeart : MessageSquare;
+        const animation = iconAnimations[index];
         
         return (
           <motion.button
@@ -299,19 +307,12 @@ function FloatingHearts({ isMobile }: FloatingHeartsProps) {
             className="absolute cursor-pointer z-10"
             style={icon}
             initial={{ opacity: 0, scale: 0.8 }}
-            animate={(custom) => {
-              // Base floating animation
-              const baseX = [0, Math.random() * 40 - 20, Math.random() * 30 - 15, 0];
-              const baseY = [0, Math.random() * -30 - 10, Math.random() * 20 - 10, 0];
-              const baseRotate = [0, Math.random() * 15 - 7.5, Math.random() * -10 + 5, 0];
-              
-              return {
-                opacity: 1,
-                scale: 1,
-                x: baseX,
-                y: baseY,
-                rotate: baseRotate,
-              };
+            animate={{
+              opacity: 1,
+              scale: 1,
+              x: animation.x,
+              y: animation.y,
+              rotate: animation.rotate,
             }}
             transition={{
               opacity: { duration: 0.8, delay: index * 0.2 },
