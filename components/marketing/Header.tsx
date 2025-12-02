@@ -1,8 +1,9 @@
 // File: components/marketing/Header.tsx
 // Created: 2024-11-30
-// Version: 1.2.0
-// Last Version: 1.1.0
-// RelationFlips™ - Marketing Header (Sticky with Animated Logo)
+// Version: 1.3.0
+// Last Version: 1.2.1
+// RelationFlips™ - Marketing Header (Clean Sticky Design)
+// CHANGES v1.3.0: Increased icon size, removed logo animation, static black text
 
 'use client';
 
@@ -15,8 +16,7 @@ import {
   PopoverPanel,
 } from '@headlessui/react';
 import { AnimatePresence, motion } from 'framer-motion';
-import { Menu, ChevronUp } from '@/lib/icons';
-import { MessageSquareHeart } from 'lucide-react';
+import { Menu, ChevronUp, MessageSquareHeart } from '@/lib/icons';
 import { Button } from '@/components/ui/Button';
 import { Container } from '@/components/ui/Container';
 
@@ -77,57 +77,27 @@ export function Header() {
             <Link 
               href="/" 
               aria-label="Home" 
-              className="flex items-center gap-2"
+              className="flex items-center gap-2.5"
             >
-              {/* Animated Heart Icon */}
+              {/* Brand Icon - Bigger Size */}
               <MessageSquareHeart 
                 className={`
                   text-coral-500
                   transition-all duration-200 ease-in-out
-                  ${isScrolled ? 'w-5 h-5' : 'w-6 h-6'}
+                  ${isScrolled ? 'w-6 h-6' : 'w-8 h-8'}
                 `}
               />
               
-              {/* Logo Text with Flip Animation */}
-              <div 
+              {/* Logo Text - Clean Static */}
+              <span 
                 className={`
-                  font-bold flex items-center
+                  font-bold text-gray-900
                   transition-all duration-200 ease-in-out
                   ${isScrolled ? 'text-xl' : 'text-2xl'}
                 `}
-                style={{ perspective: '1000px' }}
               >
-                {/* "Relation" - Static Black */}
-                <span className="text-gray-900">
-                  Relation
-                </span>
-                
-                {/* "Flips" - Animated Card Flip */}
-                <motion.span
-                  className="inline-block origin-center"
-                  style={{ 
-                    transformStyle: 'preserve-3d',
-                  }}
-                  animate={{
-                    rotateY: [0, 180, 180, 360],
-                    color: [
-                      '#111827', // gray-900 (black)
-                      '#111827', // hold black during first flip
-                      '#ff6f61', // coral-500 (orange) - back face
-                      '#ff6f61', // hold coral during second flip
-                    ],
-                  }}
-                  transition={{
-                    duration: 2.5,
-                    times: [0, 0.3, 0.7, 1],
-                    repeat: Infinity,
-                    repeatDelay: 1.5,
-                    ease: "easeInOut",
-                  }}
-                >
-                  Flips
-                </motion.span>
-              </div>
+                RelationFlips
+              </span>
             </Link>
             
             <div className="hidden lg:flex lg:gap-10">
@@ -199,7 +169,7 @@ export function Header() {
                             <MobileNavLink href="/#features">Features</MobileNavLink>
                             <MobileNavLink href="/#products">Products</MobileNavLink>
                             <MobileNavLink href="/pricing">Pricing</MobileNavLink>
-                            <MobileNavLink href="/about">About</MobileNavLink>
+                            <MobileNavLink href="/#about">About</MobileNavLink>
                           </div>
                           <div className="mt-8 flex flex-col gap-4">
                             <Button href="/sign-in" variant="outline">
