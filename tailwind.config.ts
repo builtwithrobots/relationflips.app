@@ -1,7 +1,9 @@
 // File: tailwind.config.ts
 // Created: 2024-11-30
-// Version: 1.0.0
-// RelationFlips™ - Tailwind CSS Configuration
+// Version: 2.0.0
+// Last Version: 1.0.0
+// RelationFlips™ - Tailwind CSS v4 Configuration (CSS-first)
+// CHANGES: Removed color definitions (now in globals.css @theme)
 
 import type { Config } from 'tailwindcss';
 
@@ -12,48 +14,19 @@ const config: Config = {
   ],
   theme: {
     extend: {
-      colors: {
-        // Primary Brand
-        coral: {
-          DEFAULT: '#ff6f61',
-          50: '#fff5f3',
-          100: '#ffe4e0',
-          200: '#ffccc4',
-          300: '#ffada1',
-          400: '#ff8f7e',
-          500: '#ff6f61',
-          600: '#f04934',
-          700: '#d63420',
-          800: '#b42819',
-          900: '#951f15',
-        },
-        // Secondary
-        peach: {
-          DEFAULT: '#ffd9c0',
-          50: '#fff9f5',
-          100: '#fff1e6',
-          200: '#ffe4d0',
-          300: '#ffd9c0',
-          400: '#ffc89f',
-          500: '#ffb77e',
-        },
-        teal: {
-          DEFAULT: '#2d7d7d',
-          50: '#f0f9f9',
-          100: '#d4eded',
-          200: '#aad9d9',
-          300: '#7dc5c5',
-          400: '#55a5a5',
-          500: '#2d7d7d',
-          600: '#246464',
-          700: '#1c4d4d',
-          800: '#143636',
-          900: '#0c2424',
-        },
+      // Colors defined in app/globals.css @theme layer
+      // Fonts defined in app/globals.css @theme layer
+      
+      // Animation timings for card flips
+      transitionTimingFunction: {
+        'card-flip': 'cubic-bezier(0.4, 0.0, 0.2, 1)',
       },
-      fontFamily: {
-        sans: ['var(--font-geist-sans)', 'system-ui', 'sans-serif'],
-        mono: ['var(--font-geist-mono)', 'monospace'],
+      
+      // Custom spacing for mobile optimization
+      spacing: {
+        '18': '4.5rem',
+        '88': '22rem',
+        '128': '32rem',
       },
     },
   },
