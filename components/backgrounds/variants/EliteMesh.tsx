@@ -1,9 +1,9 @@
 // File: components/backgrounds/variants/EliteMesh.tsx
 // Created: 2025-12-01
-// Version: 1.3.1
-// Last Version: 1.3.0
+// Version: 1.4.0
+// Last Version: 1.3.1
 // RelationFlips™ - Elite mesh gradient background with interactive heart animations
-// CHANGES v1.3.1: Fixed TypeScript error - moved animation calculation outside animate prop
+// CHANGES v1.4.0: Perimeter positioning, subtle random fade-in (1.5s), thinner strokes (1.5px)
 
 'use client';
 
@@ -280,12 +280,12 @@ function FloatingHearts({ isMobile }: FloatingHeartsProps) {
   };
 
   const iconData = [
-    { top: '15%', left: '20%', delay: 0, icon: 'heart' },
-    { top: '25%', right: '15%', delay: 1, icon: 'message' },
-    { bottom: '20%', left: '15%', delay: 2, icon: 'heart' },
-    { bottom: '25%', right: '25%', delay: 3, icon: 'message' },
-    { top: '40%', left: '10%', delay: 4, icon: 'message' },
-    { top: '60%', right: '20%', delay: 5, icon: 'heart' },
+    { top: '10%', left: '8%', delay: 0.3, icon: 'heart' },
+    { top: '15%', right: '10%', delay: 0.7, icon: 'message' },
+    { bottom: '15%', left: '12%', delay: 1.1, icon: 'heart' },
+    { bottom: '20%', right: '8%', delay: 0.5, icon: 'message' },
+    { top: '45%', left: '5%', delay: 0.9, icon: 'message' },
+    { top: '55%', right: '6%', delay: 1.3, icon: 'heart' },
   ];
 
   // Generate random animation values once per icon
@@ -306,7 +306,7 @@ function FloatingHearts({ isMobile }: FloatingHeartsProps) {
             key={index}
             className="absolute cursor-pointer z-10"
             style={icon}
-            initial={{ opacity: 0, scale: 0.8 }}
+            initial={{ opacity: 0, scale: 0.5 }}
             animate={{
               opacity: 1,
               scale: 1,
@@ -315,11 +315,11 @@ function FloatingHearts({ isMobile }: FloatingHeartsProps) {
               rotate: animation.rotate,
             }}
             transition={{
-              opacity: { duration: 0.8, delay: index * 0.2 },
-              scale: { duration: 0.8, delay: index * 0.2 },
-              x: { duration: 8 + index * 2, repeat: Infinity, ease: 'easeInOut', delay: icon.delay },
-              y: { duration: 7 + index * 1.5, repeat: Infinity, ease: 'easeInOut', delay: icon.delay },
-              rotate: { duration: 6 + index, repeat: Infinity, ease: 'easeInOut', delay: icon.delay },
+              opacity: { duration: 1.5, delay: icon.delay, ease: 'easeOut' },
+              scale: { duration: 1.5, delay: icon.delay, ease: 'easeOut' },
+              x: { duration: 8 + index * 2, repeat: Infinity, ease: 'easeInOut' },
+              y: { duration: 7 + index * 1.5, repeat: Infinity, ease: 'easeInOut' },
+              rotate: { duration: 6 + index, repeat: Infinity, ease: 'easeInOut' },
             }}
             whileHover={
               isMobile ? {} : {
@@ -332,7 +332,7 @@ function FloatingHearts({ isMobile }: FloatingHeartsProps) {
             onTouchStart={(e) => icon.icon === 'heart' ? handleIconClick(e, index) : null}
             aria-label={icon.icon === 'heart' ? "Interactive heart" : "Message"}
           >
-            <IconComponent className="w-10 h-10 text-coral-500 drop-shadow-lg" />
+            <IconComponent className="w-10 h-10 text-coral-500 drop-shadow-lg" strokeWidth={1.5} />
           </motion.button>
         );
       })}
