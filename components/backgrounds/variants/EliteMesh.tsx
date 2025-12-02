@@ -1,15 +1,15 @@
 // File: components/backgrounds/variants/EliteMesh.tsx
 // Created: 2025-12-01
-// Version: 1.1.0
-// Last Version: 1.0.0
+// Version: 1.3.0
+// Last Version: 1.2.0
 // RelationFlips™ - Elite mesh gradient background with interactive heart animations
-// CHANGES v1.1.0: Fixed TypeScript particle type to include angle property
+// CHANGES v1.3.0: Added MessageSquare icons with cursor tracking, only hearts trigger burst
 
 'use client';
 
 import React, { useState, useEffect } from 'react';
 import { motion, useMotionValue, useSpring, AnimatePresence } from 'framer-motion';
-import { MessageSquareHeart, Heart } from 'lucide-react';
+import { MessageSquareHeart, Heart, MessageSquare } from 'lucide-react';
 
 // ================================================================
 // TYPES
@@ -243,6 +243,19 @@ interface FloatingHeartsProps {
 
 function FloatingHearts({ isMobile }: FloatingHeartsProps) {
   const [burstParticles, setBurstParticles] = useState<Array<{ id: number; x: number; y: number; angle: number }>>([]);
+  const [cursorPos, setCursorPos] = useState({ x: 0, y: 0 });
+
+  // Track cursor position
+  useEffect(() => {
+    if (isMobile) return;
+    
+    const handleMouseMove = (e: MouseEvent) => {
+      setCursorPos({ x: e.clientX, y: e.clientY });
+    };
+    
+    window.addEventListener('mousemove', handleMouseMove);
+    return () => window.removeEventListener('mousemove', handleMouseMove);
+  }, [isMobile]);
 
   const handleIconClick = (e: React.MouseEvent | React.TouchEvent, iconId: number) => {
     e.stopPropagation();
@@ -266,39 +279,62 @@ function FloatingHearts({ isMobile }: FloatingHeartsProps) {
     }, 1000);
   };
 
-  const iconPositions = [
-    { top: '15%', left: '20%', delay: 0 },
-    { top: '25%', right: '15%', delay: 1 },
-    { bottom: '20%', left: '15%', delay: 2 },
-    { bottom: '25%', right: '25%', delay: 3 },
+  const iconData = [
+    { top: '15%', left: '20%', delay: 0, icon: 'heart' },
+    { top: '25%', right: '15%', delay: 1, icon: 'message' },
+    { bottom: '20%', left: '15%', delay: 2, icon: 'heart' },
+    { bottom: '25%', right: '25%', delay: 3, icon: 'message' },
+    { top: '40%', left: '10%', delay: 4, icon: 'message' },
+    { top: '60%', right: '20%', delay: 5, icon: 'heart' },
   ];
 
   return (
     <>
-      {iconPositions.map((pos, index) => (
-        <motion.button
-          key={index}
-          className="absolute w-20 h-20 bg-coral-500/10 backdrop-blur-sm border-2 border-coral-500/30 rounded-full flex items-center justify-center cursor-pointer hover:bg-coral-500/20 hover:border-coral-500/50 hover:scale-110 transition-all z-10"
-          style={pos}
-          animate={{
-            x: [0, 20, 0],
-            y: [0, -15, 0],
-            rotate: [0, 10, 0],
-          }}
-          transition={{
-            duration: 6 + index,
-            repeat: Infinity,
-            ease: 'easeInOut',
-            delay: pos.delay,
-          }}
-          whileTap={{ scale: 0.9, rotate: 180 }}
-          onClick={(e) => handleIconClick(e, index)}
-          onTouchStart={(e) => handleIconClick(e, index)}
-          aria-label="Interactive heart"
-        >
-          <MessageSquareHeart className="w-8 h-8 text-coral-500" />
-        </motion.button>
-      ))}
+      {iconData.map((icon, index) => {
+        const IconComponent = icon.icon === 'heart' ? MessageSquareHeart : MessageSquare;
+        
+        return (
+          <motion.button
+            key={index}
+            className="absolute cursor-pointer z-10"
+            style={icon}
+            initial={{ opacity: 0, scale: 0.8 }}
+            animate={(custom) => {
+              // Base floating animation
+              const baseX = [0, Math.random() * 40 - 20, Math.random() * 30 - 15, 0];
+              const baseY = [0, Math.random() * -30 - 10, Math.random() * 20 - 10, 0];
+              const baseRotate = [0, Math.random() * 15 - 7.5, Math.random() * -10 + 5, 0];
+              
+              return {
+                opacity: 1,
+                scale: 1,
+                x: baseX,
+                y: baseY,
+                rotate: baseRotate,
+              };
+            }}
+            transition={{
+              opacity: { duration: 0.8, delay: index * 0.2 },
+              scale: { duration: 0.8, delay: index * 0.2 },
+              x: { duration: 8 + index * 2, repeat: Infinity, ease: 'easeInOut', delay: icon.delay },
+              y: { duration: 7 + index * 1.5, repeat: Infinity, ease: 'easeInOut', delay: icon.delay },
+              rotate: { duration: 6 + index, repeat: Infinity, ease: 'easeInOut', delay: icon.delay },
+            }}
+            whileHover={
+              isMobile ? {} : {
+                scale: 1.2,
+                transition: { duration: 0.2 }
+              }
+            }
+            whileTap={{ scale: 0.9, rotate: icon.icon === 'heart' ? 180 : 0 }}
+            onClick={(e) => icon.icon === 'heart' ? handleIconClick(e, index) : null}
+            onTouchStart={(e) => icon.icon === 'heart' ? handleIconClick(e, index) : null}
+            aria-label={icon.icon === 'heart' ? "Interactive heart" : "Message"}
+          >
+            <IconComponent className="w-10 h-10 text-coral-500 drop-shadow-lg" />
+          </motion.button>
+        );
+      })}
 
       {/* Heart Burst Particles */}
       <AnimatePresence>
