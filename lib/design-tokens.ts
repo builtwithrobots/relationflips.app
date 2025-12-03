@@ -1,10 +1,12 @@
 // File: lib/design-tokens.ts
 // Created: 2024-12-03
-// Version: 1.0.0
+// Version: 2.0.0
+// Last Version: 1.0.0
 // RelationFlips™ - Complete Design Token System
-// Purpose: Central source of truth for all design decisions
+// CHANGES: Integrated card-system for universal flip card animations
 
 import { foundationConfig, type FoundationKey } from '@/config/foundations';
+import type { VibeLevel } from '@/app/(features)/flip-session/types';
 
 /**
  * DESIGN TOKENS - Your Brand DNA
@@ -362,6 +364,183 @@ export const animation = {
 } as const;
 
 // ================================================================
+// CARD SYSTEM - Your Creative Moat
+// ================================================================
+
+/**
+ * UNIVERSAL CARD ANIMATIONS
+ * Single source of truth for flip cards across entire site
+ * Used in: Hero, Session App, Marketing, FAQ
+ */
+
+// Premium easing curves
+export const EASING = {
+  outExpo: [0.16, 1, 0.3, 1],      // Elegant deceleration
+  outQuart: [0.25, 1, 0.5, 1],     // Smooth deceleration
+  outCubic: [0.33, 1, 0.68, 1],    // Buttery smooth
+  flip: [0.23, 1, 0.32, 1],        // Smooth flip
+} as const;
+
+export const CARD_ANIMATIONS = {
+  entry: {
+    duration: 1.4,              // Elegant descent
+    distance: -120,             // Pixels from top
+    ease: EASING.outExpo,
+    settleDelay: 0.1,           // Pause before flip
+  },
+  exit: {
+    duration: 0.6,              // Quick drop
+    distance: 12,               // Minimal drop for depth
+    scale: 0.92,                // Slight shrink
+    ease: EASING.outQuart,
+    delayBeforeNext: 0.15,      // Pause for pile settle
+  },
+  flip: {
+    duration: 0.7,              // Snappy flip
+    ease: EASING.flip,
+  },
+  pile: {
+    duration: 0.4,              // Fast settle
+    ease: EASING.outCubic,
+    stagger: 0.02,              // Subtle stagger for depth
+  },
+  rest: 2500,                   // 2.5 seconds showing question
+} as const;
+
+export const CARD_STYLES = {
+  borderRadius: 'rounded-2xl',
+  shadow: 'shadow-2xl',
+  size: {
+    mobile: { width: 'max-w-[260px]', height: 'h-[380px]' },
+    desktop: { width: 'max-w-[360px]', height: 'h-[480px]' },
+  },
+  padding: { sm: 'p-6', md: 'p-8', lg: 'p-10' },
+  colorBar: { height: 'h-3 sm:h-4' },
+  perspective: '1500px',
+} as const;
+
+export const CARD_TYPOGRAPHY = {
+  question: {
+    mobile: 'text-xl',
+    tablet: 'sm:text-2xl',
+    desktop: 'md:text-3xl',
+    weight: 'font-bold',
+    color: 'text-gray-900',
+    leading: 'leading-tight',
+  },
+  foundation: {
+    mobile: 'text-xl',
+    tablet: 'sm:text-2xl',
+    desktop: 'md:text-3xl',
+    weight: 'font-extrabold',
+    transform: 'uppercase tracking-wider',
+    shadow: 'drop-shadow-lg',
+  },
+  vibe: {
+    mobile: 'text-2xl',
+    tablet: 'sm:text-3xl',
+    desktop: 'md:text-4xl',
+    weight: 'font-normal',
+  },
+  small: {
+    size: 'text-xs sm:text-sm',
+    transform: 'uppercase tracking-wide',
+  },
+} as const;
+
+export type CardAnimationState = 
+  | 'idle' | 'entering' | 'flipping' | 'exiting' | 'discarded';
+
+export const CARD_BEHAVIORS = {
+  hero: {
+    autoPlay: true,
+    autoFlip: true,
+    clickToFlip: false,
+    showDiscardPile: true,
+    maxDiscardVisible: 3,
+  },
+  session: {
+    autoPlay: false,
+    autoFlip: false,
+    clickToFlip: true,
+    showDiscardPile: true,
+    maxDiscardVisible: 5,
+    enableVoice: true,
+    enableInsights: true,
+  },
+  marketing: {
+    autoPlay: true,
+    autoFlip: true,
+    clickToFlip: true,
+    showDiscardPile: false,
+  },
+  static: {
+    autoPlay: false,
+    autoFlip: false,
+    clickToFlip: true,
+    showDiscardPile: false,
+  },
+} as const;
+
+export const DISCARD_PILE_CONFIG = {
+  maxVisible: 5,
+  offsetX: 2,
+  offsetY: 3,
+  rotation: 1.5,
+  scale: 0.98,
+  baseZIndex: 1,
+  opacityReduction: 0.15,
+} as const;
+
+export const VIBE_STYLES: Record<VibeLevel, {
+  accentColor: string;
+  gradient: string;
+  buttonStyle: string;
+}> = {
+  chill: {
+    accentColor: 'text-teal-600',
+    gradient: 'from-teal-500 to-cyan-600',
+    buttonStyle: 'bg-teal-100 text-teal-700 hover:bg-teal-200',
+  },
+  bold: {
+    accentColor: 'text-coral-600',
+    gradient: 'from-coral-500 to-peach-500',
+    buttonStyle: 'bg-coral-100 text-coral-700 hover:bg-coral-200',
+  },
+  wild: {
+    accentColor: 'text-pink-600',
+    gradient: 'from-pink-500 to-rose-600',
+    buttonStyle: 'bg-pink-100 text-pink-700 hover:bg-pink-200',
+  },
+};
+
+export const FOUNDATION_COLORS: Record<string, string> = {
+  'Trust': '#059669',
+  'Safety': '#1e3a8a',
+  'Integrity': '#0f766e',
+  'Communication': '#ff6f61',
+  'Honesty': '#eab308',
+  'Emotional Intelligence': '#0891b2',
+  'Intimacy': '#ec4899',
+  'Respect': '#78350f',
+  'Boundaries': '#7c3aed',
+  'Playfulness': '#e11d48',
+  'Humor': '#84cc16',
+  'Vision': '#6366f1',
+};
+
+export function getFoundationColor(foundation: string): string {
+  return FOUNDATION_COLORS[foundation] || '#ff6f61';
+}
+
+export const REDUCED_MOTION_ANIMATIONS = {
+  entry: { duration: 0.3, distance: 0 },
+  exit: { duration: 0.3, distance: 0, scale: 1 },
+  flip: { duration: 0.3 },
+  pile: { duration: 0.2, stagger: 0 },
+} as const;
+
+// ================================================================
 // COMPONENT PATTERNS
 // ================================================================
 
@@ -506,7 +685,7 @@ export const gradients = {
 } as const;
 
 // ================================================================
-// EXPORT ALL TOKENS
+// EXPORT UNIFIED SYSTEM
 // ================================================================
 
 export const tokens = {
@@ -519,6 +698,20 @@ export const tokens = {
   foundations,
   breakpoints,
   gradients,
+  
+  // Card system (your creative moat)
+  cards: {
+    animations: CARD_ANIMATIONS,
+    styles: CARD_STYLES,
+    typography: CARD_TYPOGRAPHY,
+    behaviors: CARD_BEHAVIORS,
+    discardPile: DISCARD_PILE_CONFIG,
+    vibeStyles: VIBE_STYLES,
+    foundationColors: FOUNDATION_COLORS,
+    easing: EASING,
+    reducedMotion: REDUCED_MOTION_ANIMATIONS,
+    getFoundationColor,
+  },
 } as const;
 
 export default tokens;
