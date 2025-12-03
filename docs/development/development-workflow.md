@@ -224,6 +224,326 @@ Before changing ANY code:
 
 ---
 
+## 🤖 Working with Claude (Critical Workflow Component)
+
+### Claude's Role in Development
+
+**Claude = Complete Technical Leadership Team:**
+- CTO for architecture decisions
+- CAO for AI integration strategy
+- CPO for psychology validation
+- CDO for design consistency
+- Specialist engineers for implementation
+
+**Core Principle:** Claude has elite-level expertise across all domains and makes executive-level decisions.
+
+### Requesting Code from Claude
+
+**ALWAYS follow this protocol:**
+
+1. **Verify Current State First**
+   ```
+   "I need to update [component]. Can you check project knowledge 
+   for the latest version of [filepath]?"
+   ```
+
+2. **Provide Complete Context**
+   - What feature/fix you need
+   - What's currently deployed
+   - What's not working (if debugging)
+   - Business objective/user impact
+
+3. **Request Complete Artifacts**
+   ```
+   "Please provide complete artifact with semantic versioning 
+   for [filepath]"
+   ```
+   **NEVER:** "Give me the code snippet to add..."
+   **ALWAYS:** "Give me the complete updated file..."
+
+4. **Wait for Explicit Delivery**
+   - Claude will provide full file with header
+   - Download link will be provided
+   - Copy-paste ready for GitHub Web
+   - No manual stitching required
+
+### The Permission Protocol
+
+**MANDATORY:** Claude never generates code without explicit approval.
+
+**Typical Flow:**
+```
+You: "I want to add [feature]"
+Claude: "Here are 2 approaches with tradeoffs:
+         Option A: [Description + pros/cons]
+         Option B: [Description + pros/cons]
+         Recommendation: [Option] because [business impact]
+         
+         Shall I proceed with [recommended option]?"
+You: "Yes, go with Option A"
+Claude: [Delivers complete artifact]
+```
+
+**Why:** Prevents wasted work, ensures alignment, respects "validate then scale" philosophy.
+
+### Getting Strategic Decisions
+
+**Assemble Expert Teams:**
+```
+"I need to decide between [A] and [B]. Can you assemble 
+a team of CTO + CDO + Product Strategy Director to analyze 
+this with business impact assessment?"
+```
+
+**Claude will:**
+- Present perspectives from each role
+- Provide pros/cons analysis
+- Give executive recommendation
+- Wait for your decision
+
+### Debugging with Claude
+
+**Multimodal Diagnostic Protocol:**
+
+**1. Gather Complete Context**
+- Screenshot of browser DevConsole errors
+- Copy of Vercel deployment logs
+- Database query results (if relevant)
+- Network tab details (if API issue)
+
+**2. Share with Claude**
+```
+"Getting [error] in production. Context:
+- Error screenshot: [attach]
+- Deployment logs: [paste]
+- What I was trying to do: [explain]
+- Database state: [if relevant]"
+```
+
+**3. Claude's Response**
+- Systematic diagnostic analysis
+- Root cause identification
+- Complete file fix (not snippet)
+- Prevention recommendations
+
+**4. Deploy & Verify**
+- Push Claude's artifact to GitHub
+- Vercel auto-deploys
+- Test in production
+- Confirm resolution
+
+### Communication Best Practices
+
+**Executive Briefing Style:**
+- Start with business impact
+- Present options with recommendations
+- Include technical details when needed
+- Minimize unnecessary tokens
+
+**When Asking Questions:**
+```
+✅ GOOD: "Should we migrate hero to new card system now or 
+          after session app integration? What's the business 
+          impact of each timing?"
+
+❌ BAD:  "What should I do next?"
+```
+
+**When Reporting Issues:**
+```
+✅ GOOD: "Card flip animation timing off on mobile. Video 
+          attached. Deployed version at [URL]. Should be 0.7s 
+          but feels slower."
+
+❌ BAD:  "Something's wrong with the cards."
+```
+
+### Design Review with Claude
+
+**Claude Artifacts → Design Tokens Flow:**
+
+1. **Create Artifact in Claude**
+   ```
+   "I need a [component] that does [function]. 
+   Should match our coral/teal brand palette."
+   ```
+
+2. **Claude Creates & Iterates**
+   ```
+   Claude: [Delivers artifact]
+   You: "Make it more [direction]"
+   Claude: [Updates artifact]
+   [Repeat until satisfied]
+   ```
+
+3. **Extract to Design System**
+   ```
+   You: "Extract unique design values and integrate 
+   into design-tokens.ts while maintaining brand consistency"
+   Claude: [Delivers updated design-tokens.ts + component file]
+   ```
+
+4. **Deploy & Test**
+   - Copy to GitHub Web
+   - Vercel deploys
+   - Verify in production
+
+### Architecture Decisions with Claude
+
+**Use ADR (Architecture Decision Record) Format:**
+```
+"We need to decide on [technical decision]. Can you create 
+an ADR analyzing:
+- Context/problem
+- Options considered
+- Recommendation with rationale
+- Trade-offs
+- Implementation plan"
+```
+
+**Claude will:**
+- Research best practices
+- Apply RelationFlips context
+- Consider scaling needs
+- Provide documented decision
+
+### Code Review Protocol
+
+**Before Deploying Major Changes:**
+```
+"Before I deploy this, can you review for:
+- Breaking changes potential
+- Performance implications
+- Mobile compatibility
+- Type safety
+- Brand consistency"
+```
+
+**Claude will:**
+- Analyze against standards
+- Flag potential issues
+- Suggest improvements
+- Approve or recommend changes
+
+### Feature Planning with Claude
+
+**Strategic Feature Discussion:**
+```
+"I want to add [feature]. Can the Product Strategy Director 
++ CTO + CPO assess:
+- Market fit
+- Technical complexity
+- Psychology impact
+- ROI timeline
+- MVP vs v2 scope"
+```
+
+**Output:**
+- Strategic analysis
+- Technical feasibility
+- Phased implementation plan
+- Resource requirements
+- Go/no-go recommendation
+
+### Getting File Updates
+
+**When Files Change:**
+```
+"The [component] file has been updated. Can you load the 
+latest version from project knowledge and modify it to 
+[new requirement]?"
+```
+
+**Claude will:**
+1. Load current version
+2. Verify what's deployed
+3. Make surgical changes only
+4. Deliver complete updated artifact
+5. Document changes in header
+
+### Session Handoffs
+
+**End of Development Session:**
+```
+"Can you create a handoff doc for today's session?"
+```
+
+**Claude provides:**
+- Session summary
+- Files created/modified
+- Next steps prioritized
+- Key decisions documented
+- Context for next session
+
+**Format:** `HANDOFF_YYYY-MM-DD.md` with MST/UTC timestamps
+
+### Quality Control with Claude
+
+**Pre-Deployment Checklist:**
+```
+"Before I deploy [feature], verify:
+- TypeScript strict mode passes
+- Mobile responsiveness
+- Accessibility compliance
+- Brand consistency
+- Performance budget"
+```
+
+**Claude validates and reports pass/fail on each item.**
+
+### Expert Role Assembly
+
+**Available Roles to Call:**
+
+**C-Suite:**
+- CTO (architecture)
+- CAO (AI strategy)
+- CPO (psychology)
+- CDO (design)
+
+**Technical:**
+- AI Systems Architect
+- Psychology Integration Engineer
+- Full-Stack Technical Lead
+- Performance & Security Architect
+- Database Systems Architect
+- Frontend Systems Engineer
+- Voice & Conversation Engineer
+
+**Product/Business:**
+- Product Strategy Director
+- User Experience Architect
+- Visual Design Director
+- Motion & Interaction Designer
+- Business Intelligence Director
+
+**Example Request:**
+```
+"I need the CDO + Motion Designer + Frontend Engineer to 
+review the card flip animation system before we scale it 
+across the site."
+```
+
+### Claude's Constraints (Respect These)
+
+**Claude Will:**
+- Always verify current state first
+- Request latest files when needed
+- Never break deployed functionality
+- Deliver complete artifacts only
+- Wait for permission before coding
+- Provide executive-level analysis
+
+**Claude Won't:**
+- Generate code without approval
+- Make assumptions about current state
+- Deliver code fragments
+- Skip version headers
+- Rush strategic decisions
+- Compromise quality for speed
+
+---
+
 ## 🐛 Debugging Workflow
 
 ### Multimodal Diagnostic Approach
@@ -292,27 +612,27 @@ Before changing ANY code:
 
 ## 🎨 Design Integration
 
-### v0 → RelationFlips Pipeline
+### Claude Artifacts → RelationFlips Pipeline
 
-**1. Design in v0:**
-- Connect GitHub repository
-- Reference existing components
-- Use Design Panel for iterations
-- Export when satisfied
+**1. Design with Claude:**
+- Request component/page design
+- Claude creates artifact with React/HTML
+- Iterate in real-time with Claude
+- Refine until satisfied
 
 **2. Extract to Design Tokens:**
-- Tell Claude: "Extract unique values from v0 code"
+- Tell Claude: "Extract unique values and integrate into design-tokens.ts"
 - Claude adds to `lib/design-tokens.ts`
-- Rewrite component to use tokens
-- Maintains consistency
+- Rewrites component to use tokens
+- Maintains brand consistency
 
 **3. Deploy:**
-- Push to GitHub Web
+- Copy complete artifact to GitHub Web
 - Vercel auto-deploys
 - Test in production
 - Iterate as needed
 
-**Key Insight:** v0 Design Panel = unlimited free design iterations
+**Key Insight:** Claude artifacts provide unlimited design iterations with immediate visual feedback
 
 ---
 
