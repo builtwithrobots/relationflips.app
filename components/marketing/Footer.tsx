@@ -1,9 +1,9 @@
 // File: components/marketing/Footer.tsx
 // Created: 2024-11-30
-// Version: 1.2.1
-// Last Version: 1.2.0
-// RelationFlips™ - Marketing Footer (4-column layout with logo in first column)
-// CHANGES v1.2.1: Restructured to 4 columns - logo/tagline in column 1, navigation in columns 2-4
+// Version: 1.2.2
+// Last Version: 1.2.1
+// RelationFlips™ - Marketing Footer (4-column layout)
+// CHANGES v1.2.2: Increased spacing between columns, merged Company section into Resources
 
 import Link from 'next/link';
 import { MessageSquareHeart } from '@/lib/icons';
@@ -14,15 +14,13 @@ const navigation = {
     { name: 'RelationFlips Plus', href: '/pricing' },
     { name: 'Features', href: '/#features' },
   ],
-  company: [
-    { name: 'About', href: '/about' },
-    { name: 'Blog', href: '/blog' },
-    { name: 'Contact', href: '/contact' },
-  ],
   resources: [
     { name: 'Documentation', href: '/docs' },
     { name: 'Help Center', href: '/help' },
     { name: 'Community', href: '/community' },
+    { name: 'About', href: '/about' },
+    { name: 'Blog', href: '/blog' },
+    { name: 'Contact', href: '/contact' },
   ],
   legal: [
     { name: 'Privacy Policy', href: '/privacy-policy' },
@@ -84,8 +82,8 @@ export function Footer() {
   return (
     <footer className="bg-white border-t border-gray-200">
       <div className="mx-auto max-w-7xl px-6 pt-16 pb-8 sm:pt-24 lg:px-8 lg:pt-32">
-        {/* 4-Column Grid */}
-        <div className="grid grid-cols-2 gap-8 lg:grid-cols-4">
+        {/* 4-Column Grid with extra spacing */}
+        <div className="grid grid-cols-2 gap-8 gap-x-12 lg:grid-cols-4 lg:gap-x-16">
           {/* Column 1: Logo + Tagline */}
           <div className="col-span-2 lg:col-span-1">
             <div className="flex items-center gap-1.5">
@@ -111,20 +109,9 @@ export function Footer() {
             </ul>
           </div>
 
-          {/* Column 3: Company + Resources */}
+          {/* Column 3: Resources (includes former Company items) */}
           <div>
-            <h3 className="text-sm/6 font-semibold text-gray-900">Company</h3>
-            <ul role="list" className="mt-6 space-y-4">
-              {navigation.company.map((item) => (
-                <li key={item.name}>
-                  <Link href={item.href} className="text-sm/6 text-gray-600 hover:text-coral-500">
-                    {item.name}
-                  </Link>
-                </li>
-              ))}
-            </ul>
-            
-            <h3 className="mt-10 text-sm/6 font-semibold text-gray-900">Resources</h3>
+            <h3 className="text-sm/6 font-semibold text-gray-900">Resources</h3>
             <ul role="list" className="mt-6 space-y-4">
               {navigation.resources.map((item) => (
                 <li key={item.name}>
