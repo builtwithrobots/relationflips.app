@@ -1,9 +1,9 @@
 // File: app/not-found.tsx
 // Created: 2025-08-16
-// Version: 2.1.1
-// Last Version: 2.1.0
+// Version: 2.1.2
+// Last Version: 2.1.1
 // RelationFlips™ - 404 Not Found Page with EliteMesh animated background
-// CHANGES v2.1.1: Removed Footer import (already included via layout.tsx)
+// CHANGES v2.1.2: Replaced gradient buttons with solid coral buttons
 
 "use client";
 
@@ -96,7 +96,7 @@ export default function NotFound() {
                 {/* Signed In: Dashboard + Home options */}
                 <div>
                   <Link href="/dashboard">
-                    <button className="w-full bg-gradient-to-r from-primary-500 to-secondary-400 hover:from-primary-600 hover:to-secondary-500 text-white px-6 py-3 rounded-lg font-semibold transition-all shadow-lg transform hover:scale-105 flex items-center justify-center gap-2">
+                    <button className="w-full bg-primary-500 hover:bg-primary-600 text-white px-6 py-3 rounded-lg font-semibold transition-all shadow-lg transform hover:scale-105 flex items-center justify-center gap-2">
                       <User size={20} />
                       Go to Dashboard
                     </button>
@@ -115,7 +115,7 @@ export default function NotFound() {
               <div>
                 {/* Signed Out: Home + Get Started */}
                 <Link href="/">
-                  <button className="w-full bg-gradient-to-r from-primary-500 to-secondary-400 hover:from-primary-600 hover:to-secondary-500 text-white px-6 py-3 rounded-lg font-semibold transition-all shadow-lg transform hover:scale-105 flex items-center justify-center gap-2">
+                  <button className="w-full bg-primary-500 hover:bg-primary-600 text-white px-6 py-3 rounded-lg font-semibold transition-all shadow-lg transform hover:scale-105 flex items-center justify-center gap-2">
                     <Home size={20} />
                     Back to Home
                   </button>
