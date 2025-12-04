@@ -1,9 +1,9 @@
 // File: app/not-found.tsx
 // Created: 2025-08-16
-// Version: 2.1.2
-// Last Version: 2.1.1
+// Version: 2.1.3
+// Last Version: 2.1.2
 // RelationFlips™ - 404 Not Found Page with EliteMesh animated background
-// CHANGES v2.1.2: Replaced gradient buttons with solid coral buttons
+// CHANGES v2.1.3: Darker text for better contrast, animated 404 number with pulse effect
 
 "use client";
 
@@ -12,6 +12,7 @@ import Link from "next/link";
 import { useUser } from "@clerk/nextjs";
 import { HeartHandshake, Home, User } from "lucide-react";
 import { AnimatedBackground } from "@/components/backgrounds/AnimatedBackground";
+import { motion } from "framer-motion";
 
 /**
  * 404 Not Found Page
@@ -77,15 +78,41 @@ export default function NotFound() {
           {/* Icon */}
           <div className="mb-8">
             <HeartHandshake size={80} className="text-primary-600 mx-auto mb-4" />
-            <div className="text-8xl font-bold text-gray-300 mb-2">404</div>
+            
+            {/* Animated 404 Number */}
+            <motion.div
+              className="text-8xl font-bold text-primary-600 mb-2"
+              initial={{ opacity: 0, scale: 0.5 }}
+              animate={{ 
+                opacity: 1, 
+                scale: 1,
+              }}
+              transition={{
+                duration: 0.5,
+                ease: "easeOut"
+              }}
+            >
+              <motion.span
+                animate={{
+                  scale: [1, 1.05, 1],
+                }}
+                transition={{
+                  duration: 2,
+                  repeat: Infinity,
+                  ease: "easeInOut"
+                }}
+              >
+                404
+              </motion.span>
+            </motion.div>
           </div>
 
           {/* Main Message */}
-          <h1 className="text-4xl font-bold text-gray-800 mb-4">
+          <h1 className="text-4xl font-bold text-gray-900 mb-4">
             What the Flip!?
           </h1>
           
-          <p className="text-lg text-gray-600 mb-8">
+          <p className="text-lg text-gray-800 mb-8">
             Looks like this page took an unexpected turn. Let's get you back to building better relationships.
           </p>
 
@@ -104,7 +131,7 @@ export default function NotFound() {
                 </div>
                 <div>
                   <Link href="/">
-                    <button className="w-full border-2 border-gray-300 hover:border-primary-400 hover:text-primary-600 text-gray-700 px-6 py-3 rounded-lg font-semibold transition-all flex items-center justify-center gap-2">
+                    <button className="w-full border-2 border-gray-400 hover:border-primary-500 hover:text-primary-600 text-gray-800 px-6 py-3 rounded-lg font-semibold transition-all flex items-center justify-center gap-2">
                       <Home size={20} />
                       Back to Home
                     </button>
@@ -120,7 +147,7 @@ export default function NotFound() {
                     Back to Home
                   </button>
                 </Link>
-                <p className="text-sm text-gray-500 mt-4">
+                <p className="text-sm text-gray-700 mt-4">
                   New to RelationFlips™? Start building deeper connections today.
                 </p>
               </div>
@@ -128,14 +155,14 @@ export default function NotFound() {
           </div>
 
           {/* Foundation Quote */}
-          <div className="mt-12 p-4 bg-white/70 rounded-lg border border-gray-200 backdrop-blur-sm">
+          <div className="mt-12 p-4 bg-white/80 rounded-lg border border-gray-300 backdrop-blur-sm shadow-md">
             <div className="text-xs font-semibold text-primary-600 uppercase tracking-wide mb-2">
               {randomQuote.foundation}
             </div>
-            <p className="text-sm text-gray-600 italic">
+            <p className="text-sm text-gray-800 italic">
               "{randomQuote.quote}"
             </p>
-            <p className="text-xs text-gray-500 mt-2 text-right">
+            <p className="text-xs text-gray-700 mt-2 text-right">
               — {randomQuote.author}
             </p>
           </div>
