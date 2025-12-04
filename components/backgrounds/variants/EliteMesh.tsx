@@ -1,9 +1,9 @@
 // File: components/backgrounds/variants/EliteMesh.tsx
 // Created: 2025-12-01
-// Version: 1.6.0
-// Last Version: 1.5.0
-// RelationFlips™ - Elite mesh gradient background with autonomous drift + magnetic cursor influence
-// CHANGES v1.6.0: Added autonomous drift animation with magnetic cursor influence (70% autonomous + 30% cursor pull)
+// Version: 1.7.0
+// Last Version: 1.6.0
+// RelationFlips™ - Elite mesh gradient with bubble-like autonomous drift + gentle proximity interaction
+// CHANGES v1.7.0: Replaced magnetic pull with bubble-like drift + gentle proximity push, fixed cursor initialization
 
 'use client';
 
@@ -33,25 +33,45 @@ interface EliteMeshProps {
 export function EliteMesh({ intensity = 'moderate', isMobile = false }: EliteMeshProps) {
   const [ripples, setRipples] = useState<Ripple[]>([]);
   
-  // Cursor tracking for desktop
+  // Cursor tracking
   const cursorX = useMotionValue(0);
   const cursorY = useMotionValue(0);
   
-  // Autonomous drift position
-  const autonomousX = useMotionValue(0);
-  const autonomousY = useMotionValue(0);
-  
-  // Blended position (autonomous + cursor influence)
-  const blendedX = useMotionValue(0);
-  const blendedY = useMotionValue(0);
+  // Bubble position
+  const bubbleX = useMotionValue(0);
+  const bubbleY = useMotionValue(0);
   
   // Smooth spring for final position
-  const springX = useSpring(blendedX, { stiffness: 30, damping: 25 });
-  const springY = useSpring(blendedY, { stiffness: 30, damping: 25 });
+  const springX = useSpring(bubbleX, { stiffness: 25, damping: 30 });
+  const springY = useSpring(bubbleY, { stiffness: 25, damping: 30 });
   
   const timeRef = useRef(0);
   const centerXRef = useRef(0);
   const centerYRef = useRef(0);
+  const randomOffsetX = useRef(Math.random() * Math.PI * 2);
+  const randomOffsetY = useRef(Math.random() * Math.PI * 2);
+
+  // ================================================================
+  // INITIALIZE CURSOR AT SCREEN CENTER
+  // ================================================================
+
+  useEffect(() => {
+    const updateCenter = () => {
+      centerXRef.current = window.innerWidth / 2;
+      centerYRef.current = window.innerHeight / 2;
+      
+      // Initialize cursor and bubble at center
+      cursorX.set(centerXRef.current);
+      cursorY.set(centerYRef.current);
+      bubbleX.set(centerXRef.current);
+      bubbleY.set(centerYRef.current);
+    };
+    
+    updateCenter();
+    window.addEventListener('resize', updateCenter);
+    
+    return () => window.removeEventListener('resize', updateCenter);
+  }, [cursorX, cursorY, bubbleX, bubbleY]);
 
   // ================================================================
   // CURSOR TRACKING (Desktop Only)
@@ -70,60 +90,53 @@ export function EliteMesh({ intensity = 'moderate', isMobile = false }: EliteMes
   }, [isMobile, cursorX, cursorY]);
 
   // ================================================================
-  // SCREEN CENTER CALCULATION
-  // ================================================================
-
-  useEffect(() => {
-    const updateCenter = () => {
-      centerXRef.current = window.innerWidth / 2;
-      centerYRef.current = window.innerHeight / 2;
-    };
-    
-    updateCenter();
-    window.addEventListener('resize', updateCenter);
-    
-    return () => window.removeEventListener('resize', updateCenter);
-  }, []);
-
-  // ================================================================
-  // AUTONOMOUS DRIFT ANIMATION + MAGNETIC CURSOR INFLUENCE
+  // BUBBLE-LIKE DRIFT + PROXIMITY INTERACTION
   // ================================================================
 
   useAnimationFrame((time) => {
+    timeRef.current = time / 1000;
+    
+    // Organic drift pattern (figure-8 with randomness)
+    const driftX = centerXRef.current + 
+      Math.sin(timeRef.current * 0.25 + randomOffsetX.current) * 180 +
+      Math.cos(timeRef.current * 0.15) * 80;
+      
+    const driftY = centerYRef.current + 
+      Math.sin(timeRef.current * 0.18 + randomOffsetY.current) * 140 +
+      Math.cos(timeRef.current * 0.22) * 60;
+    
     if (isMobile) {
-      // Mobile: Pure autonomous drift
-      timeRef.current = time / 1000; // Convert to seconds
-      
-      // Smooth figure-8 pattern
-      const driftX = centerXRef.current + Math.sin(timeRef.current * 0.3) * 200;
-      const driftY = centerYRef.current + Math.sin(timeRef.current * 0.2) * 150;
-      
-      springX.set(driftX);
-      springY.set(driftY);
+      // Mobile: Pure drift
+      bubbleX.set(driftX);
+      bubbleY.set(driftY);
     } else {
-      // Desktop: Autonomous + cursor influence blend
-      timeRef.current = time / 1000;
-      
-      // Autonomous drift pattern (figure-8 motion)
-      const autonomousDriftX = centerXRef.current + Math.sin(timeRef.current * 0.3) * 250;
-      const autonomousDriftY = centerYRef.current + Math.sin(timeRef.current * 0.2) * 180;
-      
-      autonomousX.set(autonomousDriftX);
-      autonomousY.set(autonomousDriftY);
-      
-      // Get current cursor position
+      // Desktop: Check cursor proximity and gently push away
+      const currentBubbleX = bubbleX.get();
+      const currentBubbleY = bubbleY.get();
       const currentCursorX = cursorX.get();
       const currentCursorY = cursorY.get();
       
-      // Blend: 70% autonomous + 30% cursor influence
-      const AUTONOMOUS_WEIGHT = 0.7;
-      const CURSOR_WEIGHT = 0.3;
+      // Calculate distance from cursor to bubble
+      const dx = currentBubbleX - currentCursorX;
+      const dy = currentBubbleY - currentCursorY;
+      const distance = Math.sqrt(dx * dx + dy * dy);
       
-      const finalX = autonomousDriftX * AUTONOMOUS_WEIGHT + currentCursorX * CURSOR_WEIGHT;
-      const finalY = autonomousDriftY * AUTONOMOUS_WEIGHT + currentCursorY * CURSOR_WEIGHT;
+      // Proximity threshold (bubble reacts within 200px)
+      const proximityRadius = 200;
       
-      blendedX.set(finalX);
-      blendedY.set(finalY);
+      if (distance < proximityRadius && distance > 0) {
+        // Gentle push away from cursor (like blowing a bubble)
+        const pushStrength = (1 - distance / proximityRadius) * 0.15; // 15% max influence
+        const pushX = (dx / distance) * pushStrength * 100;
+        const pushY = (dy / distance) * pushStrength * 100;
+        
+        bubbleX.set(driftX + pushX);
+        bubbleY.set(driftY + pushY);
+      } else {
+        // Outside proximity, just drift
+        bubbleX.set(driftX);
+        bubbleY.set(driftY);
+      }
     }
   });
 
@@ -262,7 +275,7 @@ export function EliteMesh({ intensity = 'moderate', isMobile = false }: EliteMes
         }}
       />
 
-      {/* Autonomous Cursor Glow with Magnetic Influence */}
+      {/* Floating Bubble Glow (Desktop) */}
       {!isMobile && (
         <motion.div
           className="absolute w-[400px] h-[400px] rounded-full pointer-events-none"
