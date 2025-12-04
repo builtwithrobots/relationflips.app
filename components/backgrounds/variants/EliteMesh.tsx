@@ -1,9 +1,9 @@
 // File: components/backgrounds/variants/EliteMesh.tsx
 // Created: 2025-12-01
-// Version: 1.7.0
-// Last Version: 1.6.0
+// Version: 1.7.1
+// Last Version: 1.7.0
 // RelationFlips™ - Elite mesh gradient with bubble-like autonomous drift + gentle proximity interaction
-// CHANGES v1.7.0: Replaced magnetic pull with bubble-like drift + gentle proximity push, fixed cursor initialization
+// CHANGES v1.7.1: Fixed initialization race condition - animation waits until center is calculated
 
 'use client';
 
@@ -32,27 +32,28 @@ interface EliteMeshProps {
 
 export function EliteMesh({ intensity = 'moderate', isMobile = false }: EliteMeshProps) {
   const [ripples, setRipples] = useState<Ripple[]>([]);
+  const [initialized, setInitialized] = useState(false);
   
   // Cursor tracking
-  const cursorX = useMotionValue(0);
-  const cursorY = useMotionValue(0);
+  const cursorX = useMotionValue(typeof window !== 'undefined' ? window.innerWidth / 2 : 0);
+  const cursorY = useMotionValue(typeof window !== 'undefined' ? window.innerHeight / 2 : 0);
   
   // Bubble position
-  const bubbleX = useMotionValue(0);
-  const bubbleY = useMotionValue(0);
+  const bubbleX = useMotionValue(typeof window !== 'undefined' ? window.innerWidth / 2 : 0);
+  const bubbleY = useMotionValue(typeof window !== 'undefined' ? window.innerHeight / 2 : 0);
   
   // Smooth spring for final position
   const springX = useSpring(bubbleX, { stiffness: 25, damping: 30 });
   const springY = useSpring(bubbleY, { stiffness: 25, damping: 30 });
   
   const timeRef = useRef(0);
-  const centerXRef = useRef(0);
-  const centerYRef = useRef(0);
+  const centerXRef = useRef(typeof window !== 'undefined' ? window.innerWidth / 2 : 0);
+  const centerYRef = useRef(typeof window !== 'undefined' ? window.innerHeight / 2 : 0);
   const randomOffsetX = useRef(Math.random() * Math.PI * 2);
   const randomOffsetY = useRef(Math.random() * Math.PI * 2);
 
   // ================================================================
-  // INITIALIZE CURSOR AT SCREEN CENTER
+  // INITIALIZE CENTER AND POSITIONS
   // ================================================================
 
   useEffect(() => {
@@ -60,18 +61,21 @@ export function EliteMesh({ intensity = 'moderate', isMobile = false }: EliteMes
       centerXRef.current = window.innerWidth / 2;
       centerYRef.current = window.innerHeight / 2;
       
-      // Initialize cursor and bubble at center
-      cursorX.set(centerXRef.current);
-      cursorY.set(centerYRef.current);
-      bubbleX.set(centerXRef.current);
-      bubbleY.set(centerYRef.current);
+      // Initialize positions at center
+      if (!initialized) {
+        cursorX.set(centerXRef.current);
+        cursorY.set(centerYRef.current);
+        bubbleX.set(centerXRef.current);
+        bubbleY.set(centerYRef.current);
+        setInitialized(true);
+      }
     };
     
     updateCenter();
     window.addEventListener('resize', updateCenter);
     
     return () => window.removeEventListener('resize', updateCenter);
-  }, [cursorX, cursorY, bubbleX, bubbleY]);
+  }, [initialized, cursorX, cursorY, bubbleX, bubbleY]);
 
   // ================================================================
   // CURSOR TRACKING (Desktop Only)
@@ -94,6 +98,9 @@ export function EliteMesh({ intensity = 'moderate', isMobile = false }: EliteMes
   // ================================================================
 
   useAnimationFrame((time) => {
+    // Don't animate until initialized
+    if (!initialized) return;
+    
     timeRef.current = time / 1000;
     
     // Organic drift pattern (figure-8 with randomness)
@@ -276,7 +283,7 @@ export function EliteMesh({ intensity = 'moderate', isMobile = false }: EliteMes
       />
 
       {/* Floating Bubble Glow (Desktop) */}
-      {!isMobile && (
+      {!isMobile && initialized && (
         <motion.div
           className="absolute w-[400px] h-[400px] rounded-full pointer-events-none"
           style={{
