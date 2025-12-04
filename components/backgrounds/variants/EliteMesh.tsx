@@ -1,14 +1,14 @@
 // File: components/backgrounds/variants/EliteMesh.tsx
 // Created: 2025-12-01
-// Version: 1.5.0
-// Last Version: 1.4.0
-// RelationFlips™ - Elite mesh gradient background with interactive heart animations
-// CHANGES v1.5.0: Removed floating icons, kept morphing blobs and click ripples
+// Version: 1.6.0
+// Last Version: 1.5.0
+// RelationFlips™ - Elite mesh gradient background with autonomous drift + magnetic cursor influence
+// CHANGES v1.6.0: Added autonomous drift animation with magnetic cursor influence (70% autonomous + 30% cursor pull)
 
 'use client';
 
-import React, { useState, useEffect } from 'react';
-import { motion, useMotionValue, useSpring, AnimatePresence } from 'framer-motion';
+import React, { useState, useEffect, useRef } from 'react';
+import { motion, useMotionValue, useSpring, AnimatePresence, useAnimationFrame } from 'framer-motion';
 import { MessageSquareHeart, Heart, MessageSquare } from 'lucide-react';
 
 // ================================================================
@@ -33,11 +33,25 @@ interface EliteMeshProps {
 export function EliteMesh({ intensity = 'moderate', isMobile = false }: EliteMeshProps) {
   const [ripples, setRipples] = useState<Ripple[]>([]);
   
-  // Cursor tracking for desktop glow
+  // Cursor tracking for desktop
   const cursorX = useMotionValue(0);
   const cursorY = useMotionValue(0);
-  const springX = useSpring(cursorX, { stiffness: 50, damping: 20 });
-  const springY = useSpring(cursorY, { stiffness: 50, damping: 20 });
+  
+  // Autonomous drift position
+  const autonomousX = useMotionValue(0);
+  const autonomousY = useMotionValue(0);
+  
+  // Blended position (autonomous + cursor influence)
+  const blendedX = useMotionValue(0);
+  const blendedY = useMotionValue(0);
+  
+  // Smooth spring for final position
+  const springX = useSpring(blendedX, { stiffness: 30, damping: 25 });
+  const springY = useSpring(blendedY, { stiffness: 30, damping: 25 });
+  
+  const timeRef = useRef(0);
+  const centerXRef = useRef(0);
+  const centerYRef = useRef(0);
 
   // ================================================================
   // CURSOR TRACKING (Desktop Only)
@@ -54,6 +68,64 @@ export function EliteMesh({ intensity = 'moderate', isMobile = false }: EliteMes
     window.addEventListener('mousemove', handleMouseMove);
     return () => window.removeEventListener('mousemove', handleMouseMove);
   }, [isMobile, cursorX, cursorY]);
+
+  // ================================================================
+  // SCREEN CENTER CALCULATION
+  // ================================================================
+
+  useEffect(() => {
+    const updateCenter = () => {
+      centerXRef.current = window.innerWidth / 2;
+      centerYRef.current = window.innerHeight / 2;
+    };
+    
+    updateCenter();
+    window.addEventListener('resize', updateCenter);
+    
+    return () => window.removeEventListener('resize', updateCenter);
+  }, []);
+
+  // ================================================================
+  // AUTONOMOUS DRIFT ANIMATION + MAGNETIC CURSOR INFLUENCE
+  // ================================================================
+
+  useAnimationFrame((time) => {
+    if (isMobile) {
+      // Mobile: Pure autonomous drift
+      timeRef.current = time / 1000; // Convert to seconds
+      
+      // Smooth figure-8 pattern
+      const driftX = centerXRef.current + Math.sin(timeRef.current * 0.3) * 200;
+      const driftY = centerYRef.current + Math.sin(timeRef.current * 0.2) * 150;
+      
+      springX.set(driftX);
+      springY.set(driftY);
+    } else {
+      // Desktop: Autonomous + cursor influence blend
+      timeRef.current = time / 1000;
+      
+      // Autonomous drift pattern (figure-8 motion)
+      const autonomousDriftX = centerXRef.current + Math.sin(timeRef.current * 0.3) * 250;
+      const autonomousDriftY = centerYRef.current + Math.sin(timeRef.current * 0.2) * 180;
+      
+      autonomousX.set(autonomousDriftX);
+      autonomousY.set(autonomousDriftY);
+      
+      // Get current cursor position
+      const currentCursorX = cursorX.get();
+      const currentCursorY = cursorY.get();
+      
+      // Blend: 70% autonomous + 30% cursor influence
+      const AUTONOMOUS_WEIGHT = 0.7;
+      const CURSOR_WEIGHT = 0.3;
+      
+      const finalX = autonomousDriftX * AUTONOMOUS_WEIGHT + currentCursorX * CURSOR_WEIGHT;
+      const finalY = autonomousDriftY * AUTONOMOUS_WEIGHT + currentCursorY * CURSOR_WEIGHT;
+      
+      blendedX.set(finalX);
+      blendedY.set(finalY);
+    }
+  });
 
   // ================================================================
   // RIPPLE CREATION
@@ -190,7 +262,7 @@ export function EliteMesh({ intensity = 'moderate', isMobile = false }: EliteMes
         }}
       />
 
-      {/* Desktop Cursor Glow */}
+      {/* Autonomous Cursor Glow with Magnetic Influence */}
       {!isMobile && (
         <motion.div
           className="absolute w-[400px] h-[400px] rounded-full pointer-events-none"
