@@ -1,9 +1,9 @@
 // File: components/marketing/Footer.tsx
 // Created: 2024-11-30
-// Version: 1.2.0
-// Last Version: 1.1.0
-// RelationFlips™ - Marketing Footer (Multi-column layout)
-// CHANGES v1.2.0: Complete redesign with multi-column layout, social links, newsletter section
+// Version: 1.2.1
+// Last Version: 1.2.0
+// RelationFlips™ - Marketing Footer (4-column layout with logo in first column)
+// CHANGES v1.2.1: Restructured to 4 columns - logo/tagline in column 1, navigation in columns 2-4
 
 import Link from 'next/link';
 import { MessageSquareHeart } from '@/lib/icons';
@@ -84,67 +84,70 @@ export function Footer() {
   return (
     <footer className="bg-white border-t border-gray-200">
       <div className="mx-auto max-w-7xl px-6 pt-16 pb-8 sm:pt-24 lg:px-8 lg:pt-32">
-        <div className="xl:grid xl:grid-cols-3 xl:gap-8">
-          {/* Logo */}
-          <div className="flex items-center gap-1.5">
-            <MessageSquareHeart className="w-8 h-8 text-coral-500" />
-            <span className="text-2xl font-bold text-gray-900">RelationFlips</span>
+        {/* 4-Column Grid */}
+        <div className="grid grid-cols-2 gap-8 lg:grid-cols-4">
+          {/* Column 1: Logo + Tagline */}
+          <div className="col-span-2 lg:col-span-1">
+            <div className="flex items-center gap-1.5">
+              <MessageSquareHeart className="w-8 h-8 text-coral-500" />
+              <span className="text-2xl font-bold text-gray-900">RelationFlips</span>
+            </div>
+            <p className="mt-4 text-sm text-gray-600">
+              Deepen connections through meaningful conversation.
+            </p>
           </div>
-          
-          {/* Navigation Grid */}
-          <div className="mt-16 grid grid-cols-2 gap-8 xl:col-span-2 xl:mt-0">
-            <div className="md:grid md:grid-cols-2 md:gap-8">
-              <div>
-                <h3 className="text-sm/6 font-semibold text-gray-900">Products</h3>
-                <ul role="list" className="mt-6 space-y-4">
-                  {navigation.products.map((item) => (
-                    <li key={item.name}>
-                      <Link href={item.href} className="text-sm/6 text-gray-600 hover:text-coral-500">
-                        {item.name}
-                      </Link>
-                    </li>
-                  ))}
-                </ul>
-              </div>
-              <div className="mt-10 md:mt-0">
-                <h3 className="text-sm/6 font-semibold text-gray-900">Company</h3>
-                <ul role="list" className="mt-6 space-y-4">
-                  {navigation.company.map((item) => (
-                    <li key={item.name}>
-                      <Link href={item.href} className="text-sm/6 text-gray-600 hover:text-coral-500">
-                        {item.name}
-                      </Link>
-                    </li>
-                  ))}
-                </ul>
-              </div>
-            </div>
-            <div className="md:grid md:grid-cols-2 md:gap-8">
-              <div>
-                <h3 className="text-sm/6 font-semibold text-gray-900">Resources</h3>
-                <ul role="list" className="mt-6 space-y-4">
-                  {navigation.resources.map((item) => (
-                    <li key={item.name}>
-                      <Link href={item.href} className="text-sm/6 text-gray-600 hover:text-coral-500">
-                        {item.name}
-                      </Link>
-                    </li>
-                  ))}
-                </ul>
-              </div>
-              <div className="mt-10 md:mt-0">
-                <h3 className="text-sm/6 font-semibold text-gray-900">Legal</h3>
-                <ul role="list" className="mt-6 space-y-4">
-                  {navigation.legal.map((item) => (
-                    <li key={item.name}>
-                      <Link href={item.href} className="text-sm/6 text-gray-600 hover:text-coral-500">
-                        {item.name}
-                      </Link>
-                    </li>
-                  ))}
-                </ul>
-              </div>
-            </div>
+
+          {/* Column 2: Products */}
+          <div>
+            <h3 className="text-sm/6 font-semibold text-gray-900">Products</h3>
+            <ul role="list" className="mt-6 space-y-4">
+              {navigation.products.map((item) => (
+                <li key={item.name}>
+                  <Link href={item.href} className="text-sm/6 text-gray-600 hover:text-coral-500">
+                    {item.name}
+                  </Link>
+                </li>
+              ))}
+            </ul>
+          </div>
+
+          {/* Column 3: Company + Resources */}
+          <div>
+            <h3 className="text-sm/6 font-semibold text-gray-900">Company</h3>
+            <ul role="list" className="mt-6 space-y-4">
+              {navigation.company.map((item) => (
+                <li key={item.name}>
+                  <Link href={item.href} className="text-sm/6 text-gray-600 hover:text-coral-500">
+                    {item.name}
+                  </Link>
+                </li>
+              ))}
+            </ul>
+            
+            <h3 className="mt-10 text-sm/6 font-semibold text-gray-900">Resources</h3>
+            <ul role="list" className="mt-6 space-y-4">
+              {navigation.resources.map((item) => (
+                <li key={item.name}>
+                  <Link href={item.href} className="text-sm/6 text-gray-600 hover:text-coral-500">
+                    {item.name}
+                  </Link>
+                </li>
+              ))}
+            </ul>
+          </div>
+
+          {/* Column 4: Legal */}
+          <div>
+            <h3 className="text-sm/6 font-semibold text-gray-900">Legal</h3>
+            <ul role="list" className="mt-6 space-y-4">
+              {navigation.legal.map((item) => (
+                <li key={item.name}>
+                  <Link href={item.href} className="text-sm/6 text-gray-600 hover:text-coral-500">
+                    {item.name}
+                  </Link>
+                </li>
+              ))}
+            </ul>
           </div>
         </div>
 
