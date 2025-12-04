@@ -1,9 +1,9 @@
 // File: components/marketing/Footer.tsx
 // Created: 2024-11-30
-// Version: 1.2.2
-// Last Version: 1.2.1
+// Version: 1.2.3
+// Last Version: 1.2.2
 // RelationFlips™ - Marketing Footer (4-column layout)
-// CHANGES v1.2.2: Increased spacing between columns, merged Company section into Resources
+// CHANGES v1.2.3: Removed Blog, added FAQ's to Resources
 
 import Link from 'next/link';
 import { MessageSquareHeart } from '@/lib/icons';
@@ -19,7 +19,7 @@ const navigation = {
     { name: 'Help Center', href: '/help' },
     { name: 'Community', href: '/community' },
     { name: 'About', href: '/about' },
-    { name: 'Blog', href: '/blog' },
+    { name: "FAQ's", href: '/faq' },
     { name: 'Contact', href: '/contact' },
   ],
   legal: [
