@@ -1,9 +1,9 @@
 // File: app/not-found.tsx
 // Created: 2025-08-16
-// Version: 2.1.0
-// Last Version: 2.0
+// Version: 2.1.1
+// Last Version: 2.1.0
 // RelationFlips™ - 404 Not Found Page with EliteMesh animated background
-// CHANGES v2.1.0: Added EliteMesh animated background with interactive elements
+// CHANGES v2.1.1: Removed Footer import (already included via layout.tsx)
 
 "use client";
 
@@ -11,7 +11,6 @@ import React from "react";
 import Link from "next/link";
 import { useUser } from "@clerk/nextjs";
 import { HeartHandshake, Home, User } from "lucide-react";
-import { Footer } from "@/components/layout/footer";
 import { AnimatedBackground } from "@/components/backgrounds/AnimatedBackground";
 
 /**
@@ -68,87 +67,80 @@ export default function NotFound() {
   const randomQuote = FOUNDATION_QUOTES[Math.floor(Math.random() * FOUNDATION_QUOTES.length)];
 
   return (
-    <>
-      {/* Header automatically included via layout.tsx */}
-      
-      <AnimatedBackground 
-        variant="elite-mesh" 
-        intensity="moderate"
-        particles="subtle"
-      >
-        <div className="min-h-screen flex items-center justify-center px-4">
-          <div className="text-center max-w-md w-full">
-            {/* Icon */}
-            <div className="mb-8">
-              <HeartHandshake size={80} className="text-primary-600 mx-auto mb-4" />
-              <div className="text-8xl font-bold text-gray-300 mb-2">404</div>
-            </div>
+    <AnimatedBackground 
+      variant="elite-mesh" 
+      intensity="moderate"
+      particles="subtle"
+    >
+      <div className="min-h-screen flex items-center justify-center px-4">
+        <div className="text-center max-w-md w-full">
+          {/* Icon */}
+          <div className="mb-8">
+            <HeartHandshake size={80} className="text-primary-600 mx-auto mb-4" />
+            <div className="text-8xl font-bold text-gray-300 mb-2">404</div>
+          </div>
 
-            {/* Main Message */}
-            <h1 className="text-4xl font-bold text-gray-800 mb-4">
-              What the Flip!?
-            </h1>
-            
-            <p className="text-lg text-gray-600 mb-8">
-              Looks like this page took an unexpected turn. Let's get you back to building better relationships.
-            </p>
+          {/* Main Message */}
+          <h1 className="text-4xl font-bold text-gray-800 mb-4">
+            What the Flip!?
+          </h1>
+          
+          <p className="text-lg text-gray-600 mb-8">
+            Looks like this page took an unexpected turn. Let's get you back to building better relationships.
+          </p>
 
-            {/* Navigation Options */}
-            <div className="space-y-4">
-              {isSignedIn ? (
-                <>
-                  {/* Signed In: Dashboard + Home options */}
-                  <div>
-                    <Link href="/dashboard">
-                      <button className="w-full bg-gradient-to-r from-primary-500 to-secondary-400 hover:from-primary-600 hover:to-secondary-500 text-white px-6 py-3 rounded-lg font-semibold transition-all shadow-lg transform hover:scale-105 flex items-center justify-center gap-2">
-                        <User size={20} />
-                        Go to Dashboard
-                      </button>
-                    </Link>
-                  </div>
-                  <div>
-                    <Link href="/">
-                      <button className="w-full border-2 border-gray-300 hover:border-primary-400 hover:text-primary-600 text-gray-700 px-6 py-3 rounded-lg font-semibold transition-all flex items-center justify-center gap-2">
-                        <Home size={20} />
-                        Back to Home
-                      </button>
-                    </Link>
-                  </div>
-                </>
-              ) : (
+          {/* Navigation Options */}
+          <div className="space-y-4">
+            {isSignedIn ? (
+              <>
+                {/* Signed In: Dashboard + Home options */}
                 <div>
-                  {/* Signed Out: Home + Get Started */}
-                  <Link href="/">
+                  <Link href="/dashboard">
                     <button className="w-full bg-gradient-to-r from-primary-500 to-secondary-400 hover:from-primary-600 hover:to-secondary-500 text-white px-6 py-3 rounded-lg font-semibold transition-all shadow-lg transform hover:scale-105 flex items-center justify-center gap-2">
+                      <User size={20} />
+                      Go to Dashboard
+                    </button>
+                  </Link>
+                </div>
+                <div>
+                  <Link href="/">
+                    <button className="w-full border-2 border-gray-300 hover:border-primary-400 hover:text-primary-600 text-gray-700 px-6 py-3 rounded-lg font-semibold transition-all flex items-center justify-center gap-2">
                       <Home size={20} />
                       Back to Home
                     </button>
                   </Link>
-                  <p className="text-sm text-gray-500 mt-4">
-                    New to RelationFlips™? Start building deeper connections today.
-                  </p>
                 </div>
-              )}
-            </div>
-
-            {/* Foundation Quote */}
-            <div className="mt-12 p-4 bg-white/70 rounded-lg border border-gray-200 backdrop-blur-sm">
-              <div className="text-xs font-semibold text-primary-600 uppercase tracking-wide mb-2">
-                {randomQuote.foundation}
+              </>
+            ) : (
+              <div>
+                {/* Signed Out: Home + Get Started */}
+                <Link href="/">
+                  <button className="w-full bg-gradient-to-r from-primary-500 to-secondary-400 hover:from-primary-600 hover:to-secondary-500 text-white px-6 py-3 rounded-lg font-semibold transition-all shadow-lg transform hover:scale-105 flex items-center justify-center gap-2">
+                    <Home size={20} />
+                    Back to Home
+                  </button>
+                </Link>
+                <p className="text-sm text-gray-500 mt-4">
+                  New to RelationFlips™? Start building deeper connections today.
+                </p>
               </div>
-              <p className="text-sm text-gray-600 italic">
-                "{randomQuote.quote}"
-              </p>
-              <p className="text-xs text-gray-500 mt-2 text-right">
-                — {randomQuote.author}
-              </p>
+            )}
+          </div>
+
+          {/* Foundation Quote */}
+          <div className="mt-12 p-4 bg-white/70 rounded-lg border border-gray-200 backdrop-blur-sm">
+            <div className="text-xs font-semibold text-primary-600 uppercase tracking-wide mb-2">
+              {randomQuote.foundation}
             </div>
+            <p className="text-sm text-gray-600 italic">
+              "{randomQuote.quote}"
+            </p>
+            <p className="text-xs text-gray-500 mt-2 text-right">
+              — {randomQuote.author}
+            </p>
           </div>
         </div>
-      </AnimatedBackground>
-
-      {/* Footer for session persistence */}
-      <Footer />
-    </>
+      </div>
+    </AnimatedBackground>
   );
 }
