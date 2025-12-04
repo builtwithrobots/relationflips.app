@@ -1,9 +1,9 @@
 // File: components/marketing/Header.tsx
 // Created: 2024-11-30
-// Version: 1.3.0
-// Last Version: 1.2.1
+// Version: 1.3.1
+// Last Version: 1.3.0
 // RelationFlips™ - Marketing Header (Clean Sticky Design)
-// CHANGES v1.3.0: Increased icon size, removed logo animation, static black text
+// CHANGES v1.3.1: Reduced gap between icon and logo text from gap-2.5 to gap-1.5
 
 'use client';
 
@@ -77,7 +77,7 @@ export function Header() {
             <Link 
               href="/" 
               aria-label="Home" 
-              className="flex items-center gap-2.5"
+              className="flex items-center gap-1.5"
             >
               {/* Brand Icon - Bigger Size */}
               <MessageSquareHeart 
