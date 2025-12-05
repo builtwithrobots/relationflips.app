@@ -1,0 +1,183 @@
+// File: components/universal-flip-card/DiscardPile.tsx
+// Created: 2024-12-05
+// Version: 1.0.0
+// Last Version: N/A (Initial Release)
+// RelationFlips™ - Universal Discard Pile Component
+// PURPOSE: Reusable card pile system with buttery smooth animations
+
+'use client';
+
+import { memo, useRef, useEffect } from 'react';
+import { motion } from 'framer-motion';
+import { Pacifico } from 'next/font/google';
+import { MessageSquareHeart } from 'lucide-react';
+import { getFoundationColor } from './config/foundations';
+import { ANIMATION_CONFIG } from './config/animations';
+import type { DiscardCard } from './types';
+
+const pacifico = Pacifico({ 
+  weight: '400',
+  subsets: ['latin'],
+  display: 'swap',
+});
+
+const montserratFont = {
+  fontFamily: "system-ui, -apple-system, 'Segoe UI', sans-serif",
+  fontWeight: 800
+};
+
+const vibeFont = {
+  fontFamily: pacifico.style.fontFamily,
+  fontWeight: 400
+};
+
+interface DiscardPileProps {
+  discardPile: DiscardCard[];
+  isMobile?: boolean;
+  maxVisible?: number;
+}
+
+const DEFAULT_MAX_VISIBLE = 5;
+
+export const DiscardPile = memo(function DiscardPile({ 
+  discardPile, 
+  isMobile = false,
+  maxVisible = DEFAULT_MAX_VISIBLE
+}: DiscardPileProps) {
+  const prevLengthRef = useRef(discardPile.length);
+  const hasInitializedRef = useRef(false);
+
+  useEffect(() => {
+    if (!hasInitializedRef.current) {
+      hasInitializedRef.current = true;
+      prevLengthRef.current = discardPile.length;
+    } else {
+      prevLengthRef.current = discardPile.length;
+    }
+  }, [discardPile.length]);
+
+  const visibleCards = discardPile.slice(-maxVisible);
+  
+  return (
+    <div className="absolute inset-0 pointer-events-none">
+      {visibleCards.map((card, index) => {
+        const stackPosition = visibleCards.length - 1 - index;
+        const shouldAnimate = hasInitializedRef.current && 
+                             index === visibleCards.length - 1 && 
+                             discardPile.length > prevLengthRef.current;
+        
+        const foundationColor = getFoundationColor(card.foundation);
+        
+        return (
+          <DiscardCardItem
+            key={card.id}
+            card={card}
+            stackPosition={stackPosition}
+            shouldAnimate={shouldAnimate}
+            foundationColor={foundationColor}
+            isMobile={isMobile}
+          />
+        );
+      })}
+    </div>
+  );
+});
+
+interface DiscardCardItemProps {
+  card: DiscardCard;
+  stackPosition: number;
+  shouldAnimate: boolean;
+  foundationColor: string;
+  isMobile: boolean;
+}
+
+const DiscardCardItem = memo(function DiscardCardItem({
+  card,
+  stackPosition,
+  shouldAnimate,
+  foundationColor,
+  isMobile
+}: DiscardCardItemProps) {
+  const fontSize = isMobile 
+    ? { foundation: 'text-lg', vibe: 'text-xl' }
+    : { foundation: 'text-xl', vibe: 'text-2xl' };
+  
+  const padding = isMobile ? 'p-6' : 'p-8';
+  const iconSize = isMobile ? 'w-8 h-8' : 'w-10 h-10';
+  const brandSize = isMobile ? 'w-3 h-3' : 'w-4 h-4';
+
+  // Final resting position in pile
+  const finalPosition = {
+    y: stackPosition * 3 + (card.offset?.y || 0),
+    x: card.offset?.x || 0,
+    rotateX: -3,
+    rotateZ: card.offset?.rotation || 0,
+    scale: 0.92
+  };
+
+  // Starting position for new cards (continues from active card position)
+  const startPosition = shouldAnimate ? {
+    y: ANIMATION_CONFIG.exit.distance,
+    x: 0,
+    rotateX: 0,
+    rotateZ: 0,
+    scale: ANIMATION_CONFIG.exit.scale,
+    opacity: 1
+  } : finalPosition;
+
+  return (
+    <motion.div
+      className="absolute inset-0 w-full h-full rounded-2xl overflow-hidden shadow-lg"
+      initial={startPosition}
+      animate={shouldAnimate ? finalPosition : false}
+      transition={shouldAnimate ? {
+        duration: ANIMATION_CONFIG.pile.duration,
+        ease: ANIMATION_CONFIG.pile.ease,
+        delay: ANIMATION_CONFIG.pile.stagger * stackPosition
+      } : { duration: 0 }}
+      style={{ 
+        backgroundColor: foundationColor,
+        zIndex: -stackPosition - 10,
+        willChange: shouldAnimate ? 'transform' : 'auto',
+        ...(shouldAnimate ? {} : finalPosition)
+      }}
+    >
+      <div className={`w-full h-full flex flex-col items-center justify-between ${padding} relative`}>
+        <div></div>
+        <div className="flex flex-col items-center">
+          <div className="flex justify-center mb-2">
+            <MessageSquareHeart 
+              className={`${iconSize} text-white`} 
+              strokeWidth={2} 
+            />
+          </div>
+          <div className="inline-block">
+            <h3 
+              className={`${fontSize.foundation} text-white uppercase tracking-wider text-center mb-1`}
+              style={montserratFont}
+            >
+              {card.foundation.includes(' ') ? (
+                <>
+                  {card.foundation.split(' ')[0]}<br />
+                  {card.foundation.split(' ').slice(1).join(' ')}
+                </>
+              ) : (
+                card.foundation
+              )}
+            </h3>
+            <p 
+              className={`${fontSize.vibe} text-white font-normal text-right`}
+              style={{...vibeFont, textShadow: '0 2px 8px rgba(0,0,0,0.15)'}}
+            >
+              {card.vibe}
+            </p>
+          </div>
+        </div>
+        <div className="flex items-center justify-center gap-1 pb-2">
+          <MessageSquareHeart className={`${brandSize} text-white/60`} />
+          <p className="text-xs text-white/60">RelationFlips™</p>
+        </div>
+      </div>
+    </motion.div>
+  );
+});
