@@ -1,9 +1,9 @@
 // File: app/admin/decktesting/page.tsx
 // Created: 2024-12-05
-// Version: 1.0.7
-// Last Version: 1.0.6
+// Version: 1.0.8
+// Last Version: 1.0.7
 // RelationFlips™ - Card Animation Testing Environment
-// CHANGE: Pass animationOverrides to DiscardPile for consistent brand animation testing
+// CHANGES: (1) Added Pile Settle Speed slider, (2) Fixed pile position to y:20 (beneath active card)
 
 'use client';
 
@@ -84,6 +84,7 @@ export default function DeckTestingPage() {
   const [flipSpeed, setFlipSpeed] = useState(ANIMATION_CONFIG.flip.duration);
   const [discardSpeed, setDiscardSpeed] = useState(ANIMATION_CONFIG.exit.duration);
   const [entrySpeed, setEntrySpeed] = useState(ANIMATION_CONFIG.entry.duration);
+  const [pileSpeed, setPileSpeed] = useState(ANIMATION_CONFIG.pile.duration);
   const [autoPlaySpeed, setAutoPlaySpeed] = useState(ANIMATION_CONFIG.rest);
   
   // View controls
@@ -122,15 +123,17 @@ export default function DeckTestingPage() {
       flip: { duration: flipSpeed },
       exit: { duration: discardSpeed },
       entry: { duration: entrySpeed },
+      pile: { duration: pileSpeed },
       rest: autoPlaySpeed
     });
-  }, [flipSpeed, discardSpeed, entrySpeed, autoPlaySpeed]);
+  }, [flipSpeed, discardSpeed, entrySpeed, pileSpeed, autoPlaySpeed]);
 
   // Reset to defaults
   const handleReset = () => {
     setFlipSpeed(ANIMATION_CONFIG.flip.duration);
     setDiscardSpeed(ANIMATION_CONFIG.exit.duration);
     setEntrySpeed(ANIMATION_CONFIG.entry.duration);
+    setPileSpeed(ANIMATION_CONFIG.pile.duration);
     setAutoPlaySpeed(ANIMATION_CONFIG.rest);
   };
 
@@ -140,6 +143,7 @@ export default function DeckTestingPage() {
       flip: { duration: flipSpeed },
       exit: { duration: discardSpeed },
       entry: { duration: entrySpeed },
+      pile: { duration: pileSpeed },
       rest: autoPlaySpeed
     };
     
@@ -234,6 +238,26 @@ export default function DeckTestingPage() {
                 <div className="flex justify-between text-xs text-gray-500 mt-1">
                   <span>Fast (0.5s)</span>
                   <span>Elegant (2.5s)</span>
+                </div>
+              </div>
+
+              {/* Pile Settle Speed */}
+              <div>
+                <label className="block text-sm font-medium text-gray-700 mb-2">
+                  Pile Settle Speed: {pileSpeed.toFixed(2)}s
+                </label>
+                <input
+                  type="range"
+                  min="0.2"
+                  max="0.8"
+                  step="0.05"
+                  value={pileSpeed}
+                  onChange={(e) => setPileSpeed(Number(e.target.value))}
+                  className="w-full h-2 bg-gray-200 rounded-lg appearance-none cursor-pointer"
+                />
+                <div className="flex justify-between text-xs text-gray-500 mt-1">
+                  <span>Quick (0.2s)</span>
+                  <span>Slow (0.8s)</span>
                 </div>
               </div>
 
