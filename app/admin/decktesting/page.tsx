@@ -1,9 +1,9 @@
 // File: app/admin/decktesting/page.tsx
 // Created: 2024-12-05
-// Version: 1.0.5
-// Last Version: 1.0.4
+// Version: 1.0.6
+// Last Version: 1.0.5
 // RelationFlips™ - Card Animation Testing Environment
-// CHANGE: Auto-play enabled by default to demonstrate full animation cycle including discard pile
+// CHANGE: Added initial cards to discard pile for immediate visibility during testing
 
 'use client';
 
@@ -57,6 +57,28 @@ const mockCards = [
   }
 ];
 
+// Initial discard pile to show pile animation immediately
+const initialDiscardPile = [
+  {
+    id: 'init-1',
+    foundation: 'Trust',
+    vibe: 'chill' as VibeLevel,
+    offset: { x: -4, y: 2, rotation: -3 }
+  },
+  {
+    id: 'init-2',
+    foundation: 'Respect',
+    vibe: 'chill' as VibeLevel,
+    offset: { x: 3, y: -1, rotation: 2 }
+  },
+  {
+    id: 'init-3',
+    foundation: 'Intimacy',
+    vibe: 'bold' as VibeLevel,
+    offset: { x: -2, y: 1, rotation: 1 }
+  }
+];
+
 export default function DeckTestingPage() {
   // Animation controls
   const [flipSpeed, setFlipSpeed] = useState(ANIMATION_CONFIG.flip.duration);
@@ -90,7 +112,8 @@ export default function DeckTestingPage() {
   } = useCardAnimation({
     cards: mockCards,
     currentVibe,
-    autoPlay: true  // Auto-play enabled by default for testing
+    autoPlay: true,  // Auto-play enabled by default for testing
+    initialUsedCards: initialDiscardPile  // Start with some cards in pile
   });
 
   // Update animation overrides when sliders change
