@@ -1,9 +1,9 @@
 // File: app/admin/decktesting/page.tsx
 // Created: 2024-12-05
-// Version: 1.0.0
-// Last Version: N/A (Initial Release)
+// Version: 1.0.1
+// Last Version: 1.0.0
 // RelationFlips™ - Card Animation Testing Environment
-// PURPOSE: Test and perfect card animations before production deployment
+// FIXES: (1) Responsive layout with xl breakpoint, (2) Scrollable controls sidebar, (3) Fixed card container sizing with minHeight
 
 'use client';
 
@@ -130,9 +130,9 @@ export default function DeckTestingPage() {
         </p>
       </div>
 
-      <div className="max-w-7xl mx-auto grid grid-cols-1 lg:grid-cols-3 gap-8">
+      <div className="max-w-7xl mx-auto grid grid-cols-1 xl:grid-cols-3 gap-8">
         {/* Left Column: Controls */}
-        <div className="lg:col-span-1 space-y-6">
+        <div className="xl:col-span-1 space-y-6 max-h-screen overflow-y-auto pb-8">
           {/* Animation Speed Controls */}
           <div className="bg-white rounded-xl shadow-lg p-6">
             <h2 className="text-xl font-bold text-gray-900 mb-4">
@@ -343,7 +343,7 @@ export default function DeckTestingPage() {
         </div>
 
         {/* Right Column: Card Preview */}
-        <div className="lg:col-span-2">
+        <div className="xl:col-span-2">
           <div className="bg-white rounded-xl shadow-lg p-8">
             <h2 className="text-xl font-bold text-gray-900 mb-6">
               Card Preview
@@ -359,9 +359,9 @@ export default function DeckTestingPage() {
                   </h3>
                   <div 
                     className={`relative mx-auto ${
-                      mobileView ? 'w-full max-w-xs' : 'w-full max-w-2xl'
+                      mobileView ? 'w-full max-w-[280px]' : 'w-full max-w-md'
                     }`}
-                    style={{ aspectRatio: '5 / 7' }}
+                    style={{ aspectRatio: '5 / 7', minHeight: '400px' }}
                   >
                     {currentCard && (
                       <UniversalFlipCard
@@ -388,9 +388,9 @@ export default function DeckTestingPage() {
                   </h3>
                   <div 
                     className={`relative mx-auto ${
-                      mobileView ? 'w-full max-w-xs' : 'w-full max-w-2xl'
+                      mobileView ? 'w-full max-w-[280px]' : 'w-full max-w-md'
                     }`}
-                    style={{ aspectRatio: '5 / 7' }}
+                    style={{ aspectRatio: '5 / 7', minHeight: '400px' }}
                   >
                     {currentCard && (
                       <UniversalFlipCard
@@ -409,9 +409,9 @@ export default function DeckTestingPage() {
               /* Single Card View */
               <div 
                 className={`relative mx-auto ${
-                  mobileView ? 'w-full max-w-xs' : 'w-full max-w-2xl'
+                  mobileView ? 'w-full max-w-[320px]' : 'w-full max-w-lg'
                 }`}
-                style={{ aspectRatio: '5 / 7' }}
+                style={{ aspectRatio: '5 / 7', minHeight: '500px' }}
               >
                 {currentCard && (
                   <UniversalFlipCard
