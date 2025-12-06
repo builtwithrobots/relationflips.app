@@ -1,9 +1,9 @@
 // File: components/universal-flip-card/UniversalFlipCard.tsx
 // Created: 2024-12-05
-// Version: 1.0.1
-// Last Version: 1.0.0
+// Version: 1.0.2
+// Last Version: 1.0.1
 // RelationFlips™ - Universal Flip Card Component
-// FIX: Added pile and rest properties to animConfig merge to resolve TypeScript error
+// FIX: Added h-full class to motion.div to ensure proper height rendering in containers
 
 'use client';
 
@@ -66,7 +66,7 @@ export const UniversalFlipCard = memo(function UniversalFlipCard({
   };
 
   return (
-    <div className={`relative ${className}`}>
+    <div className={`relative w-full h-full ${className}`}>
       {/* Navigation Buttons */}
       {showNavigation && (
         <>
@@ -96,7 +96,7 @@ export const UniversalFlipCard = memo(function UniversalFlipCard({
       <AnimatePresence mode="wait">
         <motion.div
           key={`card-${question}`}
-          className="absolute inset-0 w-full"
+          className="absolute inset-0 w-full h-full"
           style={{ 
             zIndex: 10,
             willChange: 'transform, opacity'
