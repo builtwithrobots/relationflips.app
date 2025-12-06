@@ -1,9 +1,9 @@
 // File: components/universal-flip-card/DiscardPile.tsx
 // Created: 2024-12-05
-// Version: 1.0.7
-// Last Version: 1.0.6
+// Version: 1.0.8
+// Last Version: 1.0.7
 // RelationFlips™ - Universal Discard Pile Component
-// ELITE FIX: Track insertion index per card - positions never recalculate
+// FIX: Store complete position object per card ID - zero recalculation
 
 'use client';
 
@@ -31,6 +31,15 @@ const vibeFont = {
   fontWeight: 400
 };
 
+interface CardPosition {
+  y: number;
+  x: number;
+  rotateX: number;
+  rotateZ: number;
+  scale: number;
+  zIndex: number;
+}
+
 interface DiscardPileProps {
   discardPile: DiscardCard[];
   isMobile?: boolean;
@@ -52,9 +61,9 @@ export const DiscardPile = memo(function DiscardPile({
   const prevLengthRef = useRef(discardPile.length);
   const hasInitializedRef = useRef(false);
   
-  // Track insertion count and index per card ID
-  const insertionCountRef = useRef(0);
-  const cardInsertionIndexRef = useRef<Map<string, number>>(new Map());
+  // Store locked positions per card ID
+  const lockedPositionsRef = useRef<Map<string, CardPosition>>(new Map());
+  const pileCountRef = useRef(0);
 
   // Merge animation overrides with defaults
   const pileConfig = animationOverrides?.pile 
@@ -69,21 +78,35 @@ export const DiscardPile = memo(function DiscardPile({
     if (!hasInitializedRef.current) {
       hasInitializedRef.current = true;
       
-      // Assign insertion indices to initial cards
+      // Lock positions for initial cards
       discardPile.forEach((card) => {
-        if (!cardInsertionIndexRef.current.has(card.id)) {
-          cardInsertionIndexRef.current.set(card.id, insertionCountRef.current);
-          insertionCountRef.current += 1;
+        if (!lockedPositionsRef.current.has(card.id)) {
+          lockedPositionsRef.current.set(card.id, {
+            y: 20 + (pileCountRef.current * 3) + (card.offset?.y || 0),
+            x: card.offset?.x || 0,
+            rotateX: -3,
+            rotateZ: card.offset?.rotation || 0,
+            scale: 0.92,
+            zIndex: 5 - pileCountRef.current
+          });
+          pileCountRef.current += 1;
         }
       });
       
       prevLengthRef.current = discardPile.length;
     } else {
-      // Assign insertion index to any new cards
+      // Lock position for any new card
       discardPile.forEach((card) => {
-        if (!cardInsertionIndexRef.current.has(card.id)) {
-          cardInsertionIndexRef.current.set(card.id, insertionCountRef.current);
-          insertionCountRef.current += 1;
+        if (!lockedPositionsRef.current.has(card.id)) {
+          lockedPositionsRef.current.set(card.id, {
+            y: 20 + (pileCountRef.current * 3) + (card.offset?.y || 0),
+            x: card.offset?.x || 0,
+            rotateX: -3,
+            rotateZ: card.offset?.rotation || 0,
+            scale: 0.92,
+            zIndex: 5 - pileCountRef.current
+          });
+          pileCountRef.current += 1;
         }
       });
       
@@ -96,16 +119,13 @@ export const DiscardPile = memo(function DiscardPile({
   return (
     <div className="absolute inset-0 pointer-events-none">
       {visibleCards.map((card) => {
-        const insertionIndex = cardInsertionIndexRef.current.get(card.id) ?? 0;
-        
-        // Calculate current index in full pile
         const currentIndex = discardPile.findIndex(c => c.id === card.id);
         const isNewestCard = hasInitializedRef.current && 
                              currentIndex === discardPile.length - 1 && 
                              discardPile.length > prevLengthRef.current;
         
-        // Stack position based on insertion order (never changes)
-        const stackPosition = insertionCountRef.current - 1 - insertionIndex;
+        const lockedPosition = lockedPositionsRef.current.get(card.id);
+        if (!lockedPosition) return null;
         
         const foundationColor = getFoundationColor(card.foundation);
         
@@ -113,7 +133,7 @@ export const DiscardPile = memo(function DiscardPile({
           <DiscardCardItem
             key={card.id}
             card={card}
-            stackPosition={stackPosition}
+            lockedPosition={lockedPosition}
             isNewestCard={isNewestCard}
             foundationColor={foundationColor}
             isMobile={isMobile}
@@ -128,7 +148,7 @@ export const DiscardPile = memo(function DiscardPile({
 
 interface DiscardCardItemProps {
   card: DiscardCard;
-  stackPosition: number;
+  lockedPosition: CardPosition;
   isNewestCard: boolean;
   foundationColor: string;
   isMobile: boolean;
@@ -138,7 +158,7 @@ interface DiscardCardItemProps {
 
 const DiscardCardItem = memo(function DiscardCardItem({
   card,
-  stackPosition,
+  lockedPosition,
   isNewestCard,
   foundationColor,
   isMobile,
@@ -153,16 +173,7 @@ const DiscardCardItem = memo(function DiscardCardItem({
   const iconSize = isMobile ? 'w-8 h-8' : 'w-10 h-10';
   const brandSize = isMobile ? 'w-3 h-3' : 'w-4 h-4';
 
-  // Final position based on stack position (calculated once, never changes)
-  const finalPosition = {
-    y: 20 + (stackPosition * 3) + (card.offset?.y || 0),
-    x: card.offset?.x || 0,
-    rotateX: -3,
-    rotateZ: card.offset?.rotation || 0,
-    scale: 0.92
-  };
-
-  // Starting position for NEW cards only
+  // Starting position for new cards
   const startPosition = isNewestCard ? {
     y: exitConfig.distance,
     x: 0,
@@ -170,25 +181,22 @@ const DiscardCardItem = memo(function DiscardCardItem({
     rotateZ: 0,
     scale: exitConfig.scale,
     opacity: 1
-  } : finalPosition;
-
-  // Only newest card animates
-  const shouldAnimate = isNewestCard;
+  } : lockedPosition;
 
   return (
     <motion.div
       className="absolute inset-0 w-full h-full rounded-2xl overflow-hidden shadow-lg"
       initial={startPosition}
-      animate={shouldAnimate ? finalPosition : undefined}
-      transition={shouldAnimate ? {
+      animate={isNewestCard ? lockedPosition : undefined}
+      transition={isNewestCard ? {
         duration: pileConfig.duration,
         ease: pileConfig.ease
       } : undefined}
       style={{ 
         backgroundColor: foundationColor,
-        zIndex: 5 - stackPosition,
-        willChange: shouldAnimate ? 'transform' : 'auto',
-        ...(!shouldAnimate ? finalPosition : {})
+        zIndex: lockedPosition.zIndex,
+        willChange: isNewestCard ? 'transform' : 'auto',
+        ...(!isNewestCard ? lockedPosition : {})
       }}
     >
       <div className={`w-full h-full flex flex-col items-center justify-between ${padding} relative`}>
