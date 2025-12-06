@@ -1,9 +1,9 @@
 // File: components/universal-flip-card/UniversalFlipCard.tsx
 // Created: 2024-12-05
-// Version: 1.0.0
-// Last Version: N/A (Initial Release)
+// Version: 1.0.1
+// Last Version: 1.0.0
 // RelationFlips™ - Universal Flip Card Component
-// PURPOSE: Reusable card component for hero demo, sessions, and testing
+// FIX: Added pile and rest properties to animConfig merge to resolve TypeScript error
 
 'use client';
 
@@ -57,6 +57,8 @@ export const UniversalFlipCard = memo(function UniversalFlipCard({
     entry: { ...ANIMATION_CONFIG.entry, ...animationOverrides.entry },
     exit: { ...ANIMATION_CONFIG.exit, ...animationOverrides.exit },
     flip: { ...ANIMATION_CONFIG.flip, ...animationOverrides.flip },
+    pile: { ...ANIMATION_CONFIG.pile, ...animationOverrides.pile },
+    rest: animationOverrides.rest ?? ANIMATION_CONFIG.rest
   } : ANIMATION_CONFIG;
 
   const handleCardClick = () => {
