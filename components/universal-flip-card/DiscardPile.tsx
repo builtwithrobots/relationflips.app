@@ -1,9 +1,9 @@
 // File: components/universal-flip-card/DiscardPile.tsx
 // Created: 2024-12-05
-// Version: 1.0.1
-// Last Version: 1.0.0
+// Version: 1.0.2
+// Last Version: 1.0.1
 // RelationFlips™ - Universal Discard Pile Component
-// FIX: Changed z-index from negative to positive and positioned cards at bottom (y:580) to make pile visible
+// CHANGE: Added animationOverrides prop to make pile animations testable and consistent with brand
 
 'use client';
 
@@ -35,6 +35,10 @@ interface DiscardPileProps {
   discardPile: DiscardCard[];
   isMobile?: boolean;
   maxVisible?: number;
+  animationOverrides?: {
+    pile?: Partial<typeof ANIMATION_CONFIG.pile>;
+    exit?: Partial<typeof ANIMATION_CONFIG.exit>;
+  };
 }
 
 const DEFAULT_MAX_VISIBLE = 5;
@@ -42,10 +46,20 @@ const DEFAULT_MAX_VISIBLE = 5;
 export const DiscardPile = memo(function DiscardPile({ 
   discardPile, 
   isMobile = false,
-  maxVisible = DEFAULT_MAX_VISIBLE
+  maxVisible = DEFAULT_MAX_VISIBLE,
+  animationOverrides
 }: DiscardPileProps) {
   const prevLengthRef = useRef(discardPile.length);
   const hasInitializedRef = useRef(false);
+
+  // Merge animation overrides with defaults
+  const pileConfig = animationOverrides?.pile 
+    ? { ...ANIMATION_CONFIG.pile, ...animationOverrides.pile }
+    : ANIMATION_CONFIG.pile;
+    
+  const exitConfig = animationOverrides?.exit
+    ? { ...ANIMATION_CONFIG.exit, ...animationOverrides.exit }
+    : ANIMATION_CONFIG.exit;
 
   useEffect(() => {
     if (!hasInitializedRef.current) {
@@ -76,6 +90,8 @@ export const DiscardPile = memo(function DiscardPile({
             shouldAnimate={shouldAnimate}
             foundationColor={foundationColor}
             isMobile={isMobile}
+            pileConfig={pileConfig}
+            exitConfig={exitConfig}
           />
         );
       })}
@@ -89,6 +105,8 @@ interface DiscardCardItemProps {
   shouldAnimate: boolean;
   foundationColor: string;
   isMobile: boolean;
+  pileConfig: typeof ANIMATION_CONFIG.pile;
+  exitConfig: typeof ANIMATION_CONFIG.exit;
 }
 
 const DiscardCardItem = memo(function DiscardCardItem({
@@ -96,7 +114,9 @@ const DiscardCardItem = memo(function DiscardCardItem({
   stackPosition,
   shouldAnimate,
   foundationColor,
-  isMobile
+  isMobile,
+  pileConfig,
+  exitConfig
 }: DiscardCardItemProps) {
   const fontSize = isMobile 
     ? { foundation: 'text-lg', vibe: 'text-xl' }
@@ -117,11 +137,11 @@ const DiscardCardItem = memo(function DiscardCardItem({
 
   // Starting position for new cards (continues from active card position)
   const startPosition = shouldAnimate ? {
-    y: ANIMATION_CONFIG.exit.distance,
+    y: exitConfig.distance,
     x: 0,
     rotateX: 0,
     rotateZ: 0,
-    scale: ANIMATION_CONFIG.exit.scale,
+    scale: exitConfig.scale,
     opacity: 1
   } : finalPosition;
 
@@ -131,9 +151,9 @@ const DiscardCardItem = memo(function DiscardCardItem({
       initial={startPosition}
       animate={shouldAnimate ? finalPosition : false}
       transition={shouldAnimate ? {
-        duration: ANIMATION_CONFIG.pile.duration,
-        ease: ANIMATION_CONFIG.pile.ease,
-        delay: ANIMATION_CONFIG.pile.stagger * stackPosition
+        duration: pileConfig.duration,
+        ease: pileConfig.ease,
+        delay: pileConfig.stagger * stackPosition
       } : { duration: 0 }}
       style={{ 
         backgroundColor: foundationColor,
