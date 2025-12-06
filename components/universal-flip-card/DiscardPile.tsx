@@ -1,9 +1,9 @@
 // File: components/universal-flip-card/DiscardPile.tsx
 // Created: 2024-12-05
-// Version: 1.0.8
-// Last Version: 1.0.7
+// Version: 1.0.9
+// Last Version: 1.0.8
 // RelationFlips™ - Universal Discard Pile Component
-// FIX: Store complete position object per card ID - zero recalculation
+// FIX: TypeScript error - consistent motion prop typing
 
 'use client';
 
@@ -173,30 +173,84 @@ const DiscardCardItem = memo(function DiscardCardItem({
   const iconSize = isMobile ? 'w-8 h-8' : 'w-10 h-10';
   const brandSize = isMobile ? 'w-3 h-3' : 'w-4 h-4';
 
-  // Starting position for new cards
-  const startPosition = isNewestCard ? {
-    y: exitConfig.distance,
-    x: 0,
-    rotateX: 0,
-    rotateZ: 0,
-    scale: exitConfig.scale,
-    opacity: 1
-  } : lockedPosition;
+  // For newest card: start from exit position, animate to locked position
+  // For existing cards: no animation, just render at locked position
+  if (isNewestCard) {
+    return (
+      <motion.div
+        className="absolute inset-0 w-full h-full rounded-2xl overflow-hidden shadow-lg"
+        initial={{
+          y: exitConfig.distance,
+          x: 0,
+          rotateX: 0,
+          rotateZ: 0,
+          scale: exitConfig.scale
+        }}
+        animate={{
+          y: lockedPosition.y,
+          x: lockedPosition.x,
+          rotateX: lockedPosition.rotateX,
+          rotateZ: lockedPosition.rotateZ,
+          scale: lockedPosition.scale
+        }}
+        transition={{
+          duration: pileConfig.duration,
+          ease: pileConfig.ease
+        }}
+        style={{ 
+          backgroundColor: foundationColor,
+          zIndex: lockedPosition.zIndex,
+          willChange: 'transform'
+        }}
+      >
+        <div className={`w-full h-full flex flex-col items-center justify-between ${padding} relative`}>
+          <div></div>
+          <div className="flex flex-col items-center">
+            <div className="flex justify-center mb-2">
+              <MessageSquareHeart 
+                className={`${iconSize} text-white`} 
+                strokeWidth={2} 
+              />
+            </div>
+            <div className="inline-block">
+              <h3 
+                className={`${fontSize.foundation} text-white uppercase tracking-wider text-center mb-1`}
+                style={montserratFont}
+              >
+                {card.foundation.includes(' ') ? (
+                  <>
+                    {card.foundation.split(' ')[0]}<br />
+                    {card.foundation.split(' ').slice(1).join(' ')}
+                  </>
+                ) : (
+                  card.foundation
+                )}
+              </h3>
+              <p 
+                className={`${fontSize.vibe} text-white font-normal text-right`}
+                style={{...vibeFont, textShadow: '0 2px 8px rgba(0,0,0,0.15)'}}
+              >
+                {card.vibe}
+              </p>
+            </div>
+          </div>
+          <div className="flex items-center justify-center gap-1 pb-2">
+            <MessageSquareHeart className={`${brandSize} text-white/60`} />
+            <p className="text-xs text-white/60">RelationFlips™</p>
+          </div>
+        </div>
+      </motion.div>
+    );
+  }
 
+  // Existing card - no animation, static position
   return (
-    <motion.div
+    <div
       className="absolute inset-0 w-full h-full rounded-2xl overflow-hidden shadow-lg"
-      initial={startPosition}
-      animate={isNewestCard ? lockedPosition : undefined}
-      transition={isNewestCard ? {
-        duration: pileConfig.duration,
-        ease: pileConfig.ease
-      } : undefined}
       style={{ 
         backgroundColor: foundationColor,
-        zIndex: lockedPosition.zIndex,
-        willChange: isNewestCard ? 'transform' : 'auto',
-        ...(!isNewestCard ? lockedPosition : {})
+        transform: `translate3d(${lockedPosition.x}px, ${lockedPosition.y}px, 0) rotateX(${lockedPosition.rotateX}deg) rotateZ(${lockedPosition.rotateZ}deg) scale(${lockedPosition.scale})`,
+        zIndex: lockedPosition.zIndex
       }}
     >
       <div className={`w-full h-full flex flex-col items-center justify-between ${padding} relative`}>
@@ -235,6 +289,6 @@ const DiscardCardItem = memo(function DiscardCardItem({
           <p className="text-xs text-white/60">RelationFlips™</p>
         </div>
       </div>
-    </motion.div>
+    </div>
   );
 });
