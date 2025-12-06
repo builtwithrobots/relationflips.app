@@ -1,9 +1,9 @@
 // File: components/universal-flip-card/DiscardPile.tsx
 // Created: 2024-12-05
-// Version: 1.0.4
-// Last Version: 1.0.3
+// Version: 1.0.5
+// Last Version: 1.0.4
 // RelationFlips™ - Universal Discard Pile Component
-// FIX: Animate existing pile cards during position shifts to eliminate visual "skew"
+// FIX: Only newest card animates, existing pile cards remain frozen (duration: 0)
 
 'use client';
 
@@ -135,7 +135,7 @@ const DiscardCardItem = memo(function DiscardCardItem({
     scale: 0.92
   };
 
-  // Starting position for NEW cards (entrance from active card position)
+  // Starting position for NEW cards only (entrance from active card position)
   const startPosition = isNewestCard ? {
     y: exitConfig.distance,
     x: 0,
@@ -145,18 +145,17 @@ const DiscardCardItem = memo(function DiscardCardItem({
     opacity: 1
   } : finalPosition;
 
-  // Animation config
+  // Animation: Only newest card animates, existing cards frozen
   const transition = isNewestCard 
     ? {
-        // New card entrance: dramatic animation
+        // New card: full pile settle animation
         duration: pileConfig.duration,
         ease: pileConfig.ease,
         delay: pileConfig.stagger * stackPosition
       }
     : {
-        // Existing card position shift: quick smooth adjustment
-        duration: 0.25,
-        ease: [0.25, 0.1, 0.25, 1]  // Subtle ease for position shifts
+        // Existing cards: instant (no animation)
+        duration: 0
       };
 
   return (
