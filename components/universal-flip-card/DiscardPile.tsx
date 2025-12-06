@@ -1,9 +1,9 @@
 // File: components/universal-flip-card/DiscardPile.tsx
 // Created: 2024-12-05
-// Version: 1.0.2
-// Last Version: 1.0.1
+// Version: 1.0.3
+// Last Version: 1.0.2
 // RelationFlips™ - Universal Discard Pile Component
-// CHANGE: Added animationOverrides prop to make pile animations testable and consistent with brand
+// FIX: Repositioned pile to y:20 (just beneath active card instead of y:580)
 
 'use client';
 
@@ -128,7 +128,7 @@ const DiscardCardItem = memo(function DiscardCardItem({
 
   // Final resting position in pile
   const finalPosition = {
-    y: 580 + (stackPosition * 3) + (card.offset?.y || 0),  // Position at bottom of container
+    y: 20 + (stackPosition * 3) + (card.offset?.y || 0),  // Just below active card
     x: card.offset?.x || 0,
     rotateX: -3,
     rotateZ: card.offset?.rotation || 0,
