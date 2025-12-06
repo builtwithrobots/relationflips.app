@@ -1,9 +1,9 @@
 // File: components/universal-flip-card/DiscardPile.tsx
 // Created: 2024-12-05
-// Version: 1.1.2
-// Last Version: 1.1.1
+// Version: 1.1.3
+// Last Version: 1.1.2
 // RelationFlips™ - Universal Discard Pile Component
-// CHANGE: Added configurable spacing and yOffset props
+// FIX: Zero animation on existing cards - only newest card moves
 
 'use client';
 
@@ -44,8 +44,8 @@ interface DiscardPileProps {
   discardPile: DiscardCard[];
   isMobile?: boolean;
   maxVisible?: number;
-  spacing?: number;        // Pixels between each card (default: 3)
-  yOffset?: number;        // Starting Y position (default: 20)
+  spacing?: number;
+  yOffset?: number;
   animationOverrides?: {
     pile?: Partial<typeof ANIMATION_CONFIG.pile>;
     exit?: Partial<typeof ANIMATION_CONFIG.exit>;
@@ -67,11 +67,9 @@ export const DiscardPile = memo(function DiscardPile({
   const prevLengthRef = useRef(discardPile.length);
   const hasInitializedRef = useRef(false);
   
-  // Store locked positions per card ID
   const lockedPositionsRef = useRef<Map<string, CardPosition>>(new Map());
   const pileCountRef = useRef(0);
 
-  // Merge animation overrides with defaults
   const pileConfig = animationOverrides?.pile 
     ? { ...ANIMATION_CONFIG.pile, ...animationOverrides.pile }
     : ANIMATION_CONFIG.pile;
@@ -84,7 +82,6 @@ export const DiscardPile = memo(function DiscardPile({
     if (!hasInitializedRef.current) {
       hasInitializedRef.current = true;
       
-      // Lock positions for initial cards
       discardPile.forEach((card) => {
         if (!lockedPositionsRef.current.has(card.id)) {
           lockedPositionsRef.current.set(card.id, {
@@ -101,7 +98,6 @@ export const DiscardPile = memo(function DiscardPile({
       
       prevLengthRef.current = discardPile.length;
     } else {
-      // Lock position for any new card
       discardPile.forEach((card) => {
         if (!lockedPositionsRef.current.has(card.id)) {
           lockedPositionsRef.current.set(card.id, {
@@ -188,18 +184,12 @@ const DiscardCardItem = memo(function DiscardCardItem({
         rotateX: 0,
         rotateZ: 0,
         scale: exitConfig.scale
-      } : false}
-      animate={{
-        y: lockedPosition.y,
-        x: lockedPosition.x,
-        rotateX: lockedPosition.rotateX,
-        rotateZ: lockedPosition.rotateZ,
-        scale: lockedPosition.scale
-      }}
+      } : lockedPosition}
+      animate={isNewestCard ? lockedPosition : undefined}
       transition={isNewestCard ? {
         duration: pileConfig.duration,
         ease: pileConfig.ease
-      } : { duration: 0 }}
+      } : undefined}
       style={{ 
         backgroundColor: foundationColor,
         zIndex: lockedPosition.zIndex,
