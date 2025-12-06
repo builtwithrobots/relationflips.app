@@ -1,9 +1,9 @@
 // File: components/universal-flip-card/DiscardPile.tsx
 // Created: 2024-12-05
-// Version: 1.1.4
-// Last Version: 1.1.3
+// Version: 1.1.5
+// Last Version: 1.1.4
 // RelationFlips™ - Universal Discard Pile Component
-// FIX: TypeScript error - separate zIndex from motion values
+// FIX: Newest card detection - store prev length before updating
 
 'use client';
 
@@ -78,6 +78,9 @@ export const DiscardPile = memo(function DiscardPile({
     ? { ...ANIMATION_CONFIG.exit, ...animationOverrides.exit }
     : ANIMATION_CONFIG.exit;
 
+  // Store previous length BEFORE processing
+  const previousLength = prevLengthRef.current;
+
   useEffect(() => {
     if (!hasInitializedRef.current) {
       hasInitializedRef.current = true;
@@ -95,8 +98,6 @@ export const DiscardPile = memo(function DiscardPile({
           pileCountRef.current += 1;
         }
       });
-      
-      prevLengthRef.current = discardPile.length;
     } else {
       discardPile.forEach((card) => {
         if (!lockedPositionsRef.current.has(card.id)) {
@@ -111,9 +112,10 @@ export const DiscardPile = memo(function DiscardPile({
           pileCountRef.current += 1;
         }
       });
-      
-      prevLengthRef.current = discardPile.length;
     }
+    
+    // Update AFTER processing
+    prevLengthRef.current = discardPile.length;
   }, [discardPile, spacing, yOffset]);
 
   const visibleCards = discardPile.slice(-maxVisible);
@@ -124,7 +126,7 @@ export const DiscardPile = memo(function DiscardPile({
         const currentIndex = discardPile.findIndex(c => c.id === card.id);
         const isNewestCard = hasInitializedRef.current && 
                              currentIndex === discardPile.length - 1 && 
-                             discardPile.length > prevLengthRef.current;
+                             discardPile.length > previousLength;
         
         const lockedPosition = lockedPositionsRef.current.get(card.id);
         if (!lockedPosition) return null;
