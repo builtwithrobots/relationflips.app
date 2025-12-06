@@ -1,9 +1,9 @@
 // File: app/admin/decktesting/page.tsx
 // Created: 2024-12-05
-// Version: 1.0.3
-// Last Version: 1.0.2
+// Version: 1.0.4
+// Last Version: 1.0.3
 // RelationFlips™ - Card Animation Testing Environment
-// CHANGES: (1) Collapsible sections (Vibe/View/Actions) collapsed by default, (2) Fixed card container sizing for full visibility
+// FIX: Card preview containers now use explicit width/height instead of aspectRatio for proper visibility
 
 'use client';
 
@@ -395,19 +395,74 @@ export default function DeckTestingPage() {
 
             {showComparison ? (
               /* Side-by-Side Comparison */
-              <div className="grid grid-cols-1 md:grid-cols-2 gap-8">
+              <div className="grid grid-cols-1 md:grid-cols-2 gap-8 py-8">
                 {/* Current Settings */}
                 <div>
                   <h3 className="text-sm font-medium text-gray-700 mb-4 text-center">
                     Current Settings
                   </h3>
-                  <div 
-                    className={`relative mx-auto ${
-                      mobileView ? 'w-full max-w-[280px]' : 'w-full max-w-md'
-                    }`}
-                    style={{ aspectRatio: '5 / 7', minHeight: '400px' }}
-                  >
-                    {currentCard && (
+                  <div className="flex justify-center">
+                    <div 
+                      className={`relative bg-transparent ${
+                        mobileView ? 'w-[280px] h-[392px]' : 'w-[400px] h-[560px]'
+                      }`}
+                    >
+                      {currentCard && (
+                        <>
+                          <UniversalFlipCard
+                            question={currentCard.question}
+                            foundation={currentCard.foundation}
+                            vibe={currentCard.vibe}
+                            cardRotation={cardRotation}
+                            animationState={animationState}
+                            animationOverrides={animationOverrides}
+                            onFlip={handleFlip}
+                          />
+                          <DiscardPile 
+                            discardPile={discardPile} 
+                            isMobile={mobileView}
+                          />
+                        </>
+                      )}
+                    </div>
+                  </div>
+                </div>
+
+                {/* Default Settings */}
+                <div>
+                  <h3 className="text-sm font-medium text-gray-700 mb-4 text-center">
+                    Default Settings
+                  </h3>
+                  <div className="flex justify-center">
+                    <div 
+                      className={`relative bg-transparent ${
+                        mobileView ? 'w-[280px] h-[392px]' : 'w-[400px] h-[560px]'
+                      }`}
+                    >
+                      {currentCard && (
+                        <UniversalFlipCard
+                          question={currentCard.question}
+                          foundation={currentCard.foundation}
+                          vibe={currentCard.vibe}
+                          cardRotation={cardRotation}
+                          animationState={animationState}
+                          onFlip={handleFlip}
+                        />
+                      )}
+                    </div>
+                  </div>
+                </div>
+              </div>
+            ) : (
+              /* Single Card View */
+              <div className="w-full flex justify-center py-8">
+                <div 
+                  className={`relative bg-transparent ${
+                    mobileView ? 'w-[320px] h-[448px]' : 'w-[480px] h-[672px]'
+                  }`}
+                >
+                  {currentCard && (
+                    <>
                       <UniversalFlipCard
                         question={currentCard.question}
                         foundation={currentCard.foundation}
@@ -417,62 +472,12 @@ export default function DeckTestingPage() {
                         animationOverrides={animationOverrides}
                         onFlip={handleFlip}
                       />
-                    )}
-                    <DiscardPile 
-                      discardPile={discardPile} 
-                      isMobile={mobileView}
-                    />
-                  </div>
-                </div>
-
-                {/* Default Settings */}
-                <div>
-                  <h3 className="text-sm font-medium text-gray-700 mb-4 text-center">
-                    Default Settings
-                  </h3>
-                  <div 
-                    className={`relative mx-auto ${
-                      mobileView ? 'w-full max-w-[280px]' : 'w-full max-w-md'
-                    }`}
-                    style={{ aspectRatio: '5 / 7', minHeight: '400px' }}
-                  >
-                    {currentCard && (
-                      <UniversalFlipCard
-                        question={currentCard.question}
-                        foundation={currentCard.foundation}
-                        vibe={currentCard.vibe}
-                        cardRotation={cardRotation}
-                        animationState={animationState}
-                        onFlip={handleFlip}
+                      <DiscardPile 
+                        discardPile={discardPile} 
+                        isMobile={mobileView}
                       />
-                    )}
-                  </div>
-                </div>
-              </div>
-            ) : (
-              /* Single Card View */
-              <div className="w-full flex justify-center">
-                <div 
-                  className={`relative ${
-                    mobileView ? 'w-[320px]' : 'w-[480px]'
-                  }`}
-                  style={{ aspectRatio: '5 / 7', height: mobileView ? '448px' : '672px' }}
-                >
-                  {currentCard && (
-                    <UniversalFlipCard
-                      question={currentCard.question}
-                      foundation={currentCard.foundation}
-                      vibe={currentCard.vibe}
-                      cardRotation={cardRotation}
-                      animationState={animationState}
-                      animationOverrides={animationOverrides}
-                      onFlip={handleFlip}
-                    />
+                    </>
                   )}
-                  <DiscardPile 
-                    discardPile={discardPile} 
-                    isMobile={mobileView}
-                  />
                 </div>
               </div>
             )}
