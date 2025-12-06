@@ -1,9 +1,9 @@
 // File: components/universal-flip-card/DiscardPile.tsx
 // Created: 2024-12-05
-// Version: 1.0.6
-// Last Version: 1.0.5
+// Version: 1.0.7
+// Last Version: 1.0.6
 // RelationFlips™ - Universal Discard Pile Component
-// FIX: Lock each card's position when added - only newest card animates
+// ELITE FIX: Track insertion index per card - positions never recalculate
 
 'use client';
 
@@ -52,8 +52,9 @@ export const DiscardPile = memo(function DiscardPile({
   const prevLengthRef = useRef(discardPile.length);
   const hasInitializedRef = useRef(false);
   
-  // Track locked positions for each card ID
-  const lockedPositionsRef = useRef<Map<string, any>>(new Map());
+  // Track insertion count and index per card ID
+  const insertionCountRef = useRef(0);
+  const cardInsertionIndexRef = useRef<Map<string, number>>(new Map());
 
   // Merge animation overrides with defaults
   const pileConfig = animationOverrides?.pile 
@@ -67,45 +68,52 @@ export const DiscardPile = memo(function DiscardPile({
   useEffect(() => {
     if (!hasInitializedRef.current) {
       hasInitializedRef.current = true;
+      
+      // Assign insertion indices to initial cards
+      discardPile.forEach((card) => {
+        if (!cardInsertionIndexRef.current.has(card.id)) {
+          cardInsertionIndexRef.current.set(card.id, insertionCountRef.current);
+          insertionCountRef.current += 1;
+        }
+      });
+      
       prevLengthRef.current = discardPile.length;
     } else {
+      // Assign insertion index to any new cards
+      discardPile.forEach((card) => {
+        if (!cardInsertionIndexRef.current.has(card.id)) {
+          cardInsertionIndexRef.current.set(card.id, insertionCountRef.current);
+          insertionCountRef.current += 1;
+        }
+      });
+      
       prevLengthRef.current = discardPile.length;
     }
-  }, [discardPile.length]);
+  }, [discardPile]);
 
   const visibleCards = discardPile.slice(-maxVisible);
   
   return (
     <div className="absolute inset-0 pointer-events-none">
-      {visibleCards.map((card, visibleIndex) => {
-        // Find this card's absolute index in full pile
-        const absoluteIndex = discardPile.findIndex(c => c.id === card.id);
+      {visibleCards.map((card) => {
+        const insertionIndex = cardInsertionIndexRef.current.get(card.id) ?? 0;
+        
+        // Calculate current index in full pile
+        const currentIndex = discardPile.findIndex(c => c.id === card.id);
         const isNewestCard = hasInitializedRef.current && 
-                             absoluteIndex === discardPile.length - 1 && 
+                             currentIndex === discardPile.length - 1 && 
                              discardPile.length > prevLengthRef.current;
         
-        // Calculate permanent position based on absolute index
-        const permanentStackPosition = discardPile.length - 1 - absoluteIndex;
+        // Stack position based on insertion order (never changes)
+        const stackPosition = insertionCountRef.current - 1 - insertionIndex;
         
         const foundationColor = getFoundationColor(card.foundation);
-        
-        // Lock this card's position if not already locked
-        if (!lockedPositionsRef.current.has(card.id)) {
-          lockedPositionsRef.current.set(card.id, {
-            y: 20 + (permanentStackPosition * 3) + (card.offset?.y || 0),
-            x: card.offset?.x || 0,
-            rotateX: -3,
-            rotateZ: card.offset?.rotation || 0,
-            scale: 0.92,
-            zIndex: 5 - permanentStackPosition
-          });
-        }
         
         return (
           <DiscardCardItem
             key={card.id}
             card={card}
-            lockedPosition={lockedPositionsRef.current.get(card.id)!}
+            stackPosition={stackPosition}
             isNewestCard={isNewestCard}
             foundationColor={foundationColor}
             isMobile={isMobile}
@@ -120,7 +128,7 @@ export const DiscardPile = memo(function DiscardPile({
 
 interface DiscardCardItemProps {
   card: DiscardCard;
-  lockedPosition: any;
+  stackPosition: number;
   isNewestCard: boolean;
   foundationColor: string;
   isMobile: boolean;
@@ -130,7 +138,7 @@ interface DiscardCardItemProps {
 
 const DiscardCardItem = memo(function DiscardCardItem({
   card,
-  lockedPosition,
+  stackPosition,
   isNewestCard,
   foundationColor,
   isMobile,
@@ -145,10 +153,16 @@ const DiscardCardItem = memo(function DiscardCardItem({
   const iconSize = isMobile ? 'w-8 h-8' : 'w-10 h-10';
   const brandSize = isMobile ? 'w-3 h-3' : 'w-4 h-4';
 
-  // Use locked position (never changes after card settles)
-  const finalPosition = lockedPosition;
+  // Final position based on stack position (calculated once, never changes)
+  const finalPosition = {
+    y: 20 + (stackPosition * 3) + (card.offset?.y || 0),
+    x: card.offset?.x || 0,
+    rotateX: -3,
+    rotateZ: card.offset?.rotation || 0,
+    scale: 0.92
+  };
 
-  // Starting position only for NEW cards
+  // Starting position for NEW cards only
   const startPosition = isNewestCard ? {
     y: exitConfig.distance,
     x: 0,
@@ -159,26 +173,22 @@ const DiscardCardItem = memo(function DiscardCardItem({
   } : finalPosition;
 
   // Only newest card animates
-  const transition = isNewestCard 
-    ? {
-        duration: pileConfig.duration,
-        ease: pileConfig.ease,
-        delay: 0
-      }
-    : {
-        duration: 0
-      };
+  const shouldAnimate = isNewestCard;
 
   return (
     <motion.div
       className="absolute inset-0 w-full h-full rounded-2xl overflow-hidden shadow-lg"
       initial={startPosition}
-      animate={finalPosition}
-      transition={transition}
+      animate={shouldAnimate ? finalPosition : undefined}
+      transition={shouldAnimate ? {
+        duration: pileConfig.duration,
+        ease: pileConfig.ease
+      } : undefined}
       style={{ 
         backgroundColor: foundationColor,
-        zIndex: lockedPosition.zIndex,
-        willChange: isNewestCard ? 'transform' : 'auto'
+        zIndex: 5 - stackPosition,
+        willChange: shouldAnimate ? 'transform' : 'auto',
+        ...(!shouldAnimate ? finalPosition : {})
       }}
     >
       <div className={`w-full h-full flex flex-col items-center justify-between ${padding} relative`}>
