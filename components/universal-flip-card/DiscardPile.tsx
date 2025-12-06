@@ -1,9 +1,9 @@
 // File: components/universal-flip-card/DiscardPile.tsx
 // Created: 2024-12-05
-// Version: 1.0.5
-// Last Version: 1.0.4
+// Version: 1.0.6
+// Last Version: 1.0.5
 // RelationFlips™ - Universal Discard Pile Component
-// FIX: Only newest card animates, existing pile cards remain frozen (duration: 0)
+// FIX: Lock each card's position when added - only newest card animates
 
 'use client';
 
@@ -51,6 +51,9 @@ export const DiscardPile = memo(function DiscardPile({
 }: DiscardPileProps) {
   const prevLengthRef = useRef(discardPile.length);
   const hasInitializedRef = useRef(false);
+  
+  // Track locked positions for each card ID
+  const lockedPositionsRef = useRef<Map<string, any>>(new Map());
 
   // Merge animation overrides with defaults
   const pileConfig = animationOverrides?.pile 
@@ -74,19 +77,35 @@ export const DiscardPile = memo(function DiscardPile({
   
   return (
     <div className="absolute inset-0 pointer-events-none">
-      {visibleCards.map((card, index) => {
-        const stackPosition = visibleCards.length - 1 - index;
+      {visibleCards.map((card, visibleIndex) => {
+        // Find this card's absolute index in full pile
+        const absoluteIndex = discardPile.findIndex(c => c.id === card.id);
         const isNewestCard = hasInitializedRef.current && 
-                             index === visibleCards.length - 1 && 
+                             absoluteIndex === discardPile.length - 1 && 
                              discardPile.length > prevLengthRef.current;
         
+        // Calculate permanent position based on absolute index
+        const permanentStackPosition = discardPile.length - 1 - absoluteIndex;
+        
         const foundationColor = getFoundationColor(card.foundation);
+        
+        // Lock this card's position if not already locked
+        if (!lockedPositionsRef.current.has(card.id)) {
+          lockedPositionsRef.current.set(card.id, {
+            y: 20 + (permanentStackPosition * 3) + (card.offset?.y || 0),
+            x: card.offset?.x || 0,
+            rotateX: -3,
+            rotateZ: card.offset?.rotation || 0,
+            scale: 0.92,
+            zIndex: 5 - permanentStackPosition
+          });
+        }
         
         return (
           <DiscardCardItem
             key={card.id}
             card={card}
-            stackPosition={stackPosition}
+            lockedPosition={lockedPositionsRef.current.get(card.id)!}
             isNewestCard={isNewestCard}
             foundationColor={foundationColor}
             isMobile={isMobile}
@@ -101,7 +120,7 @@ export const DiscardPile = memo(function DiscardPile({
 
 interface DiscardCardItemProps {
   card: DiscardCard;
-  stackPosition: number;
+  lockedPosition: any;
   isNewestCard: boolean;
   foundationColor: string;
   isMobile: boolean;
@@ -111,7 +130,7 @@ interface DiscardCardItemProps {
 
 const DiscardCardItem = memo(function DiscardCardItem({
   card,
-  stackPosition,
+  lockedPosition,
   isNewestCard,
   foundationColor,
   isMobile,
@@ -126,16 +145,10 @@ const DiscardCardItem = memo(function DiscardCardItem({
   const iconSize = isMobile ? 'w-8 h-8' : 'w-10 h-10';
   const brandSize = isMobile ? 'w-3 h-3' : 'w-4 h-4';
 
-  // Final resting position in pile
-  const finalPosition = {
-    y: 20 + (stackPosition * 3) + (card.offset?.y || 0),
-    x: card.offset?.x || 0,
-    rotateX: -3,
-    rotateZ: card.offset?.rotation || 0,
-    scale: 0.92
-  };
+  // Use locked position (never changes after card settles)
+  const finalPosition = lockedPosition;
 
-  // Starting position for NEW cards only (entrance from active card position)
+  // Starting position only for NEW cards
   const startPosition = isNewestCard ? {
     y: exitConfig.distance,
     x: 0,
@@ -145,16 +158,14 @@ const DiscardCardItem = memo(function DiscardCardItem({
     opacity: 1
   } : finalPosition;
 
-  // Animation: Only newest card animates, existing cards frozen
+  // Only newest card animates
   const transition = isNewestCard 
     ? {
-        // New card: full pile settle animation
         duration: pileConfig.duration,
         ease: pileConfig.ease,
-        delay: pileConfig.stagger * stackPosition
+        delay: 0
       }
     : {
-        // Existing cards: instant (no animation)
         duration: 0
       };
 
@@ -166,7 +177,7 @@ const DiscardCardItem = memo(function DiscardCardItem({
       transition={transition}
       style={{ 
         backgroundColor: foundationColor,
-        zIndex: 5 - stackPosition,
+        zIndex: lockedPosition.zIndex,
         willChange: isNewestCard ? 'transform' : 'auto'
       }}
     >
