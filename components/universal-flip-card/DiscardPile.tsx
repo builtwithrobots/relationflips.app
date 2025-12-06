@@ -1,9 +1,9 @@
 // File: components/universal-flip-card/DiscardPile.tsx
 // Created: 2024-12-05
-// Version: 2.0.0
-// Last Version: 1.2.0
+// Version: 2.0.1
+// Last Version: 2.0.0
 // RelationFlips™ - Universal Discard Pile Component
-// COMPLETE REWRITE: Clean zIndex hierarchy (Active: 1000, Dropping: 999, Pile: 50-0)
+// FIX: TypeScript error - properly merge partial exitConfig
 
 'use client';
 
@@ -53,15 +53,19 @@ export const DiscardPile = memo(function DiscardPile({
   yOffset = 20,
   animationOverrides
 }: DiscardPileProps) {
-  const exitConfig = animationOverrides?.exit || ANIMATION_CONFIG.exit;
+  // Merge with defaults
+  const exitConfig = {
+    ...ANIMATION_CONFIG.exit,
+    ...animationOverrides?.exit
+  };
+  
   const visibleCards = discardPile.slice(-maxVisible);
   
   return (
     <div className="absolute inset-0 pointer-events-none">
-      {/* Settled pile cards - static, decreasing zIndex */}
       {visibleCards.map((card, index) => {
         const position = index;
-        const zIndex = 50 - (visibleCards.length - 1 - index); // Newest = 50, older decreases
+        const zIndex = 50 - (visibleCards.length - 1 - index);
         
         return (
           <PileCard
@@ -76,7 +80,6 @@ export const DiscardPile = memo(function DiscardPile({
         );
       })}
       
-      {/* Dropping card - zIndex 999 (always on top of pile) */}
       {droppingCard && (
         <DroppingCard
           card={droppingCard}
@@ -91,7 +94,6 @@ export const DiscardPile = memo(function DiscardPile({
   );
 });
 
-// Static pile card
 interface PileCardProps {
   card: DiscardCard;
   position: number;
@@ -141,7 +143,6 @@ const PileCard = memo(function PileCard({
   );
 });
 
-// Animating dropping card
 interface DroppingCardProps {
   card: CardData;
   position: number;
@@ -205,7 +206,6 @@ const DroppingCard = memo(function DroppingCard({
   );
 });
 
-// Shared card content
 interface CardContentProps {
   foundation: string;
   vibe: string;
