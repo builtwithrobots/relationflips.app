@@ -1,9 +1,9 @@
 // File: app/admin/decktesting/page.tsx
 // Created: 2024-12-05
-// Version: 1.0.4
-// Last Version: 1.0.3
+// Version: 1.0.5
+// Last Version: 1.0.4
 // RelationFlips™ - Card Animation Testing Environment
-// FIX: Card preview containers now use explicit width/height instead of aspectRatio for proper visibility
+// CHANGE: Auto-play enabled by default to demonstrate full animation cycle including discard pile
 
 'use client';
 
@@ -90,7 +90,7 @@ export default function DeckTestingPage() {
   } = useCardAnimation({
     cards: mockCards,
     currentVibe,
-    autoPlay: false
+    autoPlay: true  // Auto-play enabled by default for testing
   });
 
   // Update animation overrides when sliders change
@@ -457,7 +457,7 @@ export default function DeckTestingPage() {
               /* Single Card View */
               <div className="w-full flex justify-center py-8">
                 <div 
-                  className={`relative bg-transparent ${
+                  className={`relative ${
                     mobileView ? 'w-[320px] h-[448px]' : 'w-[480px] h-[672px]'
                   }`}
                 >
