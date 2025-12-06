@@ -1,9 +1,9 @@
 // File: components/marketing/Header.tsx
 // Created: 2024-11-30
-// Version: 1.3.1
-// Last Version: 1.3.0
+// Version: 1.4.0
+// Last Version: 1.3.1
 // RelationFlips™ - Marketing Header (Clean Sticky Design)
-// CHANGES v1.3.1: Reduced gap between icon and logo text from gap-2.5 to gap-1.5
+// CHANGES v1.4.0: Added Admin dropdown menu with Dashboard (disabled) and Deck Testing
 
 'use client';
 
@@ -16,7 +16,7 @@ import {
   PopoverPanel,
 } from '@headlessui/react';
 import { AnimatePresence, motion } from 'framer-motion';
-import { Menu, ChevronUp, MessageSquareHeart } from '@/lib/icons';
+import { Menu, ChevronUp, MessageSquareHeart, ChevronDown } from '@/lib/icons';
 import { Button } from '@/components/ui/Button';
 import { Container } from '@/components/ui/Container';
 
@@ -35,22 +35,32 @@ function MobileNavLink(
   );
 }
 
+const adminMenuItems = [
+  { 
+    name: 'Dashboard', 
+    description: 'Admin dashboard overview', 
+    href: '#', 
+    disabled: true 
+  },
+  { 
+    name: 'Deck Testing', 
+    description: 'Animation testing environment', 
+    href: '/admin/decktesting', 
+    disabled: false 
+  },
+];
+
 export function Header() {
   const [isScrolled, setIsScrolled] = useState(false);
 
   useEffect(() => {
     const handleScroll = () => {
-      // Trigger at 10px scroll to avoid flickering
       setIsScrolled(window.scrollY > 10);
     };
 
-    // Add scroll listener
     window.addEventListener('scroll', handleScroll, { passive: true });
-
-    // Check initial scroll position
     handleScroll();
 
-    // Cleanup
     return () => window.removeEventListener('scroll', handleScroll);
   }, []);
 
@@ -79,7 +89,6 @@ export function Header() {
               aria-label="Home" 
               className="flex items-center gap-1.5"
             >
-              {/* Brand Icon - Bigger Size */}
               <MessageSquareHeart 
                 className={`
                   text-coral-500
@@ -88,7 +97,6 @@ export function Header() {
                 `}
               />
               
-              {/* Logo Text - Clean Static */}
               <span 
                 className={`
                   font-bold text-gray-900
@@ -125,6 +133,55 @@ export function Header() {
               >
                 About
               </Link>
+              
+              {/* Admin Dropdown */}
+              <Popover className="relative">
+                <PopoverButton className="inline-flex items-center gap-x-1 text-sm font-semibold text-gray-700 hover:text-coral-500 transition-colors duration-200 outline-none">
+                  <span>Admin</span>
+                  <ChevronDown aria-hidden="true" className="w-4 h-4" />
+                </PopoverButton>
+                <PopoverPanel
+                  transition
+                  className="absolute left-1/2 z-10 mt-5 flex w-screen max-w-max -translate-x-1/2 px-4 transition data-closed:translate-y-1 data-closed:opacity-0 data-enter:duration-200 data-enter:ease-out data-leave:duration-150 data-leave:ease-in"
+                >
+                  <div className="w-screen max-w-sm flex-auto overflow-hidden rounded-xl bg-white text-sm shadow-lg ring-1 ring-gray-900/5">
+                    <div className="p-4">
+                      {adminMenuItems.map((item) => (
+                        <div 
+                          key={item.name} 
+                          className={`
+                            group relative flex gap-x-4 rounded-lg p-4 
+                            ${item.disabled 
+                              ? 'cursor-not-allowed opacity-50' 
+                              : 'hover:bg-gray-50 cursor-pointer'
+                            }
+                          `}
+                        >
+                          <div>
+                            {item.disabled ? (
+                              <>
+                                <span className="font-semibold text-gray-400">
+                                  {item.name}
+                                  <span className="absolute inset-0" />
+                                </span>
+                                <p className="mt-1 text-gray-400">{item.description}</p>
+                              </>
+                            ) : (
+                              <>
+                                <Link href={item.href} className="font-semibold text-gray-900">
+                                  {item.name}
+                                  <span className="absolute inset-0" />
+                                </Link>
+                                <p className="mt-1 text-gray-600">{item.description}</p>
+                              </>
+                            )}
+                          </div>
+                        </div>
+                      ))}
+                    </div>
+                  </div>
+                </PopoverPanel>
+              </Popover>
             </div>
           </div>
           
@@ -170,6 +227,17 @@ export function Header() {
                             <MobileNavLink href="/#products">Products</MobileNavLink>
                             <MobileNavLink href="/pricing">Pricing</MobileNavLink>
                             <MobileNavLink href="/#about">About</MobileNavLink>
+                            <div className="pt-4 border-t border-gray-200">
+                              <p className="text-xs font-semibold text-gray-500 uppercase tracking-wider mb-3">Admin</p>
+                              <div className="space-y-3 pl-3">
+                                <span className="block text-base/7 tracking-tight text-gray-400 cursor-not-allowed">
+                                  Dashboard
+                                </span>
+                                <MobileNavLink href="/admin/decktesting">
+                                  Deck Testing
+                                </MobileNavLink>
+                              </div>
+                            </div>
                           </div>
                           <div className="mt-8 flex flex-col gap-4">
                             <Button href="/sign-in" variant="outline">
