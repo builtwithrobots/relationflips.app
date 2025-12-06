@@ -1,9 +1,9 @@
 // File: components/universal-flip-card/DiscardPile.tsx
 // Created: 2024-12-05
-// Version: 1.0.3
-// Last Version: 1.0.2
+// Version: 1.0.4
+// Last Version: 1.0.3
 // RelationFlips™ - Universal Discard Pile Component
-// FIX: Repositioned pile to y:20 (just beneath active card instead of y:580)
+// FIX: Animate existing pile cards during position shifts to eliminate visual "skew"
 
 'use client';
 
@@ -76,7 +76,7 @@ export const DiscardPile = memo(function DiscardPile({
     <div className="absolute inset-0 pointer-events-none">
       {visibleCards.map((card, index) => {
         const stackPosition = visibleCards.length - 1 - index;
-        const shouldAnimate = hasInitializedRef.current && 
+        const isNewestCard = hasInitializedRef.current && 
                              index === visibleCards.length - 1 && 
                              discardPile.length > prevLengthRef.current;
         
@@ -87,7 +87,7 @@ export const DiscardPile = memo(function DiscardPile({
             key={card.id}
             card={card}
             stackPosition={stackPosition}
-            shouldAnimate={shouldAnimate}
+            isNewestCard={isNewestCard}
             foundationColor={foundationColor}
             isMobile={isMobile}
             pileConfig={pileConfig}
@@ -102,7 +102,7 @@ export const DiscardPile = memo(function DiscardPile({
 interface DiscardCardItemProps {
   card: DiscardCard;
   stackPosition: number;
-  shouldAnimate: boolean;
+  isNewestCard: boolean;
   foundationColor: string;
   isMobile: boolean;
   pileConfig: typeof ANIMATION_CONFIG.pile;
@@ -112,7 +112,7 @@ interface DiscardCardItemProps {
 const DiscardCardItem = memo(function DiscardCardItem({
   card,
   stackPosition,
-  shouldAnimate,
+  isNewestCard,
   foundationColor,
   isMobile,
   pileConfig,
@@ -128,15 +128,15 @@ const DiscardCardItem = memo(function DiscardCardItem({
 
   // Final resting position in pile
   const finalPosition = {
-    y: 20 + (stackPosition * 3) + (card.offset?.y || 0),  // Just below active card
+    y: 20 + (stackPosition * 3) + (card.offset?.y || 0),
     x: card.offset?.x || 0,
     rotateX: -3,
     rotateZ: card.offset?.rotation || 0,
     scale: 0.92
   };
 
-  // Starting position for new cards (continues from active card position)
-  const startPosition = shouldAnimate ? {
+  // Starting position for NEW cards (entrance from active card position)
+  const startPosition = isNewestCard ? {
     y: exitConfig.distance,
     x: 0,
     rotateX: 0,
@@ -145,21 +145,30 @@ const DiscardCardItem = memo(function DiscardCardItem({
     opacity: 1
   } : finalPosition;
 
+  // Animation config
+  const transition = isNewestCard 
+    ? {
+        // New card entrance: dramatic animation
+        duration: pileConfig.duration,
+        ease: pileConfig.ease,
+        delay: pileConfig.stagger * stackPosition
+      }
+    : {
+        // Existing card position shift: quick smooth adjustment
+        duration: 0.25,
+        ease: [0.25, 0.1, 0.25, 1]  // Subtle ease for position shifts
+      };
+
   return (
     <motion.div
       className="absolute inset-0 w-full h-full rounded-2xl overflow-hidden shadow-lg"
       initial={startPosition}
-      animate={shouldAnimate ? finalPosition : false}
-      transition={shouldAnimate ? {
-        duration: pileConfig.duration,
-        ease: pileConfig.ease,
-        delay: pileConfig.stagger * stackPosition
-      } : { duration: 0 }}
+      animate={finalPosition}
+      transition={transition}
       style={{ 
         backgroundColor: foundationColor,
-        zIndex: 5 - stackPosition,  // Positive z-index, lower cards have lower z-index
-        willChange: shouldAnimate ? 'transform' : 'auto',
-        ...(shouldAnimate ? {} : finalPosition)
+        zIndex: 5 - stackPosition,
+        willChange: isNewestCard ? 'transform' : 'auto'
       }}
     >
       <div className={`w-full h-full flex flex-col items-center justify-between ${padding} relative`}>
