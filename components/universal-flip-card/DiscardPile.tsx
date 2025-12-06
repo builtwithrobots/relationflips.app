@@ -1,9 +1,9 @@
 // File: components/universal-flip-card/DiscardPile.tsx
 // Created: 2024-12-05
-// Version: 1.1.5
-// Last Version: 1.1.4
+// Version: 1.1.6
+// Last Version: 1.1.5
 // RelationFlips™ - Universal Discard Pile Component
-// FIX: Newest card detection - store prev length before updating
+// FIX: zIndex calculation - newest cards now render on top
 
 'use client';
 
@@ -93,7 +93,7 @@ export const DiscardPile = memo(function DiscardPile({
             rotateX: -3,
             rotateZ: 0,
             scale: 0.92,
-            zIndex: 5 - pileCountRef.current
+            zIndex: pileCountRef.current  // Higher count = on top
           });
           pileCountRef.current += 1;
         }
@@ -107,7 +107,7 @@ export const DiscardPile = memo(function DiscardPile({
             rotateX: -3,
             rotateZ: 0,
             scale: 0.92,
-            zIndex: 5 - pileCountRef.current
+            zIndex: pileCountRef.current  // Higher count = on top
           });
           pileCountRef.current += 1;
         }
