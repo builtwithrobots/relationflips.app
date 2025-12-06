@@ -1,9 +1,9 @@
 // File: app/admin/decktesting/page.tsx
 // Created: 2024-12-05
-// Version: 1.0.1
-// Last Version: 1.0.0
+// Version: 1.0.3
+// Last Version: 1.0.2
 // RelationFlips™ - Card Animation Testing Environment
-// FIXES: (1) Responsive layout with xl breakpoint, (2) Scrollable controls sidebar, (3) Fixed card container sizing with minHeight
+// CHANGES: (1) Collapsible sections (Vibe/View/Actions) collapsed by default, (2) Fixed card container sizing for full visibility
 
 'use client';
 
@@ -12,7 +12,7 @@ import { UniversalFlipCard, DiscardPile } from '@/components/universal-flip-card
 import { useCardAnimation } from '@/components/universal-flip-card/hooks';
 import { ANIMATION_CONFIG } from '@/components/universal-flip-card/config';
 import type { VibeLevel, AnimationOverrides } from '@/components/universal-flip-card/types';
-import { Play, Pause, RotateCw, Smartphone, Monitor } from 'lucide-react';
+import { Play, Pause, RotateCw, Smartphone, Monitor, ChevronDown } from 'lucide-react';
 
 // ================================================================
 // MOCK DATA FOR TESTING
@@ -69,6 +69,11 @@ export default function DeckTestingPage() {
   const [currentVibe, setCurrentVibe] = useState<VibeLevel>('chill');
   const [showComparison, setShowComparison] = useState(false);
   
+  // Collapsible sections
+  const [vibeOpen, setVibeOpen] = useState(false);
+  const [viewOpen, setViewOpen] = useState(false);
+  const [actionsOpen, setActionsOpen] = useState(false);
+  
   // Animation overrides
   const [animationOverrides, setAnimationOverrides] = useState<AnimationOverrides>({});
 
@@ -106,7 +111,7 @@ export default function DeckTestingPage() {
     setAutoPlaySpeed(ANIMATION_CONFIG.rest);
   };
 
-  // Export current settings
+  // Export current settings as downloadable JSON
   const handleExport = () => {
     const settings = {
       flip: { duration: flipSpeed },
@@ -114,8 +119,17 @@ export default function DeckTestingPage() {
       entry: { duration: entrySpeed },
       rest: autoPlaySpeed
     };
-    console.log('Current Animation Settings:', settings);
-    alert('Settings logged to console. Copy these values to config/animations.ts');
+    
+    // Create downloadable JSON file
+    const blob = new Blob([JSON.stringify(settings, null, 2)], { type: 'application/json' });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = `animation-settings-${Date.now()}.json`;
+    document.body.appendChild(a);
+    a.click();
+    document.body.removeChild(a);
+    URL.revokeObjectURL(url);
   };
 
   return (
@@ -265,80 +279,110 @@ export default function DeckTestingPage() {
 
           {/* Vibe Selector */}
           <div className="bg-white rounded-xl shadow-lg p-6">
-            <h2 className="text-xl font-bold text-gray-900 mb-4">
-              Vibe Level
-            </h2>
+            <button
+              onClick={() => setVibeOpen(!vibeOpen)}
+              className="w-full flex items-center justify-between mb-4"
+            >
+              <h2 className="text-xl font-bold text-gray-900">
+                Vibe Level
+              </h2>
+              <ChevronDown 
+                className={`w-5 h-5 transition-transform ${vibeOpen ? 'rotate-180' : ''}`}
+              />
+            </button>
             
-            <div className="grid grid-cols-3 gap-2">
-              {(['chill', 'bold', 'wild'] as VibeLevel[]).map((vibe) => (
-                <button
-                  key={vibe}
-                  onClick={() => setCurrentVibe(vibe)}
-                  className={`px-4 py-3 rounded-lg font-medium capitalize transition-colors ${
-                    currentVibe === vibe
-                      ? 'bg-coral text-white'
-                      : 'bg-gray-100 text-gray-700 hover:bg-gray-200'
-                  }`}
-                >
-                  {vibe}
-                </button>
-              ))}
-            </div>
+            {vibeOpen && (
+              <div className="grid grid-cols-3 gap-2">
+                {(['chill', 'bold', 'wild'] as VibeLevel[]).map((vibe) => (
+                  <button
+                    key={vibe}
+                    onClick={() => setCurrentVibe(vibe)}
+                    className={`px-4 py-3 rounded-lg font-medium capitalize transition-colors ${
+                      currentVibe === vibe
+                        ? 'bg-coral text-white'
+                        : 'bg-gray-100 text-gray-700 hover:bg-gray-200'
+                    }`}
+                  >
+                    {vibe}
+                  </button>
+                ))}
+              </div>
+            )}
           </div>
 
           {/* View Controls */}
           <div className="bg-white rounded-xl shadow-lg p-6">
-            <h2 className="text-xl font-bold text-gray-900 mb-4">
-              View Options
-            </h2>
+            <button
+              onClick={() => setViewOpen(!viewOpen)}
+              className="w-full flex items-center justify-between mb-4"
+            >
+              <h2 className="text-xl font-bold text-gray-900">
+                View Options
+              </h2>
+              <ChevronDown 
+                className={`w-5 h-5 transition-transform ${viewOpen ? 'rotate-180' : ''}`}
+              />
+            </button>
             
-            <div className="space-y-3">
-              <button
-                onClick={() => setMobileView(!mobileView)}
-                className={`w-full flex items-center justify-center gap-2 px-4 py-3 rounded-lg transition-colors ${
-                  mobileView
-                    ? 'bg-coral text-white'
-                    : 'bg-gray-100 text-gray-700 hover:bg-gray-200'
-                }`}
-              >
-                {mobileView ? <Smartphone className="w-5 h-5" /> : <Monitor className="w-5 h-5" />}
-                {mobileView ? 'Mobile View' : 'Desktop View'}
-              </button>
+            {viewOpen && (
+              <div className="space-y-3">
+                <button
+                  onClick={() => setMobileView(!mobileView)}
+                  className={`w-full flex items-center justify-center gap-2 px-4 py-3 rounded-lg transition-colors ${
+                    mobileView
+                      ? 'bg-coral text-white'
+                      : 'bg-gray-100 text-gray-700 hover:bg-gray-200'
+                  }`}
+                >
+                  {mobileView ? <Smartphone className="w-5 h-5" /> : <Monitor className="w-5 h-5" />}
+                  {mobileView ? 'Mobile View' : 'Desktop View'}
+                </button>
 
-              <button
-                onClick={() => setShowComparison(!showComparison)}
-                className={`w-full px-4 py-3 rounded-lg transition-colors ${
-                  showComparison
-                    ? 'bg-coral text-white'
-                    : 'bg-gray-100 text-gray-700 hover:bg-gray-200'
-                }`}
-              >
-                {showComparison ? 'Hide' : 'Show'} Comparison
-              </button>
-            </div>
+                <button
+                  onClick={() => setShowComparison(!showComparison)}
+                  className={`w-full px-4 py-3 rounded-lg transition-colors ${
+                    showComparison
+                      ? 'bg-coral text-white'
+                      : 'bg-gray-100 text-gray-700 hover:bg-gray-200'
+                  }`}
+                >
+                  {showComparison ? 'Hide' : 'Show'} Comparison
+                </button>
+              </div>
+            )}
           </div>
 
           {/* Action Buttons */}
           <div className="bg-white rounded-xl shadow-lg p-6">
-            <h2 className="text-xl font-bold text-gray-900 mb-4">
-              Actions
-            </h2>
+            <button
+              onClick={() => setActionsOpen(!actionsOpen)}
+              className="w-full flex items-center justify-between mb-4"
+            >
+              <h2 className="text-xl font-bold text-gray-900">
+                Actions
+              </h2>
+              <ChevronDown 
+                className={`w-5 h-5 transition-transform ${actionsOpen ? 'rotate-180' : ''}`}
+              />
+            </button>
             
-            <div className="space-y-3">
-              <button
-                onClick={handleReset}
-                className="w-full px-4 py-3 bg-gray-100 text-gray-700 rounded-lg hover:bg-gray-200 transition-colors"
-              >
-                Reset to Defaults
-              </button>
+            {actionsOpen && (
+              <div className="space-y-3">
+                <button
+                  onClick={handleReset}
+                  className="w-full px-4 py-3 bg-gray-100 text-gray-700 rounded-lg hover:bg-gray-200 transition-colors"
+                >
+                  Reset to Defaults
+                </button>
 
-              <button
-                onClick={handleExport}
-                className="w-full px-4 py-3 bg-teal text-white rounded-lg hover:bg-teal/90 transition-colors"
-              >
-                Export Settings
-              </button>
-            </div>
+                <button
+                  onClick={handleExport}
+                  className="w-full px-4 py-3 bg-teal text-white rounded-lg hover:bg-teal/90 transition-colors"
+                >
+                  Download Settings JSON
+                </button>
+              </div>
+            )}
           </div>
         </div>
 
@@ -407,27 +451,29 @@ export default function DeckTestingPage() {
               </div>
             ) : (
               /* Single Card View */
-              <div 
-                className={`relative mx-auto ${
-                  mobileView ? 'w-full max-w-[320px]' : 'w-full max-w-lg'
-                }`}
-                style={{ aspectRatio: '5 / 7', minHeight: '500px' }}
-              >
-                {currentCard && (
-                  <UniversalFlipCard
-                    question={currentCard.question}
-                    foundation={currentCard.foundation}
-                    vibe={currentCard.vibe}
-                    cardRotation={cardRotation}
-                    animationState={animationState}
-                    animationOverrides={animationOverrides}
-                    onFlip={handleFlip}
+              <div className="w-full flex justify-center">
+                <div 
+                  className={`relative ${
+                    mobileView ? 'w-[320px]' : 'w-[480px]'
+                  }`}
+                  style={{ aspectRatio: '5 / 7', height: mobileView ? '448px' : '672px' }}
+                >
+                  {currentCard && (
+                    <UniversalFlipCard
+                      question={currentCard.question}
+                      foundation={currentCard.foundation}
+                      vibe={currentCard.vibe}
+                      cardRotation={cardRotation}
+                      animationState={animationState}
+                      animationOverrides={animationOverrides}
+                      onFlip={handleFlip}
+                    />
+                  )}
+                  <DiscardPile 
+                    discardPile={discardPile} 
+                    isMobile={mobileView}
                   />
-                )}
-                <DiscardPile 
-                  discardPile={discardPile} 
-                  isMobile={mobileView}
-                />
+                </div>
               </div>
             )}
 
