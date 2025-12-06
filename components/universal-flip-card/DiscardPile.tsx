@@ -1,19 +1,20 @@
 // File: components/universal-flip-card/DiscardPile.tsx
 // Created: 2024-12-05
-// Version: 1.1.6
-// Last Version: 1.1.5
+// Version: 1.2.0
+// Last Version: 1.1.6
 // RelationFlips™ - Universal Discard Pile Component
-// FIX: zIndex calculation - newest cards now render on top
+// COMPLETE REWRITE: Cleaner separation of settled vs dropping cards
 
 'use client';
 
-import { memo, useRef, useEffect } from 'react';
+import { memo } from 'react';
 import { motion } from 'framer-motion';
 import { Pacifico } from 'next/font/google';
 import { MessageSquareHeart } from 'lucide-react';
 import { getFoundationColor } from './config/foundations';
 import { ANIMATION_CONFIG } from './config/animations';
 import type { DiscardCard } from './types';
+import type { CardData } from './hooks/useCardAnimation';
 
 const pacifico = Pacifico({ 
   weight: '400',
@@ -31,17 +32,9 @@ const vibeFont = {
   fontWeight: 400
 };
 
-interface CardPosition {
-  y: number;
-  x: number;
-  rotateX: number;
-  rotateZ: number;
-  scale: number;
-  zIndex: number;
-}
-
 interface DiscardPileProps {
   discardPile: DiscardCard[];
+  droppingCard?: CardData | null;
   isMobile?: boolean;
   maxVisible?: number;
   spacing?: number;
@@ -52,24 +45,19 @@ interface DiscardPileProps {
   };
 }
 
-const DEFAULT_MAX_VISIBLE = 5;
+const DEFAULT_MAX_VISIBLE = 20;
 const DEFAULT_SPACING = 3;
 const DEFAULT_Y_OFFSET = 20;
 
 export const DiscardPile = memo(function DiscardPile({ 
   discardPile, 
+  droppingCard,
   isMobile = false,
   maxVisible = DEFAULT_MAX_VISIBLE,
   spacing = DEFAULT_SPACING,
   yOffset = DEFAULT_Y_OFFSET,
   animationOverrides
 }: DiscardPileProps) {
-  const prevLengthRef = useRef(discardPile.length);
-  const hasInitializedRef = useRef(false);
-  
-  const lockedPositionsRef = useRef<Map<string, CardPosition>>(new Map());
-  const pileCountRef = useRef(0);
-
   const pileConfig = animationOverrides?.pile 
     ? { ...ANIMATION_CONFIG.pile, ...animationOverrides.pile }
     : ANIMATION_CONFIG.pile;
@@ -78,97 +66,63 @@ export const DiscardPile = memo(function DiscardPile({
     ? { ...ANIMATION_CONFIG.exit, ...animationOverrides.exit }
     : ANIMATION_CONFIG.exit;
 
-  // Store previous length BEFORE processing
-  const previousLength = prevLengthRef.current;
-
-  useEffect(() => {
-    if (!hasInitializedRef.current) {
-      hasInitializedRef.current = true;
-      
-      discardPile.forEach((card) => {
-        if (!lockedPositionsRef.current.has(card.id)) {
-          lockedPositionsRef.current.set(card.id, {
-            y: yOffset + (pileCountRef.current * spacing) + (card.offset?.y || 0),
-            x: card.offset?.x || 0,
-            rotateX: -3,
-            rotateZ: 0,
-            scale: 0.92,
-            zIndex: pileCountRef.current  // Higher count = on top
-          });
-          pileCountRef.current += 1;
-        }
-      });
-    } else {
-      discardPile.forEach((card) => {
-        if (!lockedPositionsRef.current.has(card.id)) {
-          lockedPositionsRef.current.set(card.id, {
-            y: yOffset + (pileCountRef.current * spacing) + (card.offset?.y || 0),
-            x: card.offset?.x || 0,
-            rotateX: -3,
-            rotateZ: 0,
-            scale: 0.92,
-            zIndex: pileCountRef.current  // Higher count = on top
-          });
-          pileCountRef.current += 1;
-        }
-      });
-    }
-    
-    // Update AFTER processing
-    prevLengthRef.current = discardPile.length;
-  }, [discardPile, spacing, yOffset]);
-
   const visibleCards = discardPile.slice(-maxVisible);
   
   return (
     <div className="absolute inset-0 pointer-events-none">
-      {visibleCards.map((card) => {
-        const currentIndex = discardPile.findIndex(c => c.id === card.id);
-        const isNewestCard = hasInitializedRef.current && 
-                             currentIndex === discardPile.length - 1 && 
-                             discardPile.length > previousLength;
-        
-        const lockedPosition = lockedPositionsRef.current.get(card.id);
-        if (!lockedPosition) return null;
-        
-        const foundationColor = getFoundationColor(card.foundation);
+      {/* Settled cards in pile (frozen) */}
+      {visibleCards.map((card, index) => {
+        const stackPosition = index;
+        const zIndex = index;
         
         return (
-          <DiscardCardItem
+          <SettledCard
             key={card.id}
             card={card}
-            lockedPosition={lockedPosition}
-            isNewestCard={isNewestCard}
-            foundationColor={foundationColor}
+            stackPosition={stackPosition}
+            zIndex={zIndex}
             isMobile={isMobile}
-            pileConfig={pileConfig}
-            exitConfig={exitConfig}
+            spacing={spacing}
+            yOffset={yOffset}
           />
         );
       })}
+      
+      {/* Currently dropping card (animating) */}
+      {droppingCard && (
+        <DroppingCard
+          card={droppingCard}
+          stackPosition={visibleCards.length}
+          zIndex={visibleCards.length}
+          isMobile={isMobile}
+          spacing={spacing}
+          yOffset={yOffset}
+          pileConfig={pileConfig}
+          exitConfig={exitConfig}
+        />
+      )}
     </div>
   );
 });
 
-interface DiscardCardItemProps {
+// Settled card - no animation, static position
+interface SettledCardProps {
   card: DiscardCard;
-  lockedPosition: CardPosition;
-  isNewestCard: boolean;
-  foundationColor: string;
+  stackPosition: number;
+  zIndex: number;
   isMobile: boolean;
-  pileConfig: typeof ANIMATION_CONFIG.pile;
-  exitConfig: typeof ANIMATION_CONFIG.exit;
+  spacing: number;
+  yOffset: number;
 }
 
-const DiscardCardItem = memo(function DiscardCardItem({
+const SettledCard = memo(function SettledCard({
   card,
-  lockedPosition,
-  isNewestCard,
-  foundationColor,
+  stackPosition,
+  zIndex,
   isMobile,
-  pileConfig,
-  exitConfig
-}: DiscardCardItemProps) {
+  spacing,
+  yOffset
+}: SettledCardProps) {
   const fontSize = isMobile 
     ? { foundation: 'text-lg', vibe: 'text-xl' }
     : { foundation: 'text-xl', vibe: 'text-2xl' };
@@ -177,28 +131,128 @@ const DiscardCardItem = memo(function DiscardCardItem({
   const iconSize = isMobile ? 'w-8 h-8' : 'w-10 h-10';
   const brandSize = isMobile ? 'w-3 h-3' : 'w-4 h-4';
 
-  // Separate zIndex from motion values
-  const { zIndex, ...motionValues } = lockedPosition;
+  const foundationColor = getFoundationColor(card.foundation);
+  
+  const position = {
+    y: yOffset + (stackPosition * spacing) + (card.offset?.y || 0),
+    x: card.offset?.x || 0,
+    rotateX: -3,
+    rotateZ: 0,
+    scale: 0.92
+  };
+
+  return (
+    <div
+      className="absolute inset-0 w-full h-full rounded-2xl overflow-hidden shadow-lg"
+      style={{ 
+        backgroundColor: foundationColor,
+        transform: `translate3d(${position.x}px, ${position.y}px, 0) rotateX(${position.rotateX}deg) scale(${position.scale})`,
+        zIndex: zIndex
+      }}
+    >
+      <div className={`w-full h-full flex flex-col items-center justify-between ${padding} relative`}>
+        <div></div>
+        <div className="flex flex-col items-center">
+          <div className="flex justify-center mb-2">
+            <MessageSquareHeart 
+              className={`${iconSize} text-white`} 
+              strokeWidth={2} 
+            />
+          </div>
+          <div className="inline-block">
+            <h3 
+              className={`${fontSize.foundation} text-white uppercase tracking-wider text-center mb-1`}
+              style={montserratFont}
+            >
+              {card.foundation.includes(' ') ? (
+                <>
+                  {card.foundation.split(' ')[0]}<br />
+                  {card.foundation.split(' ').slice(1).join(' ')}
+                </>
+              ) : (
+                card.foundation
+              )}
+            </h3>
+            <p 
+              className={`${fontSize.vibe} text-white font-normal text-right`}
+              style={{...vibeFont, textShadow: '0 2px 8px rgba(0,0,0,0.15)'}}
+            >
+              {card.vibe}
+            </p>
+          </div>
+        </div>
+        <div className="flex items-center justify-center gap-1 pb-2">
+          <MessageSquareHeart className={`${brandSize} text-white/60`} />
+          <p className="text-xs text-white/60">RelationFlips™</p>
+        </div>
+      </div>
+    </div>
+  );
+});
+
+// Dropping card - animates from active position to pile
+interface DroppingCardProps {
+  card: CardData;
+  stackPosition: number;
+  zIndex: number;
+  isMobile: boolean;
+  spacing: number;
+  yOffset: number;
+  pileConfig: typeof ANIMATION_CONFIG.pile;
+  exitConfig: typeof ANIMATION_CONFIG.exit;
+}
+
+const DroppingCard = memo(function DroppingCard({
+  card,
+  stackPosition,
+  zIndex,
+  isMobile,
+  spacing,
+  yOffset,
+  pileConfig,
+  exitConfig
+}: DroppingCardProps) {
+  const fontSize = isMobile 
+    ? { foundation: 'text-lg', vibe: 'text-xl' }
+    : { foundation: 'text-xl', vibe: 'text-2xl' };
+  
+  const padding = isMobile ? 'p-6' : 'p-8';
+  const iconSize = isMobile ? 'w-8 h-8' : 'w-10 h-10';
+  const brandSize = isMobile ? 'w-3 h-3' : 'w-4 h-4';
+
+  const foundationColor = getFoundationColor(card.foundation);
+  
+  // Generate random offset for this card
+  const offset = {
+    x: Math.random() * 12 - 6,
+    y: Math.random() * 8 - 4
+  };
 
   return (
     <motion.div
       className="absolute inset-0 w-full h-full rounded-2xl overflow-hidden shadow-lg"
-      initial={isNewestCard ? {
+      initial={{
         y: exitConfig.distance,
         x: 0,
         rotateX: 0,
         rotateZ: 0,
         scale: exitConfig.scale
-      } : motionValues}
-      animate={isNewestCard ? motionValues : undefined}
-      transition={isNewestCard ? {
+      }}
+      animate={{
+        y: yOffset + (stackPosition * spacing) + offset.y,
+        x: offset.x,
+        rotateX: -3,
+        rotateZ: 0,
+        scale: 0.92
+      }}
+      transition={{
         duration: pileConfig.duration,
         ease: pileConfig.ease
-      } : undefined}
+      }}
       style={{ 
         backgroundColor: foundationColor,
         zIndex: zIndex,
-        willChange: isNewestCard ? 'transform' : 'auto'
+        willChange: 'transform'
       }}
     >
       <div className={`w-full h-full flex flex-col items-center justify-between ${padding} relative`}>
