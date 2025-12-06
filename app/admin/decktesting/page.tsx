@@ -1,9 +1,9 @@
 // File: app/admin/decktesting/page.tsx
 // Created: 2024-12-05
-// Version: 1.0.9
-// Last Version: 1.0.8
+// Version: 1.1.0
+// Last Version: 1.0.9
 // RelationFlips™ - Card Animation Testing Environment
-// CHANGES: Added Discard Pile controls (Max Visible, Card Spacing, Y Offset)
+// CHANGES: Removed Pile Settle Speed, added Initial Pile Cards slider, added refresh indicator
 
 'use client';
 
@@ -12,7 +12,7 @@ import { UniversalFlipCard, DiscardPile } from '@/components/universal-flip-card
 import { useCardAnimation } from '@/components/universal-flip-card/hooks';
 import { ANIMATION_CONFIG } from '@/components/universal-flip-card/config';
 import type { VibeLevel, AnimationOverrides } from '@/components/universal-flip-card/types';
-import { Play, Pause, RotateCw, Smartphone, Monitor, ChevronDown } from 'lucide-react';
+import { Play, Pause, RotateCw, Smartphone, Monitor, ChevronDown, RefreshCw } from 'lucide-react';
 
 // ================================================================
 // MOCK DATA FOR TESTING
@@ -57,40 +57,22 @@ const mockCards = [
   }
 ];
 
-// Initial discard pile to show pile animation immediately
-const initialDiscardPile = [
-  {
-    id: 'init-1',
-    foundation: 'Trust',
-    vibe: 'chill' as VibeLevel,
-    offset: { x: -4, y: 2, rotation: 0 }
-  },
-  {
-    id: 'init-2',
-    foundation: 'Respect',
-    vibe: 'chill' as VibeLevel,
-    offset: { x: 3, y: -1, rotation: 0 }
-  },
-  {
-    id: 'init-3',
-    foundation: 'Intimacy',
-    vibe: 'bold' as VibeLevel,
-    offset: { x: -2, y: 1, rotation: 0 }
-  }
-];
-
 export default function DeckTestingPage() {
   // Animation controls
   const [flipSpeed, setFlipSpeed] = useState(ANIMATION_CONFIG.flip.duration);
   const [discardSpeed, setDiscardSpeed] = useState(ANIMATION_CONFIG.exit.duration);
   const [entrySpeed, setEntrySpeed] = useState(ANIMATION_CONFIG.entry.duration);
-  const [pileSpeed, setPileSpeed] = useState(ANIMATION_CONFIG.pile.duration);
   const [autoPlaySpeed, setAutoPlaySpeed] = useState(ANIMATION_CONFIG.rest);
   
   // Discard pile controls
-  const [maxVisible, setMaxVisible] = useState(5);
+  const [maxVisible, setMaxVisible] = useState(20);
   const [cardSpacing, setCardSpacing] = useState(3);
   const [pileYOffset, setPileYOffset] = useState(20);
+  const [initialPileSize, setInitialPileSize] = useState(0);
+  
+  // Refresh indicator
+  const [showRefresh, setShowRefresh] = useState(false);
+  const [refreshKey, setRefreshKey] = useState(0);
   
   // View controls
   const [mobileView, setMobileView] = useState(false);
@@ -110,6 +92,7 @@ export default function DeckTestingPage() {
   const {
     currentCard,
     discardPile,
+    droppingCard,
     cardRotation,
     animationState,
     isAutoPlaying,
@@ -120,7 +103,7 @@ export default function DeckTestingPage() {
     cards: mockCards,
     currentVibe,
     autoPlay: true,
-    initialUsedCards: initialDiscardPile
+    initialPileSize
   });
 
   // Update animation overrides when sliders change
@@ -129,21 +112,33 @@ export default function DeckTestingPage() {
       flip: { duration: flipSpeed },
       exit: { duration: discardSpeed },
       entry: { duration: entrySpeed },
-      pile: { duration: pileSpeed },
+      pile: { duration: discardSpeed },
       rest: autoPlaySpeed
     });
-  }, [flipSpeed, discardSpeed, entrySpeed, pileSpeed, autoPlaySpeed]);
+  }, [flipSpeed, discardSpeed, entrySpeed, autoPlaySpeed]);
+
+  // Show refresh indicator when settings change
+  const triggerRefresh = () => {
+    setShowRefresh(true);
+    setRefreshKey(prev => prev + 1);
+    setTimeout(() => setShowRefresh(false), 1000);
+  };
+
+  useEffect(() => {
+    triggerRefresh();
+  }, [initialPileSize, maxVisible, cardSpacing, pileYOffset]);
 
   // Reset to defaults
   const handleReset = () => {
     setFlipSpeed(ANIMATION_CONFIG.flip.duration);
     setDiscardSpeed(ANIMATION_CONFIG.exit.duration);
     setEntrySpeed(ANIMATION_CONFIG.entry.duration);
-    setPileSpeed(ANIMATION_CONFIG.pile.duration);
     setAutoPlaySpeed(ANIMATION_CONFIG.rest);
-    setMaxVisible(5);
+    setMaxVisible(20);
     setCardSpacing(3);
     setPileYOffset(20);
+    setInitialPileSize(0);
+    triggerRefresh();
   };
 
   // Export current settings as downloadable JSON
@@ -152,12 +147,12 @@ export default function DeckTestingPage() {
       flip: { duration: flipSpeed },
       exit: { duration: discardSpeed },
       entry: { duration: entrySpeed },
-      pile: { duration: pileSpeed },
       rest: autoPlaySpeed,
       discardPile: {
         maxVisible,
         spacing: cardSpacing,
-        yOffset: pileYOffset
+        yOffset: pileYOffset,
+        initialSize: initialPileSize
       }
     };
     
@@ -176,12 +171,22 @@ export default function DeckTestingPage() {
     <div className="min-h-screen bg-gradient-to-br from-gray-50 to-gray-100 p-4 sm:p-8">
       {/* Header */}
       <div className="max-w-7xl mx-auto mb-8">
-        <h1 className="text-3xl sm:text-4xl font-bold text-gray-900 mb-2">
-          Card Animation Testing
-        </h1>
-        <p className="text-gray-600">
-          Perfect your card animations before deploying to production
-        </p>
+        <div className="flex items-center justify-between">
+          <div>
+            <h1 className="text-3xl sm:text-4xl font-bold text-gray-900 mb-2">
+              Card Animation Testing
+            </h1>
+            <p className="text-gray-600">
+              Perfect your card animations before deploying to production
+            </p>
+          </div>
+          {showRefresh && (
+            <div className="flex items-center gap-2 px-4 py-2 bg-coral text-white rounded-lg animate-pulse">
+              <RefreshCw className="w-4 h-4 animate-spin" />
+              <span className="text-sm font-medium">Refreshing...</span>
+            </div>
+          )}
+        </div>
       </div>
 
       <div className="max-w-7xl mx-auto grid grid-cols-1 xl:grid-cols-3 gap-8">
@@ -253,25 +258,6 @@ export default function DeckTestingPage() {
 
               <div>
                 <label className="block text-sm font-medium text-gray-700 mb-2">
-                  Pile Settle Speed: {pileSpeed.toFixed(2)}s
-                </label>
-                <input
-                  type="range"
-                  min="0.2"
-                  max="0.8"
-                  step="0.05"
-                  value={pileSpeed}
-                  onChange={(e) => setPileSpeed(Number(e.target.value))}
-                  className="w-full h-2 bg-gray-200 rounded-lg appearance-none cursor-pointer"
-                />
-                <div className="flex justify-between text-xs text-gray-500 mt-1">
-                  <span>Quick (0.2s)</span>
-                  <span>Slow (0.8s)</span>
-                </div>
-              </div>
-
-              <div>
-                <label className="block text-sm font-medium text-gray-700 mb-2">
                   Auto-Play Rest: {(autoPlaySpeed / 1000).toFixed(1)}s
                 </label>
                 <input
@@ -307,6 +293,25 @@ export default function DeckTestingPage() {
             
             {pileOpen && (
               <div className="space-y-6">
+                <div>
+                  <label className="block text-sm font-medium text-gray-700 mb-2">
+                    Initial Pile Cards: {initialPileSize}
+                  </label>
+                  <input
+                    type="range"
+                    min="0"
+                    max="10"
+                    step="1"
+                    value={initialPileSize}
+                    onChange={(e) => setInitialPileSize(Number(e.target.value))}
+                    className="w-full h-2 bg-gray-200 rounded-lg appearance-none cursor-pointer"
+                  />
+                  <div className="flex justify-between text-xs text-gray-500 mt-1">
+                    <span>Empty</span>
+                    <span>10 cards</span>
+                  </div>
+                </div>
+
                 <div>
                   <label className="block text-sm font-medium text-gray-700 mb-2">
                     Max Visible Cards: {maxVisible}
@@ -527,13 +532,13 @@ export default function DeckTestingPage() {
             {showComparison ? (
               /* Side-by-Side Comparison */
               <div className="grid grid-cols-1 md:grid-cols-2 gap-8 py-8">
-                {/* Current Settings */}
                 <div>
                   <h3 className="text-sm font-medium text-gray-700 mb-4 text-center">
                     Current Settings
                   </h3>
                   <div className="flex justify-center">
                     <div 
+                      key={`current-${refreshKey}`}
                       className={`relative bg-transparent ${
                         mobileView ? 'w-[280px] h-[392px]' : 'w-[400px] h-[560px]'
                       }`}
@@ -550,7 +555,8 @@ export default function DeckTestingPage() {
                             onFlip={handleFlip}
                           />
                           <DiscardPile 
-                            discardPile={discardPile} 
+                            discardPile={discardPile}
+                            droppingCard={droppingCard}
                             isMobile={mobileView}
                             maxVisible={maxVisible}
                             spacing={cardSpacing}
@@ -563,7 +569,6 @@ export default function DeckTestingPage() {
                   </div>
                 </div>
 
-                {/* Default Settings */}
                 <div>
                   <h3 className="text-sm font-medium text-gray-700 mb-4 text-center">
                     Default Settings
@@ -592,6 +597,7 @@ export default function DeckTestingPage() {
               /* Single Card View */
               <div className="w-full flex justify-center py-8">
                 <div 
+                  key={`single-${refreshKey}`}
                   className={`relative ${
                     mobileView ? 'w-[320px] h-[448px]' : 'w-[480px] h-[672px]'
                   }`}
@@ -608,7 +614,8 @@ export default function DeckTestingPage() {
                         onFlip={handleFlip}
                       />
                       <DiscardPile 
-                        discardPile={discardPile} 
+                        discardPile={discardPile}
+                        droppingCard={droppingCard}
                         isMobile={mobileView}
                         maxVisible={maxVisible}
                         spacing={cardSpacing}
@@ -644,12 +651,20 @@ export default function DeckTestingPage() {
                   <span className="ml-2 font-mono text-gray-900">{(autoPlaySpeed / 1000).toFixed(1)}s</span>
                 </div>
                 <div>
+                  <span className="text-gray-600">Initial:</span>
+                  <span className="ml-2 font-mono text-gray-900">{initialPileSize}</span>
+                </div>
+                <div>
                   <span className="text-gray-600">Max Cards:</span>
                   <span className="ml-2 font-mono text-gray-900">{maxVisible}</span>
                 </div>
                 <div>
                   <span className="text-gray-600">Spacing:</span>
                   <span className="ml-2 font-mono text-gray-900">{cardSpacing}px</span>
+                </div>
+                <div>
+                  <span className="text-gray-600">Y Offset:</span>
+                  <span className="ml-2 font-mono text-gray-900">{pileYOffset}px</span>
                 </div>
               </div>
             </div>
