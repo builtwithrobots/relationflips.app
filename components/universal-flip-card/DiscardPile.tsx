@@ -1,9 +1,9 @@
 // File: components/universal-flip-card/DiscardPile.tsx
 // Created: 2024-12-05
-// Version: 1.1.1
-// Last Version: 1.1.0
+// Version: 1.1.2
+// Last Version: 1.1.1
 // RelationFlips™ - Universal Discard Pile Component
-// CHANGE: Removed rotateZ - cards land straight without skew
+// CHANGE: Added configurable spacing and yOffset props
 
 'use client';
 
@@ -44,6 +44,8 @@ interface DiscardPileProps {
   discardPile: DiscardCard[];
   isMobile?: boolean;
   maxVisible?: number;
+  spacing?: number;        // Pixels between each card (default: 3)
+  yOffset?: number;        // Starting Y position (default: 20)
   animationOverrides?: {
     pile?: Partial<typeof ANIMATION_CONFIG.pile>;
     exit?: Partial<typeof ANIMATION_CONFIG.exit>;
@@ -51,11 +53,15 @@ interface DiscardPileProps {
 }
 
 const DEFAULT_MAX_VISIBLE = 5;
+const DEFAULT_SPACING = 3;
+const DEFAULT_Y_OFFSET = 20;
 
 export const DiscardPile = memo(function DiscardPile({ 
   discardPile, 
   isMobile = false,
   maxVisible = DEFAULT_MAX_VISIBLE,
+  spacing = DEFAULT_SPACING,
+  yOffset = DEFAULT_Y_OFFSET,
   animationOverrides
 }: DiscardPileProps) {
   const prevLengthRef = useRef(discardPile.length);
@@ -82,10 +88,10 @@ export const DiscardPile = memo(function DiscardPile({
       discardPile.forEach((card) => {
         if (!lockedPositionsRef.current.has(card.id)) {
           lockedPositionsRef.current.set(card.id, {
-            y: 20 + (pileCountRef.current * 3) + (card.offset?.y || 0),
+            y: yOffset + (pileCountRef.current * spacing) + (card.offset?.y || 0),
             x: card.offset?.x || 0,
             rotateX: -3,
-            rotateZ: 0,  // No rotation skew
+            rotateZ: 0,
             scale: 0.92,
             zIndex: 5 - pileCountRef.current
           });
@@ -99,10 +105,10 @@ export const DiscardPile = memo(function DiscardPile({
       discardPile.forEach((card) => {
         if (!lockedPositionsRef.current.has(card.id)) {
           lockedPositionsRef.current.set(card.id, {
-            y: 20 + (pileCountRef.current * 3) + (card.offset?.y || 0),
+            y: yOffset + (pileCountRef.current * spacing) + (card.offset?.y || 0),
             x: card.offset?.x || 0,
             rotateX: -3,
-            rotateZ: 0,  // No rotation skew
+            rotateZ: 0,
             scale: 0.92,
             zIndex: 5 - pileCountRef.current
           });
@@ -112,7 +118,7 @@ export const DiscardPile = memo(function DiscardPile({
       
       prevLengthRef.current = discardPile.length;
     }
-  }, [discardPile]);
+  }, [discardPile, spacing, yOffset]);
 
   const visibleCards = discardPile.slice(-maxVisible);
   
