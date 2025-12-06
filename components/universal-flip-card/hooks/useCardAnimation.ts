@@ -1,13 +1,19 @@
 // File: components/universal-flip-card/hooks/useCardAnimation.ts
 // Created: 2024-12-05
-// Version: 1.0.1
-// Last Version: 1.0.0
+// Version: 2.0.0
+// Last Version: 1.0.1
 // RelationFlips™ - Card Animation Hook
-// FIX: Add card to discardPile AFTER drop animation completes
+// COMPLETE REWRITE: Clean state management with 12 foundations
 
 import { useState, useEffect, useCallback, useRef } from 'react';
 import type { VibeLevel, CardAnimationState, DiscardCard } from '../types';
 import { ANIMATION_CONFIG } from '../config/animations';
+
+const FOUNDATIONS = [
+  'Trust', 'Communication', 'Intimacy', 'Safety', 'Boundaries', 
+  'Respect', 'Playfulness', 'Vision', 'Honesty', 'Humor', 
+  'Emotional Intelligence', 'Integrity'
+];
 
 export interface CardData {
   id: string;
@@ -37,37 +43,35 @@ export function useCardAnimation({
   
   const droppingCardRef = useRef<CardData | null>(null);
 
-  // Filter cards by vibe if specified
   const filteredCards = currentVibe 
     ? cards.filter(card => card.vibe === currentVibe)
     : cards;
   
   const currentCard = filteredCards[currentCardIndex % filteredCards.length];
 
-  // Generate initial pile
+  // Generate initial pile with 12 foundations
   useEffect(() => {
     if (initialPileSize === 0) {
       setDiscardPile([]);
       return;
     }
 
-    const initialCards: DiscardCard[] = [];
-    const foundations = ['Trust', 'Respect', 'Intimacy', 'Communication', 'Safety'];
     const vibes: VibeLevel[] = ['chill', 'bold', 'wild'];
+    const initialCards: DiscardCard[] = [];
 
-    for (let i = 0; i < initialPileSize; i++) {
+    for (let i = 0; i < Math.min(initialPileSize, 12); i++) {
       initialCards.push({
         id: `init-${i}`,
-        foundation: foundations[i % foundations.length],
-        vibe: vibes[i % vibes.length],
-        offset: generateRandomOffset()
+        foundation: FOUNDATIONS[i],
+        vibe: vibes[i % 3],
+        offset: { x: 0, y: 0, rotation: 0 }
       });
     }
 
     setDiscardPile(initialCards);
   }, [initialPileSize]);
 
-  // Initial entry sequence
+  // Initial entry
   useEffect(() => {
     if (cards.length === 0) return;
 
@@ -82,7 +86,7 @@ export function useCardAnimation({
     }, ANIMATION_CONFIG.entry.duration * 1000);
   }, [cards.length]);
 
-  // Auto-cycle logic
+  // Auto-play
   useEffect(() => {
     if (!isAutoPlaying || animationState !== 'showing' || !currentCard) return;
 
@@ -93,38 +97,31 @@ export function useCardAnimation({
     return () => clearTimeout(timer);
   }, [isAutoPlaying, animationState, currentCardIndex, currentCard]);
 
-  // Generate random offset for pile
-  const generateRandomOffset = () => ({
-    x: Math.random() * 12 - 6,
-    y: Math.random() * 8 - 4,
-    rotation: 0
-  });
-
   const handleNextCard = useCallback(() => {
     if (!currentCard) return;
 
     const exitingCard = currentCard;
     droppingCardRef.current = exitingCard;
     
-    // Flip to back
+    // Flip
     setCardRotation(180);
     
     setTimeout(() => {
-      // Start drop animation
+      // Drop
       setAnimationState('exiting');
       
-      // AFTER drop completes, add to pile
+      // Add to pile AFTER drop completes
       setTimeout(() => {
         setDiscardPile(prev => [...prev, { 
           id: `discard-${Date.now()}`,
           foundation: exitingCard.foundation,
           vibe: exitingCard.vibe,
-          offset: generateRandomOffset()
+          offset: { x: 0, y: 0, rotation: 0 }
         }]);
         
         droppingCardRef.current = null;
         
-        // Brief pause for pile to settle
+        // Next card enters
         setTimeout(() => {
           setCardRotation(180);
           setCurrentCardIndex(prev => prev + 1);
@@ -143,60 +140,9 @@ export function useCardAnimation({
     }, ANIMATION_CONFIG.flip.duration * 1000);
   }, [currentCard]);
 
-  const handlePrevCard = useCallback(() => {
-    if (currentCardIndex === 0) return;
-    
-    setCardRotation(180);
-    
-    setTimeout(() => {
-      setCurrentCardIndex(prev => prev - 1);
-      setTimeout(() => {
-        setCardRotation(0);
-      }, ANIMATION_CONFIG.flip.duration * 1000);
-    }, ANIMATION_CONFIG.flip.duration * 1000);
-  }, [currentCardIndex]);
-
   const handleFlip = useCallback(() => {
     setCardRotation(prev => prev === 0 ? 180 : 0);
   }, []);
-
-  const handleVibeChange = useCallback((newVibe: VibeLevel) => {
-    if (!currentCard) return;
-    
-    const exitingCard = currentCard;
-    
-    setIsAutoPlaying(false);
-    setCardRotation(180);
-    
-    setTimeout(() => {
-      setAnimationState('exiting');
-      
-      setTimeout(() => {
-        setDiscardPile(prev => [...prev, { 
-          id: `discard-${Date.now()}`,
-          foundation: exitingCard.foundation,
-          vibe: exitingCard.vibe,
-          offset: generateRandomOffset()
-        }]);
-        
-        setTimeout(() => {
-          setCardRotation(180);
-          setCurrentCardIndex(0);
-          setAnimationState('entering');
-          
-          setTimeout(() => {
-            setAnimationState('showing');
-            setTimeout(() => {
-              setCardRotation(0);
-              setIsAutoPlaying(true);
-            }, ANIMATION_CONFIG.entry.settleDelay * 1000);
-          }, ANIMATION_CONFIG.entry.duration * 1000);
-          
-        }, ANIMATION_CONFIG.exit.delayBeforeNext * 1000);
-        
-      }, ANIMATION_CONFIG.exit.duration * 1000);
-    }, ANIMATION_CONFIG.flip.duration * 1000);
-  }, [currentCard]);
 
   return {
     currentCard,
@@ -208,8 +154,6 @@ export function useCardAnimation({
     droppingCard: droppingCardRef.current,
     setIsAutoPlaying,
     handleNextCard,
-    handlePrevCard,
-    handleFlip,
-    handleVibeChange
+    handleFlip
   };
 }
