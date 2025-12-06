@@ -1,9 +1,9 @@
 // File: components/universal-flip-card/hooks/useReducedMotion.ts
 // Created: 2024-12-05
-// Version: 1.0.0
-// Last Version: N/A (Initial Release)
+// Version: 1.0.1
+// Last Version: 1.0.0
 // RelationFlips™ - Reduced Motion Hook
-// PURPOSE: Accessibility support for users who prefer reduced motion
+// FIX: Added type casting to resolve generic type mutation error in useAccessibleAnimationConfig
 
 import { useState, useEffect } from 'react';
 
@@ -67,16 +67,15 @@ export function useAccessibleAnimationConfig<T extends Record<string, any>>(
   if (!prefersReducedMotion) return config;
   
   // Reduce all duration values to near-instant
-  const reducedConfig = { ...config };
+  const reducedConfig = { ...config } as T;
   
   Object.keys(reducedConfig).forEach(key => {
-    if (typeof reducedConfig[key] === 'object' && reducedConfig[key] !== null) {
-      if ('duration' in reducedConfig[key]) {
-        reducedConfig[key] = {
-          ...reducedConfig[key],
-          duration: 0.01
-        };
-      }
+    const value = reducedConfig[key];
+    if (typeof value === 'object' && value !== null && 'duration' in value) {
+      (reducedConfig as any)[key] = {
+        ...value,
+        duration: 0.01
+      };
     }
   });
   
