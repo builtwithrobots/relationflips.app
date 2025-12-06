@@ -1,9 +1,9 @@
 // File: components/universal-flip-card/DiscardPile.tsx
 // Created: 2024-12-05
-// Version: 1.1.3
-// Last Version: 1.1.2
+// Version: 1.1.4
+// Last Version: 1.1.3
 // RelationFlips™ - Universal Discard Pile Component
-// FIX: Zero animation on existing cards - only newest card moves
+// FIX: TypeScript error - separate zIndex from motion values
 
 'use client';
 
@@ -175,6 +175,9 @@ const DiscardCardItem = memo(function DiscardCardItem({
   const iconSize = isMobile ? 'w-8 h-8' : 'w-10 h-10';
   const brandSize = isMobile ? 'w-3 h-3' : 'w-4 h-4';
 
+  // Separate zIndex from motion values
+  const { zIndex, ...motionValues } = lockedPosition;
+
   return (
     <motion.div
       className="absolute inset-0 w-full h-full rounded-2xl overflow-hidden shadow-lg"
@@ -184,15 +187,15 @@ const DiscardCardItem = memo(function DiscardCardItem({
         rotateX: 0,
         rotateZ: 0,
         scale: exitConfig.scale
-      } : lockedPosition}
-      animate={isNewestCard ? lockedPosition : undefined}
+      } : motionValues}
+      animate={isNewestCard ? motionValues : undefined}
       transition={isNewestCard ? {
         duration: pileConfig.duration,
         ease: pileConfig.ease
       } : undefined}
       style={{ 
         backgroundColor: foundationColor,
-        zIndex: lockedPosition.zIndex,
+        zIndex: zIndex,
         willChange: isNewestCard ? 'transform' : 'auto'
       }}
     >
