@@ -1,0 +1,463 @@
+// File: app/admin/decktesting/page.tsx
+// Created: 2024-12-05
+// Version: 1.0.0
+// Last Version: N/A (Initial Release)
+// RelationFlips™ - Card Animation Testing Environment
+// PURPOSE: Test and perfect card animations before production deployment
+
+'use client';
+
+import { useState, useEffect } from 'react';
+import { UniversalFlipCard, DiscardPile } from '@/components/universal-flip-card';
+import { useCardAnimation } from '@/components/universal-flip-card/hooks';
+import { ANIMATION_CONFIG } from '@/components/universal-flip-card/config';
+import type { VibeLevel, AnimationOverrides } from '@/components/universal-flip-card/types';
+import { Play, Pause, RotateCw, Smartphone, Monitor } from 'lucide-react';
+
+// ================================================================
+// MOCK DATA FOR TESTING
+// ================================================================
+
+const mockCards = [
+  {
+    id: '1',
+    question: "What's one thing you appreciate about how we handle conflict?",
+    foundation: "Communication",
+    vibe: 'chill' as VibeLevel
+  },
+  {
+    id: '2',
+    question: "When do you feel most emotionally connected to me?",
+    foundation: "Intimacy",
+    vibe: 'chill' as VibeLevel
+  },
+  {
+    id: '3',
+    question: "What's something you're afraid to tell me, but wish you could?",
+    foundation: "Honesty",
+    vibe: 'bold' as VibeLevel
+  },
+  {
+    id: '4',
+    question: "If we could start our relationship over, what would you do differently?",
+    foundation: "Trust",
+    vibe: 'bold' as VibeLevel
+  },
+  {
+    id: '5',
+    question: "What's your wildest fantasy involving us?",
+    foundation: "Playfulness",
+    vibe: 'wild' as VibeLevel
+  },
+  {
+    id: '6',
+    question: "What secret desire have you never shared with anyone?",
+    foundation: "Intimacy",
+    vibe: 'wild' as VibeLevel
+  }
+];
+
+export default function DeckTestingPage() {
+  // Animation controls
+  const [flipSpeed, setFlipSpeed] = useState(ANIMATION_CONFIG.flip.duration);
+  const [discardSpeed, setDiscardSpeed] = useState(ANIMATION_CONFIG.exit.duration);
+  const [entrySpeed, setEntrySpeed] = useState(ANIMATION_CONFIG.entry.duration);
+  const [autoPlaySpeed, setAutoPlaySpeed] = useState(ANIMATION_CONFIG.rest);
+  
+  // View controls
+  const [mobileView, setMobileView] = useState(false);
+  const [currentVibe, setCurrentVibe] = useState<VibeLevel>('chill');
+  const [showComparison, setShowComparison] = useState(false);
+  
+  // Animation overrides
+  const [animationOverrides, setAnimationOverrides] = useState<AnimationOverrides>({});
+
+  // Card animation hook
+  const {
+    currentCard,
+    discardPile,
+    cardRotation,
+    animationState,
+    isAutoPlaying,
+    setIsAutoPlaying,
+    handleNextCard,
+    handleFlip
+  } = useCardAnimation({
+    cards: mockCards,
+    currentVibe,
+    autoPlay: false
+  });
+
+  // Update animation overrides when sliders change
+  useEffect(() => {
+    setAnimationOverrides({
+      flip: { duration: flipSpeed },
+      exit: { duration: discardSpeed },
+      entry: { duration: entrySpeed },
+      rest: autoPlaySpeed
+    });
+  }, [flipSpeed, discardSpeed, entrySpeed, autoPlaySpeed]);
+
+  // Reset to defaults
+  const handleReset = () => {
+    setFlipSpeed(ANIMATION_CONFIG.flip.duration);
+    setDiscardSpeed(ANIMATION_CONFIG.exit.duration);
+    setEntrySpeed(ANIMATION_CONFIG.entry.duration);
+    setAutoPlaySpeed(ANIMATION_CONFIG.rest);
+  };
+
+  // Export current settings
+  const handleExport = () => {
+    const settings = {
+      flip: { duration: flipSpeed },
+      exit: { duration: discardSpeed },
+      entry: { duration: entrySpeed },
+      rest: autoPlaySpeed
+    };
+    console.log('Current Animation Settings:', settings);
+    alert('Settings logged to console. Copy these values to config/animations.ts');
+  };
+
+  return (
+    <div className="min-h-screen bg-gradient-to-br from-gray-50 to-gray-100 p-4 sm:p-8">
+      {/* Header */}
+      <div className="max-w-7xl mx-auto mb-8">
+        <h1 className="text-3xl sm:text-4xl font-bold text-gray-900 mb-2">
+          Card Animation Testing
+        </h1>
+        <p className="text-gray-600">
+          Perfect your card animations before deploying to production
+        </p>
+      </div>
+
+      <div className="max-w-7xl mx-auto grid grid-cols-1 lg:grid-cols-3 gap-8">
+        {/* Left Column: Controls */}
+        <div className="lg:col-span-1 space-y-6">
+          {/* Animation Speed Controls */}
+          <div className="bg-white rounded-xl shadow-lg p-6">
+            <h2 className="text-xl font-bold text-gray-900 mb-4">
+              Animation Speeds
+            </h2>
+            
+            <div className="space-y-6">
+              {/* Flip Speed */}
+              <div>
+                <label className="block text-sm font-medium text-gray-700 mb-2">
+                  Flip Speed: {flipSpeed.toFixed(2)}s
+                </label>
+                <input
+                  type="range"
+                  min="0.3"
+                  max="1.5"
+                  step="0.1"
+                  value={flipSpeed}
+                  onChange={(e) => setFlipSpeed(Number(e.target.value))}
+                  className="w-full h-2 bg-gray-200 rounded-lg appearance-none cursor-pointer"
+                />
+                <div className="flex justify-between text-xs text-gray-500 mt-1">
+                  <span>Fast (0.3s)</span>
+                  <span>Slow (1.5s)</span>
+                </div>
+              </div>
+
+              {/* Discard Speed */}
+              <div>
+                <label className="block text-sm font-medium text-gray-700 mb-2">
+                  Discard Speed: {discardSpeed.toFixed(2)}s
+                </label>
+                <input
+                  type="range"
+                  min="0.3"
+                  max="1.2"
+                  step="0.1"
+                  value={discardSpeed}
+                  onChange={(e) => setDiscardSpeed(Number(e.target.value))}
+                  className="w-full h-2 bg-gray-200 rounded-lg appearance-none cursor-pointer"
+                />
+                <div className="flex justify-between text-xs text-gray-500 mt-1">
+                  <span>Quick (0.3s)</span>
+                  <span>Slow (1.2s)</span>
+                </div>
+              </div>
+
+              {/* Entry Speed */}
+              <div>
+                <label className="block text-sm font-medium text-gray-700 mb-2">
+                  Entry Speed: {entrySpeed.toFixed(2)}s
+                </label>
+                <input
+                  type="range"
+                  min="0.5"
+                  max="2.5"
+                  step="0.1"
+                  value={entrySpeed}
+                  onChange={(e) => setEntrySpeed(Number(e.target.value))}
+                  className="w-full h-2 bg-gray-200 rounded-lg appearance-none cursor-pointer"
+                />
+                <div className="flex justify-between text-xs text-gray-500 mt-1">
+                  <span>Fast (0.5s)</span>
+                  <span>Elegant (2.5s)</span>
+                </div>
+              </div>
+
+              {/* Auto-Play Speed */}
+              <div>
+                <label className="block text-sm font-medium text-gray-700 mb-2">
+                  Auto-Play Rest: {(autoPlaySpeed / 1000).toFixed(1)}s
+                </label>
+                <input
+                  type="range"
+                  min="1000"
+                  max="5000"
+                  step="500"
+                  value={autoPlaySpeed}
+                  onChange={(e) => setAutoPlaySpeed(Number(e.target.value))}
+                  className="w-full h-2 bg-gray-200 rounded-lg appearance-none cursor-pointer"
+                />
+                <div className="flex justify-between text-xs text-gray-500 mt-1">
+                  <span>1s</span>
+                  <span>5s</span>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          {/* Playback Controls */}
+          <div className="bg-white rounded-xl shadow-lg p-6">
+            <h2 className="text-xl font-bold text-gray-900 mb-4">
+              Playback Controls
+            </h2>
+            
+            <div className="space-y-3">
+              <button
+                onClick={() => setIsAutoPlaying(!isAutoPlaying)}
+                className="w-full flex items-center justify-center gap-2 px-4 py-3 bg-coral text-white rounded-lg hover:bg-coral/90 transition-colors"
+              >
+                {isAutoPlaying ? (
+                  <>
+                    <Pause className="w-5 h-5" />
+                    Pause Auto-Play
+                  </>
+                ) : (
+                  <>
+                    <Play className="w-5 h-5" />
+                    Start Auto-Play
+                  </>
+                )}
+              </button>
+
+              <button
+                onClick={handleNextCard}
+                className="w-full px-4 py-3 bg-gray-700 text-white rounded-lg hover:bg-gray-600 transition-colors"
+              >
+                Next Card
+              </button>
+
+              <button
+                onClick={handleFlip}
+                className="w-full flex items-center justify-center gap-2 px-4 py-3 bg-gray-500 text-white rounded-lg hover:bg-gray-400 transition-colors"
+              >
+                <RotateCw className="w-5 h-5" />
+                Flip Card
+              </button>
+            </div>
+          </div>
+
+          {/* Vibe Selector */}
+          <div className="bg-white rounded-xl shadow-lg p-6">
+            <h2 className="text-xl font-bold text-gray-900 mb-4">
+              Vibe Level
+            </h2>
+            
+            <div className="grid grid-cols-3 gap-2">
+              {(['chill', 'bold', 'wild'] as VibeLevel[]).map((vibe) => (
+                <button
+                  key={vibe}
+                  onClick={() => setCurrentVibe(vibe)}
+                  className={`px-4 py-3 rounded-lg font-medium capitalize transition-colors ${
+                    currentVibe === vibe
+                      ? 'bg-coral text-white'
+                      : 'bg-gray-100 text-gray-700 hover:bg-gray-200'
+                  }`}
+                >
+                  {vibe}
+                </button>
+              ))}
+            </div>
+          </div>
+
+          {/* View Controls */}
+          <div className="bg-white rounded-xl shadow-lg p-6">
+            <h2 className="text-xl font-bold text-gray-900 mb-4">
+              View Options
+            </h2>
+            
+            <div className="space-y-3">
+              <button
+                onClick={() => setMobileView(!mobileView)}
+                className={`w-full flex items-center justify-center gap-2 px-4 py-3 rounded-lg transition-colors ${
+                  mobileView
+                    ? 'bg-coral text-white'
+                    : 'bg-gray-100 text-gray-700 hover:bg-gray-200'
+                }`}
+              >
+                {mobileView ? <Smartphone className="w-5 h-5" /> : <Monitor className="w-5 h-5" />}
+                {mobileView ? 'Mobile View' : 'Desktop View'}
+              </button>
+
+              <button
+                onClick={() => setShowComparison(!showComparison)}
+                className={`w-full px-4 py-3 rounded-lg transition-colors ${
+                  showComparison
+                    ? 'bg-coral text-white'
+                    : 'bg-gray-100 text-gray-700 hover:bg-gray-200'
+                }`}
+              >
+                {showComparison ? 'Hide' : 'Show'} Comparison
+              </button>
+            </div>
+          </div>
+
+          {/* Action Buttons */}
+          <div className="bg-white rounded-xl shadow-lg p-6">
+            <h2 className="text-xl font-bold text-gray-900 mb-4">
+              Actions
+            </h2>
+            
+            <div className="space-y-3">
+              <button
+                onClick={handleReset}
+                className="w-full px-4 py-3 bg-gray-100 text-gray-700 rounded-lg hover:bg-gray-200 transition-colors"
+              >
+                Reset to Defaults
+              </button>
+
+              <button
+                onClick={handleExport}
+                className="w-full px-4 py-3 bg-teal text-white rounded-lg hover:bg-teal/90 transition-colors"
+              >
+                Export Settings
+              </button>
+            </div>
+          </div>
+        </div>
+
+        {/* Right Column: Card Preview */}
+        <div className="lg:col-span-2">
+          <div className="bg-white rounded-xl shadow-lg p-8">
+            <h2 className="text-xl font-bold text-gray-900 mb-6">
+              Card Preview
+            </h2>
+
+            {showComparison ? (
+              /* Side-by-Side Comparison */
+              <div className="grid grid-cols-1 md:grid-cols-2 gap-8">
+                {/* Current Settings */}
+                <div>
+                  <h3 className="text-sm font-medium text-gray-700 mb-4 text-center">
+                    Current Settings
+                  </h3>
+                  <div 
+                    className={`relative mx-auto ${
+                      mobileView ? 'w-full max-w-xs' : 'w-full max-w-2xl'
+                    }`}
+                    style={{ aspectRatio: '5 / 7' }}
+                  >
+                    {currentCard && (
+                      <UniversalFlipCard
+                        question={currentCard.question}
+                        foundation={currentCard.foundation}
+                        vibe={currentCard.vibe}
+                        cardRotation={cardRotation}
+                        animationState={animationState}
+                        animationOverrides={animationOverrides}
+                        onFlip={handleFlip}
+                      />
+                    )}
+                    <DiscardPile 
+                      discardPile={discardPile} 
+                      isMobile={mobileView}
+                    />
+                  </div>
+                </div>
+
+                {/* Default Settings */}
+                <div>
+                  <h3 className="text-sm font-medium text-gray-700 mb-4 text-center">
+                    Default Settings
+                  </h3>
+                  <div 
+                    className={`relative mx-auto ${
+                      mobileView ? 'w-full max-w-xs' : 'w-full max-w-2xl'
+                    }`}
+                    style={{ aspectRatio: '5 / 7' }}
+                  >
+                    {currentCard && (
+                      <UniversalFlipCard
+                        question={currentCard.question}
+                        foundation={currentCard.foundation}
+                        vibe={currentCard.vibe}
+                        cardRotation={cardRotation}
+                        animationState={animationState}
+                        onFlip={handleFlip}
+                      />
+                    )}
+                  </div>
+                </div>
+              </div>
+            ) : (
+              /* Single Card View */
+              <div 
+                className={`relative mx-auto ${
+                  mobileView ? 'w-full max-w-xs' : 'w-full max-w-2xl'
+                }`}
+                style={{ aspectRatio: '5 / 7' }}
+              >
+                {currentCard && (
+                  <UniversalFlipCard
+                    question={currentCard.question}
+                    foundation={currentCard.foundation}
+                    vibe={currentCard.vibe}
+                    cardRotation={cardRotation}
+                    animationState={animationState}
+                    animationOverrides={animationOverrides}
+                    onFlip={handleFlip}
+                  />
+                )}
+                <DiscardPile 
+                  discardPile={discardPile} 
+                  isMobile={mobileView}
+                />
+              </div>
+            )}
+
+            {/* Current Values Display */}
+            <div className="mt-8 p-4 bg-gray-50 rounded-lg">
+              <h3 className="text-sm font-medium text-gray-700 mb-2">
+                Current Animation Values
+              </h3>
+              <div className="grid grid-cols-2 gap-4 text-sm">
+                <div>
+                  <span className="text-gray-600">Flip:</span>
+                  <span className="ml-2 font-mono text-gray-900">{flipSpeed.toFixed(2)}s</span>
+                </div>
+                <div>
+                  <span className="text-gray-600">Discard:</span>
+                  <span className="ml-2 font-mono text-gray-900">{discardSpeed.toFixed(2)}s</span>
+                </div>
+                <div>
+                  <span className="text-gray-600">Entry:</span>
+                  <span className="ml-2 font-mono text-gray-900">{entrySpeed.toFixed(2)}s</span>
+                </div>
+                <div>
+                  <span className="text-gray-600">Rest:</span>
+                  <span className="ml-2 font-mono text-gray-900">{(autoPlaySpeed / 1000).toFixed(1)}s</span>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  );
+}
