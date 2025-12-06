@@ -1,9 +1,9 @@
 // File: app/admin/decktesting/page.tsx
 // Created: 2024-12-05
-// Version: 1.0.6
-// Last Version: 1.0.5
+// Version: 1.0.7
+// Last Version: 1.0.6
 // RelationFlips™ - Card Animation Testing Environment
-// CHANGE: Added initial cards to discard pile for immediate visibility during testing
+// CHANGE: Pass animationOverrides to DiscardPile for consistent brand animation testing
 
 'use client';
 
@@ -498,6 +498,7 @@ export default function DeckTestingPage() {
                       <DiscardPile 
                         discardPile={discardPile} 
                         isMobile={mobileView}
+                        animationOverrides={animationOverrides}
                       />
                     </>
                   )}
