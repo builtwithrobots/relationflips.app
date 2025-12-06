@@ -1,9 +1,9 @@
 // File: components/universal-flip-card/DiscardPile.tsx
 // Created: 2024-12-05
-// Version: 1.0.0
-// Last Version: N/A (Initial Release)
+// Version: 1.0.1
+// Last Version: 1.0.0
 // RelationFlips™ - Universal Discard Pile Component
-// PURPOSE: Reusable card pile system with buttery smooth animations
+// FIX: Changed z-index from negative to positive and positioned cards at bottom (y:580) to make pile visible
 
 'use client';
 
@@ -108,7 +108,7 @@ const DiscardCardItem = memo(function DiscardCardItem({
 
   // Final resting position in pile
   const finalPosition = {
-    y: stackPosition * 3 + (card.offset?.y || 0),
+    y: 580 + (stackPosition * 3) + (card.offset?.y || 0),  // Position at bottom of container
     x: card.offset?.x || 0,
     rotateX: -3,
     rotateZ: card.offset?.rotation || 0,
@@ -137,7 +137,7 @@ const DiscardCardItem = memo(function DiscardCardItem({
       } : { duration: 0 }}
       style={{ 
         backgroundColor: foundationColor,
-        zIndex: -stackPosition - 10,
+        zIndex: 5 - stackPosition,  // Positive z-index, lower cards have lower z-index
         willChange: shouldAnimate ? 'transform' : 'auto',
         ...(shouldAnimate ? {} : finalPosition)
       }}
