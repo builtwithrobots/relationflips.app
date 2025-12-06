@@ -1,9 +1,9 @@
 // File: app/admin/decktesting/page.tsx
 // Created: 2024-12-05
-// Version: 1.0.8
-// Last Version: 1.0.7
+// Version: 1.0.9
+// Last Version: 1.0.8
 // RelationFlips™ - Card Animation Testing Environment
-// CHANGES: (1) Added Pile Settle Speed slider, (2) Fixed pile position to y:20 (beneath active card)
+// CHANGES: Added Discard Pile controls (Max Visible, Card Spacing, Y Offset)
 
 'use client';
 
@@ -63,19 +63,19 @@ const initialDiscardPile = [
     id: 'init-1',
     foundation: 'Trust',
     vibe: 'chill' as VibeLevel,
-    offset: { x: -4, y: 2, rotation: -3 }
+    offset: { x: -4, y: 2, rotation: 0 }
   },
   {
     id: 'init-2',
     foundation: 'Respect',
     vibe: 'chill' as VibeLevel,
-    offset: { x: 3, y: -1, rotation: 2 }
+    offset: { x: 3, y: -1, rotation: 0 }
   },
   {
     id: 'init-3',
     foundation: 'Intimacy',
     vibe: 'bold' as VibeLevel,
-    offset: { x: -2, y: 1, rotation: 1 }
+    offset: { x: -2, y: 1, rotation: 0 }
   }
 ];
 
@@ -87,6 +87,11 @@ export default function DeckTestingPage() {
   const [pileSpeed, setPileSpeed] = useState(ANIMATION_CONFIG.pile.duration);
   const [autoPlaySpeed, setAutoPlaySpeed] = useState(ANIMATION_CONFIG.rest);
   
+  // Discard pile controls
+  const [maxVisible, setMaxVisible] = useState(5);
+  const [cardSpacing, setCardSpacing] = useState(3);
+  const [pileYOffset, setPileYOffset] = useState(20);
+  
   // View controls
   const [mobileView, setMobileView] = useState(false);
   const [currentVibe, setCurrentVibe] = useState<VibeLevel>('chill');
@@ -96,6 +101,7 @@ export default function DeckTestingPage() {
   const [vibeOpen, setVibeOpen] = useState(false);
   const [viewOpen, setViewOpen] = useState(false);
   const [actionsOpen, setActionsOpen] = useState(false);
+  const [pileOpen, setPileOpen] = useState(true);
   
   // Animation overrides
   const [animationOverrides, setAnimationOverrides] = useState<AnimationOverrides>({});
@@ -113,8 +119,8 @@ export default function DeckTestingPage() {
   } = useCardAnimation({
     cards: mockCards,
     currentVibe,
-    autoPlay: true,  // Auto-play enabled by default for testing
-    initialUsedCards: initialDiscardPile  // Start with some cards in pile
+    autoPlay: true,
+    initialUsedCards: initialDiscardPile
   });
 
   // Update animation overrides when sliders change
@@ -135,6 +141,9 @@ export default function DeckTestingPage() {
     setEntrySpeed(ANIMATION_CONFIG.entry.duration);
     setPileSpeed(ANIMATION_CONFIG.pile.duration);
     setAutoPlaySpeed(ANIMATION_CONFIG.rest);
+    setMaxVisible(5);
+    setCardSpacing(3);
+    setPileYOffset(20);
   };
 
   // Export current settings as downloadable JSON
@@ -144,10 +153,14 @@ export default function DeckTestingPage() {
       exit: { duration: discardSpeed },
       entry: { duration: entrySpeed },
       pile: { duration: pileSpeed },
-      rest: autoPlaySpeed
+      rest: autoPlaySpeed,
+      discardPile: {
+        maxVisible,
+        spacing: cardSpacing,
+        yOffset: pileYOffset
+      }
     };
     
-    // Create downloadable JSON file
     const blob = new Blob([JSON.stringify(settings, null, 2)], { type: 'application/json' });
     const url = URL.createObjectURL(blob);
     const a = document.createElement('a');
@@ -181,7 +194,6 @@ export default function DeckTestingPage() {
             </h2>
             
             <div className="space-y-6">
-              {/* Flip Speed */}
               <div>
                 <label className="block text-sm font-medium text-gray-700 mb-2">
                   Flip Speed: {flipSpeed.toFixed(2)}s
@@ -201,7 +213,6 @@ export default function DeckTestingPage() {
                 </div>
               </div>
 
-              {/* Discard Speed */}
               <div>
                 <label className="block text-sm font-medium text-gray-700 mb-2">
                   Discard Speed: {discardSpeed.toFixed(2)}s
@@ -221,7 +232,6 @@ export default function DeckTestingPage() {
                 </div>
               </div>
 
-              {/* Entry Speed */}
               <div>
                 <label className="block text-sm font-medium text-gray-700 mb-2">
                   Entry Speed: {entrySpeed.toFixed(2)}s
@@ -241,7 +251,6 @@ export default function DeckTestingPage() {
                 </div>
               </div>
 
-              {/* Pile Settle Speed */}
               <div>
                 <label className="block text-sm font-medium text-gray-700 mb-2">
                   Pile Settle Speed: {pileSpeed.toFixed(2)}s
@@ -261,7 +270,6 @@ export default function DeckTestingPage() {
                 </div>
               </div>
 
-              {/* Auto-Play Speed */}
               <div>
                 <label className="block text-sm font-medium text-gray-700 mb-2">
                   Auto-Play Rest: {(autoPlaySpeed / 1000).toFixed(1)}s
@@ -281,6 +289,82 @@ export default function DeckTestingPage() {
                 </div>
               </div>
             </div>
+          </div>
+
+          {/* Discard Pile Controls */}
+          <div className="bg-white rounded-xl shadow-lg p-6">
+            <button
+              onClick={() => setPileOpen(!pileOpen)}
+              className="w-full flex items-center justify-between mb-4"
+            >
+              <h2 className="text-xl font-bold text-gray-900">
+                Discard Pile
+              </h2>
+              <ChevronDown 
+                className={`w-5 h-5 transition-transform ${pileOpen ? 'rotate-180' : ''}`}
+              />
+            </button>
+            
+            {pileOpen && (
+              <div className="space-y-6">
+                <div>
+                  <label className="block text-sm font-medium text-gray-700 mb-2">
+                    Max Visible Cards: {maxVisible}
+                  </label>
+                  <input
+                    type="range"
+                    min="1"
+                    max="20"
+                    step="1"
+                    value={maxVisible}
+                    onChange={(e) => setMaxVisible(Number(e.target.value))}
+                    className="w-full h-2 bg-gray-200 rounded-lg appearance-none cursor-pointer"
+                  />
+                  <div className="flex justify-between text-xs text-gray-500 mt-1">
+                    <span>1 card</span>
+                    <span>20 cards</span>
+                  </div>
+                </div>
+
+                <div>
+                  <label className="block text-sm font-medium text-gray-700 mb-2">
+                    Card Spacing: {cardSpacing}px
+                  </label>
+                  <input
+                    type="range"
+                    min="1"
+                    max="10"
+                    step="1"
+                    value={cardSpacing}
+                    onChange={(e) => setCardSpacing(Number(e.target.value))}
+                    className="w-full h-2 bg-gray-200 rounded-lg appearance-none cursor-pointer"
+                  />
+                  <div className="flex justify-between text-xs text-gray-500 mt-1">
+                    <span>Tight (1px)</span>
+                    <span>Loose (10px)</span>
+                  </div>
+                </div>
+
+                <div>
+                  <label className="block text-sm font-medium text-gray-700 mb-2">
+                    Pile Y Offset: {pileYOffset}px
+                  </label>
+                  <input
+                    type="range"
+                    min="0"
+                    max="100"
+                    step="5"
+                    value={pileYOffset}
+                    onChange={(e) => setPileYOffset(Number(e.target.value))}
+                    className="w-full h-2 bg-gray-200 rounded-lg appearance-none cursor-pointer"
+                  />
+                  <div className="flex justify-between text-xs text-gray-500 mt-1">
+                    <span>Top (0px)</span>
+                    <span>Lower (100px)</span>
+                  </div>
+                </div>
+              </div>
+            )}
           </div>
 
           {/* Playback Controls */}
@@ -468,6 +552,10 @@ export default function DeckTestingPage() {
                           <DiscardPile 
                             discardPile={discardPile} 
                             isMobile={mobileView}
+                            maxVisible={maxVisible}
+                            spacing={cardSpacing}
+                            yOffset={pileYOffset}
+                            animationOverrides={animationOverrides}
                           />
                         </>
                       )}
@@ -522,6 +610,9 @@ export default function DeckTestingPage() {
                       <DiscardPile 
                         discardPile={discardPile} 
                         isMobile={mobileView}
+                        maxVisible={maxVisible}
+                        spacing={cardSpacing}
+                        yOffset={pileYOffset}
                         animationOverrides={animationOverrides}
                       />
                     </>
@@ -533,7 +624,7 @@ export default function DeckTestingPage() {
             {/* Current Values Display */}
             <div className="mt-8 p-4 bg-gray-50 rounded-lg">
               <h3 className="text-sm font-medium text-gray-700 mb-2">
-                Current Animation Values
+                Current Settings
               </h3>
               <div className="grid grid-cols-2 gap-4 text-sm">
                 <div>
@@ -551,6 +642,14 @@ export default function DeckTestingPage() {
                 <div>
                   <span className="text-gray-600">Rest:</span>
                   <span className="ml-2 font-mono text-gray-900">{(autoPlaySpeed / 1000).toFixed(1)}s</span>
+                </div>
+                <div>
+                  <span className="text-gray-600">Max Cards:</span>
+                  <span className="ml-2 font-mono text-gray-900">{maxVisible}</span>
+                </div>
+                <div>
+                  <span className="text-gray-600">Spacing:</span>
+                  <span className="ml-2 font-mono text-gray-900">{cardSpacing}px</span>
                 </div>
               </div>
             </div>
