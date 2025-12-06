@@ -1,14 +1,13 @@
 // File: components/universal-flip-card/config/animations.ts
 // Created: 2024-12-05
-// Version: 1.0.0
-// Last Version: N/A (Initial Release)
+// Version: 1.0.1
+// Last Version: 1.0.0
 // RelationFlips™ - Animation Configuration
-// PURPOSE: Centralized animation timing for brand consistency
+// CHANGE: Increased entry distance from -120 to -180 (moderately higher start)
 
 // ================================================================
 // PREMIUM EASING CURVES
 // ================================================================
-
 export const EASE_OUT_EXPO = [0.16, 1, 0.3, 1];
 export const EASE_OUT_QUART = [0.25, 1, 0.5, 1];
 export const EASE_OUT_CUBIC = [0.33, 1, 0.68, 1];
@@ -23,7 +22,7 @@ export const ANIMATION_CONFIG = {
   // Card entrance animation
   entry: {
     duration: 1.4,          // Slow graceful descent
-    distance: -120,         // Start from high above
+    distance: -180,         // Start from moderately high above (was -120)
     ease: EASE_OUT_EXPO,    // Elegant deceleration
     settleDelay: 0.1        // Brief pause after settling before flip
   },
