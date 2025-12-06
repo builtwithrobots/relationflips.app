@@ -1,0 +1,119 @@
+// File: components/universal-flip-card/types.ts
+// Created: 2024-12-05
+// Version: 1.0.0
+// Last Version: N/A (Initial Release)
+// RelationFlips™ - Universal Flip Card Type Definitions
+
+// ================================================================
+// CORE CARD TYPES
+// ================================================================
+
+export type VibeLevel = 'chill' | 'bold' | 'wild';
+export type CardAnimationState = 'entering' | 'showing' | 'exiting';
+export type CardMode = 'demo' | 'session' | 'testing';
+
+// ================================================================
+// ANIMATION CONFIGURATION
+// ================================================================
+
+export interface AnimationTimings {
+  duration: number;
+  ease?: number[] | string;
+}
+
+export interface AnimationOverrides {
+  entry?: Partial<{
+    duration: number;
+    distance: number;
+    ease: number[];
+    settleDelay: number;
+  }>;
+  exit?: Partial<{
+    duration: number;
+    distance: number;
+    scale: number;
+    ease: number[];
+    delayBeforeNext: number;
+  }>;
+  flip?: Partial<{
+    duration: number;
+    ease: number[];
+  }>;
+  pile?: Partial<{
+    duration: number;
+    ease: number[];
+    stagger: number;
+  }>;
+  rest?: number;
+}
+
+// ================================================================
+// CARD COMPONENT PROPS
+// ================================================================
+
+export interface UniversalCardProps {
+  // Required content
+  question: string;
+  foundation: string;
+  vibe: VibeLevel;
+  
+  // Animation state
+  cardRotation?: number;
+  animationState?: CardAnimationState;
+  
+  // Mode
+  mode?: CardMode;
+  
+  // Navigation
+  showNavigation?: boolean;
+  canNavigateNext?: boolean;
+  canNavigatePrev?: boolean;
+  
+  // Callbacks
+  onFlip?: () => void;
+  onNext?: () => void;
+  onPrev?: () => void;
+  onDiscard?: () => void;
+  onSwipeLeft?: () => void;
+  onSwipeRight?: () => void;
+  
+  // Styling
+  className?: string;
+  
+  // Animation customization
+  animationOverrides?: AnimationOverrides;
+}
+
+// ================================================================
+// DISCARD PILE TYPES
+// ================================================================
+
+export interface DiscardCard {
+  id: string;
+  foundation: string;
+  vibe: VibeLevel;
+  offset?: {
+    x: number;
+    y: number;
+    rotation: number;
+  };
+}
+
+// ================================================================
+// TESTING TYPES
+// ================================================================
+
+export interface TestingControls {
+  flipSpeed: number;
+  discardSpeed: number;
+  entrySpeed: number;
+  autoPlay: boolean;
+  mobileView: boolean;
+}
+
+export interface MockCard {
+  id: string;
+  question: string;
+  foundation: string;
+  vibe: VibeLevel;
+}
