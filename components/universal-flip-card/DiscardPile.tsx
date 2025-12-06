@@ -1,9 +1,9 @@
 // File: components/universal-flip-card/DiscardPile.tsx
 // Created: 2024-12-05
-// Version: 1.1.0
-// Last Version: 1.0.9
+// Version: 1.1.1
+// Last Version: 1.1.0
 // RelationFlips™ - Universal Discard Pile Component
-// FIX: Use motion.div with initial={false} for existing cards (no animation)
+// CHANGE: Removed rotateZ - cards land straight without skew
 
 'use client';
 
@@ -85,7 +85,7 @@ export const DiscardPile = memo(function DiscardPile({
             y: 20 + (pileCountRef.current * 3) + (card.offset?.y || 0),
             x: card.offset?.x || 0,
             rotateX: -3,
-            rotateZ: card.offset?.rotation || 0,
+            rotateZ: 0,  // No rotation skew
             scale: 0.92,
             zIndex: 5 - pileCountRef.current
           });
@@ -102,7 +102,7 @@ export const DiscardPile = memo(function DiscardPile({
             y: 20 + (pileCountRef.current * 3) + (card.offset?.y || 0),
             x: card.offset?.x || 0,
             rotateX: -3,
-            rotateZ: card.offset?.rotation || 0,
+            rotateZ: 0,  // No rotation skew
             scale: 0.92,
             zIndex: 5 - pileCountRef.current
           });
