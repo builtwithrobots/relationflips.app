@@ -1,9 +1,9 @@
 // File: components/universal-flip-card/config/foundations.ts
 // Created: 2024-12-05
-// Version: 1.0.0
-// Last Version: N/A (Initial Release)
+// Version: 1.0.1
+// Last Version: 1.0.0
 // RelationFlips™ - Foundation Colors Configuration
-// PURPOSE: 12 Relationship Foundations with brand color palette
+// CHANGE: Updated Respect color from #dc2626 to #78350f (amber)
 
 // ================================================================
 // 12 RELATIONSHIP FOUNDATIONS
@@ -14,7 +14,7 @@ export const foundationColors: Record<string, string> = {
   'Safety': '#1e3a8a',                   // Deep blue
   'Boundaries': '#7c3aed',               // Purple
   'Communication': '#ff6f61',            // Coral (brand primary)
-  'Respect': '#dc2626',                  // Red
+  'Respect': '#78350f',                  // Amber (UPDATED)
   'Intimacy': '#ec4899',                 // Pink
   'Playfulness': '#e11d48',              // Rose
   'Humor': '#84cc16',                    // Lime green
