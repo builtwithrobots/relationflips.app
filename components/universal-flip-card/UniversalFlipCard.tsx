@@ -1,14 +1,14 @@
 // File: components/universal-flip-card/UniversalFlipCard.tsx
 // Created: 2024-12-05
-// Version: 1.0.4
-// Last Version: 1.0.3
+// Version: 1.0.5
+// Last Version: 1.0.4
 // RelationFlips™ - Universal Flip Card Component
-// CHANGE: Fixed card duplication - fade out during exiting state so only DroppingCard visible
+// CHANGE: Fixed slide-down animation - removed AnimatePresence, instant opacity change during exit
 
 'use client';
 
 import { memo } from 'react';
-import { motion, AnimatePresence } from 'framer-motion';
+import { motion } from 'framer-motion';
 import { Pacifico } from 'next/font/google';
 import { MessageSquareHeart, ArrowLeft, ArrowRight } from 'lucide-react';
 import type { UniversalCardProps, CardAnimationState } from './types';
@@ -88,32 +88,29 @@ export const UniversalFlipCard = memo(function UniversalFlipCard({
         </>
       )}
 
-      <AnimatePresence mode="wait">
-        <motion.div
-          key={`card-${question}`}
-          className="absolute inset-0 w-full h-full"
-          style={{ 
-            zIndex: 1000,
-            willChange: 'transform, opacity'
-          }}
-          initial={{ 
-            opacity: 1,
-            y: animationState === 'entering' ? animConfig.entry.distance : 0,
-          }}
-          animate={{ 
-            opacity: animationState === 'exiting' ? 0 : 1,
-            y: animationState === 'exiting' ? animConfig.exit.distance : 0,
-          }}
-          transition={{ 
-            opacity: { duration: 0.3 },
-            y: { 
-              duration: animationState === 'exiting' 
-                ? animConfig.exit.duration 
-                : animConfig.entry.duration,
-              ease: animationState === 'exiting' ? EASE_OUT_QUART : animConfig.entry.ease
-            }
-          }}
-        >
+      <motion.div
+        key={`card-${question}`}
+        className="absolute inset-0 w-full h-full"
+        style={{ 
+          zIndex: 1000,
+          willChange: 'transform, opacity',
+          opacity: animationState === 'exiting' ? 0 : 1
+        }}
+        initial={{ 
+          y: animationState === 'entering' ? animConfig.entry.distance : 0,
+        }}
+        animate={{ 
+          y: animationState === 'exiting' ? animConfig.exit.distance : 0,
+        }}
+        transition={{ 
+          y: { 
+            duration: animationState === 'exiting' 
+              ? animConfig.exit.duration 
+              : animConfig.entry.duration,
+            ease: animationState === 'exiting' ? EASE_OUT_QUART : animConfig.entry.ease
+          }
+        }}
+      >
           <CardInner
             question={question}
             foundation={foundation}
@@ -125,7 +122,6 @@ export const UniversalFlipCard = memo(function UniversalFlipCard({
             onCardClick={handleCardClick}
           />
         </motion.div>
-      </AnimatePresence>
     </div>
   );
 });
