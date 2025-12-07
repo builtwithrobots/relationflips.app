@@ -1,9 +1,9 @@
 // File: components/universal-flip-card/hooks/useCardAnimation.ts
 // Created: 2024-12-05
-// Version: 2.0.1
-// Last Version: 2.0.0
+// Version: 2.0.2
+// Last Version: 2.0.1
 // RelationFlips™ - Card Animation Hook
-// FIX: Set droppingCard only when drop starts (after flip), not during flip
+// CHANGE: Generate random skewY offset for casual shuffle effect
 
 import { useState, useEffect, useCallback, useRef } from 'react';
 import type { VibeLevel, CardAnimationState, DiscardCard } from '../types';
@@ -27,6 +27,12 @@ export interface UseCardAnimationProps {
   currentVibe?: VibeLevel;
   autoPlay?: boolean;
   initialPileSize?: number;
+}
+
+// Helper to generate random skewY within configured range
+function generateSkewY(): number {
+  const maxSkew = ANIMATION_CONFIG.pile.randomness.skewY;
+  return (Math.random() - 0.5) * (maxSkew * 2); // -2.5 to +2.5
 }
 
 export function useCardAnimation({
@@ -64,7 +70,12 @@ export function useCardAnimation({
         id: `init-${i}`,
         foundation: FOUNDATIONS[i],
         vibe: vibes[i % 3],
-        offset: { x: 0, y: 0, rotation: 0 }
+        offset: { 
+          x: 0, 
+          y: 0, 
+          rotation: 0,
+          skewY: generateSkewY() // Random skew for each initial card
+        }
       });
     }
 
@@ -118,7 +129,12 @@ export function useCardAnimation({
           id: `discard-${Date.now()}`,
           foundation: exitingCard.foundation,
           vibe: exitingCard.vibe,
-          offset: { x: 0, y: 0, rotation: 0 }
+          offset: { 
+            x: 0, 
+            y: 0, 
+            rotation: 0,
+            skewY: generateSkewY() // Random skew for each discarded card
+          }
         }]);
         
         droppingCardRef.current = null;
