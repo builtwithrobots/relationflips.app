@@ -1,9 +1,9 @@
 // File: components/universal-flip-card/DiscardPile.tsx
 // Created: 2024-12-05
-// Version: 2.0.4
-// Last Version: 2.0.3
+// Version: 2.0.5
+// Last Version: 2.0.4
 // RelationFlips™ - Universal Discard Pile Component
-// CHANGE: Added counter-scale to content so text/icons stay same size when card scales
+// CHANGE: Removed scale transform - content now stays exact same size/position in pile
 
 'use client';
 
@@ -128,7 +128,7 @@ const PileCard = memo(function PileCard({
       className="absolute inset-0 w-full h-full rounded-2xl overflow-hidden shadow-lg"
       style={{ 
         backgroundColor: foundationColor,
-        transform: `translateY(${y}px) rotateX(-3deg) skewY(${skewY}deg) scale(0.92)`,
+        transform: `translateY(${y}px) rotateX(-3deg) skewY(${skewY}deg)`,
         zIndex
       }}
     >
@@ -177,15 +177,13 @@ const DroppingCard = memo(function DroppingCard({
       className="absolute inset-0 w-full h-full rounded-2xl overflow-hidden shadow-lg"
       initial={{
         y: exitConfig.distance,
-        scale: exitConfig.scale,
         rotateX: 0,
         skewY: 0
       }}
       animate={{
         y: finalY,
-        scale: 0.92,
         rotateX: -3,
-        skewY: 0 // DroppingCard lands flat, then gets skewY when it becomes PileCard
+        skewY: 0
       }}
       transition={{
         duration: exitConfig.duration,
@@ -226,14 +224,8 @@ const CardContent = memo(function CardContent({
   iconSize,
   brandSize
 }: CardContentProps) {
-  // Counter-scale to compensate for card scale: 1 / 0.92 ≈ 1.087
-  const counterScale = 1.087;
-  
   return (
-    <div 
-      className={`w-full h-full flex flex-col items-center justify-between ${padding} relative`}
-      style={{ transform: `scale(${counterScale})` }}
-    >
+    <div className={`w-full h-full flex flex-col items-center justify-between ${padding} relative`}>
       <div></div>
       <div className="flex flex-col items-center">
         <div className="flex justify-center mb-2">
