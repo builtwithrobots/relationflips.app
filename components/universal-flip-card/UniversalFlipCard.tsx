@@ -1,9 +1,9 @@
 // File: components/universal-flip-card/UniversalFlipCard.tsx
 // Created: 2024-12-05
-// Version: 1.0.3
-// Last Version: 1.0.2
+// Version: 1.0.4
+// Last Version: 1.0.3
 // RelationFlips™ - Universal Flip Card Component
-// FIX: Changed zIndex from 10 to 1000 (always above discard pile)
+// CHANGE: Fixed card duplication - fade out during exiting state so only DroppingCard visible
 
 'use client';
 
@@ -101,7 +101,7 @@ export const UniversalFlipCard = memo(function UniversalFlipCard({
             y: animationState === 'entering' ? animConfig.entry.distance : 0,
           }}
           animate={{ 
-            opacity: 1,
+            opacity: animationState === 'exiting' ? 0 : 1,
             y: animationState === 'exiting' ? animConfig.exit.distance : 0,
           }}
           transition={{ 
