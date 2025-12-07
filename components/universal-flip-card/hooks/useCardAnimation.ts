@@ -1,9 +1,9 @@
 // File: components/universal-flip-card/hooks/useCardAnimation.ts
 // Created: 2024-12-05
-// Version: 2.0.2
-// Last Version: 2.0.1
+// Version: 2.0.3
+// Last Version: 2.0.2
 // RelationFlips™ - Card Animation Hook
-// CHANGE: Generate random skewY offset for casual shuffle effect
+// CHANGE: Fixed card duplication - clean handoff from droppingCard to pile
 
 import { useState, useEffect, useCallback, useRef } from 'react';
 import type { VibeLevel, CardAnimationState, DiscardCard } from '../types';
@@ -123,21 +123,25 @@ export function useCardAnimation({
       // Step 3: Start drop animation
       setAnimationState('exiting');
       
-      // Step 4: After drop completes, add to pile
+      // Step 4: After drop completes, clean handoff to pile
       setTimeout(() => {
-        setDiscardPile(prev => [...prev, { 
-          id: `discard-${Date.now()}`,
-          foundation: exitingCard.foundation,
-          vibe: exitingCard.vibe,
-          offset: { 
-            x: 0, 
-            y: 0, 
-            rotation: 0,
-            skewY: generateSkewY() // Random skew for each discarded card
-          }
-        }]);
-        
+        // FIRST: Clear dropping card from view
         droppingCardRef.current = null;
+        
+        // THEN: Add to pile after brief delay for clean transition
+        setTimeout(() => {
+          setDiscardPile(prev => [...prev, { 
+            id: `discard-${Date.now()}`,
+            foundation: exitingCard.foundation,
+            vibe: exitingCard.vibe,
+            offset: { 
+              x: 0, 
+              y: 0, 
+              rotation: 0,
+              skewY: generateSkewY() // Random skew for each discarded card
+            }
+          }]);
+        }, 50); // 50ms delay ensures no visual duplication
         
         // Step 5: Next card enters
         setTimeout(() => {
