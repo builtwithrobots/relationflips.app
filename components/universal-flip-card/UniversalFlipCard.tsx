@@ -1,9 +1,9 @@
 // File: components/universal-flip-card/UniversalFlipCard.tsx
 // Created: 2024-12-05
-// Version: 1.0.2
-// Last Version: 1.0.1
+// Version: 1.0.3
+// Last Version: 1.0.2
 // RelationFlips™ - Universal Flip Card Component
-// FIX: Added h-full class to motion.div to ensure proper height rendering in containers
+// FIX: Changed zIndex from 10 to 1000 (always above discard pile)
 
 'use client';
 
@@ -21,13 +21,11 @@ const pacifico = Pacifico({
   display: 'swap',
 });
 
-// System fonts for card backs
 const montserratFont = {
   fontFamily: "system-ui, -apple-system, 'Segoe UI', sans-serif",
   fontWeight: 800
 };
 
-// Pacifico font for vibe text on card backs
 const vibeFont = {
   fontFamily: pacifico.style.fontFamily,
   fontWeight: 400
@@ -52,7 +50,6 @@ export const UniversalFlipCard = memo(function UniversalFlipCard({
   const foundationColor = getFoundationColor(foundation);
   const isExiting = animationState === 'exiting';
   
-  // Merge animation overrides with defaults
   const animConfig = animationOverrides ? {
     entry: { ...ANIMATION_CONFIG.entry, ...animationOverrides.entry },
     exit: { ...ANIMATION_CONFIG.exit, ...animationOverrides.exit },
@@ -67,7 +64,6 @@ export const UniversalFlipCard = memo(function UniversalFlipCard({
 
   return (
     <div className={`relative w-full h-full ${className}`}>
-      {/* Navigation Buttons */}
       {showNavigation && (
         <>
           {canNavigatePrev && onPrev && (
@@ -92,13 +88,12 @@ export const UniversalFlipCard = memo(function UniversalFlipCard({
         </>
       )}
 
-      {/* Card Container with Animation */}
       <AnimatePresence mode="wait">
         <motion.div
           key={`card-${question}`}
           className="absolute inset-0 w-full h-full"
           style={{ 
-            zIndex: 10,
+            zIndex: 1000,
             willChange: 'transform, opacity'
           }}
           initial={{ 
@@ -135,7 +130,6 @@ export const UniversalFlipCard = memo(function UniversalFlipCard({
   );
 });
 
-// Inner card with 3D flip
 interface CardInnerProps {
   question: string;
   foundation: string;
@@ -182,7 +176,6 @@ const CardInner = memo(function CardInner({
           }
         }}
       >
-        {/* FRONT OF CARD */}
         <CardFront 
           question={question}
           foundation={foundation}
@@ -190,7 +183,6 @@ const CardInner = memo(function CardInner({
           foundationColor={foundationColor} 
         />
 
-        {/* BACK OF CARD */}
         <CardBack 
           foundation={foundation}
           vibe={vibe}
@@ -201,7 +193,6 @@ const CardInner = memo(function CardInner({
   );
 });
 
-// Card Front
 interface CardFaceProps {
   question: string;
   foundation: string;
@@ -224,15 +215,12 @@ const CardFront = memo(function CardFront({
         transform: 'rotateY(0deg)'
       }}
     >
-      {/* Foundation Color Bar */}
       <div 
         className="h-3 sm:h-4" 
         style={{ backgroundColor: foundationColor }} 
       />
       
-      {/* Card Content */}
       <div className="flex flex-col h-full p-6 sm:p-8 md:p-10 pt-3 sm:pt-4">
-        {/* Header */}
         <div className="flex-shrink-0 mb-4 sm:mb-6">
           <div className="flex items-center justify-between mb-3 sm:mb-4">
             <span 
@@ -246,13 +234,11 @@ const CardFront = memo(function CardFront({
             </span>
           </div>
           
-          {/* Question Text */}
           <h2 className="text-xl sm:text-2xl md:text-3xl font-bold text-gray-900 leading-tight">
             {question}
           </h2>
         </div>
         
-        {/* Bottom Branding */}
         <div className="flex-grow"></div>
         <div className="flex-shrink-0 flex items-center justify-center gap-1 pb-2">
           <MessageSquareHeart className="w-4 h-4 sm:w-5 sm:h-5 text-gray-300" />
@@ -263,7 +249,6 @@ const CardFront = memo(function CardFront({
   );
 });
 
-// Card Back
 interface CardBackProps {
   foundation: string;
   vibe: string;
@@ -285,12 +270,9 @@ const CardBack = memo(function CardBack({
         backgroundColor: foundationColor
       }}
     >
-      {/* Spacer */}
       <div></div>
       
-      {/* Center Content */}
       <div className="flex flex-col items-center">
-        {/* Foundation Icon */}
         <div className="flex justify-center mb-3">
           <MessageSquareHeart 
             className="w-10 h-10 sm:w-12 sm:h-12 text-white" 
@@ -299,9 +281,7 @@ const CardBack = memo(function CardBack({
           />
         </div>
         
-        {/* Foundation Name and Vibe */}
         <div className="inline-block">
-          {/* Foundation Name */}
           <h3 
             className="text-xl sm:text-2xl md:text-3xl text-white uppercase tracking-wider text-center mb-2"
             style={{ 
@@ -319,7 +299,6 @@ const CardBack = memo(function CardBack({
             )}
           </h3>
           
-          {/* Vibe - Pacifico Font */}
           <p 
             className="text-2xl sm:text-3xl md:text-4xl text-white font-normal text-right" 
             style={{...vibeFont, textShadow: '0 4px 12px rgba(0,0,0,0.25)'}}
@@ -329,7 +308,6 @@ const CardBack = memo(function CardBack({
         </div>
       </div>
       
-      {/* Bottom Branding */}
       <div className="flex items-center justify-center gap-1 pb-2">
         <MessageSquareHeart className="w-4 h-4 sm:w-5 sm:h-5 text-white/60" />
         <p className="text-xs sm:text-sm text-white/60">RelationFlips™</p>
