@@ -1,9 +1,9 @@
 // File: components/universal-flip-card/DiscardPile.tsx
 // Created: 2024-12-05
-// Version: 2.0.7
-// Last Version: 2.0.6
+// Version: 2.0.8
+// Last Version: 2.0.7
 // RelationFlips™ - Universal Discard Pile Component
-// CHANGE: Fixed text shrinking - matched responsive font sizes exactly to UniversalFlipCard
+// CHANGE: Added isMobile conditional sizing - true mobile view in testing window
 
 'use client';
 
@@ -127,6 +127,7 @@ const PileCard = memo(function PileCard({
       <CardContent 
         foundation={card.foundation}
         vibe={card.vibe}
+        isMobile={isMobile}
       />
     </div>
   );
@@ -176,6 +177,7 @@ const DroppingCard = memo(function DroppingCard({
       <CardContent 
         foundation={card.foundation}
         vibe={card.vibe}
+        isMobile={isMobile}
       />
     </motion.div>
   );
@@ -184,26 +186,36 @@ const DroppingCard = memo(function DroppingCard({
 interface CardContentProps {
   foundation: string;
   vibe: string;
+  isMobile: boolean;
 }
 
 const CardContent = memo(function CardContent({
   foundation,
-  vibe
+  vibe,
+  isMobile
 }: CardContentProps) {
+  // Mobile uses fixed smaller sizes, desktop uses responsive classes
+  const foundationSize = isMobile ? 'text-lg' : 'text-xl sm:text-2xl md:text-3xl';
+  const vibeSize = isMobile ? 'text-xl' : 'text-2xl sm:text-3xl md:text-4xl';
+  const iconSize = isMobile ? 'w-8 h-8' : 'w-10 h-10 sm:w-12 sm:h-12';
+  const brandSize = isMobile ? 'w-3 h-3' : 'w-4 h-4 sm:w-5 sm:h-5';
+  const brandText = isMobile ? 'text-xs' : 'text-xs sm:text-sm';
+  const padding = isMobile ? 'p-6' : 'p-6 sm:p-8';
+  
   return (
-    <div className="w-full h-full flex flex-col items-center justify-between p-6 sm:p-8 relative">
+    <div className={`w-full h-full flex flex-col items-center justify-between ${padding} relative`}>
       <div></div>
       <div className="flex flex-col items-center">
         <div className="flex justify-center mb-3">
           <MessageSquareHeart 
-            className="w-10 h-10 sm:w-12 sm:h-12 text-white" 
+            className={`${iconSize} text-white`}
             strokeWidth={2}
             style={{ filter: 'drop-shadow(0 3px 8px rgba(0, 0, 0, 0.2))' }}
           />
         </div>
         <div className="inline-block">
           <h3 
-            className="text-xl sm:text-2xl md:text-3xl text-white uppercase tracking-wider text-center mb-2"
+            className={`${foundationSize} text-white uppercase tracking-wider text-center mb-2`}
             style={{
               ...montserratFont,
               textShadow: '0 3px 8px rgba(0, 0, 0, 0.2)'
@@ -219,7 +231,7 @@ const CardContent = memo(function CardContent({
             )}
           </h3>
           <p 
-            className="text-2xl sm:text-3xl md:text-4xl text-white font-normal text-right"
+            className={`${vibeSize} text-white font-normal text-right`}
             style={{...vibeFont, textShadow: '0 4px 12px rgba(0,0,0,0.25)'}}
           >
             {vibe}
@@ -227,8 +239,8 @@ const CardContent = memo(function CardContent({
         </div>
       </div>
       <div className="flex items-center justify-center gap-1 pb-2">
-        <MessageSquareHeart className="w-4 h-4 sm:w-5 sm:h-5 text-white/60" />
-        <p className="text-xs sm:text-sm text-white/60">RelationFlips™</p>
+        <MessageSquareHeart className={`${brandSize} text-white/60`} />
+        <p className={`${brandText} text-white/60`}>RelationFlips™</p>
       </div>
     </div>
   );
