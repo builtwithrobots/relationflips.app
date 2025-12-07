@@ -1,9 +1,9 @@
 // File: components/universal-flip-card/hooks/useCardAnimation.ts
 // Created: 2024-12-05
-// Version: 2.0.0
-// Last Version: 1.0.1
+// Version: 2.0.1
+// Last Version: 2.0.0
 // RelationFlips™ - Card Animation Hook
-// COMPLETE REWRITE: Clean state management with 12 foundations
+// FIX: Set droppingCard only when drop starts (after flip), not during flip
 
 import { useState, useEffect, useCallback, useRef } from 'react';
 import type { VibeLevel, CardAnimationState, DiscardCard } from '../types';
@@ -101,16 +101,18 @@ export function useCardAnimation({
     if (!currentCard) return;
 
     const exitingCard = currentCard;
-    droppingCardRef.current = exitingCard;
     
-    // Flip
+    // Step 1: Flip to back
     setCardRotation(180);
     
     setTimeout(() => {
-      // Drop
+      // Step 2: Set dropping card (NOW it appears in pile)
+      droppingCardRef.current = exitingCard;
+      
+      // Step 3: Start drop animation
       setAnimationState('exiting');
       
-      // Add to pile AFTER drop completes
+      // Step 4: After drop completes, add to pile
       setTimeout(() => {
         setDiscardPile(prev => [...prev, { 
           id: `discard-${Date.now()}`,
@@ -121,7 +123,7 @@ export function useCardAnimation({
         
         droppingCardRef.current = null;
         
-        // Next card enters
+        // Step 5: Next card enters
         setTimeout(() => {
           setCardRotation(180);
           setCurrentCardIndex(prev => prev + 1);
