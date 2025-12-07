@@ -1,9 +1,9 @@
 // File: app/admin/decktesting/page.tsx
 // Created: 2024-12-05
-// Version: 2.0.0
-// Last Version: 1.1.0
+// Version: 2.1.0
+// Last Version: 2.0.0
 // RelationFlips™ - Card Animation Testing Environment
-// COMPLETE REWRITE: Simplified with lorem ipsum questions
+// CHANGE: Added foundation color reference grid and visual vibe selector
 
 'use client';
 
@@ -11,6 +11,7 @@ import { useState, useEffect } from 'react';
 import { UniversalFlipCard, DiscardPile } from '@/components/universal-flip-card';
 import { useCardAnimation } from '@/components/universal-flip-card/hooks';
 import { ANIMATION_CONFIG } from '@/components/universal-flip-card/config';
+import { foundationColors, getAllFoundations } from '@/components/universal-flip-card/config/foundations';
 import type { VibeLevel, AnimationOverrides } from '@/components/universal-flip-card/types';
 import { Play, Pause, RotateCw, Smartphone, Monitor, ChevronDown, RefreshCw } from 'lucide-react';
 
@@ -22,6 +23,12 @@ const mockCards = [
   { id: '5', question: "Et dolore magna aliqua?", foundation: "Playfulness", vibe: 'wild' as VibeLevel },
   { id: '6', question: "Ut enim ad minim veniam?", foundation: "Safety", vibe: 'wild' as VibeLevel }
 ];
+
+const VIBE_STYLES = {
+  chill: { bg: 'bg-teal', label: 'Chill', description: 'Light & easy' },
+  bold: { bg: 'bg-coral', label: 'Bold', description: 'Getting real' },
+  wild: { bg: 'bg-pink-600', label: 'Wild', description: 'Deep dive' }
+};
 
 export default function DeckTestingPage() {
   const [flipSpeed, setFlipSpeed] = useState(ANIMATION_CONFIG.flip.duration);
@@ -41,8 +48,12 @@ export default function DeckTestingPage() {
   const [currentVibe, setCurrentVibe] = useState<VibeLevel>('chill');
   
   const [pileOpen, setPileOpen] = useState(true);
+  const [foundationsOpen, setFoundationsOpen] = useState(false);
+  const [vibesOpen, setVibesOpen] = useState(false);
   
   const [animationOverrides, setAnimationOverrides] = useState<AnimationOverrides>({});
+
+  const allFoundations = getAllFoundations();
 
   const {
     currentCard,
@@ -140,6 +151,73 @@ export default function DeckTestingPage() {
 
       <div className="max-w-7xl mx-auto grid grid-cols-1 xl:grid-cols-3 gap-8">
         <div className="xl:col-span-1 space-y-6 max-h-screen overflow-y-auto pb-8">
+          
+          {/* Vibe Selector */}
+          <div className="bg-white rounded-xl shadow-lg p-6">
+            <button
+              onClick={() => setVibesOpen(!vibesOpen)}
+              className="w-full flex items-center justify-between mb-4"
+            >
+              <h2 className="text-xl font-bold text-gray-900">Vibe Styles</h2>
+              <ChevronDown className={`w-5 h-5 transition-transform ${vibesOpen ? 'rotate-180' : ''}`} />
+            </button>
+            
+            {vibesOpen && (
+              <div className="space-y-3">
+                {(Object.keys(VIBE_STYLES) as VibeLevel[]).map((vibe) => (
+                  <button
+                    key={vibe}
+                    onClick={() => setCurrentVibe(vibe)}
+                    className={`w-full p-4 rounded-lg transition-all ${
+                      currentVibe === vibe
+                        ? `${VIBE_STYLES[vibe].bg} text-white shadow-lg scale-105`
+                        : 'bg-gray-100 text-gray-700 hover:bg-gray-200'
+                    }`}
+                  >
+                    <div className="text-left">
+                      <div className="font-bold text-lg capitalize">{VIBE_STYLES[vibe].label}</div>
+                      <div className={`text-sm ${currentVibe === vibe ? 'text-white/80' : 'text-gray-500'}`}>
+                        {VIBE_STYLES[vibe].description}
+                      </div>
+                    </div>
+                  </button>
+                ))}
+              </div>
+            )}
+          </div>
+
+          {/* Foundation Colors Reference */}
+          <div className="bg-white rounded-xl shadow-lg p-6">
+            <button
+              onClick={() => setFoundationsOpen(!foundationsOpen)}
+              className="w-full flex items-center justify-between mb-4"
+            >
+              <h2 className="text-xl font-bold text-gray-900">12 Foundations</h2>
+              <ChevronDown className={`w-5 h-5 transition-transform ${foundationsOpen ? 'rotate-180' : ''}`} />
+            </button>
+            
+            {foundationsOpen && (
+              <div className="grid grid-cols-2 gap-3">
+                {allFoundations.map((foundation) => (
+                  <div
+                    key={foundation}
+                    className="group relative overflow-hidden rounded-lg shadow-md hover:shadow-xl transition-all cursor-pointer"
+                    style={{ backgroundColor: foundationColors[foundation] }}
+                  >
+                    <div className="p-3 min-h-[80px] flex flex-col justify-between">
+                      <div className="text-white font-bold text-sm leading-tight">
+                        {foundation}
+                      </div>
+                      <div className="text-white/60 text-xs font-mono">
+                        {foundationColors[foundation]}
+                      </div>
+                    </div>
+                  </div>
+                ))}
+              </div>
+            )}
+          </div>
+
           {/* Animation Speeds */}
           <div className="bg-white rounded-xl shadow-lg p-6">
             <h2 className="text-xl font-bold text-gray-900 mb-4">Animation Speeds</h2>
@@ -321,7 +399,15 @@ export default function DeckTestingPage() {
         {/* Preview */}
         <div className="xl:col-span-2">
           <div className="bg-white rounded-xl shadow-lg p-8">
-            <h2 className="text-xl font-bold text-gray-900 mb-6">Preview</h2>
+            <div className="flex items-center justify-between mb-6">
+              <h2 className="text-xl font-bold text-gray-900">Preview</h2>
+              <div className="flex items-center gap-2 px-3 py-1.5 bg-gray-100 rounded-lg">
+                <div className="w-2 h-2 rounded-full" style={{ backgroundColor: foundationColors[currentCard?.foundation || 'Communication'] }}></div>
+                <span className="text-sm font-medium text-gray-700">{currentCard?.foundation}</span>
+                <span className="text-xs text-gray-500">•</span>
+                <span className="text-sm text-gray-600 capitalize">{currentCard?.vibe}</span>
+              </div>
+            </div>
 
             <div className="w-full flex justify-center py-8">
               <div 
