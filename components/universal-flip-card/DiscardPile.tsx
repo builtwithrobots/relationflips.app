@@ -1,9 +1,9 @@
 // File: components/universal-flip-card/DiscardPile.tsx
 // Created: 2024-12-05
-// Version: 2.0.5
-// Last Version: 2.0.4
+// Version: 2.0.6
+// Last Version: 2.0.5
 // RelationFlips™ - Universal Discard Pile Component
-// CHANGE: Removed scale transform - content now stays exact same size/position in pile
+// CHANGE: Removed rotateX transform - text stays exact same size (no perspective shrinking)
 
 'use client';
 
@@ -128,7 +128,7 @@ const PileCard = memo(function PileCard({
       className="absolute inset-0 w-full h-full rounded-2xl overflow-hidden shadow-lg"
       style={{ 
         backgroundColor: foundationColor,
-        transform: `translateY(${y}px) rotateX(-3deg) skewY(${skewY}deg)`,
+        transform: `translateY(${y}px) skewY(${skewY}deg)`,
         zIndex
       }}
     >
@@ -177,12 +177,10 @@ const DroppingCard = memo(function DroppingCard({
       className="absolute inset-0 w-full h-full rounded-2xl overflow-hidden shadow-lg"
       initial={{
         y: exitConfig.distance,
-        rotateX: 0,
         skewY: 0
       }}
       animate={{
         y: finalY,
-        rotateX: -3,
         skewY: 0
       }}
       transition={{
