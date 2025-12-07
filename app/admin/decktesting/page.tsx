@@ -1,9 +1,9 @@
 // File: app/admin/decktesting/page.tsx
 // Created: 2024-12-05
-// Version: 2.1.1
-// Last Version: 2.1.0
+// Version: 2.2.0
+// Last Version: 2.1.1
 // RelationFlips™ - Card Animation Testing Environment
-// CHANGE: Expanded mock cards to all 12 foundations (4 per vibe) for complete color testing
+// CHANGE: Added isMobile prop to UniversalFlipCard for proper mobile preview sizing control
 
 'use client';
 
@@ -431,6 +431,7 @@ export default function DeckTestingPage() {
                       question={currentCard.question}
                       foundation={currentCard.foundation}
                       vibe={currentCard.vibe}
+                      isMobile={mobileView}
                       cardRotation={cardRotation}
                       animationState={animationState}
                       animationOverrides={animationOverrides}
