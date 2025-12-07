@@ -1,9 +1,9 @@
 // File: components/universal-flip-card/hooks/useCardAnimation.ts
 // Created: 2024-12-05
-// Version: 2.0.4
-// Last Version: 2.0.3
+// Version: 2.0.5
+// Last Version: 2.0.2
 // RelationFlips™ - Card Animation Hook
-// CHANGE: Fixed card duplication - advance to next card before drop animation starts
+// CHANGE: Fixed entry timing - ensure 'entering' state is set before new card mounts
 
 import { useState, useEffect, useCallback, useRef } from 'react';
 import type { VibeLevel, CardAnimationState, DiscardCard } from '../types';
@@ -117,15 +117,13 @@ export function useCardAnimation({
     setCardRotation(180);
     
     setTimeout(() => {
-      // Step 2: Advance to next card IMMEDIATELY (before drop animation)
-      setCurrentCardIndex(prev => prev + 1);
-      
-      // Step 3: Set dropping card and start drop animation
+      // Step 2: Set dropping card and start drop
       droppingCardRef.current = exitingCard;
       setAnimationState('exiting');
       
-      // Step 4: After drop completes, add to pile and clear dropping card
+      // Step 3: After drop animation completes
       setTimeout(() => {
+        // Add to pile
         setDiscardPile(prev => [...prev, { 
           id: `discard-${Date.now()}`,
           foundation: exitingCard.foundation,
@@ -138,19 +136,27 @@ export function useCardAnimation({
           }
         }]);
         
+        // Clear dropping card
         droppingCardRef.current = null;
         
-        // Step 5: New card enters
+        // Step 4: Brief pause, then new card enters
         setTimeout(() => {
-          setCardRotation(180);
+          // Reset to entering state FIRST
           setAnimationState('entering');
+          setCardRotation(180);
           
+          // Then advance to next card (this triggers new card mount)
           setTimeout(() => {
-            setAnimationState('showing');
+            setCurrentCardIndex(prev => prev + 1);
+            
+            // After entry animation completes, flip to show question
             setTimeout(() => {
-              setCardRotation(0);
-            }, ANIMATION_CONFIG.entry.settleDelay * 1000);
-          }, ANIMATION_CONFIG.entry.duration * 1000);
+              setAnimationState('showing');
+              setTimeout(() => {
+                setCardRotation(0);
+              }, ANIMATION_CONFIG.entry.settleDelay * 1000);
+            }, ANIMATION_CONFIG.entry.duration * 1000);
+          }, 50); // Small delay ensures state is set before card mounts
           
         }, ANIMATION_CONFIG.exit.delayBeforeNext * 1000);
         
