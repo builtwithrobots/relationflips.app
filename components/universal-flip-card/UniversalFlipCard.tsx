@@ -1,9 +1,9 @@
 // File: components/universal-flip-card/UniversalFlipCard.tsx
 // Created: 2024-12-05
-// Version: 1.0.9
-// Last Version: 1.0.8
+// Version: 1.1.0
+// Last Version: 1.0.9
 // RelationFlips™ - Universal Flip Card Component
-// CHANGE: Removed scale animation - no size changes, only position and rotation
+// CHANGE: Mobile typography optimization - reduced font sizes to fit long foundation names (e.g., "Emotional Intelligence") and 150-char questions
 
 'use client';
 
@@ -227,7 +227,7 @@ const CardFront = memo(function CardFront({
             </span>
           </div>
           
-          <h2 className="text-xl sm:text-2xl md:text-3xl font-bold text-gray-900 leading-tight">
+          <h2 className="text-base sm:text-2xl md:text-3xl font-bold text-gray-900 leading-tight">
             {question}
           </h2>
         </div>
@@ -276,7 +276,7 @@ const CardBack = memo(function CardBack({
         
         <div className="inline-block">
           <h3 
-            className="text-xl sm:text-2xl md:text-3xl text-white uppercase tracking-wider text-center mb-2"
+            className="text-lg sm:text-2xl md:text-3xl text-white uppercase tracking-wider text-center mb-2"
             style={{ 
               ...montserratFont,
               textShadow: '0 3px 8px rgba(0, 0, 0, 0.2)'
@@ -293,7 +293,7 @@ const CardBack = memo(function CardBack({
           </h3>
           
           <p 
-            className="text-2xl sm:text-3xl md:text-4xl text-white font-normal text-right" 
+            className="text-xl sm:text-3xl md:text-4xl text-white font-normal text-right" 
             style={{...vibeFont, textShadow: '0 4px 12px rgba(0,0,0,0.25)'}}
           >
             {vibe}
