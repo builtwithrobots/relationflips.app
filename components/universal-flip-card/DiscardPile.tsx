@@ -1,9 +1,9 @@
 // File: components/universal-flip-card/DiscardPile.tsx
 // Created: 2024-12-05
-// Version: 2.0.2
-// Last Version: 2.0.1
+// Version: 2.0.3
+// Last Version: 2.0.2
 // RelationFlips™ - Universal Discard Pile Component
-// CHANGE: Apply skewY transform to create casual shuffle effect
+// CHANGE: TypeScript fix - optional chaining for card.offset?.skewY
 
 'use client';
 
@@ -121,7 +121,7 @@ const PileCard = memo(function PileCard({
 
   const foundationColor = getFoundationColor(card.foundation);
   const y = yOffset + (position * spacing);
-  const skewY = card.offset.skewY || 0;
+  const skewY = card.offset?.skewY || 0;
 
   return (
     <div
