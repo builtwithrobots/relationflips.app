@@ -1,9 +1,9 @@
 // File: components/universal-flip-card/types.ts
 // Created: 2024-12-05
-// Version: 1.0.1
-// Last Version: 1.0.0
+// Version: 1.0.2
+// Last Version: 1.0.1
 // RelationFlips™ - Universal Flip Card Type Definitions
-// CHANGE: Added skewY to offset type for pile randomness
+// CHANGE: Added isMobile prop to UniversalCardProps for explicit mobile/desktop sizing control
 
 // ================================================================
 // CORE CARD TYPES
@@ -64,6 +64,9 @@ export interface UniversalCardProps {
   
   // Mode
   mode?: CardMode;
+  
+  // Display
+  isMobile?: boolean;  // Explicit mobile/desktop control (overrides responsive breakpoints)
   
   // Navigation
   showNavigation?: boolean;
