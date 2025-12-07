@@ -1,9 +1,9 @@
 // File: components/universal-flip-card/config/animations.ts
 // Created: 2024-12-05
-// Version: 1.0.2
-// Last Version: 1.0.1
+// Version: 1.0.3
+// Last Version: 1.0.2
 // RelationFlips™ - Animation Configuration
-// CHANGE: Added pile randomness config for skewY transform
+// CHANGE: Removed scale from exit config - depth comes from rotateX and layering only
 
 // ================================================================
 // PREMIUM EASING CURVES
@@ -31,7 +31,6 @@ export const ANIMATION_CONFIG = {
   exit: {
     duration: 0.6,          // Quick subtle drop
     distance: 12,           // Minimal drop for depth perception
-    scale: 0.92,            // Slight shrink for depth
     ease: EASE_OUT_QUART,   // Smooth deceleration
     delayBeforeNext: 0.15   // Brief pause for pile to settle
   },
