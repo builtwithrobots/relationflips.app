@@ -1,7 +1,9 @@
 // File: lib/supabase/client.ts
 // Created: 2024-12-07
-// Version: 1.0.0
+// Version: 1.1.0
+// Last Version: 1.0.0
 // RelationFlips™ - Clerk-Authenticated Supabase Client
+// CHANGES: Fixed JWT injection method for RLS compatibility
 
 'use client';
 
@@ -21,31 +23,39 @@ if (!supabaseUrl || !supabaseAnonKey) {
 
 export function useSupabaseClient() {
   const { getToken } = useAuth();
-
+  
   const supabase = createClient(supabaseUrl, supabaseAnonKey, {
     global: {
       headers: {
         'X-Client-Info': 'relationflips-web'
+      },
+      // Inject Clerk JWT into Authorization header
+      fetch: async (url, options = {}) => {
+        const clerkToken = await getToken({ template: 'supabase' });
+        
+        const headers = new Headers(options.headers);
+        if (clerkToken) {
+          headers.set('Authorization', `Bearer ${clerkToken}`);
+        }
+        
+        return fetch(url, {
+          ...options,
+          headers
+        });
       }
     },
     auth: {
       autoRefreshToken: false,
       persistSession: false,
       detectSessionInUrl: false
-    },
-    // Inject Clerk JWT for RLS
-    accessToken: async () => {
-      const token = await getToken({ template: 'supabase' });
-      return token || '';
     }
   });
-
+  
   return supabase;
 }
 
 // ================================================================
 // SERVER-SIDE: Admin Client (Service Role - Bypasses RLS)
-// Use in API routes, webhooks, and server components
 // ================================================================
 
 export const supabaseAdmin = createClient(
