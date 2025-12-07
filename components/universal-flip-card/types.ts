@@ -1,8 +1,9 @@
 // File: components/universal-flip-card/types.ts
 // Created: 2024-12-05
-// Version: 1.0.0
-// Last Version: N/A (Initial Release)
+// Version: 1.0.1
+// Last Version: 1.0.0
 // RelationFlips™ - Universal Flip Card Type Definitions
+// CHANGE: Added skewY to offset type for pile randomness
 
 // ================================================================
 // CORE CARD TYPES
@@ -96,6 +97,7 @@ export interface DiscardCard {
     x: number;
     y: number;
     rotation: number;
+    skewY?: number;  // Y-axis skew for casual shuffle effect
   };
 }
 
