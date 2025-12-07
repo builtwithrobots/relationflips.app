@@ -1,9 +1,9 @@
 // File: components/universal-flip-card/UniversalFlipCard.tsx
 // Created: 2024-12-05
-// Version: 1.0.5
-// Last Version: 1.0.4
+// Version: 1.0.6
+// Last Version: 1.0.5
 // RelationFlips™ - Universal Flip Card Component
-// CHANGE: Fixed slide-down animation - removed AnimatePresence, instant opacity change during exit
+// CHANGE: Restored graceful slide-down animation with smooth opacity transitions
 
 'use client';
 
@@ -93,16 +93,18 @@ export const UniversalFlipCard = memo(function UniversalFlipCard({
         className="absolute inset-0 w-full h-full"
         style={{ 
           zIndex: 1000,
-          willChange: 'transform, opacity',
-          opacity: animationState === 'exiting' ? 0 : 1
+          willChange: 'transform, opacity'
         }}
         initial={{ 
+          opacity: animationState === 'entering' ? 1 : 0,
           y: animationState === 'entering' ? animConfig.entry.distance : 0,
         }}
         animate={{ 
+          opacity: animationState === 'exiting' ? 0 : 1,
           y: animationState === 'exiting' ? animConfig.exit.distance : 0,
         }}
         transition={{ 
+          opacity: { duration: 0.2 },
           y: { 
             duration: animationState === 'exiting' 
               ? animConfig.exit.duration 
