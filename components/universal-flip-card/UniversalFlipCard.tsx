@@ -1,9 +1,9 @@
 // File: components/universal-flip-card/UniversalFlipCard.tsx
 // Created: 2024-12-05
-// Version: 1.0.7
-// Last Version: 1.0.6
+// Version: 1.0.8
+// Last Version: 1.0.7
 // RelationFlips™ - Universal Flip Card Component
-// CHANGE: Fixed entry animation - ALL new cards now slide down from top, not just first card
+// CHANGE: Smoothed exit fade (0.4s opacity) to prevent "snap" effect during discard
 
 'use client';
 
@@ -104,7 +104,7 @@ export const UniversalFlipCard = memo(function UniversalFlipCard({
           y: animationState === 'exiting' ? animConfig.exit.distance : 0,
         }}
         transition={{ 
-          opacity: { duration: 0.2 },
+          opacity: { duration: animationState === 'exiting' ? 0.4 : 0.2 },
           y: { 
             duration: animationState === 'exiting' 
               ? animConfig.exit.duration 
