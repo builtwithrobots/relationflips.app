@@ -1,9 +1,9 @@
 // File: components/universal-flip-card/DiscardPile.tsx
 // Created: 2024-12-05
-// Version: 2.0.1
-// Last Version: 2.0.0
+// Version: 2.0.2
+// Last Version: 2.0.1
 // RelationFlips™ - Universal Discard Pile Component
-// FIX: TypeScript error - properly merge partial exitConfig
+// CHANGE: Apply skewY transform to create casual shuffle effect
 
 'use client';
 
@@ -121,13 +121,14 @@ const PileCard = memo(function PileCard({
 
   const foundationColor = getFoundationColor(card.foundation);
   const y = yOffset + (position * spacing);
+  const skewY = card.offset.skewY || 0;
 
   return (
     <div
       className="absolute inset-0 w-full h-full rounded-2xl overflow-hidden shadow-lg"
       style={{ 
         backgroundColor: foundationColor,
-        transform: `translateY(${y}px) rotateX(-3deg) scale(0.92)`,
+        transform: `translateY(${y}px) rotateX(-3deg) skewY(${skewY}deg) scale(0.92)`,
         zIndex
       }}
     >
@@ -177,12 +178,14 @@ const DroppingCard = memo(function DroppingCard({
       initial={{
         y: exitConfig.distance,
         scale: exitConfig.scale,
-        rotateX: 0
+        rotateX: 0,
+        skewY: 0
       }}
       animate={{
         y: finalY,
         scale: 0.92,
-        rotateX: -3
+        rotateX: -3,
+        skewY: 0 // DroppingCard lands flat, then gets skewY when it becomes PileCard
       }}
       transition={{
         duration: exitConfig.duration,
