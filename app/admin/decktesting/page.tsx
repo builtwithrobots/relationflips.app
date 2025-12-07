@@ -1,9 +1,9 @@
 // File: app/admin/decktesting/page.tsx
 // Created: 2024-12-05
-// Version: 2.1.0
-// Last Version: 2.0.0
+// Version: 2.1.1
+// Last Version: 2.1.0
 // RelationFlips™ - Card Animation Testing Environment
-// CHANGE: Added foundation color reference grid and visual vibe selector
+// CHANGE: Expanded mock cards to all 12 foundations (4 per vibe) for complete color testing
 
 'use client';
 
@@ -16,12 +16,23 @@ import type { VibeLevel, AnimationOverrides } from '@/components/universal-flip-
 import { Play, Pause, RotateCw, Smartphone, Monitor, ChevronDown, RefreshCw } from 'lucide-react';
 
 const mockCards = [
+  // Chill vibe - 4 foundations
   { id: '1', question: "Lorem ipsum dolor sit amet?", foundation: "Communication", vibe: 'chill' as VibeLevel },
   { id: '2', question: "Consectetur adipiscing elit?", foundation: "Intimacy", vibe: 'chill' as VibeLevel },
-  { id: '3', question: "Sed do eiusmod tempor?", foundation: "Honesty", vibe: 'bold' as VibeLevel },
-  { id: '4', question: "Incididunt ut labore?", foundation: "Trust", vibe: 'bold' as VibeLevel },
-  { id: '5', question: "Et dolore magna aliqua?", foundation: "Playfulness", vibe: 'wild' as VibeLevel },
-  { id: '6', question: "Ut enim ad minim veniam?", foundation: "Safety", vibe: 'wild' as VibeLevel }
+  { id: '3', question: "Sed do eiusmod tempor?", foundation: "Trust", vibe: 'chill' as VibeLevel },
+  { id: '4', question: "Incididunt ut labore?", foundation: "Safety", vibe: 'chill' as VibeLevel },
+  
+  // Bold vibe - 4 foundations
+  { id: '5', question: "Et dolore magna aliqua?", foundation: "Honesty", vibe: 'bold' as VibeLevel },
+  { id: '6', question: "Ut enim ad minim veniam?", foundation: "Boundaries", vibe: 'bold' as VibeLevel },
+  { id: '7', question: "Quis nostrud exercitation?", foundation: "Respect", vibe: 'bold' as VibeLevel },
+  { id: '8', question: "Ullamco laboris nisi?", foundation: "Integrity", vibe: 'bold' as VibeLevel },
+  
+  // Wild vibe - 4 foundations
+  { id: '9', question: "Ut aliquip ex ea commodo?", foundation: "Playfulness", vibe: 'wild' as VibeLevel },
+  { id: '10', question: "Duis aute irure dolor?", foundation: "Humor", vibe: 'wild' as VibeLevel },
+  { id: '11', question: "Reprehenderit in voluptate?", foundation: "Vision", vibe: 'wild' as VibeLevel },
+  { id: '12', question: "Velit esse cillum dolore?", foundation: "Emotional Intelligence", vibe: 'wild' as VibeLevel }
 ];
 
 const VIBE_STYLES = {
