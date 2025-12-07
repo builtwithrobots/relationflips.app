@@ -1,9 +1,9 @@
 // File: components/universal-flip-card/UniversalFlipCard.tsx
 // Created: 2024-12-05
-// Version: 1.0.8
-// Last Version: 1.0.7
+// Version: 1.0.9
+// Last Version: 1.0.8
 // RelationFlips™ - Universal Flip Card Component
-// CHANGE: Smoothed exit fade (0.4s opacity) to prevent "snap" effect during discard
+// CHANGE: Removed scale animation - no size changes, only position and rotation
 
 'use client';
 
@@ -160,17 +160,12 @@ const CardInner = memo(function CardInner({
         onClick={onCardClick}
         initial={{ rotateY }}
         animate={{ 
-          rotateY,
-          scale: isExiting ? animConfig.exit.scale : 1,
+          rotateY
         }}
         transition={{ 
           rotateY: { 
             duration: animConfig.flip.duration, 
             ease: animConfig.flip.ease 
-          },
-          scale: { 
-            duration: animConfig.exit.duration, 
-            ease: animConfig.exit.ease 
           }
         }}
       >
