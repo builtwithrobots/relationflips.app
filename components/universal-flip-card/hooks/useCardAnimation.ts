@@ -1,9 +1,9 @@
 // File: components/universal-flip-card/hooks/useCardAnimation.ts
 // Created: 2024-12-05
-// Version: 2.0.3
-// Last Version: 2.0.2
+// Version: 2.0.4
+// Last Version: 2.0.3
 // RelationFlips™ - Card Animation Hook
-// CHANGE: Fixed card duplication - clean handoff from droppingCard to pile
+// CHANGE: Fixed card duplication - advance to next card before drop animation starts
 
 import { useState, useEffect, useCallback, useRef } from 'react';
 import type { VibeLevel, CardAnimationState, DiscardCard } from '../types';
@@ -117,36 +117,32 @@ export function useCardAnimation({
     setCardRotation(180);
     
     setTimeout(() => {
-      // Step 2: Set dropping card (NOW it appears in pile)
-      droppingCardRef.current = exitingCard;
+      // Step 2: Advance to next card IMMEDIATELY (before drop animation)
+      setCurrentCardIndex(prev => prev + 1);
       
-      // Step 3: Start drop animation
+      // Step 3: Set dropping card and start drop animation
+      droppingCardRef.current = exitingCard;
       setAnimationState('exiting');
       
-      // Step 4: After drop completes, clean handoff to pile
+      // Step 4: After drop completes, add to pile and clear dropping card
       setTimeout(() => {
-        // FIRST: Clear dropping card from view
+        setDiscardPile(prev => [...prev, { 
+          id: `discard-${Date.now()}`,
+          foundation: exitingCard.foundation,
+          vibe: exitingCard.vibe,
+          offset: { 
+            x: 0, 
+            y: 0, 
+            rotation: 0,
+            skewY: generateSkewY()
+          }
+        }]);
+        
         droppingCardRef.current = null;
         
-        // THEN: Add to pile after brief delay for clean transition
-        setTimeout(() => {
-          setDiscardPile(prev => [...prev, { 
-            id: `discard-${Date.now()}`,
-            foundation: exitingCard.foundation,
-            vibe: exitingCard.vibe,
-            offset: { 
-              x: 0, 
-              y: 0, 
-              rotation: 0,
-              skewY: generateSkewY() // Random skew for each discarded card
-            }
-          }]);
-        }, 50); // 50ms delay ensures no visual duplication
-        
-        // Step 5: Next card enters
+        // Step 5: New card enters
         setTimeout(() => {
           setCardRotation(180);
-          setCurrentCardIndex(prev => prev + 1);
           setAnimationState('entering');
           
           setTimeout(() => {
