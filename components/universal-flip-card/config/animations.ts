@@ -1,9 +1,9 @@
 // File: components/universal-flip-card/config/animations.ts
 // Created: 2024-12-05
-// Version: 1.0.1
-// Last Version: 1.0.0
+// Version: 1.0.2
+// Last Version: 1.0.1
 // RelationFlips™ - Animation Configuration
-// CHANGE: Increased entry distance from -120 to -180 (moderately higher start)
+// CHANGE: Added pile randomness config for skewY transform
 
 // ================================================================
 // PREMIUM EASING CURVES
@@ -22,7 +22,7 @@ export const ANIMATION_CONFIG = {
   // Card entrance animation
   entry: {
     duration: 1.4,          // Slow graceful descent
-    distance: -180,         // Start from moderately high above (was -120)
+    distance: -180,         // Start from moderately high above
     ease: EASE_OUT_EXPO,    // Elegant deceleration
     settleDelay: 0.1        // Brief pause after settling before flip
   },
@@ -46,7 +46,10 @@ export const ANIMATION_CONFIG = {
   pile: {
     duration: 0.4,          // Fast buttery smooth settle
     ease: EASE_OUT_CUBIC,   // Premium smooth easing
-    stagger: 0.02           // Subtle stagger for depth
+    stagger: 0.02,          // Subtle stagger for depth
+    randomness: {
+      skewY: 2.5            // ±2.5 degrees Y-axis skew for casual shuffle look
+    }
   },
   
   // Time showing question before auto-actions
@@ -64,7 +67,7 @@ export const ANIMATION_PRESETS = {
     entry: { duration: 0.8, distance: -80 },
     exit: { duration: 0.4, distance: 8 },
     flip: { duration: 0.5 },
-    pile: { duration: 0.3 },
+    pile: { duration: 0.3, randomness: { skewY: 2.5 } },
     rest: 1500
   },
   
@@ -73,7 +76,7 @@ export const ANIMATION_PRESETS = {
     entry: { duration: 2.0, distance: -150 },
     exit: { duration: 0.8, distance: 15 },
     flip: { duration: 0.9 },
-    pile: { duration: 0.5 },
+    pile: { duration: 0.5, randomness: { skewY: 2.5 } },
     rest: 3500
   },
   
