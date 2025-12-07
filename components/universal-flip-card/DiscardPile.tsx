@@ -1,9 +1,9 @@
 // File: components/universal-flip-card/DiscardPile.tsx
 // Created: 2024-12-05
-// Version: 2.0.3
-// Last Version: 2.0.2
+// Version: 2.0.4
+// Last Version: 2.0.3
 // RelationFlips™ - Universal Discard Pile Component
-// CHANGE: TypeScript fix - optional chaining for card.offset?.skewY
+// CHANGE: Added counter-scale to content so text/icons stay same size when card scales
 
 'use client';
 
@@ -226,8 +226,14 @@ const CardContent = memo(function CardContent({
   iconSize,
   brandSize
 }: CardContentProps) {
+  // Counter-scale to compensate for card scale: 1 / 0.92 ≈ 1.087
+  const counterScale = 1.087;
+  
   return (
-    <div className={`w-full h-full flex flex-col items-center justify-between ${padding} relative`}>
+    <div 
+      className={`w-full h-full flex flex-col items-center justify-between ${padding} relative`}
+      style={{ transform: `scale(${counterScale})` }}
+    >
       <div></div>
       <div className="flex flex-col items-center">
         <div className="flex justify-center mb-2">
