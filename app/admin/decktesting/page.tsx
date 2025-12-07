@@ -1,19 +1,20 @@
 // File: app/admin/decktesting/page.tsx
 // Created: 2024-12-05
-// Version: 2.2.0
-// Last Version: 2.1.1
+// Version: 2.2.1
+// Last Version: 2.2.0
 // RelationFlips™ - Card Animation Testing Environment
-// CHANGE: Added isMobile prop to UniversalFlipCard for proper mobile preview sizing control
+// CHANGE: Added navigation buttons (Return to Dashboard, Return to Home) below preview
 
 'use client';
 
 import { useState, useEffect } from 'react';
+import Link from 'next/link';
 import { UniversalFlipCard, DiscardPile } from '@/components/universal-flip-card';
 import { useCardAnimation } from '@/components/universal-flip-card/hooks';
 import { ANIMATION_CONFIG } from '@/components/universal-flip-card/config';
 import { foundationColors, getAllFoundations } from '@/components/universal-flip-card/config/foundations';
 import type { VibeLevel, AnimationOverrides } from '@/components/universal-flip-card/types';
-import { Play, Pause, RotateCw, Smartphone, Monitor, ChevronDown, RefreshCw } from 'lucide-react';
+import { Play, Pause, RotateCw, Smartphone, Monitor, ChevronDown, RefreshCw, Home, LayoutDashboard } from 'lucide-react';
 
 const mockCards = [
   // Chill vibe - 4 foundations
@@ -461,6 +462,24 @@ export default function DeckTestingPage() {
                 <div><span className="text-gray-600">Initial:</span> <span className="ml-2 font-mono">{initialPileSize}</span></div>
                 <div><span className="text-gray-600">Max:</span> <span className="ml-2 font-mono">{maxVisible}</span></div>
               </div>
+            </div>
+
+            {/* Navigation Buttons */}
+            <div className="mt-6 flex gap-3">
+              <Link 
+                href="/admin/dashboard"
+                className="flex-1 flex items-center justify-center gap-2 px-4 py-3 bg-gray-700 text-white rounded-lg hover:bg-gray-600 transition-colors"
+              >
+                <LayoutDashboard className="w-5 h-5" />
+                Return to Dashboard
+              </Link>
+              <Link 
+                href="/"
+                className="flex-1 flex items-center justify-center gap-2 px-4 py-3 bg-teal text-white rounded-lg hover:bg-teal/90 transition-colors"
+              >
+                <Home className="w-5 h-5" />
+                Return to Home
+              </Link>
             </div>
           </div>
         </div>
