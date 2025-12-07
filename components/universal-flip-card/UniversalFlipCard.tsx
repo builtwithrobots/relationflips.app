@@ -1,9 +1,9 @@
 // File: components/universal-flip-card/UniversalFlipCard.tsx
 // Created: 2024-12-05
-// Version: 1.2.0
-// Last Version: 1.1.0
+// Version: 1.2.1
+// Last Version: 1.2.0
 // RelationFlips™ - Universal Flip Card Component
-// CHANGE: Added isMobile prop with conditional sizing (replaces responsive breakpoints for testing control)
+// CHANGE: Mobile-first responsive (production) + optional isMobile override (testing only)
 
 'use client';
 
@@ -37,7 +37,7 @@ export const UniversalFlipCard = memo(function UniversalFlipCard({
   vibe,
   cardRotation = 0,
   animationState = 'showing',
-  isMobile = false,
+  isMobile,
   showNavigation = false,
   canNavigateNext = false,
   canNavigatePrev = false,
@@ -134,7 +134,7 @@ interface CardInnerProps {
   question: string;
   foundation: string;
   vibe: string;
-  isMobile: boolean;
+  isMobile?: boolean;
   rotateY: number;
   isExiting: boolean;
   foundationColor: string;
@@ -196,7 +196,7 @@ interface CardFaceProps {
   question: string;
   foundation: string;
   vibe: string;
-  isMobile: boolean;
+  isMobile?: boolean;
   foundationColor: string;
 }
 
@@ -207,6 +207,22 @@ const CardFront = memo(function CardFront({
   isMobile,
   foundationColor 
 }: CardFaceProps) {
+  // Mobile-first responsive (production) with testing override
+  const headerBarClass = isMobile === undefined ? "h-3 sm:h-4" : isMobile ? "h-3" : "h-4";
+  const containerClass = isMobile === undefined 
+    ? "flex flex-col h-full p-6 sm:p-8 md:p-10 pt-3 sm:pt-4"
+    : isMobile 
+      ? "flex flex-col h-full p-6 pt-3"
+      : "flex flex-col h-full p-10 pt-4";
+  const headerMarginClass = isMobile === undefined ? "flex-shrink-0 mb-4 sm:mb-6" : "flex-shrink-0 mb-4";
+  const metaMarginClass = isMobile === undefined ? "flex items-center justify-between mb-3 sm:mb-4" : "flex items-center justify-between mb-3";
+  const questionClass = isMobile === undefined 
+    ? "text-base sm:text-2xl md:text-3xl font-bold text-gray-900 leading-tight"
+    : isMobile
+      ? "text-base font-bold text-gray-900 leading-tight"
+      : "text-2xl font-bold text-gray-900 leading-tight";
+  const iconClass = isMobile === undefined ? "w-4 h-4 sm:w-5 sm:h-5 text-gray-300" : "w-4 h-4 text-gray-300";
+
   return (
     <div 
       className="absolute inset-0 w-full h-full bg-white rounded-2xl shadow-2xl overflow-hidden"
@@ -216,14 +232,11 @@ const CardFront = memo(function CardFront({
         transform: 'rotateY(0deg)'
       }}
     >
-      <div 
-        className={isMobile ? "h-3" : "h-3 sm:h-4"}
-        style={{ backgroundColor: foundationColor }} 
-      />
+      <div className={headerBarClass} style={{ backgroundColor: foundationColor }} />
       
-      <div className={isMobile ? "flex flex-col h-full p-6 pt-3" : "flex flex-col h-full p-6 sm:p-8 md:p-10 pt-3 sm:pt-4"}>
-        <div className={isMobile ? "flex-shrink-0 mb-4" : "flex-shrink-0 mb-4 sm:mb-6"}>
-          <div className={isMobile ? "flex items-center justify-between mb-3" : "flex items-center justify-between mb-3 sm:mb-4"}>
+      <div className={containerClass}>
+        <div className={headerMarginClass}>
+          <div className={metaMarginClass}>
             <span 
               className="text-xs sm:text-sm uppercase tracking-wide font-semibold"
               style={{ color: foundationColor }}
@@ -235,14 +248,14 @@ const CardFront = memo(function CardFront({
             </span>
           </div>
           
-          <h2 className={isMobile ? "text-base font-bold text-gray-900 leading-tight" : "text-base sm:text-2xl md:text-3xl font-bold text-gray-900 leading-tight"}>
+          <h2 className={questionClass}>
             {question}
           </h2>
         </div>
         
         <div className="flex-grow"></div>
         <div className="flex-shrink-0 flex items-center justify-center gap-1 pb-2">
-          <MessageSquareHeart className={isMobile ? "w-4 h-4 text-gray-300" : "w-4 h-4 sm:w-5 sm:h-5 text-gray-300"} />
+          <MessageSquareHeart className={iconClass} />
           <p className="text-xs sm:text-sm text-gray-300">RelationFlips™</p>
         </div>
       </div>
@@ -253,7 +266,7 @@ const CardFront = memo(function CardFront({
 interface CardBackProps {
   foundation: string;
   vibe: string;
-  isMobile: boolean;
+  isMobile?: boolean;
   foundationColor: string;
 }
 
@@ -263,9 +276,34 @@ const CardBack = memo(function CardBack({
   isMobile,
   foundationColor 
 }: CardBackProps) {
+  // Mobile-first responsive (production) with testing override
+  const containerClass = isMobile === undefined
+    ? "absolute inset-0 w-full h-full rounded-2xl shadow-2xl flex flex-col items-center justify-between p-6 sm:p-8"
+    : isMobile
+      ? "absolute inset-0 w-full h-full rounded-2xl shadow-2xl flex flex-col items-center justify-between p-6"
+      : "absolute inset-0 w-full h-full rounded-2xl shadow-2xl flex flex-col items-center justify-between p-8";
+  const iconClass = isMobile === undefined 
+    ? "w-10 h-10 sm:w-12 sm:h-12 text-white"
+    : isMobile 
+      ? "w-10 h-10 text-white"
+      : "w-12 h-12 text-white";
+  const foundationClass = isMobile === undefined
+    ? "text-lg sm:text-2xl md:text-3xl text-white uppercase tracking-wider text-center mb-2"
+    : isMobile
+      ? "text-lg text-white uppercase tracking-wider text-center mb-2"
+      : "text-2xl text-white uppercase tracking-wider text-center mb-2";
+  const vibeClass = isMobile === undefined
+    ? "text-xl sm:text-3xl md:text-4xl text-white font-normal text-right"
+    : isMobile
+      ? "text-xl text-white font-normal text-right"
+      : "text-3xl text-white font-normal text-right";
+  const footerIconClass = isMobile === undefined
+    ? "w-4 h-4 sm:w-5 sm:h-5 text-white/60"
+    : "w-4 h-4 text-white/60";
+
   return (
     <div 
-      className={isMobile ? "absolute inset-0 w-full h-full rounded-2xl shadow-2xl flex flex-col items-center justify-between p-6" : "absolute inset-0 w-full h-full rounded-2xl shadow-2xl flex flex-col items-center justify-between p-6 sm:p-8"}
+      className={containerClass}
       style={{ 
         backfaceVisibility: 'hidden',
         WebkitBackfaceVisibility: 'hidden',
@@ -278,7 +316,7 @@ const CardBack = memo(function CardBack({
       <div className="flex flex-col items-center">
         <div className="flex justify-center mb-3">
           <MessageSquareHeart 
-            className={isMobile ? "w-10 h-10 text-white" : "w-10 h-10 sm:w-12 sm:h-12 text-white"}
+            className={iconClass}
             strokeWidth={2}
             style={{ filter: 'drop-shadow(0 3px 8px rgba(0, 0, 0, 0.2))' }}
           />
@@ -286,7 +324,7 @@ const CardBack = memo(function CardBack({
         
         <div className="inline-block">
           <h3 
-            className={isMobile ? "text-lg text-white uppercase tracking-wider text-center mb-2" : "text-lg sm:text-2xl md:text-3xl text-white uppercase tracking-wider text-center mb-2"}
+            className={foundationClass}
             style={{ 
               ...montserratFont,
               textShadow: '0 3px 8px rgba(0, 0, 0, 0.2)'
@@ -303,7 +341,7 @@ const CardBack = memo(function CardBack({
           </h3>
           
           <p 
-            className={isMobile ? "text-xl text-white font-normal text-right" : "text-xl sm:text-3xl md:text-4xl text-white font-normal text-right"}
+            className={vibeClass}
             style={{...vibeFont, textShadow: '0 4px 12px rgba(0,0,0,0.25)'}}
           >
             {vibe}
@@ -312,7 +350,7 @@ const CardBack = memo(function CardBack({
       </div>
       
       <div className="flex items-center justify-center gap-1 pb-2">
-        <MessageSquareHeart className={isMobile ? "w-4 h-4 text-white/60" : "w-4 h-4 sm:w-5 sm:h-5 text-white/60"} />
+        <MessageSquareHeart className={footerIconClass} />
         <p className="text-xs sm:text-sm text-white/60">RelationFlips™</p>
       </div>
     </div>
