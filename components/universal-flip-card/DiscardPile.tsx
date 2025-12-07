@@ -1,9 +1,9 @@
 // File: components/universal-flip-card/DiscardPile.tsx
 // Created: 2024-12-05
-// Version: 2.0.6
-// Last Version: 2.0.5
+// Version: 2.0.7
+// Last Version: 2.0.6
 // RelationFlips™ - Universal Discard Pile Component
-// CHANGE: Removed rotateX transform - text stays exact same size (no perspective shrinking)
+// CHANGE: Fixed text shrinking - matched responsive font sizes exactly to UniversalFlipCard
 
 'use client';
 
@@ -111,14 +111,6 @@ const PileCard = memo(function PileCard({
   spacing,
   yOffset
 }: PileCardProps) {
-  const fontSize = isMobile 
-    ? { foundation: 'text-lg', vibe: 'text-xl' }
-    : { foundation: 'text-xl', vibe: 'text-2xl' };
-  
-  const padding = isMobile ? 'p-6' : 'p-8';
-  const iconSize = isMobile ? 'w-8 h-8' : 'w-10 h-10';
-  const brandSize = isMobile ? 'w-3 h-3' : 'w-4 h-4';
-
   const foundationColor = getFoundationColor(card.foundation);
   const y = yOffset + (position * spacing);
   const skewY = card.offset?.skewY || 0;
@@ -135,10 +127,6 @@ const PileCard = memo(function PileCard({
       <CardContent 
         foundation={card.foundation}
         vibe={card.vibe}
-        fontSize={fontSize}
-        padding={padding}
-        iconSize={iconSize}
-        brandSize={brandSize}
       />
     </div>
   );
@@ -161,14 +149,6 @@ const DroppingCard = memo(function DroppingCard({
   yOffset,
   exitConfig
 }: DroppingCardProps) {
-  const fontSize = isMobile 
-    ? { foundation: 'text-lg', vibe: 'text-xl' }
-    : { foundation: 'text-xl', vibe: 'text-2xl' };
-  
-  const padding = isMobile ? 'p-6' : 'p-8';
-  const iconSize = isMobile ? 'w-8 h-8' : 'w-10 h-10';
-  const brandSize = isMobile ? 'w-3 h-3' : 'w-4 h-4';
-
   const foundationColor = getFoundationColor(card.foundation);
   const finalY = yOffset + (position * spacing);
 
@@ -196,10 +176,6 @@ const DroppingCard = memo(function DroppingCard({
       <CardContent 
         foundation={card.foundation}
         vibe={card.vibe}
-        fontSize={fontSize}
-        padding={padding}
-        iconSize={iconSize}
-        brandSize={brandSize}
       />
     </motion.div>
   );
@@ -208,34 +184,30 @@ const DroppingCard = memo(function DroppingCard({
 interface CardContentProps {
   foundation: string;
   vibe: string;
-  fontSize: { foundation: string; vibe: string };
-  padding: string;
-  iconSize: string;
-  brandSize: string;
 }
 
 const CardContent = memo(function CardContent({
   foundation,
-  vibe,
-  fontSize,
-  padding,
-  iconSize,
-  brandSize
+  vibe
 }: CardContentProps) {
   return (
-    <div className={`w-full h-full flex flex-col items-center justify-between ${padding} relative`}>
+    <div className="w-full h-full flex flex-col items-center justify-between p-6 sm:p-8 relative">
       <div></div>
       <div className="flex flex-col items-center">
-        <div className="flex justify-center mb-2">
+        <div className="flex justify-center mb-3">
           <MessageSquareHeart 
-            className={`${iconSize} text-white`} 
-            strokeWidth={2} 
+            className="w-10 h-10 sm:w-12 sm:h-12 text-white" 
+            strokeWidth={2}
+            style={{ filter: 'drop-shadow(0 3px 8px rgba(0, 0, 0, 0.2))' }}
           />
         </div>
         <div className="inline-block">
           <h3 
-            className={`${fontSize.foundation} text-white uppercase tracking-wider text-center mb-1`}
-            style={montserratFont}
+            className="text-xl sm:text-2xl md:text-3xl text-white uppercase tracking-wider text-center mb-2"
+            style={{
+              ...montserratFont,
+              textShadow: '0 3px 8px rgba(0, 0, 0, 0.2)'
+            }}
           >
             {foundation.includes(' ') ? (
               <>
@@ -247,16 +219,16 @@ const CardContent = memo(function CardContent({
             )}
           </h3>
           <p 
-            className={`${fontSize.vibe} text-white font-normal text-right`}
-            style={{...vibeFont, textShadow: '0 2px 8px rgba(0,0,0,0.15)'}}
+            className="text-2xl sm:text-3xl md:text-4xl text-white font-normal text-right"
+            style={{...vibeFont, textShadow: '0 4px 12px rgba(0,0,0,0.25)'}}
           >
             {vibe}
           </p>
         </div>
       </div>
       <div className="flex items-center justify-center gap-1 pb-2">
-        <MessageSquareHeart className={`${brandSize} text-white/60`} />
-        <p className="text-xs text-white/60">RelationFlips™</p>
+        <MessageSquareHeart className="w-4 h-4 sm:w-5 sm:h-5 text-white/60" />
+        <p className="text-xs sm:text-sm text-white/60">RelationFlips™</p>
       </div>
     </div>
   );
