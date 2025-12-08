@@ -1,9 +1,9 @@
 // File: components/marketing/Header.tsx
 // Created: 2024-11-30
-// Version: 1.4.0
-// Last Version: 1.3.1
-// RelationFlips™ - Marketing Header (Clean Sticky Design)
-// CHANGES v1.4.0: Added Admin dropdown menu with Dashboard (disabled) and Deck Testing
+// Version: 1.5.0
+// Last Version: 1.4.0
+// RelationFlips™ - Marketing Header (Fixed Auth Navigation)
+// CHANGES v1.5.0: Fixed sign-in/sign-up links using direct Link components
 
 'use client';
 
@@ -239,11 +239,21 @@ export function Header() {
                               </div>
                             </div>
                           </div>
+                          
+                          {/* Mobile Auth Buttons */}
                           <div className="mt-8 flex flex-col gap-4">
-                            <Button href="/sign-in" variant="outline">
+                            <Link
+                              href="/sign-in"
+                              className="inline-flex items-center justify-center px-6 py-3 text-base font-semibold text-gray-900 bg-white border-2 border-gray-200 rounded-xl hover:border-coral-500 hover:text-coral-500 transition-all duration-200"
+                            >
                               Sign in
-                            </Button>
-                            <Button href="/sign-up">Get Started</Button>
+                            </Link>
+                            <Link
+                              href="/sign-up"
+                              className="inline-flex items-center justify-center px-6 py-3 text-base font-semibold text-white bg-gradient-to-r from-coral-500 to-coral-600 rounded-xl hover:from-coral-600 hover:to-coral-700 shadow-lg hover:shadow-xl transition-all duration-200"
+                            >
+                              Get Started
+                            </Link>
                           </div>
                         </PopoverPanel>
                       </>
@@ -253,11 +263,20 @@ export function Header() {
               )}
             </Popover>
             
+            {/* Desktop Auth Buttons - Direct Links */}
             <div className="flex items-center gap-6 max-lg:hidden">
-              <Button href="/sign-in" variant="outline">
+              <Link
+                href="/sign-in"
+                className="inline-flex items-center justify-center px-4 py-2 text-sm font-semibold text-gray-900 bg-white border-2 border-gray-200 rounded-lg hover:border-coral-500 hover:text-coral-500 transition-all duration-200"
+              >
                 Sign in
-              </Button>
-              <Button href="/sign-up">Get Started</Button>
+              </Link>
+              <Link
+                href="/sign-up"
+                className="inline-flex items-center justify-center px-4 py-2 text-sm font-semibold text-white bg-gradient-to-r from-coral-500 to-coral-600 rounded-lg hover:from-coral-600 hover:to-coral-700 shadow-md hover:shadow-lg transition-all duration-200"
+              >
+                Get Started
+              </Link>
             </div>
           </div>
         </Container>
