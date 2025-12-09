@@ -1,58 +1,62 @@
 // File: app/layout.tsx
-// Created: 2024-12-08
-// Version: 2.0.0
-// Last Version: 1.7.0
-// RelationFlips™ - Root Layout with Custom Header
-// CHANGES v2.0.0: Removed Clerk template header, using custom Header component
+// Created: 2024-11-30
+// Version: 2.1.0
+// Last Version: 2.0.0
+// RelationFlips™ - Root Layout with Admin Check
+// CHANGES v2.1.0: Added server-side admin check from Clerk privateMetadata
 
-import { type Metadata } from 'next'
-import { ClerkProvider } from '@clerk/nextjs'
-import type { Appearance } from "@clerk/types";
-import localFont from "next/font/local";
-import './globals.css'
-
-const geistSans = localFont({
-  src: "./fonts/GeistVF.woff",
-  variable: "--font-geist-sans",
-});
-
-const geistMono = localFont({
-  src: "./fonts/GeistMonoVF.woff",
-  variable: "--font-geist-mono",
-});
-
-const clerkAppearanceObject = {
-  cssLayerName: "clerk",
-  variables: { colorPrimary: "#ff6f61" }, // Coral
-  elements: {
-    socialButtonsBlockButton:
-      "bg-white border-gray-200 hover:bg-transparent hover:border-black text-gray-600 hover:text-black",
-    socialButtonsBlockButtonText: "font-semibold",
-    formButtonReset:
-      "bg-white border border-solid border-gray-200 hover:bg-transparent hover:border-black text-gray-500 hover:text-black",
-    membersPageInviteButton:
-      "bg-black border border-black border-solid hover:bg-white hover:text-black",
-    card: "bg-[#fafafa]",
-  },
-} satisfies Appearance;
+import type { Metadata } from "next";
+import { ClerkProvider, auth } from "@clerk/nextjs";
+import { GeistSans } from "geist/font/sans";
+import { GeistMono } from "geist/font/mono";
+import "./globals.css";
+import { Header } from "@/components/marketing/Header";
 
 export const metadata: Metadata = {
-  title: 'RelationFlips',
-  description: 'Deepen connections through meaningful conversation',
-}
+  title: "RelationFlips - Deepen Your Relationships",
+  description: "Transform conversations into deeper connections with psychology-backed questions and AI-powered insights.",
+};
 
-export default function RootLayout({
+export default async function RootLayout({
   children,
 }: Readonly<{
-  children: React.ReactNode
+  children: React.ReactNode;
 }>) {
+  // Check if user is admin (server-side only, secure)
+  const { sessionClaims } = await auth();
+  const isAdmin = sessionClaims?.privateMetadata?.role === 'admin';
+
   return (
-    <ClerkProvider appearance={clerkAppearanceObject}>
-      <html lang="en">
-        <body className={`${geistSans.variable} ${geistMono.variable} antialiased min-h-screen flex flex-col`}>
+    <ClerkProvider
+      appearance={{
+        baseTheme: undefined,
+        variables: {
+          colorPrimary: "#ff6f61",
+          colorBackground: "#ffffff",
+          colorText: "#333333",
+          colorTextSecondary: "#6b7280",
+          colorInputBackground: "#ffffff",
+          colorInputText: "#333333",
+          borderRadius: "0.75rem",
+          fontFamily: "var(--font-geist-sans)",
+        },
+        elements: {
+          formButtonPrimary: 
+            "bg-gradient-to-r from-[#ff6f61] to-[#ff5548] hover:from-[#ff5548] hover:to-[#e84a3a] text-white font-semibold rounded-xl transition-all duration-200 shadow-lg hover:shadow-xl",
+          card: "shadow-xl",
+          headerTitle: "text-gray-900 font-bold",
+          headerSubtitle: "text-gray-600",
+          socialButtonsBlockButton: "border-2 border-gray-200 hover:border-[#ff6f61]",
+          formFieldInput: "border-2 border-gray-200 rounded-lg focus:border-[#ff6f61]",
+        }
+      }}
+    >
+      <html lang="en" className={`${GeistSans.variable} ${GeistMono.variable}`}>
+        <body className="antialiased">
+          <Header isAdmin={isAdmin} />
           {children}
         </body>
       </html>
     </ClerkProvider>
-  )
+  );
 }
