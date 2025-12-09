@@ -1,9 +1,9 @@
 // File: components/marketing/Header.tsx
 // Created: 2024-11-30
-// Version: 1.11.0
-// Last Version: 1.10.1
-// RelationFlips™ - Marketing Header (SIMPLIFIED CLICKABLE STRUCTURE)
-// CHANGES v1.11.0: Removed wrapper div padding conflicts causing click issues
+// Version: 1.12.0
+// Last Version: 1.11.0
+// RelationFlips™ - Marketing Header (POPOVER BUTTON FIX)
+// CHANGES v1.12.0: Wrapped admin links in PopoverButton for proper Headless UI navigation
 
 'use client';
 
@@ -173,16 +173,17 @@ export function Header({ isAdmin = false }: HeaderProps) {
                             <div className="mt-1 text-xs text-gray-400">{item.description}</div>
                           </div>
                         ) : (
-                          <Link 
+                          <PopoverButton
                             key={item.name}
+                            as={Link}
                             href={item.href} 
-                            className="flex flex-col px-4 py-3 rounded-lg hover:bg-gray-50 transition-colors duration-200"
+                            className="flex flex-col px-4 py-3 rounded-lg hover:bg-gray-50 transition-colors duration-200 w-full text-left"
                           >
                             <span className="font-semibold text-gray-900">
                               {item.name}
                             </span>
                             <span className="mt-1 text-xs text-gray-600">{item.description}</span>
-                          </Link>
+                          </PopoverButton>
                         )
                       ))}
                     </div>
