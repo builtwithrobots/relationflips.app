@@ -1,9 +1,9 @@
 // File: lib/auth-helpers.ts
 // Created: 2024-12-09
-// Version: 1.1.0
-// Last Version: 1.0.0
+// Version: 1.2.0
+// Last Version: 1.1.0
 // RelationFlips™ - Authentication Helper Functions
-// CHANGES v1.1.0: Fixed TypeScript errors with proper privateMetadata type assertions
+// CHANGES v1.2.0: Fixed admin check - role is directly in sessionClaims, not nested in privateMetadata
 // Secure admin role checking using Clerk privateMetadata
 
 import { auth } from '@clerk/nextjs/server';
@@ -21,7 +21,7 @@ import { auth } from '@clerk/nextjs/server';
  */
 export async function checkIsAdmin(): Promise<boolean> {
   const { sessionClaims } = await auth();
-  return (sessionClaims?.privateMetadata as { role?: string })?.role === 'admin';
+  return (sessionClaims as { role?: string })?.role === 'admin';
 }
 
 /**
@@ -50,5 +50,5 @@ export async function requireAdmin(): Promise<void> {
  */
 export async function getUserRole(): Promise<string | undefined> {
   const { sessionClaims } = await auth();
-  return (sessionClaims?.privateMetadata as { role?: string })?.role;
+  return (sessionClaims as { role?: string })?.role;
 }
