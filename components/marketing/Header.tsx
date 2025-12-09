@@ -1,15 +1,15 @@
 // File: components/marketing/Header.tsx
 // Created: 2024-11-30
-// Version: 1.8.0
-// Last Version: 1.7.0
+// Version: 1.9.0
+// Last Version: 1.8.0
 // RelationFlips™ - Marketing Header with Secure Admin Check
-// CHANGES v1.8.0: Centered navigation links, added admin visibility debugging
+// CHANGES v1.9.0: Fixed auth button rendering issues, added fallback for Clerk loading state
 
 'use client';
 
 import { useState, useEffect } from 'react';
 import Link from 'next/link';
-import { SignedIn, SignedOut, UserButton } from '@clerk/nextjs';
+import { SignedIn, SignedOut, UserButton, useAuth } from '@clerk/nextjs';
 import {
   Popover,
   PopoverButton,
@@ -43,6 +43,12 @@ const adminMenuItems = [
     disabled: true 
   },
   { 
+    name: 'Database Test', 
+    description: 'Test database connection', 
+    href: '/admin/test-db', 
+    disabled: false 
+  },
+  { 
     name: 'Deck Testing', 
     description: 'Animation testing environment', 
     href: '/admin/decktesting', 
@@ -56,6 +62,7 @@ interface HeaderProps {
 
 export function Header({ isAdmin = false }: HeaderProps) {
   const [isScrolled, setIsScrolled] = useState(false);
+  const { isLoaded } = useAuth(); // Check if Clerk has loaded
 
   useEffect(() => {
     const handleScroll = () => {
@@ -67,15 +74,6 @@ export function Header({ isAdmin = false }: HeaderProps) {
 
     return () => window.removeEventListener('scroll', handleScroll);
   }, []);
-
-  // Debug: Log admin status on every render
-  useEffect(() => {
-    console.log('🔐 Header Component Debug:');
-    console.log('  - isAdmin prop received:', isAdmin);
-    console.log('  - isAdmin type:', typeof isAdmin);
-    console.log('  - isAdmin === true:', isAdmin === true);
-    console.log('  - Admin menu should render:', !!isAdmin);
-  }, [isAdmin]);
 
   return (
     <header
@@ -244,9 +242,9 @@ export function Header({ isAdmin = false }: HeaderProps) {
                             <MobileNavLink href="/#features">Features</MobileNavLink>
                             <MobileNavLink href="/#products">Products</MobileNavLink>
                             <MobileNavLink href="/pricing">Pricing</MobileNavLink>
-                            <MobileNavLink href="/#about">About</MobileNavLink>
+                            <MobileNavLink href="/about">About</MobileNavLink>
                             
-                            {/* Mobile Admin Section - Only show if user is admin */}
+                            {/* Mobile Admin Section */}
                             {isAdmin && (
                               <div className="pt-4 border-t border-gray-200">
                                 <p className="text-xs font-semibold text-gray-500 uppercase tracking-wider mb-3">Admin</p>
@@ -254,6 +252,9 @@ export function Header({ isAdmin = false }: HeaderProps) {
                                   <span className="block text-base/7 tracking-tight text-gray-400 cursor-not-allowed">
                                     Dashboard
                                   </span>
+                                  <MobileNavLink href="/admin/test-db">
+                                    Database Test
+                                  </MobileNavLink>
                                   <MobileNavLink href="/admin/decktesting">
                                     Deck Testing
                                   </MobileNavLink>
@@ -262,35 +263,39 @@ export function Header({ isAdmin = false }: HeaderProps) {
                             )}
                           </div>
                           
-                          {/* Mobile Auth Buttons - Clerk Aware */}
-                          <SignedOut>
-                            <div className="mt-8 flex flex-col gap-4">
-                              <Link
-                                href="/sign-in"
-                                className="inline-flex items-center justify-center px-6 py-3 text-base font-semibold text-gray-900 bg-white border-2 border-gray-200 rounded-xl hover:border-coral-500 hover:text-coral-500 transition-all duration-200"
-                              >
-                                Sign in
-                              </Link>
-                              <Link
-                                href="/sign-up"
-                                className="inline-flex items-center justify-center px-6 py-3 text-base font-semibold text-white bg-gradient-to-r from-coral-500 to-coral-600 rounded-xl hover:from-coral-600 hover:to-coral-700 shadow-lg hover:shadow-xl transition-all duration-200"
-                              >
-                                Get Started
-                              </Link>
-                            </div>
-                          </SignedOut>
-                          
-                          <SignedIn>
-                            <div className="mt-8 flex justify-center">
-                              <UserButton 
-                                appearance={{
-                                  elements: {
-                                    avatarBox: "w-12 h-12"
-                                  }
-                                }}
-                              />
-                            </div>
-                          </SignedIn>
+                          {/* Mobile Auth Buttons */}
+                          {isLoaded && (
+                            <>
+                              <SignedOut>
+                                <div className="mt-8 flex flex-col gap-4">
+                                  <Link
+                                    href="/sign-in"
+                                    className="inline-flex items-center justify-center px-6 py-3 text-base font-semibold text-gray-900 bg-white border-2 border-gray-200 rounded-xl hover:border-coral-500 hover:text-coral-500 transition-all duration-200"
+                                  >
+                                    Sign in
+                                  </Link>
+                                  <Link
+                                    href="/sign-up"
+                                    className="inline-flex items-center justify-center px-6 py-3 text-base font-semibold text-white bg-gradient-to-r from-coral-500 to-coral-600 rounded-xl hover:from-coral-600 hover:to-coral-700 shadow-lg hover:shadow-xl transition-all duration-200"
+                                  >
+                                    Get Started
+                                  </Link>
+                                </div>
+                              </SignedOut>
+                              
+                              <SignedIn>
+                                <div className="mt-8 flex justify-center">
+                                  <UserButton 
+                                    appearance={{
+                                      elements: {
+                                        avatarBox: "w-12 h-12"
+                                      }
+                                    }}
+                                  />
+                                </div>
+                              </SignedIn>
+                            </>
+                          )}
                         </PopoverPanel>
                       </>
                     )}
@@ -299,37 +304,44 @@ export function Header({ isAdmin = false }: HeaderProps) {
               )}
             </Popover>
             
-            {/* Desktop Auth Buttons - Clerk Aware */}
-            <SignedOut>
-              <div className="flex items-center gap-6 max-lg:hidden">
-                <Link
-                  href="/sign-in"
-                  className="inline-flex items-center justify-center px-4 py-2 text-sm font-semibold text-gray-900 bg-white border-2 border-gray-200 rounded-lg hover:border-coral-500 hover:text-coral-500 transition-all duration-200"
-                >
-                  Sign in
-                </Link>
-                <Link
-                  href="/sign-up"
-                  className="inline-flex items-center justify-center px-4 py-2 text-sm font-semibold text-white bg-gradient-to-r from-coral-500 to-coral-600 rounded-lg hover:from-coral-600 hover:to-coral-700 shadow-md hover:shadow-lg transition-all duration-200"
-                >
-                  Get Started
-                </Link>
-              </div>
-            </SignedOut>
-            
-            <SignedIn>
-              <div className="flex items-center gap-4 max-lg:hidden">
-                <UserButton 
-                  appearance={{
-                    elements: {
-                      avatarBox: "w-10 h-10",
-                      userButtonPopoverCard: "shadow-xl",
-                      userButtonPopoverActionButton: "hover:bg-coral-50"
-                    }
-                  }}
-                />
-              </div>
-            </SignedIn>
+            {/* Desktop Auth Buttons - Show loading state */}
+            <div className="flex items-center gap-6 max-lg:hidden">
+              {!isLoaded ? (
+                <div className="flex items-center gap-4">
+                  <div className="w-20 h-10 bg-gray-200 animate-pulse rounded-lg" />
+                  <div className="w-28 h-10 bg-gray-200 animate-pulse rounded-lg" />
+                </div>
+              ) : (
+                <>
+                  <SignedOut>
+                    <Link
+                      href="/sign-in"
+                      className="inline-flex items-center justify-center px-4 py-2 text-sm font-semibold text-gray-900 bg-white border-2 border-gray-200 rounded-lg hover:border-coral-500 hover:text-coral-500 transition-all duration-200"
+                    >
+                      Sign in
+                    </Link>
+                    <Link
+                      href="/sign-up"
+                      className="inline-flex items-center justify-center px-4 py-2 text-sm font-semibold text-white bg-gradient-to-r from-coral-500 to-coral-600 rounded-lg hover:from-coral-600 hover:to-coral-700 shadow-md hover:shadow-lg transition-all duration-200"
+                    >
+                      Get Started
+                    </Link>
+                  </SignedOut>
+                  
+                  <SignedIn>
+                    <UserButton 
+                      appearance={{
+                        elements: {
+                          avatarBox: "w-10 h-10",
+                          userButtonPopoverCard: "shadow-xl",
+                          userButtonPopoverActionButton: "hover:bg-coral-50"
+                        }
+                      }}
+                    />
+                  </SignedIn>
+                </>
+              )}
+            </div>
           </div>
         </Container>
       </nav>
