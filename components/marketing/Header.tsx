@@ -1,9 +1,9 @@
 // File: components/marketing/Header.tsx
 // Created: 2024-11-30
-// Version: 1.7.0
-// Last Version: 1.6.0
+// Version: 1.8.0
+// Last Version: 1.7.0
 // RelationFlips™ - Marketing Header with Secure Admin Check
-// CHANGES v1.7.0: Accepts isAdmin prop from server-side private metadata check
+// CHANGES v1.8.0: Centered navigation links, added admin visibility debugging
 
 'use client';
 
@@ -68,6 +68,11 @@ export function Header({ isAdmin = false }: HeaderProps) {
     return () => window.removeEventListener('scroll', handleScroll);
   }, []);
 
+  // Debug: Log admin status (remove after testing)
+  useEffect(() => {
+    console.log('🔐 Header Admin Status:', isAdmin);
+  }, [isAdmin]);
+
   return (
     <header
       className={`
@@ -82,12 +87,13 @@ export function Header({ isAdmin = false }: HeaderProps) {
       <nav>
         <Container 
           className={`
-            relative flex justify-between 
+            relative flex items-center justify-between
             transition-all duration-200 ease-in-out
             ${isScrolled ? 'py-4' : 'py-8'}
           `}
         >
-          <div className="relative z-10 flex items-center gap-16">
+          {/* LEFT: Logo */}
+          <div className="flex items-center">
             <Link 
               href="/" 
               aria-label="Home" 
@@ -111,86 +117,88 @@ export function Header({ isAdmin = false }: HeaderProps) {
                 RelationFlips
               </span>
             </Link>
-            
-            <div className="hidden lg:flex lg:gap-10">
-              <Link 
-                href="/#features" 
-                className="text-sm font-semibold text-gray-700 hover:text-coral-500 transition-colors duration-200"
-              >
-                Features
-              </Link>
-              <Link 
-                href="/#products" 
-                className="text-sm font-semibold text-gray-700 hover:text-coral-500 transition-colors duration-200"
-              >
-                Products
-              </Link>
-              <Link 
-                href="/pricing" 
-                className="text-sm font-semibold text-gray-700 hover:text-coral-500 transition-colors duration-200"
-              >
-                Pricing
-              </Link>
-              <Link 
-                href="/about" 
-                className="text-sm font-semibold text-gray-700 hover:text-coral-500 transition-colors duration-200"
-              >
-                About
-              </Link>
-              
-              {/* Admin Dropdown - Only show if user is admin */}
-              {isAdmin && (
-                <Popover className="relative">
-                  <PopoverButton className="inline-flex items-center gap-x-1 text-sm font-semibold text-gray-700 hover:text-coral-500 transition-colors duration-200 outline-none">
-                    <span>Admin</span>
-                    <ChevronDown aria-hidden="true" className="w-4 h-4" />
-                  </PopoverButton>
-                  <PopoverPanel
-                    transition
-                    className="absolute left-1/2 z-10 mt-5 flex w-screen max-w-max -translate-x-1/2 px-4 transition data-closed:translate-y-1 data-closed:opacity-0 data-enter:duration-200 data-enter:ease-out data-leave:duration-150 data-leave:ease-in"
-                  >
-                    <div className="w-screen max-w-sm flex-auto overflow-hidden rounded-xl bg-white text-sm shadow-lg ring-1 ring-gray-900/5">
-                      <div className="p-4">
-                        {adminMenuItems.map((item) => (
-                          <div 
-                            key={item.name} 
-                            className={`
-                              group relative flex gap-x-4 rounded-lg p-4 
-                              ${item.disabled 
-                                ? 'cursor-not-allowed opacity-50' 
-                                : 'hover:bg-gray-50 cursor-pointer'
-                              }
-                            `}
-                          >
-                            <div>
-                              {item.disabled ? (
-                                <>
-                                  <span className="font-semibold text-gray-400">
-                                    {item.name}
-                                    <span className="absolute inset-0" />
-                                  </span>
-                                  <p className="mt-1 text-gray-400">{item.description}</p>
-                                </>
-                              ) : (
-                                <>
-                                  <Link href={item.href} className="font-semibold text-gray-900">
-                                    {item.name}
-                                    <span className="absolute inset-0" />
-                                  </Link>
-                                  <p className="mt-1 text-gray-600">{item.description}</p>
-                                </>
-                              )}
-                            </div>
-                          </div>
-                        ))}
-                      </div>
-                    </div>
-                  </PopoverPanel>
-                </Popover>
-              )}
-            </div>
           </div>
           
+          {/* CENTER: Navigation Links */}
+          <div className="hidden lg:flex lg:gap-10 absolute left-1/2 -translate-x-1/2">
+            <Link 
+              href="/#features" 
+              className="text-sm font-semibold text-gray-700 hover:text-coral-500 transition-colors duration-200"
+            >
+              Features
+            </Link>
+            <Link 
+              href="/#products" 
+              className="text-sm font-semibold text-gray-700 hover:text-coral-500 transition-colors duration-200"
+            >
+              Products
+            </Link>
+            <Link 
+              href="/pricing" 
+              className="text-sm font-semibold text-gray-700 hover:text-coral-500 transition-colors duration-200"
+            >
+              Pricing
+            </Link>
+            <Link 
+              href="/about" 
+              className="text-sm font-semibold text-gray-700 hover:text-coral-500 transition-colors duration-200"
+            >
+              About
+            </Link>
+            
+            {/* Admin Dropdown - Only show if user is admin */}
+            {isAdmin && (
+              <Popover className="relative">
+                <PopoverButton className="inline-flex items-center gap-x-1 text-sm font-semibold text-gray-700 hover:text-coral-500 transition-colors duration-200 outline-none">
+                  <span>Admin</span>
+                  <ChevronDown aria-hidden="true" className="w-4 h-4" />
+                </PopoverButton>
+                <PopoverPanel
+                  transition
+                  className="absolute left-1/2 z-10 mt-5 flex w-screen max-w-max -translate-x-1/2 px-4 transition data-closed:translate-y-1 data-closed:opacity-0 data-enter:duration-200 data-enter:ease-out data-leave:duration-150 data-leave:ease-in"
+                >
+                  <div className="w-screen max-w-sm flex-auto overflow-hidden rounded-xl bg-white text-sm shadow-lg ring-1 ring-gray-900/5">
+                    <div className="p-4">
+                      {adminMenuItems.map((item) => (
+                        <div 
+                          key={item.name} 
+                          className={`
+                            group relative flex gap-x-4 rounded-lg p-4 
+                            ${item.disabled 
+                              ? 'cursor-not-allowed opacity-50' 
+                              : 'hover:bg-gray-50 cursor-pointer'
+                            }
+                          `}
+                        >
+                          <div>
+                            {item.disabled ? (
+                              <>
+                                <span className="font-semibold text-gray-400">
+                                  {item.name}
+                                  <span className="absolute inset-0" />
+                                </span>
+                                <p className="mt-1 text-gray-400">{item.description}</p>
+                              </>
+                            ) : (
+                              <>
+                                <Link href={item.href} className="font-semibold text-gray-900">
+                                  {item.name}
+                                  <span className="absolute inset-0" />
+                                </Link>
+                                <p className="mt-1 text-gray-600">{item.description}</p>
+                              </>
+                            )}
+                          </div>
+                        </div>
+                      ))}
+                    </div>
+                  </div>
+                </PopoverPanel>
+              </Popover>
+            )}
+          </div>
+          
+          {/* RIGHT: Mobile Menu + Auth Buttons */}
           <div className="flex items-center gap-6">
             <Popover className="lg:hidden">
               {({ open }) => (
