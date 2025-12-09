@@ -1,9 +1,9 @@
 // File: app/layout.tsx
 // Created: 2024-11-30
-// Version: 2.2.0
-// Last Version: 2.1.0
+// Version: 2.3.0
+// Last Version: 2.2.0
 // RelationFlips™ - Root Layout with Admin Check
-// CHANGES v2.2.0: Fixed Clerk v6 auth import, replaced Geist fonts with Next.js built-in fonts
+// CHANGES v2.3.0: Fixed TypeScript error with proper privateMetadata type assertion
 
 import type { Metadata } from "next";
 import { ClerkProvider } from "@clerk/nextjs";
@@ -31,7 +31,7 @@ export default async function RootLayout({
 }>) {
   // Check if user is admin (server-side only, secure)
   const { sessionClaims } = await auth();
-  const isAdmin = sessionClaims?.privateMetadata?.role === 'admin';
+  const isAdmin = (sessionClaims?.privateMetadata as { role?: string })?.role === 'admin';
 
   return (
     <ClerkProvider
