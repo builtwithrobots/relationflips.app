@@ -1,9 +1,9 @@
 // File: next.config.js
 // Created: 2024-12-01
-// Version: 1.1.0
-// Last Version: 1.0.0
-// RelationFlips™ - Next.js Configuration with Security Headers + Clerk CSP
-// CHANGES v1.1.0: Added Clerk custom domain to CSP (clerk.relationflips.app)
+// Version: 1.2.0
+// Last Version: 1.1.0
+// RelationFlips™ - Next.js Configuration with Security Headers + Clerk Workers
+// CHANGES v1.2.0: Added worker-src to CSP for Clerk web workers
 
 /** @type {import('next').NextConfig} */
 const nextConfig = {
@@ -48,6 +48,7 @@ const nextConfig = {
               "font-src 'self' data:",
               "connect-src 'self' https://*.clerk.accounts.dev https://*.relationflips.app https://*.supabase.co https://api.anthropic.com https://api.stripe.com",
               "frame-src 'self' https://challenges.cloudflare.com https://js.stripe.com https://*.relationflips.app",
+              "worker-src 'self' blob:",
               "media-src 'self' blob:",
             ].join('; '),
           },
