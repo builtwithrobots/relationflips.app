@@ -1,6 +1,7 @@
 // File: lib/supabase/server.ts
 // Created: 2024-12-09
-// Version: 1.0.0
+// Version: 1.1.0
+// Last Version: 1.0.0
 // RelationFlips™ - Server-Side Supabase Client with Clerk JWT Integration
 // This client automatically uses Clerk's JWT token for Supabase authentication in server contexts
 
@@ -48,7 +49,7 @@ export async function createServerSupabaseClient() {
 
   // Get Clerk's session
   const { getToken } = await auth();
-
+  
   // Get Clerk JWT token with Supabase template
   const clerkToken = await getToken({ template: 'supabase' });
 
@@ -59,7 +60,7 @@ export async function createServerSupabaseClient() {
       getAll() {
         return cookieStore.getAll();
       },
-      setAll(cookiesToSet) {
+      setAll(cookiesToSet: Array<{ name: string; value: string; options?: any }>) {
         try {
           cookiesToSet.forEach(({ name, value, options }) => {
             cookieStore.set(name, value, options);
