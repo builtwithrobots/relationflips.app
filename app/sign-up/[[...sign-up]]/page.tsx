@@ -1,71 +1,77 @@
 // File: app/sign-up/[[...sign-up]]/page.tsx
 // Created: 2024-12-08
-// Version: 3.2.0
-// Last Version: 3.1.0
-// RelationFlips™ - Branded Sign-Up with Animated Background (Layout Fixed)
-// CHANGES v3.2.0: Fixed layout structure - AnimatedBackground now properly contained
+// Version: 4.0.0
+// Last Version: 3.2.0
+// RelationFlips™ - Clean Branded Sign-Up Experience
+// CHANGES v4.0.0: Ground-up rebuild - teal-coral gradient, white text with drop shadow, no animations
 
 import { SignUp } from "@clerk/nextjs";
 import Link from "next/link";
 import { ArrowLeft, Heart, Users, Sparkles, MessageSquareHeart } from "lucide-react";
-import { AnimatedBackground } from "@/components/backgrounds/AnimatedBackground";
 
 export default function SignUpPage() {
   return (
     <div className="min-h-screen flex">
-      {/* Left Side - Animated Branding (Desktop Only) */}
-      <div className="hidden lg:flex lg:w-1/2 relative">
-        <AnimatedBackground 
-          variant="coral-peach" 
-          intensity="moderate"
-          particles="subtle"
-          className="w-full h-full"
-        >
-          <div className="w-full h-full flex items-center justify-center p-12">
-            <div className="text-center text-gray-900 max-w-md space-y-8">
-              {/* Logo */}
-              <div className="flex items-center justify-center gap-3 mb-8">
-                <MessageSquareHeart className="w-14 h-14 text-[#ff6f61]" />
-                <span className="text-4xl font-bold tracking-tight">RelationFlips™</span>
-              </div>
+      {/* Left Side - Branding (Desktop Only) */}
+      <div className="hidden lg:flex lg:w-1/2 bg-gradient-to-br from-[#2d7d7d] to-[#ff6f61] p-12 items-center justify-center relative overflow-hidden">
+        {/* Decorative Background Elements */}
+        <div className="absolute inset-0 opacity-10">
+          <div className="absolute top-20 right-20 w-32 h-32 rounded-full bg-white/30 blur-xl"></div>
+          <div className="absolute bottom-32 left-20 w-24 h-24 rounded-full bg-white/20 blur-lg"></div>
+          <div className="absolute top-1/2 right-1/3 w-16 h-16 rounded-full bg-white/15 blur-md"></div>
+        </div>
+        
+        {/* Content */}
+        <div className="relative z-10 text-center text-white max-w-md space-y-8">
+          {/* Logo */}
+          <div className="flex items-center justify-center gap-3 mb-8">
+            <MessageSquareHeart className="w-14 h-14 drop-shadow-md" />
+            <span className="text-4xl font-bold tracking-tight drop-shadow-md">
+              RelationFlips™
+            </span>
+          </div>
 
-              {/* Headline */}
-              <div className="space-y-4">
-                <h1 className="text-4xl font-bold leading-tight">
-                  Start Your Journey
-                </h1>
-                <p className="text-xl text-gray-700 leading-relaxed">
-                  Transform conversations into deeper connections.
+          {/* Headline */}
+          <div className="space-y-4">
+            <h1 className="text-4xl font-bold leading-tight drop-shadow-md">
+              Start Your Journey
+            </h1>
+            <p className="text-xl text-white/90 leading-relaxed drop-shadow-sm">
+              Transform conversations into deeper connections.
+            </p>
+          </div>
+
+          {/* Feature Highlights */}
+          <div className="space-y-4 pt-8">
+            <div className="flex items-start gap-3 text-left">
+              <Heart className="w-6 h-6 flex-shrink-0 mt-1 drop-shadow-md" />
+              <div>
+                <p className="font-semibold drop-shadow-sm">1,500+ Questions</p>
+                <p className="text-sm text-white/80 drop-shadow-sm">
+                  Psychology-backed conversation starters
                 </p>
               </div>
-
-              {/* Feature Highlights */}
-              <div className="space-y-4 pt-8">
-                <div className="flex items-start gap-3 text-left">
-                  <Heart className="w-6 h-6 flex-shrink-0 mt-1 text-[#ff6f61]" />
-                  <div>
-                    <p className="font-semibold text-gray-900">1,500+ Questions</p>
-                    <p className="text-sm text-gray-600">Psychology-backed conversation starters</p>
-                  </div>
-                </div>
-                <div className="flex items-start gap-3 text-left">
-                  <Users className="w-6 h-6 flex-shrink-0 mt-1 text-[#ff6f61]" />
-                  <div>
-                    <p className="font-semibold text-gray-900">12 Foundations</p>
-                    <p className="text-sm text-gray-600">Trust, intimacy, communication & more</p>
-                  </div>
-                </div>
-                <div className="flex items-start gap-3 text-left">
-                  <Sparkles className="w-6 h-6 flex-shrink-0 mt-1 text-[#ff6f61]" />
-                  <div>
-                    <p className="font-semibold text-gray-900">AI-Powered Insights</p>
-                    <p className="text-sm text-gray-600">Relationship intelligence with Plus</p>
-                  </div>
-                </div>
+            </div>
+            <div className="flex items-start gap-3 text-left">
+              <Users className="w-6 h-6 flex-shrink-0 mt-1 drop-shadow-md" />
+              <div>
+                <p className="font-semibold drop-shadow-sm">12 Foundations</p>
+                <p className="text-sm text-white/80 drop-shadow-sm">
+                  Trust, intimacy, communication & more
+                </p>
+              </div>
+            </div>
+            <div className="flex items-start gap-3 text-left">
+              <Sparkles className="w-6 h-6 flex-shrink-0 mt-1 drop-shadow-md" />
+              <div>
+                <p className="font-semibold drop-shadow-sm">AI-Powered Insights</p>
+                <p className="text-sm text-white/80 drop-shadow-sm">
+                  Relationship intelligence with Plus
+                </p>
               </div>
             </div>
           </div>
-        </AnimatedBackground>
+        </div>
       </div>
 
       {/* Right Side - Sign Up Form */}
