@@ -1,74 +1,77 @@
 // File: app/sign-in/[[...sign-in]]/page.tsx
 // Created: 2024-12-08
-// Version: 3.0.0
-// Last Version: 2.2.0
-// RelationFlips™ - Branded Sign-In Experience
-// CHANGES v3.0.0: Clean implementation for working Clerk integration
+// Version: 3.1.0
+// Last Version: 3.0.0
+// RelationFlips™ - Branded Sign-In with Animated Background
+// CHANGES v3.1.0: Added AnimatedBackground component, MessageSquareHeart icon, black text
 
 import { SignIn } from "@clerk/nextjs";
 import Link from "next/link";
-import { HeartHandshake, ArrowLeft, Heart, Users, Sparkles } from "lucide-react";
+import { ArrowLeft, Heart, Users, Sparkles, MessageSquareHeart } from "lucide-react";
+import { AnimatedBackground } from "@/components/backgrounds/AnimatedBackground";
 
 export default function SignInPage() {
   return (
-    <div className="min-h-screen bg-gradient-to-br from-gray-50 via-[#ffd9c0]/10 to-gray-50">
+    <div className="min-h-screen bg-gray-50">
       <div className="flex min-h-screen">
-        {/* Left Side - Branding (Desktop Only) */}
-        <div className="hidden lg:flex lg:w-1/2 bg-gradient-to-br from-[#2d7d7d] to-[#ff6f61] p-12 items-center justify-center relative overflow-hidden">
-          {/* Decorative Background Elements */}
-          <div className="absolute inset-0 opacity-10">
-            <div className="absolute top-20 right-20 w-32 h-32 rounded-full bg-white/30 blur-xl"></div>
-            <div className="absolute bottom-32 left-20 w-24 h-24 rounded-full bg-white/20 blur-lg"></div>
-            <div className="absolute top-1/2 right-1/3 w-16 h-16 rounded-full bg-white/15 blur-md"></div>
-          </div>
-          
-          {/* Content */}
-          <div className="relative z-10 text-center text-white max-w-md space-y-8">
-            {/* Logo */}
-            <div className="flex items-center justify-center gap-3 mb-8">
-              <HeartHandshake className="w-14 h-14" />
-              <span className="text-4xl font-bold tracking-tight">RelationFlips™</span>
-            </div>
+        {/* Left Side - Animated Branding (Desktop Only) */}
+        <div className="hidden lg:flex lg:w-1/2 relative overflow-hidden">
+          {/* Animated Background */}
+          <AnimatedBackground 
+            variant="coral-peach" 
+            intensity="moderate"
+            particles="subtle"
+            className="absolute inset-0"
+          >
+            <div className="relative z-10 flex items-center justify-center h-full p-12">
+              <div className="text-center text-gray-900 max-w-md space-y-8">
+                {/* Logo */}
+                <div className="flex items-center justify-center gap-3 mb-8">
+                  <MessageSquareHeart className="w-14 h-14 text-[#ff6f61]" />
+                  <span className="text-4xl font-bold tracking-tight">RelationFlips™</span>
+                </div>
 
-            {/* Headline */}
-            <div className="space-y-4">
-              <h1 className="text-4xl font-bold leading-tight">
-                Welcome Back
-              </h1>
-              <p className="text-xl text-white/90 leading-relaxed">
-                Continue building deeper, more meaningful connections.
-              </p>
-            </div>
+                {/* Headline */}
+                <div className="space-y-4">
+                  <h1 className="text-4xl font-bold leading-tight">
+                    Welcome Back
+                  </h1>
+                  <p className="text-xl text-gray-700 leading-relaxed">
+                    Continue building deeper, more meaningful connections.
+                  </p>
+                </div>
 
-            {/* Feature Highlights */}
-            <div className="space-y-4 pt-8">
-              <div className="flex items-start gap-3 text-left">
-                <Heart className="w-6 h-6 flex-shrink-0 mt-1" />
-                <div>
-                  <p className="font-semibold">1,500+ Questions</p>
-                  <p className="text-sm text-white/80">Psychology-backed conversation starters</p>
-                </div>
-              </div>
-              <div className="flex items-start gap-3 text-left">
-                <Users className="w-6 h-6 flex-shrink-0 mt-1" />
-                <div>
-                  <p className="font-semibold">12 Foundations</p>
-                  <p className="text-sm text-white/80">Trust, intimacy, communication & more</p>
-                </div>
-              </div>
-              <div className="flex items-start gap-3 text-left">
-                <Sparkles className="w-6 h-6 flex-shrink-0 mt-1" />
-                <div>
-                  <p className="font-semibold">AI-Powered Insights</p>
-                  <p className="text-sm text-white/80">Relationship intelligence with Plus</p>
+                {/* Feature Highlights */}
+                <div className="space-y-4 pt-8">
+                  <div className="flex items-start gap-3 text-left">
+                    <Heart className="w-6 h-6 flex-shrink-0 mt-1 text-[#ff6f61]" />
+                    <div>
+                      <p className="font-semibold text-gray-900">1,500+ Questions</p>
+                      <p className="text-sm text-gray-600">Psychology-backed conversation starters</p>
+                    </div>
+                  </div>
+                  <div className="flex items-start gap-3 text-left">
+                    <Users className="w-6 h-6 flex-shrink-0 mt-1 text-[#ff6f61]" />
+                    <div>
+                      <p className="font-semibold text-gray-900">12 Foundations</p>
+                      <p className="text-sm text-gray-600">Trust, intimacy, communication & more</p>
+                    </div>
+                  </div>
+                  <div className="flex items-start gap-3 text-left">
+                    <Sparkles className="w-6 h-6 flex-shrink-0 mt-1 text-[#ff6f61]" />
+                    <div>
+                      <p className="font-semibold text-gray-900">AI-Powered Insights</p>
+                      <p className="text-sm text-gray-600">Relationship intelligence with Plus</p>
+                    </div>
+                  </div>
                 </div>
               </div>
             </div>
-          </div>
+          </AnimatedBackground>
         </div>
 
         {/* Right Side - Sign In Form */}
-        <div className="w-full lg:w-1/2 flex items-center justify-center p-6 sm:p-12">
+        <div className="w-full lg:w-1/2 flex items-center justify-center p-6 sm:p-12 bg-white">
           <div className="w-full max-w-md space-y-8">
             {/* Back to Home Link */}
             <div>
@@ -84,7 +87,7 @@ export default function SignInPage() {
             {/* Mobile Logo */}
             <div className="lg:hidden text-center space-y-4">
               <div className="flex items-center justify-center gap-2">
-                <HeartHandshake className="w-10 h-10 text-[#ff6f61]" />
+                <MessageSquareHeart className="w-10 h-10 text-[#ff6f61]" />
                 <span className="text-3xl font-bold text-gray-900">RelationFlips™</span>
               </div>
             </div>
