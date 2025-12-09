@@ -30,10 +30,20 @@ export default async function RootLayout({
   children: React.ReactNode;
 }>) {
   // Check if user is admin (server-side only, secure)
-  const { sessionClaims } = await auth();
+  const { sessionClaims, userId } = await auth();
+  
+  // Debug logging - Check Vercel logs
+  console.log('🔐 Root Layout Debug (Server-Side):');
+  console.log('  - userId:', userId);
+  console.log('  - sessionClaims exists:', !!sessionClaims);
+  console.log('  - sessionClaims.role:', (sessionClaims as any)?.role);
+  console.log('  - Full sessionClaims:', JSON.stringify(sessionClaims, null, 2));
   
   // Role is directly in sessionClaims, not nested in privateMetadata
   const isAdmin = (sessionClaims as { role?: string })?.role === 'admin';
+  
+  console.log('  - isAdmin calculated:', isAdmin);
+  console.log('  - Passing to Header: isAdmin =', isAdmin);
 
   return (
     <ClerkProvider
