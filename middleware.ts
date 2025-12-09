@@ -1,9 +1,9 @@
 // File: middleware.ts
 // Created: 2024-11-30
-// Version: 1.5.0
+// Version: 1.6.0
 // Last Version: 1.4.0
-// RelationFlips™ - Middleware with Admin Protection
-// CHANGES v1.5.0: Check user_role instead of role (from session token config)
+// RelationFlips™ - Middleware with Admin Protection (JWT Template)
+// CHANGES v1.6.0: Use JWT template for admin check (matches layout.tsx)
 
 import { clerkMiddleware, createRouteMatcher } from '@clerk/nextjs/server';
 import { NextResponse } from 'next/server';
@@ -25,7 +25,7 @@ const isAdminRoute = createRouteMatcher([
 ]);
 
 export default clerkMiddleware(async (auth, request) => {
-  const { userId, sessionClaims } = await auth();
+  const { userId, getToken } = await auth();
   
   // Check if route is admin route
   if (isAdminRoute(request)) {
@@ -36,13 +36,46 @@ export default clerkMiddleware(async (auth, request) => {
       return NextResponse.redirect(signInUrl);
     }
     
-    // Check if user is admin (user_role from session token config)
-    const isAdmin = (sessionClaims as { user_role?: string })?.user_role === 'admin';
+    // Check admin status using JWT template (same as layout.tsx)
+    let isAdmin = false;
+    
+    try {
+      // Get JWT token using our custom template
+      const token = await getToken({ template: 'rf-defaultv2' });
+      
+      if (token) {
+        // Decode the JWT to get the claims
+        const base64Url = token.split('.')[1];
+        const base64 = base64Url.replace(/-/g, '+').replace(/_/g, '/');
+        const jsonPayload = decodeURIComponent(
+          Buffer.from(base64, 'base64')
+            .toString('utf-8')
+            .split('')
+            .map((c) => '%' + ('00' + c.charCodeAt(0).toString(16)).slice(-2))
+            .join('')
+        );
+        
+        const claims = JSON.parse(jsonPayload);
+        isAdmin = claims.role === 'admin';
+        
+        console.log('🔍 Middleware Admin Check:', {
+          userId,
+          role: claims.role,
+          isAdmin,
+          requestPath: request.nextUrl.pathname
+        });
+      }
+    } catch (error) {
+      console.error('❌ Middleware JWT decode error:', error);
+    }
     
     if (!isAdmin) {
+      console.log('❌ Middleware: Access denied - not admin');
       // Redirect non-admins away from admin routes
       return NextResponse.redirect(new URL('/', request.url));
     }
+    
+    console.log('✅ Middleware: Admin access granted');
   }
   
   // Protect all non-public routes
