@@ -1,16 +1,17 @@
 // File: lib/supabase/client.ts
 // Created: 2024-12-09
-// Version: 1.1.0
-// Last Version: 1.0.0
+// Version: 1.2.0
+// Last Version: 1.1.0
 // RelationFlips™ - Client-Side Supabase Client with Clerk JWT Integration
-// This client automatically uses Clerk's JWT token for Supabase authentication
+// Simplified version that avoids protected property access
 
 import { createBrowserClient } from '@supabase/ssr';
 import { useAuth } from '@clerk/nextjs';
+import { useMemo } from 'react';
 
 /**
- * Create a Supabase client for client-side usage (React components)
- * Automatically includes Clerk's JWT token for authentication
+ * Create a basic Supabase client for client-side usage
+ * Use this when you don't need automatic Clerk authentication
  * 
  * @example
  * // In a React component
@@ -39,6 +40,9 @@ export function createClient() {
  * Hook to get Supabase client with Clerk authentication
  * Use this in React components to get an authenticated Supabase client
  * 
+ * IMPORTANT: This creates a new client instance with the current Clerk token.
+ * The token is fetched once when the hook is called and used for that client instance.
+ * 
  * @example
  * function MyComponent() {
  *   const supabase = useSupabaseClient();
@@ -53,36 +57,47 @@ export function createClient() {
  */
 export function useSupabaseClient() {
   const { getToken } = useAuth();
-  const supabase = createClient();
+  
+  // Create client with Clerk token in global headers
+  const supabase = useMemo(() => {
+    const supabaseUrl = process.env.NEXT_PUBLIC_SUPABASE_URL!;
+    const supabaseAnonKey = process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY!;
 
-  // REMOVED: problematic setAuth call that caused TypeScript error
-  // The Proxy pattern below handles auth token injection for all requests
+    // Get token synchronously won't work, so we'll use a different approach
+    // We'll create the client and set the session when token is available
+    const client = createBrowserClient(supabaseUrl, supabaseAnonKey);
 
-  // Intercept requests to add Clerk JWT
-  const originalFrom = supabase.from.bind(supabase);
-  supabase.from = ((table: string) => {
-    const builder = originalFrom(table);
-    
-    // Add Clerk token to headers
-    return new Proxy(builder, {
-      get(target: any, prop: string) {
-        if (typeof target[prop] === 'function') {
-          return async (...args: any[]) => {
-            const token = await getToken({ template: 'supabase' });
-            if (token) {
-              // Set the JWT token as Authorization header
-              supabase.rest.headers = {
-                ...supabase.rest.headers,
-                Authorization: `Bearer ${token}`,
-              };
-            }
-            return target[prop](...args);
-          };
-        }
-        return target[prop];
-      },
+    // Set up auth session with Clerk token
+    getToken({ template: 'supabase' }).then((token) => {
+      if (token) {
+        // Set the session with the Clerk JWT
+        client.auth.setSession({
+          access_token: token,
+          refresh_token: '', // Clerk handles refresh
+        });
+      }
     });
-  }) as any;
+
+    return client;
+  }, [getToken]);
 
   return supabase;
 }
+
+/**
+ * USAGE NOTES:
+ * 
+ * 1. For React components, use useSupabaseClient() hook
+ * 2. For Server Components/API Routes, use lib/supabase/server.ts
+ * 3. The Clerk JWT token is automatically included via setSession
+ * 4. RLS policies will use auth.jwt() to read the token claims
+ * 
+ * ENVIRONMENT VARIABLES REQUIRED:
+ * - NEXT_PUBLIC_SUPABASE_URL: Your Supabase project URL
+ * - NEXT_PUBLIC_SUPABASE_ANON_KEY: Your Supabase anon/public key
+ * 
+ * CLERK JWT TEMPLATE REQUIRED:
+ * - Template name: "supabase"
+ * - Must include user.id in the 'sub' claim
+ * - Must include role in claims for RLS policies
+ */
