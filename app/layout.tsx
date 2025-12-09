@@ -1,16 +1,23 @@
 // File: app/layout.tsx
 // Created: 2024-11-30
-// Version: 2.1.0
-// Last Version: 2.0.0
+// Version: 2.2.0
+// Last Version: 2.1.0
 // RelationFlips™ - Root Layout with Admin Check
-// CHANGES v2.1.0: Added server-side admin check from Clerk privateMetadata
+// CHANGES v2.2.0: Fixed Clerk v6 auth import, replaced Geist fonts with Next.js built-in fonts
 
 import type { Metadata } from "next";
-import { ClerkProvider, auth } from "@clerk/nextjs";
-import { GeistSans } from "geist/font/sans";
-import { GeistMono } from "geist/font/mono";
+import { ClerkProvider } from "@clerk/nextjs";
+import { auth } from "@clerk/nextjs/server";
+import { Inter } from "next/font/google";
 import "./globals.css";
 import { Header } from "@/components/marketing/Header";
+
+// Initialize Next.js fonts
+const inter = Inter({ 
+  subsets: ["latin"],
+  variable: "--font-inter",
+  display: "swap",
+});
 
 export const metadata: Metadata = {
   title: "RelationFlips - Deepen Your Relationships",
@@ -38,7 +45,7 @@ export default async function RootLayout({
           colorInputBackground: "#ffffff",
           colorInputText: "#333333",
           borderRadius: "0.75rem",
-          fontFamily: "var(--font-geist-sans)",
+          fontFamily: "var(--font-inter)",
         },
         elements: {
           formButtonPrimary: 
@@ -51,7 +58,7 @@ export default async function RootLayout({
         }
       }}
     >
-      <html lang="en" className={`${GeistSans.variable} ${GeistMono.variable}`}>
+      <html lang="en" className={inter.variable}>
         <body className="antialiased">
           <Header isAdmin={isAdmin} />
           {children}
