@@ -1,14 +1,15 @@
-// File: components/marketing/Header.tsx-
+// File: components/marketing/Header.tsx
 // Created: 2024-11-30
-// Version: 1.5.0
-// Last Version: 1.4.0
-// RelationFlips™ - Marketing Header (Fixed Auth Navigation)
-// CHANGES v1.5.0: Fixed sign-in/sign-up links using direct Link components
+// Version: 1.6.0
+// Last Version: 1.5.0
+// RelationFlips™ - Marketing Header with Clerk Auth State
+// CHANGES v1.6.0: Added Clerk SignedIn/SignedOut/UserButton for proper auth state
 
 'use client';
 
 import { useState, useEffect } from 'react';
 import Link from 'next/link';
+import { SignedIn, SignedOut, UserButton } from '@clerk/nextjs';
 import {
   Popover,
   PopoverButton,
@@ -17,7 +18,6 @@ import {
 } from '@headlessui/react';
 import { AnimatePresence, motion } from 'framer-motion';
 import { Menu, ChevronUp, MessageSquareHeart, ChevronDown } from '@/lib/icons';
-import { Button } from '@/components/ui/Button';
 import { Container } from '@/components/ui/Container';
 
 function MobileNavLink(
@@ -240,21 +240,35 @@ export function Header() {
                             </div>
                           </div>
                           
-                          {/* Mobile Auth Buttons */}
-                          <div className="mt-8 flex flex-col gap-4">
-                            <Link
-                              href="/sign-in"
-                              className="inline-flex items-center justify-center px-6 py-3 text-base font-semibold text-gray-900 bg-white border-2 border-gray-200 rounded-xl hover:border-coral-500 hover:text-coral-500 transition-all duration-200"
-                            >
-                              Sign in
-                            </Link>
-                            <Link
-                              href="/sign-up"
-                              className="inline-flex items-center justify-center px-6 py-3 text-base font-semibold text-white bg-gradient-to-r from-coral-500 to-coral-600 rounded-xl hover:from-coral-600 hover:to-coral-700 shadow-lg hover:shadow-xl transition-all duration-200"
-                            >
-                              Get Started
-                            </Link>
-                          </div>
+                          {/* Mobile Auth Buttons - Clerk Aware */}
+                          <SignedOut>
+                            <div className="mt-8 flex flex-col gap-4">
+                              <Link
+                                href="/sign-in"
+                                className="inline-flex items-center justify-center px-6 py-3 text-base font-semibold text-gray-900 bg-white border-2 border-gray-200 rounded-xl hover:border-coral-500 hover:text-coral-500 transition-all duration-200"
+                              >
+                                Sign in
+                              </Link>
+                              <Link
+                                href="/sign-up"
+                                className="inline-flex items-center justify-center px-6 py-3 text-base font-semibold text-white bg-gradient-to-r from-coral-500 to-coral-600 rounded-xl hover:from-coral-600 hover:to-coral-700 shadow-lg hover:shadow-xl transition-all duration-200"
+                              >
+                                Get Started
+                              </Link>
+                            </div>
+                          </SignedOut>
+                          
+                          <SignedIn>
+                            <div className="mt-8 flex justify-center">
+                              <UserButton 
+                                appearance={{
+                                  elements: {
+                                    avatarBox: "w-12 h-12"
+                                  }
+                                }}
+                              />
+                            </div>
+                          </SignedIn>
                         </PopoverPanel>
                       </>
                     )}
@@ -263,21 +277,37 @@ export function Header() {
               )}
             </Popover>
             
-            {/* Desktop Auth Buttons - Direct Links */}
-            <div className="flex items-center gap-6 max-lg:hidden">
-              <Link
-                href="/sign-in"
-                className="inline-flex items-center justify-center px-4 py-2 text-sm font-semibold text-gray-900 bg-white border-2 border-gray-200 rounded-lg hover:border-coral-500 hover:text-coral-500 transition-all duration-200"
-              >
-                Sign in
-              </Link>
-              <Link
-                href="/sign-up"
-                className="inline-flex items-center justify-center px-4 py-2 text-sm font-semibold text-white bg-gradient-to-r from-coral-500 to-coral-600 rounded-lg hover:from-coral-600 hover:to-coral-700 shadow-md hover:shadow-lg transition-all duration-200"
-              >
-                Get Started
-              </Link>
-            </div>
+            {/* Desktop Auth Buttons - Clerk Aware */}
+            <SignedOut>
+              <div className="flex items-center gap-6 max-lg:hidden">
+                <Link
+                  href="/sign-in"
+                  className="inline-flex items-center justify-center px-4 py-2 text-sm font-semibold text-gray-900 bg-white border-2 border-gray-200 rounded-lg hover:border-coral-500 hover:text-coral-500 transition-all duration-200"
+                >
+                  Sign in
+                </Link>
+                <Link
+                  href="/sign-up"
+                  className="inline-flex items-center justify-center px-4 py-2 text-sm font-semibold text-white bg-gradient-to-r from-coral-500 to-coral-600 rounded-lg hover:from-coral-600 hover:to-coral-700 shadow-md hover:shadow-lg transition-all duration-200"
+                >
+                  Get Started
+                </Link>
+              </div>
+            </SignedOut>
+            
+            <SignedIn>
+              <div className="flex items-center gap-4 max-lg:hidden">
+                <UserButton 
+                  appearance={{
+                    elements: {
+                      avatarBox: "w-10 h-10",
+                      userButtonPopoverCard: "shadow-xl",
+                      userButtonPopoverActionButton: "hover:bg-coral-50"
+                    }
+                  }}
+                />
+              </div>
+            </SignedIn>
           </div>
         </Container>
       </nav>
