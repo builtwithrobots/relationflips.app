@@ -1,13 +1,13 @@
 // File: app/sign-up/[[...sign-up]]/page.tsx
 // Created: 2024-12-08
-// Version: 2.0.0
-// Last Version: 1.1.0
-// RelationFlips™ - Branded Sign-Up Experience with T&C Disclosure
-// CHANGES v2.0.0: Complete brand redesign with coral/peach/teal palette
+// Version: 3.0.0
+// Last Version: 2.2.0
+// RelationFlips™ - Branded Sign-Up Experience
+// CHANGES v3.0.0: Clean implementation for working Clerk integration
 
 import { SignUp } from "@clerk/nextjs";
 import Link from "next/link";
-import { HeartHandshake, ArrowLeft, Check, Heart, Users, Sparkles } from "lucide-react";
+import { HeartHandshake, ArrowLeft, Heart, Users, Sparkles } from "lucide-react";
 
 export default function SignUpPage() {
   return (
@@ -33,49 +33,34 @@ export default function SignUpPage() {
             {/* Headline */}
             <div className="space-y-4">
               <h1 className="text-4xl font-bold leading-tight">
-                Start Your Journey Today
+                Start Your Journey
               </h1>
               <p className="text-xl text-white/90 leading-relaxed">
-                Join thousands of couples building stronger relationships through meaningful conversations.
+                Transform conversations into deeper connections.
               </p>
             </div>
 
-            {/* What You'll Get */}
+            {/* Feature Highlights */}
             <div className="space-y-4 pt-8">
               <div className="flex items-start gap-3 text-left">
-                <div className="flex-shrink-0 w-6 h-6 rounded-full bg-white/20 flex items-center justify-center mt-1">
-                  <Check className="w-4 h-4" />
-                </div>
+                <Heart className="w-6 h-6 flex-shrink-0 mt-1" />
                 <div>
-                  <p className="font-semibold">Instant Access</p>
-                  <p className="text-sm text-white/80">Start your first FlipSession in minutes</p>
-                </div>
-              </div>
-              <div className="flex items-start gap-3 text-left">
-                <div className="flex-shrink-0 w-6 h-6 rounded-full bg-white/20 flex items-center justify-center mt-1">
-                  <Check className="w-4 h-4" />
-                </div>
-                <div>
-                  <p className="font-semibold">Expert Questions</p>
+                  <p className="font-semibold">1,500+ Questions</p>
                   <p className="text-sm text-white/80">Psychology-backed conversation starters</p>
                 </div>
               </div>
               <div className="flex items-start gap-3 text-left">
-                <div className="flex-shrink-0 w-6 h-6 rounded-full bg-white/20 flex items-center justify-center mt-1">
-                  <Check className="w-4 h-4" />
-                </div>
+                <Users className="w-6 h-6 flex-shrink-0 mt-1" />
                 <div>
                   <p className="font-semibold">12 Foundations</p>
-                  <p className="text-sm text-white/80">Trust, communication, intimacy & more</p>
+                  <p className="text-sm text-white/80">Trust, intimacy, communication & more</p>
                 </div>
               </div>
               <div className="flex items-start gap-3 text-left">
-                <div className="flex-shrink-0 w-6 h-6 rounded-full bg-white/20 flex items-center justify-center mt-1">
-                  <Check className="w-4 h-4" />
-                </div>
+                <Sparkles className="w-6 h-6 flex-shrink-0 mt-1" />
                 <div>
-                  <p className="font-semibold">Mobile Optimized</p>
-                  <p className="text-sm text-white/80">Perfect for in-person conversations</p>
+                  <p className="font-semibold">AI-Powered Insights</p>
+                  <p className="text-sm text-white/80">Relationship intelligence with Plus</p>
                 </div>
               </div>
             </div>
@@ -119,51 +104,30 @@ export default function SignUpPage() {
               <SignUp
                 appearance={{
                   elements: {
-                    // Container
                     rootBox: "w-full",
                     card: "shadow-none border-0 bg-transparent",
-                    
-                    // Header (hidden - we have custom header above)
                     headerTitle: "hidden",
                     headerSubtitle: "hidden",
-                    
-                    // Social Buttons
                     socialButtonsBlockButton: 
                       "bg-white border-2 border-gray-200 hover:border-[#ff6f61] hover:bg-[#ff6f61]/5 text-gray-700 font-medium rounded-xl h-12 transition-all duration-200 shadow-sm hover:shadow-md",
                     socialButtonsBlockButtonText: "font-medium text-gray-700",
-                    socialButtonsIconButton: "border-gray-200",
-                    
-                    // Divider
                     dividerLine: "bg-gray-200",
                     dividerText: "text-gray-500 font-medium text-sm px-4",
-                    
-                    // Form Fields
                     formFieldInput: 
                       "border-2 border-gray-200 rounded-xl h-12 px-4 text-gray-900 focus:border-[#ff6f61] focus:ring-2 focus:ring-[#ff6f61]/20 transition-all duration-200",
                     formFieldLabel: "text-gray-700 font-medium mb-2 text-sm",
-                    
-                    // Primary Button
                     formButtonPrimary: 
                       "bg-gradient-to-r from-[#ff6f61] to-[#ff5548] hover:from-[#ff5548] hover:to-[#e84a3a] text-white font-semibold rounded-xl h-12 transition-all duration-200 shadow-lg hover:shadow-xl transform hover:scale-[1.02]",
-                    
-                    // Links
                     footerActionLink: "text-[#ff6f61] hover:text-[#ff5548] font-medium transition-colors duration-200",
                     identityPreviewEditButton: "text-[#ff6f61] hover:text-[#ff5548]",
                     formResendCodeLink: "text-[#ff6f61] hover:text-[#ff5548] font-medium",
-                    
-                    // OTP Fields
                     otpCodeFieldInput: 
                       "border-2 border-gray-200 rounded-lg focus:border-[#ff6f61] focus:ring-2 focus:ring-[#ff6f61]/20 text-center font-mono",
-                    
-                    // Alert/Error
                     alertText: "text-red-600 text-sm",
                     formFieldErrorText: "text-red-600 text-sm mt-1",
-                    
-                    // Footer
                     footerPages: "gap-2",
                     footerPagesLink: "text-gray-600 hover:text-[#ff6f61] transition-colors duration-200",
                   },
-                  
                   variables: {
                     colorPrimary: "#ff6f61",
                     colorBackground: "#ffffff",
@@ -175,35 +139,11 @@ export default function SignUpPage() {
                     spacingUnit: "1rem"
                   }
                 }}
-                routing="path"
-                path="/sign-up"
-                signInUrl="/sign-in"
               />
             </div>
 
-            {/* Terms & Privacy Disclosure */}
-            <div className="text-center pt-4 space-y-4">
-              <p className="text-xs text-gray-600 leading-relaxed">
-                By creating an account, you agree to our{" "}
-                <Link 
-                  href="/terms-of-service" 
-                  className="text-[#ff6f61] hover:text-[#ff5548] font-medium underline underline-offset-2"
-                  target="_blank"
-                >
-                  Terms of Service
-                </Link>
-                {" "}and{" "}
-                <Link 
-                  href="/privacy-policy" 
-                  className="text-[#ff6f61] hover:text-[#ff5548] font-medium underline underline-offset-2"
-                  target="_blank"
-                >
-                  Privacy Policy
-                </Link>
-                .
-              </p>
-
-              {/* Sign In Link */}
+            {/* Sign In Link */}
+            <div className="text-center pt-4">
               <p className="text-sm text-gray-600">
                 Already have an account?{" "}
                 <Link 
