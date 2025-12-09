@@ -68,9 +68,13 @@ export function Header({ isAdmin = false }: HeaderProps) {
     return () => window.removeEventListener('scroll', handleScroll);
   }, []);
 
-  // Debug: Log admin status (remove after testing)
+  // Debug: Log admin status on every render
   useEffect(() => {
-    console.log('🔐 Header Admin Status:', isAdmin);
+    console.log('🔐 Header Component Debug:');
+    console.log('  - isAdmin prop received:', isAdmin);
+    console.log('  - isAdmin type:', typeof isAdmin);
+    console.log('  - isAdmin === true:', isAdmin === true);
+    console.log('  - Admin menu should render:', !!isAdmin);
   }, [isAdmin]);
 
   return (
