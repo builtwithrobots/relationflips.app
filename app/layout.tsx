@@ -1,9 +1,9 @@
 // File: app/layout.tsx
 // Created: 2024-11-30
-// Version: 2.6.0
-// Last Version: 2.5.0
-// RelationFlips™ - Root Layout with Admin Check
-// CHANGES v2.6.0: Check user_role instead of role (from session token config)
+// Version: 2.7.0
+// Last Version: 2.6.0
+// RelationFlips™ - Root Layout with Admin Check + Debug Logging
+// CHANGES v2.7.0: Added debug logging to verify user_role in sessionClaims
 
 import type { Metadata } from "next";
 import { ClerkProvider } from "@clerk/nextjs";
@@ -32,8 +32,17 @@ export default async function RootLayout({
   // Check if user is admin (server-side only, secure)
   const { sessionClaims, userId } = await auth();
   
+  // DEBUG: Log to Vercel to see what we're getting
+  console.log('🔍 LAYOUT DEBUG v2.7.0:');
+  console.log('  userId:', userId);
+  console.log('  sessionClaims.user_role:', (sessionClaims as any)?.user_role);
+  console.log('  sessionClaims.role:', (sessionClaims as any)?.role);
+  console.log('  Full sessionClaims:', JSON.stringify(sessionClaims, null, 2));
+  
   // user_role is exposed in session token (configured in Clerk Sessions → Customize session token)
   const isAdmin = (sessionClaims as { user_role?: string })?.user_role === 'admin';
+  
+  console.log('  ✅ isAdmin result:', isAdmin);
 
   return (
     <ClerkProvider
