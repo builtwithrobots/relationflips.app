@@ -1,9 +1,9 @@
 /* File: app/globals.css
    Created: 2024-11-30
-   Version: 4.2.0
-   Last Version: 4.1.0
+   Version: 4.3.0
+   Last Version: 4.2.0
    RelationFlips™ - Complete Design System with Tailwind v4
-   CHANGES: Migrated from .com with performance-optimized animations */
+   CHANGES v4.3.0: Updated font variables for Inter (removed Geist references) */
 
 @layer theme, base, clerk, components, utilities;
 @import "tailwindcss";
@@ -123,9 +123,9 @@
   --color-error-800: #991b1b;
   --color-error-900: #7f1d1d;
 
-  /* Typography - Geist Fonts */
-  --font-sans: var(--font-geist-sans);
-  --font-mono: var(--font-geist-mono);
+  /* Typography - Inter Font (Next.js built-in) */
+  --font-sans: var(--font-inter);
+  --font-mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", "Courier New", monospace;
 
   /* Animations */
   --animate-shimmer: shimmer 2s linear infinite;
