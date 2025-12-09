@@ -3,14 +3,13 @@
 // Version: 1.2.0
 // Last Version: 1.1.0
 // RelationFlips™ - Authentication Helper Functions
-// CHANGES v1.2.0: Fixed admin check - role is directly in sessionClaims, not nested in privateMetadata
-// Secure admin role checking using Clerk privateMetadata
+// CHANGES v1.2.0: Check user_role instead of role (from session token config)
 
 import { auth } from '@clerk/nextjs/server';
 
 /**
  * Check if the current user is an admin
- * Uses privateMetadata which is server-side only (secure)
+ * Uses user_role from session token (configured in Clerk Dashboard)
  * 
  * @returns {Promise<boolean>} True if user has admin role
  * 
@@ -21,7 +20,10 @@ import { auth } from '@clerk/nextjs/server';
  */
 export async function checkIsAdmin(): Promise<boolean> {
   const { sessionClaims } = await auth();
-  return (sessionClaims as { role?: string })?.role === 'admin';
+  
+  // user_role is exposed in session token configuration
+  // See: Clerk Dashboard → Sessions → Customize session token
+  return sessionClaims?.user_role === 'admin';
 }
 
 /**
@@ -44,11 +46,27 @@ export async function requireAdmin(): Promise<void> {
 }
 
 /**
- * Get user role from privateMetadata
+ * Get user role from session claims
  * 
  * @returns {Promise<string | undefined>} User role or undefined
+ * 
+ * @example
+ * const role = await getUserRole();
+ * if (role === 'admin') {
+ *   // Show admin features
+ * }
  */
 export async function getUserRole(): Promise<string | undefined> {
   const { sessionClaims } = await auth();
-  return (sessionClaims as { role?: string })?.role;
+  return sessionClaims?.user_role as string | undefined;
+}
+
+/**
+ * Get current authenticated user ID
+ * 
+ * @returns {Promise<string | null>} User ID or null if not authenticated
+ */
+export async function getCurrentUserId(): Promise<string | null> {
+  const { userId } = await auth();
+  return userId;
 }
