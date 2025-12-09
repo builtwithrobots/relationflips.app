@@ -1,4 +1,4 @@
-// File: components/marketing/Header.tsx
+// File: components/marketing/Header.tsx--
 // Created: 2024-11-30
 // Version: 1.5.0
 // Last Version: 1.4.0
