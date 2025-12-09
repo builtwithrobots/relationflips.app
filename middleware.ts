@@ -1,9 +1,9 @@
 // File: middleware.ts
 // Created: 2024-11-30
-// Version: 1.4.0
-// Last Version: 1.3.0
+// Version: 1.5.0
+// Last Version: 1.4.0
 // RelationFlips™ - Middleware with Admin Protection
-// CHANGES v1.4.0: Fixed admin check - role is directly in sessionClaims, not nested in privateMetadata
+// CHANGES v1.5.0: Check user_role instead of role (from session token config)
 
 import { clerkMiddleware, createRouteMatcher } from '@clerk/nextjs/server';
 import { NextResponse } from 'next/server';
@@ -36,8 +36,8 @@ export default clerkMiddleware(async (auth, request) => {
       return NextResponse.redirect(signInUrl);
     }
     
-    // Check if user is admin (privateMetadata is secure, server-side only)
-    const isAdmin = (sessionClaims as { role?: string })?.role === 'admin';
+    // Check if user is admin (user_role from session token config)
+    const isAdmin = (sessionClaims as { user_role?: string })?.user_role === 'admin';
     
     if (!isAdmin) {
       // Redirect non-admins away from admin routes
