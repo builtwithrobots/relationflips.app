@@ -1,9 +1,9 @@
 // File: components/marketing/Header.tsx
 // Created: 2024-11-30
-// Version: 1.9.0
-// Last Version: 1.8.0
-// RelationFlips™ - Marketing Header with Secure Admin Check
-// CHANGES v1.9.0: Fixed auth button rendering issues, added fallback for Clerk loading state
+// Version: 1.10.1
+// Last Version: 1.10.0
+// RelationFlips™ - Marketing Header (Fixed HTML Validation)
+// CHANGES v1.10.1: Changed p tags to div tags inside Link components to fix React error #418
 
 'use client';
 
@@ -62,7 +62,7 @@ interface HeaderProps {
 
 export function Header({ isAdmin = false }: HeaderProps) {
   const [isScrolled, setIsScrolled] = useState(false);
-  const { isLoaded } = useAuth(); // Check if Clerk has loaded
+  const { isLoaded } = useAuth();
 
   useEffect(() => {
     const handleScroll = () => {
@@ -164,33 +164,26 @@ export function Header({ isAdmin = false }: HeaderProps) {
                       {adminMenuItems.map((item) => (
                         <div 
                           key={item.name} 
-                          className={`
-                            group relative flex gap-x-4 rounded-lg p-4 
-                            ${item.disabled 
-                              ? 'cursor-not-allowed opacity-50' 
-                              : 'hover:bg-gray-50 cursor-pointer'
-                            }
-                          `}
+                          className="relative rounded-lg p-4"
                         >
-                          <div>
-                            {item.disabled ? (
-                              <>
-                                <span className="font-semibold text-gray-400">
-                                  {item.name}
-                                  <span className="absolute inset-0" />
-                                </span>
-                                <p className="mt-1 text-gray-400">{item.description}</p>
-                              </>
-                            ) : (
-                              <>
-                                <Link href={item.href} className="font-semibold text-gray-900">
-                                  {item.name}
-                                  <span className="absolute inset-0" />
-                                </Link>
-                                <p className="mt-1 text-gray-600">{item.description}</p>
-                              </>
-                            )}
-                          </div>
+                          {item.disabled ? (
+                            <div className="cursor-not-allowed opacity-50">
+                              <div className="font-semibold text-gray-400">
+                                {item.name}
+                              </div>
+                              <div className="mt-1 text-xs text-gray-400">{item.description}</div>
+                            </div>
+                          ) : (
+                            <Link 
+                              href={item.href} 
+                              className="block hover:bg-gray-50 -m-4 p-4 rounded-lg transition-colors duration-200"
+                            >
+                              <div className="font-semibold text-gray-900">
+                                {item.name}
+                              </div>
+                              <div className="mt-1 text-xs text-gray-600">{item.description}</div>
+                            </Link>
+                          )}
                         </div>
                       ))}
                     </div>
@@ -200,8 +193,9 @@ export function Header({ isAdmin = false }: HeaderProps) {
             )}
           </div>
           
-          {/* RIGHT: Mobile Menu + Auth Buttons */}
+          {/* RIGHT: Auth Buttons & Mobile Menu */}
           <div className="flex items-center gap-6">
+            {/* Mobile Menu */}
             <Popover className="lg:hidden">
               {({ open }) => (
                 <>
@@ -242,7 +236,7 @@ export function Header({ isAdmin = false }: HeaderProps) {
                             <MobileNavLink href="/#features">Features</MobileNavLink>
                             <MobileNavLink href="/#products">Products</MobileNavLink>
                             <MobileNavLink href="/pricing">Pricing</MobileNavLink>
-                            <MobileNavLink href="/about">About</MobileNavLink>
+                            <MobileNavLink href="/#about">About</MobileNavLink>
                             
                             {/* Mobile Admin Section */}
                             {isAdmin && (
@@ -304,16 +298,11 @@ export function Header({ isAdmin = false }: HeaderProps) {
               )}
             </Popover>
             
-            {/* Desktop Auth Buttons - Show loading state */}
-            <div className="flex items-center gap-6 max-lg:hidden">
-              {!isLoaded ? (
-                <div className="flex items-center gap-4">
-                  <div className="w-20 h-10 bg-gray-200 animate-pulse rounded-lg" />
-                  <div className="w-28 h-10 bg-gray-200 animate-pulse rounded-lg" />
-                </div>
-              ) : (
-                <>
-                  <SignedOut>
+            {/* Desktop Auth Buttons - Clerk Aware */}
+            {isLoaded && (
+              <>
+                <SignedOut>
+                  <div className="hidden lg:flex items-center gap-6">
                     <Link
                       href="/sign-in"
                       className="inline-flex items-center justify-center px-4 py-2 text-sm font-semibold text-gray-900 bg-white border-2 border-gray-200 rounded-lg hover:border-coral-500 hover:text-coral-500 transition-all duration-200"
@@ -326,9 +315,11 @@ export function Header({ isAdmin = false }: HeaderProps) {
                     >
                       Get Started
                     </Link>
-                  </SignedOut>
-                  
-                  <SignedIn>
+                  </div>
+                </SignedOut>
+                
+                <SignedIn>
+                  <div className="hidden lg:flex items-center gap-4">
                     <UserButton 
                       appearance={{
                         elements: {
@@ -338,10 +329,10 @@ export function Header({ isAdmin = false }: HeaderProps) {
                         }
                       }}
                     />
-                  </SignedIn>
-                </>
-              )}
-            </div>
+                  </div>
+                </SignedIn>
+              </>
+            )}
           </div>
         </Container>
       </nav>
