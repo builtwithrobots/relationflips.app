@@ -1,9 +1,9 @@
 // File: app/sign-up/[[...sign-up]]/page.tsx
 // Created: 2024-12-08
-// Version: 4.0.0
-// Last Version: 3.2.0
+// Version: 4.1.0
+// Last Version: 4.0.0
 // RelationFlips™ - Clean Branded Sign-Up Experience
-// CHANGES v4.0.0: Ground-up rebuild - teal-coral gradient, white text with drop shadow, no animations
+// CHANGES v4.1.0: Changed gradient to peach-to-coral (removed teal/green)
 
 import { SignUp } from "@clerk/nextjs";
 import Link from "next/link";
@@ -13,7 +13,7 @@ export default function SignUpPage() {
   return (
     <div className="min-h-screen flex">
       {/* Left Side - Branding (Desktop Only) */}
-      <div className="hidden lg:flex lg:w-1/2 bg-gradient-to-br from-[#2d7d7d] to-[#ff6f61] p-12 items-center justify-center relative overflow-hidden">
+      <div className="hidden lg:flex lg:w-1/2 bg-gradient-to-br from-[#ffd9c0] to-[#ff6f61] p-12 items-center justify-center relative overflow-hidden">
         {/* Decorative Background Elements */}
         <div className="absolute inset-0 opacity-10">
           <div className="absolute top-20 right-20 w-32 h-32 rounded-full bg-white/30 blur-xl"></div>
