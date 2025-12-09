@@ -1,9 +1,9 @@
 // File: app/layout.tsx
 // Created: 2024-11-30
-// Version: 2.7.0
-// Last Version: 2.6.0
-// RelationFlips™ - Root Layout with Admin Check + Debug Logging
-// CHANGES v2.7.0: Added debug logging to verify user_role in sessionClaims
+// Version: 2.8.0
+// Last Version: 2.7.0
+// RelationFlips™ - Root Layout with Admin Check via JWT Template
+// CHANGES v2.8.0: Use getToken() with JWT template instead of sessionClaims
 
 import type { Metadata } from "next";
 import { ClerkProvider } from "@clerk/nextjs";
@@ -29,20 +29,42 @@ export default async function RootLayout({
 }: Readonly<{
   children: React.ReactNode;
 }>) {
-  // Check if user is admin (server-side only, secure)
-  const { sessionClaims, userId } = await auth();
+  const { userId, getToken } = await auth();
   
-  // DEBUG: Log to Vercel to see what we're getting
-  console.log('🔍 LAYOUT DEBUG v2.7.0:');
-  console.log('  userId:', userId);
-  console.log('  sessionClaims.user_role:', (sessionClaims as any)?.user_role);
-  console.log('  sessionClaims.role:', (sessionClaims as any)?.role);
-  console.log('  Full sessionClaims:', JSON.stringify(sessionClaims, null, 2));
+  let isAdmin = false;
   
-  // user_role is exposed in session token (configured in Clerk Sessions → Customize session token)
-  const isAdmin = (sessionClaims as { user_role?: string })?.user_role === 'admin';
-  
-  console.log('  ✅ isAdmin result:', isAdmin);
+  if (userId) {
+    try {
+      // Get JWT token using our custom template that has access to private_metadata
+      const token = await getToken({ template: 'rf-defaultv2' });
+      
+      if (token) {
+        // Decode the JWT to get the claims
+        const base64Url = token.split('.')[1];
+        const base64 = base64Url.replace(/-/g, '+').replace(/_/g, '/');
+        const jsonPayload = decodeURIComponent(
+          Buffer.from(base64, 'base64')
+            .toString('utf-8')
+            .split('')
+            .map((c) => '%' + ('00' + c.charCodeAt(0).toString(16)).slice(-2))
+            .join('')
+        );
+        
+        const claims = JSON.parse(jsonPayload);
+        
+        // Check role from JWT template
+        isAdmin = claims.role === 'admin';
+        
+        // Debug logging
+        console.log('🔍 JWT Template Debug:');
+        console.log('  userId:', userId);
+        console.log('  claims.role:', claims.role);
+        console.log('  isAdmin:', isAdmin);
+      }
+    } catch (error) {
+      console.error('Error decoding JWT:', error);
+    }
+  }
 
   return (
     <ClerkProvider
