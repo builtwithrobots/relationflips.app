@@ -1,7 +1,9 @@
 // File: next.config.js
 // Created: 2024-12-01
-// Version: 1.0.0
-// RelationFlips™ - Next.js Configuration with Security Headers
+// Version: 1.1.0
+// Last Version: 1.0.0
+// RelationFlips™ - Next.js Configuration with Security Headers + Clerk CSP
+// CHANGES v1.1.0: Added Clerk custom domain to CSP (clerk.relationflips.app)
 
 /** @type {import('next').NextConfig} */
 const nextConfig = {
@@ -40,12 +42,12 @@ const nextConfig = {
             key: 'Content-Security-Policy',
             value: [
               "default-src 'self'",
-              "script-src 'self' 'unsafe-eval' 'unsafe-inline' https://cdn.jsdelivr.net https://challenges.cloudflare.com",
+              "script-src 'self' 'unsafe-eval' 'unsafe-inline' https://cdn.jsdelivr.net https://challenges.cloudflare.com https://*.relationflips.app",
               "style-src 'self' 'unsafe-inline'",
               "img-src 'self' data: https: blob:",
               "font-src 'self' data:",
-              "connect-src 'self' https://*.clerk.accounts.dev https://*.supabase.co https://api.anthropic.com https://api.stripe.com",
-              "frame-src 'self' https://challenges.cloudflare.com https://js.stripe.com",
+              "connect-src 'self' https://*.clerk.accounts.dev https://*.relationflips.app https://*.supabase.co https://api.anthropic.com https://api.stripe.com",
+              "frame-src 'self' https://challenges.cloudflare.com https://js.stripe.com https://*.relationflips.app",
               "media-src 'self' blob:",
             ].join('; '),
           },
