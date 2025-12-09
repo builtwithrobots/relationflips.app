@@ -1,9 +1,9 @@
 // File: components/marketing/Header.tsx
 // Created: 2024-11-30
-// Version: 1.10.1
-// Last Version: 1.10.0
-// RelationFlips™ - Marketing Header (Fixed HTML Validation)
-// CHANGES v1.10.1: Changed p tags to div tags inside Link components to fix React error #418
+// Version: 1.11.0
+// Last Version: 1.10.1
+// RelationFlips™ - Marketing Header (SIMPLIFIED CLICKABLE STRUCTURE)
+// CHANGES v1.11.0: Removed wrapper div padding conflicts causing click issues
 
 'use client';
 
@@ -160,31 +160,30 @@ export function Header({ isAdmin = false }: HeaderProps) {
                   className="absolute left-1/2 z-10 mt-5 flex w-screen max-w-max -translate-x-1/2 px-4 transition data-closed:translate-y-1 data-closed:opacity-0 data-enter:duration-200 data-enter:ease-out data-leave:duration-150 data-leave:ease-in"
                 >
                   <div className="w-screen max-w-sm flex-auto overflow-hidden rounded-xl bg-white text-sm shadow-lg ring-1 ring-gray-900/5">
-                    <div className="p-4">
+                    <div className="p-2">
                       {adminMenuItems.map((item) => (
-                        <div 
-                          key={item.name} 
-                          className="relative rounded-lg p-4"
-                        >
-                          {item.disabled ? (
-                            <div className="cursor-not-allowed opacity-50">
-                              <div className="font-semibold text-gray-400">
-                                {item.name}
-                              </div>
-                              <div className="mt-1 text-xs text-gray-400">{item.description}</div>
+                        item.disabled ? (
+                          <div 
+                            key={item.name}
+                            className="px-4 py-3 opacity-50 cursor-not-allowed"
+                          >
+                            <div className="font-semibold text-gray-400">
+                              {item.name}
                             </div>
-                          ) : (
-                            <Link 
-                              href={item.href} 
-                              className="block hover:bg-gray-50 -m-4 p-4 rounded-lg transition-colors duration-200"
-                            >
-                              <div className="font-semibold text-gray-900">
-                                {item.name}
-                              </div>
-                              <div className="mt-1 text-xs text-gray-600">{item.description}</div>
-                            </Link>
-                          )}
-                        </div>
+                            <div className="mt-1 text-xs text-gray-400">{item.description}</div>
+                          </div>
+                        ) : (
+                          <Link 
+                            key={item.name}
+                            href={item.href} 
+                            className="flex flex-col px-4 py-3 rounded-lg hover:bg-gray-50 transition-colors duration-200"
+                          >
+                            <span className="font-semibold text-gray-900">
+                              {item.name}
+                            </span>
+                            <span className="mt-1 text-xs text-gray-600">{item.description}</span>
+                          </Link>
+                        )
                       ))}
                     </div>
                   </div>
