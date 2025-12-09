@@ -1,9 +1,9 @@
 // File: app/layout.tsx
 // Created: 2024-11-30
-// Version: 2.3.0
-// Last Version: 2.2.0
+// Version: 2.4.0
+// Last Version: 2.3.0
 // RelationFlips™ - Root Layout with Admin Check
-// CHANGES v2.3.0: Fixed TypeScript error with proper privateMetadata type assertion
+// CHANGES v2.4.0: Enhanced debugging for admin role detection
 
 import type { Metadata } from "next";
 import { ClerkProvider } from "@clerk/nextjs";
@@ -30,8 +30,21 @@ export default async function RootLayout({
   children: React.ReactNode;
 }>) {
   // Check if user is admin (server-side only, secure)
-  const { sessionClaims } = await auth();
-  const isAdmin = (sessionClaims?.privateMetadata as { role?: string })?.role === 'admin';
+  const { sessionClaims, userId } = await auth();
+  
+  // Debug logging - Check server logs in Vercel (remove after testing)
+  console.log('🔐 Root Layout Debug (Server-Side):');
+  console.log('  - userId:', userId);
+  console.log('  - sessionClaims exists:', !!sessionClaims);
+  console.log('  - privateMetadata:', sessionClaims?.privateMetadata);
+  console.log('  - Full sessionClaims keys:', sessionClaims ? Object.keys(sessionClaims) : 'none');
+  
+  // Try multiple ways to access the role
+  const privateMetadata = sessionClaims?.privateMetadata as { role?: string } | undefined;
+  const isAdmin = privateMetadata?.role === 'admin';
+  
+  console.log('  - privateMetadata after cast:', privateMetadata);
+  console.log('  - isAdmin result:', isAdmin);
 
   return (
     <ClerkProvider
