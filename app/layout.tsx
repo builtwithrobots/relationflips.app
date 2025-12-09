@@ -1,19 +1,13 @@
 // File: app/layout.tsx
 // Created: 2024-12-08
-// Version: 1.7.0
-// Last Version: 1.6.0
-// RelationFlips™ - Minimal Clerk Quickstart Layout (Testing)
-// CHANGES v1.7.0: Stripped to bare Clerk quickstart to test integration
+// Version: 2.0.0
+// Last Version: 1.7.0
+// RelationFlips™ - Root Layout with Custom Header
+// CHANGES v2.0.0: Removed Clerk template header, using custom Header component
 
 import { type Metadata } from 'next'
-import {
-  ClerkProvider,
-  SignInButton,
-  SignUpButton,
-  SignedIn,
-  SignedOut,
-  UserButton,
-} from '@clerk/nextjs'
+import { ClerkProvider } from '@clerk/nextjs'
+import type { Appearance } from "@clerk/types";
 import localFont from "next/font/local";
 import './globals.css'
 
@@ -27,6 +21,21 @@ const geistMono = localFont({
   variable: "--font-geist-mono",
 });
 
+const clerkAppearanceObject = {
+  cssLayerName: "clerk",
+  variables: { colorPrimary: "#ff6f61" }, // Coral
+  elements: {
+    socialButtonsBlockButton:
+      "bg-white border-gray-200 hover:bg-transparent hover:border-black text-gray-600 hover:text-black",
+    socialButtonsBlockButtonText: "font-semibold",
+    formButtonReset:
+      "bg-white border border-solid border-gray-200 hover:bg-transparent hover:border-black text-gray-500 hover:text-black",
+    membersPageInviteButton:
+      "bg-black border border-black border-solid hover:bg-white hover:text-black",
+    card: "bg-[#fafafa]",
+  },
+} satisfies Appearance;
+
 export const metadata: Metadata = {
   title: 'RelationFlips',
   description: 'Deepen connections through meaningful conversation',
@@ -38,26 +47,9 @@ export default function RootLayout({
   children: React.ReactNode
 }>) {
   return (
-    <ClerkProvider>
+    <ClerkProvider appearance={clerkAppearanceObject}>
       <html lang="en">
-        <body className={`${geistSans.variable} ${geistMono.variable} antialiased`}>
-          <header className="flex justify-end items-center p-4 gap-4 h-16">
-            <SignedOut>
-              <SignInButton mode="modal">
-                <button className="text-[#ff6f61] hover:text-[#ff5548] font-medium">
-                  Sign In
-                </button>
-              </SignInButton>
-              <SignUpButton mode="modal">
-                <button className="bg-[#ff6f61] hover:bg-[#ff5548] text-white rounded-full font-medium text-sm sm:text-base h-10 sm:h-12 px-4 sm:px-5 cursor-pointer transition-colors">
-                  Sign Up
-                </button>
-              </SignUpButton>
-            </SignedOut>
-            <SignedIn>
-              <UserButton />
-            </SignedIn>
-          </header>
+        <body className={`${geistSans.variable} ${geistMono.variable} antialiased min-h-screen flex flex-col`}>
           {children}
         </body>
       </html>
