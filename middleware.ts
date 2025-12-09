@@ -1,9 +1,9 @@
 // File: middleware.ts
 // Created: 2024-11-30
-// Version: 1.2.0
-// Last Version: 1.1.0
+// Version: 1.3.0
+// Last Version: 1.2.0
 // RelationFlips™ - Middleware with Admin Protection
-// CHANGES v1.2.0: Added admin route protection using privateMetadata
+// CHANGES v1.3.0: Fixed TypeScript error with proper privateMetadata type assertion
 
 import { clerkMiddleware, createRouteMatcher } from '@clerk/nextjs/server';
 import { NextResponse } from 'next/server';
@@ -37,7 +37,7 @@ export default clerkMiddleware(async (auth, request) => {
     }
     
     // Check if user is admin (privateMetadata is secure, server-side only)
-    const isAdmin = sessionClaims?.privateMetadata?.role === 'admin';
+    const isAdmin = (sessionClaims?.privateMetadata as { role?: string })?.role === 'admin';
     
     if (!isAdmin) {
       // Redirect non-admins away from admin routes
