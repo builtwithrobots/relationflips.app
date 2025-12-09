@@ -1,50 +1,61 @@
 // File: middleware.ts
 // Created: 2024-11-30
-// Version: 1.1.0
-// Last Version: 1.0.0
-// RelationFlips™ - Clerk Authentication + Temporary Password Protection
-// CHANGES v1.1.0: Added site-wide password gate (remove before launch)
+// Version: 1.2.0
+// Last Version: 1.1.0
+// RelationFlips™ - Middleware with Admin Protection
+// CHANGES v1.2.0: Added admin route protection using privateMetadata
 
-import { clerkMiddleware, createRouteMatcher } from "@clerk/nextjs/server";
+import { clerkMiddleware, createRouteMatcher } from '@clerk/nextjs/server';
 import { NextResponse } from 'next/server';
 
-const PASSWORD = process.env.SITE_PASSWORD || 'relationflips2025';
-
+// Public routes that don't require authentication
 const isPublicRoute = createRouteMatcher([
   '/',
   '/sign-in(.*)',
   '/sign-up(.*)',
-  '/about',
+  '/features',
   '/pricing',
-  '/privacy-policy',
-  '/terms-of-service',
-  '/cookie-policy',
-  '/contact',
-  '/api/stripe/webhook',
-  '/api/gdpr/consent',
-  '/site-login',
-  '/api/site-auth',
+  '/about',
+  '/api/webhooks(.*)',
 ]);
 
-export default clerkMiddleware(async (auth, req) => {
-  // Check site password first
-  const authCookie = req.cookies.get('site-auth');
-  if (authCookie?.value !== PASSWORD && !req.nextUrl.pathname.startsWith('/site-login') && !req.nextUrl.pathname.startsWith('/api/site-auth')) {
-    return NextResponse.redirect(new URL('/site-login', req.url));
-  }
+// Admin routes that require admin role
+const isAdminRoute = createRouteMatcher([
+  '/admin(.*)',
+]);
 
-  // Public routes accessible without Clerk auth
-  if (isPublicRoute(req)) {
-    return;
+export default clerkMiddleware(async (auth, request) => {
+  const { userId, sessionClaims } = await auth();
+  
+  // Check if route is admin route
+  if (isAdminRoute(request)) {
+    // Require authentication
+    if (!userId) {
+      const signInUrl = new URL('/sign-in', request.url);
+      signInUrl.searchParams.set('redirect_url', request.url);
+      return NextResponse.redirect(signInUrl);
+    }
+    
+    // Check if user is admin (privateMetadata is secure, server-side only)
+    const isAdmin = sessionClaims?.privateMetadata?.role === 'admin';
+    
+    if (!isAdmin) {
+      // Redirect non-admins away from admin routes
+      return NextResponse.redirect(new URL('/', request.url));
+    }
   }
-
-  // All other routes require Clerk authentication
-  await auth.protect();
+  
+  // Protect all non-public routes
+  if (!isPublicRoute(request)) {
+    await auth.protect();
+  }
 });
 
 export const config = {
   matcher: [
+    // Skip Next.js internals and all static files
     '/((?!_next|[^?]*\\.(?:html?|css|js(?!on)|jpe?g|webp|png|gif|svg|ttf|woff2?|ico|csv|docx?|xlsx?|zip|webmanifest)).*)',
+    // Always run for API routes
     '/(api|trpc)(.*)',
   ],
 };
