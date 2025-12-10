@@ -1,9 +1,9 @@
 // File: components/marketing/Header.tsx
 // Created: 2024-11-30
-// Version: 1.12.0
-// Last Version: 1.11.0
-// RelationFlips™ - Marketing Header (POPOVER BUTTON FIX)
-// CHANGES v1.12.0: Wrapped admin links in PopoverButton for proper Headless UI navigation
+// Version: 1.13.0
+// Last Version: 1.12.0
+// RelationFlips™ - Marketing Header (Removed Database Test)
+// CHANGES v1.13.0: Removed Database Test link - only Dashboard (disabled) and Deck Testing
 
 'use client';
 
@@ -41,12 +41,6 @@ const adminMenuItems = [
     description: 'Admin dashboard overview', 
     href: '/admin/dashboard', 
     disabled: true 
-  },
-  { 
-    name: 'Database Test', 
-    description: 'Test database connection', 
-    href: '/admin/test-db', 
-    disabled: false 
   },
   { 
     name: 'Deck Testing', 
@@ -246,9 +240,6 @@ export function Header({ isAdmin = false }: HeaderProps) {
                                   <span className="block text-base/7 tracking-tight text-gray-400 cursor-not-allowed">
                                     Dashboard
                                   </span>
-                                  <MobileNavLink href="/admin/test-db">
-                                    Database Test
-                                  </MobileNavLink>
                                   <MobileNavLink href="/admin/decktesting">
                                     Deck Testing
                                   </MobileNavLink>
