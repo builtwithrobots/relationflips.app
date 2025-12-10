@@ -1,7 +1,8 @@
 // File: app/api/webhooks/clerk/route.ts
 // Created: 2024-12-10
-// Version: 1.0.0
-// RelationFlips™ - Clerk webhook handler for user sync
+// Version: 1.0.1
+// Last Version: 1.0.0
+// RelationFlips™ - Clerk webhook handler for user sync (Next.js 16 fix)
 
 import { headers } from 'next/headers';
 import { Webhook } from 'svix';
@@ -20,7 +21,7 @@ export async function POST(req: Request) {
     return new Response('Missing webhook secret', { status: 500 });
   }
 
-  const headerPayload = headers();
+  const headerPayload = await headers();
   const svix_id = headerPayload.get('svix-id');
   const svix_timestamp = headerPayload.get('svix-timestamp');
   const svix_signature = headerPayload.get('svix-signature');
