@@ -1,8 +1,9 @@
 // File: app/dashboard/application-layout.tsx
 // Created: 2024-12-10
-// Version: 1.0.0
-// Last Version: N/A
-// RelationFlips™ - Dashboard Application Layout (Catalyst-inspired)
+// Version: 1.1.0
+// Last Version: 1.0.0
+// RelationFlips™ - Dashboard Application Layout
+// CHANGES: Removed fixed marketing header - dashboard-only layout
 
 'use client';
 
@@ -59,7 +60,6 @@ export function ApplicationLayout({ children }: { children: React.ReactNode }) {
     <SidebarLayout
       sidebar={
         <Sidebar>
-          {/* Logo Header */}
           <SidebarHeader>
             <a href="/" className="flex items-center gap-2">
               <div className="w-8 h-8 bg-[#ff6f61] rounded-lg flex items-center justify-center">
@@ -70,7 +70,6 @@ export function ApplicationLayout({ children }: { children: React.ReactNode }) {
           </SidebarHeader>
 
           <SidebarBody>
-            {/* Main Navigation */}
             <SidebarSection>
               {mainNavigation.map((item) => {
                 const Icon = item.icon;
@@ -88,7 +87,6 @@ export function ApplicationLayout({ children }: { children: React.ReactNode }) {
               })}
             </SidebarSection>
 
-            {/* Recent Sessions Section - Placeholder */}
             <div className="my-4 border-t border-gray-200" />
             <div className="mb-4">
               <SidebarHeading>Recent</SidebarHeading>
@@ -97,10 +95,8 @@ export function ApplicationLayout({ children }: { children: React.ReactNode }) {
               </div>
             </div>
 
-            {/* Spacer */}
             <div className="flex-1" />
 
-            {/* Bottom Navigation */}
             <div className="border-t border-gray-200 pt-4">
               {bottomNavigation.map((item) => {
                 const Icon = item.icon;
@@ -114,7 +110,6 @@ export function ApplicationLayout({ children }: { children: React.ReactNode }) {
             </div>
           </SidebarBody>
 
-          {/* User Footer */}
           <SidebarFooter>
             <div className="flex items-center gap-3">
               <Avatar 
