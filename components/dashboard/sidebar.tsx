@@ -1,8 +1,9 @@
 // File: components/dashboard/sidebar.tsx
 // Created: 2024-12-10
-// Version: 1.0.0
-// Last Version: N/A
+// Version: 1.1.0
+// Last Version: 1.0.0
 // RelationFlips™ - Dashboard Sidebar Navigation Components
+// CHANGES: Fixed TypeScript - href is required
 
 'use client';
 
@@ -78,15 +79,17 @@ const SidebarHeading = React.forwardRef<
 ));
 SidebarHeading.displayName = 'SidebarHeading';
 
-interface SidebarItemProps extends React.AnchorHTMLAttributes<HTMLAnchorElement> {
+interface SidebarItemProps extends Omit<React.AnchorHTMLAttributes<HTMLAnchorElement>, 'href'> {
+  href: string;
   current?: boolean;
   badge?: string;
 }
 
 const SidebarItem = React.forwardRef<HTMLAnchorElement, SidebarItemProps>(
-  ({ className, current, badge, children, ...props }, ref) => (
+  ({ className, current, badge, children, href, ...props }, ref) => (
     <Link
       ref={ref}
+      href={href}
       className={cn(
         'group flex items-center gap-3 rounded-lg px-3 py-2 text-sm font-medium transition-all duration-200',
         current
