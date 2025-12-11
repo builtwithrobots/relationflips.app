@@ -1,9 +1,9 @@
 // File: components/marketing/Header.tsx
 // Created: 2024-11-30
-// Version: 1.13.0
-// Last Version: 1.12.0
-// RelationFlips™ - Marketing Header (Removed Database Test)
-// CHANGES v1.13.0: Removed Database Test link - only Dashboard (disabled) and Deck Testing
+// Version: 1.14.0
+// Last Version: 1.13.0
+// RelationFlips™ - Marketing Header (Added Dashboard Link)
+// CHANGES v1.14.0: Added conditional Dashboard link for authenticated users (before Admin)
 
 'use client';
 
@@ -142,6 +142,16 @@ export function Header({ isAdmin = false }: HeaderProps) {
               About
             </Link>
             
+            {/* User Dashboard - Only show when signed in */}
+            <SignedIn>
+              <Link 
+                href="/dashboard" 
+                className="text-sm font-semibold text-gray-700 hover:text-coral-500 transition-colors duration-200"
+              >
+                Dashboard
+              </Link>
+            </SignedIn>
+            
             {/* Admin Dropdown - Only show if user is admin */}
             {isAdmin && (
               <Popover className="relative">
@@ -231,6 +241,13 @@ export function Header({ isAdmin = false }: HeaderProps) {
                             <MobileNavLink href="/#products">Products</MobileNavLink>
                             <MobileNavLink href="/pricing">Pricing</MobileNavLink>
                             <MobileNavLink href="/#about">About</MobileNavLink>
+                            
+                            {/* Mobile User Dashboard */}
+                            <SignedIn>
+                              <MobileNavLink href="/dashboard">
+                                Dashboard
+                              </MobileNavLink>
+                            </SignedIn>
                             
                             {/* Mobile Admin Section */}
                             {isAdmin && (
