@@ -1,26 +1,23 @@
 // File: components/dashboard/button.tsx
 // Created: 2024-12-10
-// Version: 1.0.0
-// Last Version: N/A
-// RelationFlips™ - Dashboard Button Component (Catalyst-inspired, RF styled)
+// Version: 1.1.0
+// Last Version: 1.0.0
+// RelationFlips™ - Dashboard Button Component (No external deps)
+// CHANGES: Removed @radix-ui/react-slot dependency
 
 import * as React from 'react';
-import { Slot } from '@radix-ui/react-slot';
 import { cn } from '@/lib/utils';
 
 export interface ButtonProps
   extends React.ButtonHTMLAttributes<HTMLButtonElement> {
   variant?: 'primary' | 'secondary' | 'outline' | 'ghost' | 'destructive';
   size?: 'sm' | 'md' | 'lg';
-  asChild?: boolean;
 }
 
 const Button = React.forwardRef<HTMLButtonElement, ButtonProps>(
-  ({ className, variant = 'primary', size = 'md', asChild = false, ...props }, ref) => {
-    const Comp = asChild ? Slot : 'button';
-    
+  ({ className, variant = 'primary', size = 'md', ...props }, ref) => {
     return (
-      <Comp
+      <button
         className={cn(
           // Base styles
           'inline-flex items-center justify-center gap-2 rounded-xl font-semibold transition-all duration-200',
