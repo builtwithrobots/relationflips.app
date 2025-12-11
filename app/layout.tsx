@@ -1,18 +1,17 @@
 // File: app/layout.tsx
 // Created: 2024-11-30
-// Version: 2.8.0
-// Last Version: 2.7.0
-// RelationFlips™ - Root Layout with Admin Check via JWT Template
-// CHANGES v2.8.0: Use getToken() with JWT template instead of sessionClaims
+// Version: 2.9.0
+// Last Version: 2.8.0
+// RelationFlips™ - Root Layout with Conditional Header
+// CHANGES v2.9.0: Hide header on dashboard routes
 
 import type { Metadata } from "next";
 import { ClerkProvider } from "@clerk/nextjs";
 import { auth } from "@clerk/nextjs/server";
 import { Inter } from "next/font/google";
 import "./globals.css";
-import { Header } from "@/components/marketing/Header";
+import { ConditionalHeader } from "@/components/ConditionalHeader";
 
-// Initialize Next.js fonts
 const inter = Inter({ 
   subsets: ["latin"],
   variable: "--font-inter",
@@ -35,11 +34,9 @@ export default async function RootLayout({
   
   if (userId) {
     try {
-      // Get JWT token using our custom template that has access to private_metadata
       const token = await getToken({ template: 'rf-defaultv2' });
       
       if (token) {
-        // Decode the JWT to get the claims
         const base64Url = token.split('.')[1];
         const base64 = base64Url.replace(/-/g, '+').replace(/_/g, '/');
         const jsonPayload = decodeURIComponent(
@@ -51,15 +48,7 @@ export default async function RootLayout({
         );
         
         const claims = JSON.parse(jsonPayload);
-        
-        // Check role from JWT template
         isAdmin = claims.role === 'admin';
-        
-        // Debug logging
-        console.log('🔍 JWT Template Debug:');
-        console.log('  userId:', userId);
-        console.log('  claims.role:', claims.role);
-        console.log('  isAdmin:', isAdmin);
       }
     } catch (error) {
       console.error('Error decoding JWT:', error);
@@ -93,7 +82,7 @@ export default async function RootLayout({
     >
       <html lang="en" className={inter.variable}>
         <body className="antialiased">
-          <Header isAdmin={isAdmin} />
+          <ConditionalHeader isAdmin={isAdmin} />
           {children}
         </body>
       </html>
