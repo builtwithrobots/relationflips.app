@@ -1,10 +1,12 @@
 // File: components/dashboard/table.tsx
 // Created: 2024-12-10
-// Version: 1.0.0
-// Last Version: N/A
+// Version: 1.1.0
+// Last Version: 1.0.0
 // RelationFlips™ - Dashboard Table Component
+// CHANGES: Fixed TableRow TypeScript polymorphic component
 
 import * as React from 'react';
+import Link from 'next/link';
 import { cn } from '@/lib/utils';
 
 const Table = React.forwardRef<
@@ -35,23 +37,39 @@ const TableBody = React.forwardRef<
 ));
 TableBody.displayName = 'TableBody';
 
-const TableRow = React.forwardRef<
-  HTMLTableRowElement,
-  React.HTMLAttributes<HTMLTableRowElement> & { href?: string }
->(({ className, href, ...props }, ref) => {
-  const Comp = href ? 'a' : 'tr';
-  return (
-    <Comp
-      ref={ref as any}
-      href={href}
-      className={cn(
-        href && 'cursor-pointer hover:bg-gray-50 transition-colors',
-        className
-      )}
-      {...props}
-    />
-  );
-});
+interface TableRowProps extends React.HTMLAttributes<HTMLTableRowElement> {
+  href?: string;
+}
+
+const TableRow = React.forwardRef<HTMLTableRowElement, TableRowProps>(
+  ({ className, href, children, ...props }, ref) => {
+    if (href) {
+      return (
+        <tr ref={ref} className={cn('hover:bg-gray-50 transition-colors', className)}>
+          <td colSpan={100} className="p-0">
+            <Link href={href} className="block w-full h-full">
+              <table className="w-full">
+                <tbody>
+                  <tr {...props}>{children}</tr>
+                </tbody>
+              </table>
+            </Link>
+          </td>
+        </tr>
+      );
+    }
+
+    return (
+      <tr
+        ref={ref}
+        className={className}
+        {...props}
+      >
+        {children}
+      </tr>
+    );
+  }
+);
 TableRow.displayName = 'TableRow';
 
 const TableHeader = React.forwardRef<
