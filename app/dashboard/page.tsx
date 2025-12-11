@@ -1,12 +1,13 @@
 // File: app/dashboard/page.tsx
 // Created: 2024-12-10
-// Version: 1.1.0
-// Last Version: 1.0.0
-// RelationFlips™ - Dashboard Home Page (Server-side data fetching)
-// CHANGES: Fixed Supabase client - using server-side with Clerk JWT
+// Version: 1.2.0
+// Last Version: 1.1.0
+// RelationFlips™ - Dashboard Home Page
+// CHANGES: Updated Button usage - removed asChild prop
 
 import { auth } from '@clerk/nextjs/server';
 import { redirect } from 'next/navigation';
+import Link from 'next/link';
 import { MessageSquare, Flame, TrendingUp, CheckCircle2, Sparkles } from 'lucide-react';
 import { Heading } from '@/components/dashboard/heading';
 import { Stat } from '@/components/dashboard/stat';
@@ -23,7 +24,6 @@ interface SessionStats {
 async function getDashboardStats(userId: string): Promise<SessionStats> {
   const supabase = await createServerSupabaseClient();
   
-  // Fetch sessions
   const { data: sessions } = await supabase
     .from('user_sessions')
     .select('id, session_status, created_at, flip_pack_id')
@@ -32,12 +32,10 @@ async function getDashboardStats(userId: string): Promise<SessionStats> {
   const total = sessions?.length || 0;
   const completed = sessions?.filter(s => s.session_status === 'completed').length || 0;
   
-  // Calculate foundations
   const uniqueFoundations = new Set(
     sessions?.filter(s => s.flip_pack_id).map(s => s.flip_pack_id)
   );
   
-  // Calculate streak
   let currentStreak = 0;
   if (sessions && sessions.length > 0) {
     const uniqueDates = [...new Set(sessions.map(s => {
@@ -108,7 +106,6 @@ export default async function DashboardPage() {
     <div className="min-h-screen bg-gray-50 py-6 px-4 sm:px-6 lg:px-8">
       <div className="max-w-7xl mx-auto space-y-8">
         
-        {/* Page Header */}
         <div>
           <Heading level={1}>Good afternoon</Heading>
           <p className="mt-2 text-sm text-gray-600">
@@ -116,7 +113,6 @@ export default async function DashboardPage() {
           </p>
         </div>
 
-        {/* Stats Grid */}
         <div className="grid grid-cols-2 lg:grid-cols-4 gap-4">
           <Stat
             title="Total Sessions"
@@ -156,7 +152,6 @@ export default async function DashboardPage() {
           />
         </div>
 
-        {/* Plus Upgrade CTA */}
         {!hasPlus && stats.completed > 0 && (
           <div className="bg-gradient-to-br from-purple-50 via-pink-50 to-orange-50 rounded-2xl border-2 border-purple-200 p-6 sm:p-8 shadow-sm">
             <div className="flex flex-col sm:flex-row items-start gap-6">
@@ -173,25 +168,24 @@ export default async function DashboardPage() {
                   You have <span className="font-semibold text-purple-700">{stats.completed} completed session{stats.completed !== 1 ? 's' : ''}</span> ready for deep analysis.
                 </p>
                 <div className="flex flex-col sm:flex-row gap-3">
-                  <Button asChild>
-                    <a href="/pricing">
+                  <Link href="/pricing">
+                    <Button>
                       <Sparkles className="w-4 h-4" />
                       Upgrade to Plus
-                    </a>
-                  </Button>
-                  <Button variant="secondary" asChild>
-                    <a href="/dashboard/insights">
+                    </Button>
+                  </Link>
+                  <Link href="/dashboard/insights">
+                    <Button variant="secondary">
                       <TrendingUp className="w-4 h-4" />
                       Learn More
-                    </a>
-                  </Button>
+                    </Button>
+                  </Link>
                 </div>
               </div>
             </div>
           </div>
         )}
 
-        {/* Plus Active Banner */}
         {hasPlus && (
           <div className="bg-gradient-to-br from-purple-50 to-pink-50 rounded-2xl border border-purple-200 p-6 shadow-sm">
             <div className="flex items-start gap-4">
@@ -203,12 +197,12 @@ export default async function DashboardPage() {
                 <p className="text-sm text-gray-700 mb-3">
                   Enjoy unlimited AI insights, voice sessions, and relationship intelligence.
                 </p>
-                <Button variant="ghost" asChild size="sm">
-                  <a href="/dashboard/insights">
+                <Link href="/dashboard/insights">
+                  <Button variant="ghost" size="sm">
                     View Your Insights
                     <TrendingUp className="w-4 h-4" />
-                  </a>
-                </Button>
+                  </Button>
+                </Link>
               </div>
             </div>
           </div>
