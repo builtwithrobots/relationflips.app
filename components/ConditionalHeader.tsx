@@ -1,8 +1,9 @@
 // File: components/ConditionalHeader.tsx
 // Created: 2024-12-10
-// Version: 1.0.0
-// Last Version: N/A
-// RelationFlips™ - Conditional Header (hides on dashboard)
+// Version: 1.1.0
+// Last Version: 1.0.0
+// RelationFlips™ - Conditional Header
+// CHANGES: Hide on dashboard, sign-in, and sign-up pages
 
 'use client';
 
@@ -16,8 +17,12 @@ interface ConditionalHeaderProps {
 export function ConditionalHeader({ isAdmin }: ConditionalHeaderProps) {
   const pathname = usePathname();
   
-  // Hide header on dashboard routes
-  if (pathname?.startsWith('/dashboard')) {
+  // Hide header on dashboard, sign-in, and sign-up routes
+  const hideHeader = pathname?.startsWith('/dashboard') || 
+                     pathname?.startsWith('/sign-in') || 
+                     pathname?.startsWith('/sign-up');
+  
+  if (hideHeader) {
     return null;
   }
   
