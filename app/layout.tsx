@@ -1,9 +1,9 @@
 // File: app/layout.tsx
 // Created: 2024-11-30
-// Version: 2.9.0
-// Last Version: 2.8.0
-// RelationFlips™ - Root Layout with Conditional Header
-// CHANGES v2.9.0: Hide header on dashboard routes
+// Version: 3.0.0
+// Last Version: 2.9.0
+// RelationFlips™ - Root Layout with Conditional Header & Footer
+// CHANGES v3.0.0: Hide header and footer on dashboard, sign-in, and sign-up routes
 
 import type { Metadata } from "next";
 import { ClerkProvider } from "@clerk/nextjs";
@@ -11,6 +11,7 @@ import { auth } from "@clerk/nextjs/server";
 import { Inter } from "next/font/google";
 import "./globals.css";
 import { ConditionalHeader } from "@/components/ConditionalHeader";
+import { ConditionalFooter } from "@/components/ConditionalFooter";
 
 const inter = Inter({ 
   subsets: ["latin"],
@@ -84,6 +85,7 @@ export default async function RootLayout({
         <body className="antialiased">
           <ConditionalHeader isAdmin={isAdmin} />
           {children}
+          <ConditionalFooter />
         </body>
       </html>
     </ClerkProvider>
