@@ -1,73 +1,100 @@
 // File: app/sign-in/[[...sign-in]]/page.tsx
 // Created: 2024-12-08
-// Version: 4.1.0
-// Last Version: 4.0.0
-// RelationFlips™ - Clean Branded Sign-In Experience
-// CHANGES v4.1.0: Changed gradient to peach-to-coral (removed teal/green)
+// Version: 5.0.0
+// Last Version: 4.1.0
+// RelationFlips™ - Premium Dark Sign-In Experience
+// CHANGES v5.0.0: Dark charcoal left panel with feature cards and icon animations
 
 import { SignIn } from "@clerk/nextjs";
 import Link from "next/link";
-import { ArrowLeft, Heart, Users, Sparkles, MessageSquareHeart } from "lucide-react";
+import { ArrowLeft, Heart, Users, Sparkles, MessageSquareHeart, Zap } from "lucide-react";
 
 export default function SignInPage() {
   return (
     <div className="min-h-screen flex">
-      {/* Left Side - Branding (Desktop Only) */}
-      <div className="hidden lg:flex lg:w-1/2 bg-gradient-to-br from-[#ffd9c0] to-[#ff6f61] p-12 items-center justify-center relative overflow-hidden">
-        {/* Decorative Background Elements */}
-        <div className="absolute inset-0 opacity-10">
-          <div className="absolute top-20 right-20 w-32 h-32 rounded-full bg-white/30 blur-xl"></div>
-          <div className="absolute bottom-32 left-20 w-24 h-24 rounded-full bg-white/20 blur-lg"></div>
-          <div className="absolute top-1/2 right-1/3 w-16 h-16 rounded-full bg-white/15 blur-md"></div>
+      {/* Left Side - Premium Dark Branding (Desktop Only) */}
+      <div className="hidden lg:flex lg:w-1/2 bg-gray-900 p-12 items-center justify-center relative overflow-hidden">
+        {/* Subtle Grid Pattern */}
+        <div className="absolute inset-0 opacity-5">
+          <div 
+            className="absolute inset-0" 
+            style={{
+              backgroundImage: 'linear-gradient(to right, #ffffff 1px, transparent 1px), linear-gradient(to bottom, #ffffff 1px, transparent 1px)',
+              backgroundSize: '40px 40px'
+            }}
+          />
         </div>
         
+        {/* Subtle Glow */}
+        <div className="absolute top-1/4 right-1/4 w-64 h-64 bg-[#ff6f61] rounded-full blur-3xl opacity-10" />
+        
         {/* Content */}
-        <div className="relative z-10 text-center text-white max-w-md space-y-8">
+        <div className="relative z-10 max-w-md space-y-6 text-center">
           {/* Logo */}
-          <div className="flex items-center justify-center gap-3 mb-8">
-            <MessageSquareHeart className="w-14 h-14 drop-shadow-md" />
-            <span className="text-4xl font-bold tracking-tight drop-shadow-md">
-              RelationFlips™
-            </span>
+          <div className="flex items-center justify-center gap-3 mb-4">
+            <MessageSquareHeart className="w-16 h-16 text-[#ff6f61]" />
+            <span className="text-4xl font-bold text-white">RelationFlips™</span>
           </div>
 
           {/* Headline */}
-          <div className="space-y-4">
-            <h1 className="text-4xl font-bold leading-tight drop-shadow-md">
-              Welcome Back
-            </h1>
-            <p className="text-xl text-white/90 leading-relaxed drop-shadow-sm">
-              Continue building deeper, more meaningful connections.
+          <div className="space-y-3 mb-6">
+            <h1 className="text-3xl font-bold text-white leading-tight">Welcome Back</h1>
+            <p className="text-base text-gray-300 leading-relaxed">
+              More meaningful conversations await.
             </p>
           </div>
 
-          {/* Feature Highlights */}
-          <div className="space-y-4 pt-8">
-            <div className="flex items-start gap-3 text-left">
-              <Heart className="w-6 h-6 flex-shrink-0 mt-1 drop-shadow-md" />
-              <div>
-                <p className="font-semibold drop-shadow-sm">1,500+ Questions</p>
-                <p className="text-sm text-white/80 drop-shadow-sm">
-                  Psychology-backed conversation starters
-                </p>
+          {/* Feature Cards */}
+          <div className="grid gap-4 pt-4">
+            {/* VibeCheck */}
+            <div className="group bg-gray-800/50 backdrop-blur-sm rounded-xl p-4 border border-gray-700 text-left cursor-pointer transition-all hover:bg-gray-800/70 hover:border-gray-600">
+              <div className="flex items-start gap-3">
+                <div className="w-10 h-10 bg-orange-500/20 rounded-lg flex items-center justify-center flex-shrink-0 transition-transform group-hover:scale-110">
+                  <Zap className="w-5 h-5 text-orange-400" />
+                </div>
+                <div>
+                  <p className="font-semibold text-white">VibeCheck™</p>
+                  <p className="text-sm text-gray-400 mt-1">Adjust intensity in real-time to prevent emotional overwhelm</p>
+                </div>
               </div>
             </div>
-            <div className="flex items-start gap-3 text-left">
-              <Users className="w-6 h-6 flex-shrink-0 mt-1 drop-shadow-md" />
-              <div>
-                <p className="font-semibold drop-shadow-sm">12 Foundations</p>
-                <p className="text-sm text-white/80 drop-shadow-sm">
-                  Trust, intimacy, communication & more
-                </p>
+
+            {/* 1,500+ Questions */}
+            <div className="group bg-gray-800/50 backdrop-blur-sm rounded-xl p-4 border border-gray-700 text-left cursor-pointer transition-all hover:bg-gray-800/70 hover:border-gray-600">
+              <div className="flex items-start gap-3">
+                <div className="w-10 h-10 bg-red-500/20 rounded-lg flex items-center justify-center flex-shrink-0 transition-transform group-hover:scale-110">
+                  <Heart className="w-5 h-5 text-red-400" />
+                </div>
+                <div>
+                  <p className="font-semibold text-white">1,500+ Questions</p>
+                  <p className="text-sm text-gray-400 mt-1">Psychology-backed conversation starters</p>
+                </div>
               </div>
             </div>
-            <div className="flex items-start gap-3 text-left">
-              <Sparkles className="w-6 h-6 flex-shrink-0 mt-1 drop-shadow-md" />
-              <div>
-                <p className="font-semibold drop-shadow-sm">AI-Powered Insights</p>
-                <p className="text-sm text-white/80 drop-shadow-sm">
-                  Relationship intelligence with Plus
-                </p>
+
+            {/* 12 Foundations */}
+            <div className="group bg-gray-800/50 backdrop-blur-sm rounded-xl p-4 border border-gray-700 text-left cursor-pointer transition-all hover:bg-gray-800/70 hover:border-gray-600">
+              <div className="flex items-start gap-3">
+                <div className="w-10 h-10 bg-teal-500/20 rounded-lg flex items-center justify-center flex-shrink-0 transition-transform group-hover:scale-110">
+                  <Users className="w-5 h-5 text-teal-400" />
+                </div>
+                <div>
+                  <p className="font-semibold text-white">12 Foundations</p>
+                  <p className="text-sm text-gray-400 mt-1">Trust, intimacy, communication & more</p>
+                </div>
+              </div>
+            </div>
+
+            {/* InsightEngine™ */}
+            <div className="group bg-gray-800/50 backdrop-blur-sm rounded-xl p-4 border border-gray-700 text-left cursor-pointer transition-all hover:bg-gray-800/70 hover:border-gray-600">
+              <div className="flex items-start gap-3">
+                <div className="w-10 h-10 bg-purple-500/20 rounded-lg flex items-center justify-center flex-shrink-0 transition-transform group-hover:scale-110">
+                  <Sparkles className="w-5 h-5 text-purple-400" />
+                </div>
+                <div>
+                  <p className="font-semibold text-white">InsightEngine™</p>
+                  <p className="text-sm text-gray-400 mt-1">Reveals patterns and breakthrough insights hidden in your conversations</p>
+                </div>
               </div>
             </div>
           </div>
