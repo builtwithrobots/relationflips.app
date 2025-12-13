@@ -1,9 +1,10 @@
 // File: app/(features)/flip-session/components/intake/DeckSelector.tsx
 // Created: 2024-12-13
-// Version: 1.0.0
-// Last Version: N/A
+// Version: 1.0.1
+// Last Version: 1.0.0
 // RelationFlips™ - Deck Selector (Foundation Selection)
 // Purpose: Standalone component for choosing relationship foundations
+// CHANGES v1.0.1: Fixed invalid ringColor style prop, changed to border-4 with borderColor
 
 'use client';
 
@@ -115,11 +116,11 @@ export const DeckSelector: React.FC<DeckSelectorProps> = ({
                 onClick={() => toggleFoundation(foundation.id)}
                 className={`cursor-pointer bg-white rounded-2xl p-6 transition-all duration-200 ${
                   isSelected
-                    ? 'shadow-lg ring-2 ring-offset-2'
-                    : 'shadow hover:shadow-md border-2 border-transparent'
+                    ? 'shadow-lg border-4'
+                    : 'shadow hover:shadow-md border-2 border-gray-200'
                 }`}
                 style={{
-                  ringColor: isSelected ? foundation.color : undefined
+                  borderColor: isSelected ? foundation.color : undefined
                 }}
               >
                 <div className="flex items-start gap-3">
