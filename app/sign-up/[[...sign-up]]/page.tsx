@@ -1,9 +1,9 @@
 // File: app/sign-up/[[...sign-up]]/page.tsx
 // Created: 2024-12-08
-// Version: 6.0.0
-// Last Version: 5.0.0
+// Version: 6.1.0
+// Last Version: 6.0.0
 // RelationFlips™ - Clean Light Sign-Up Experience
-// CHANGES v6.0.0: Light gray background with popping white cards
+// CHANGES v6.1.0: Centered heading text above auth box with improved spacing
 
 import { SignUp } from "@clerk/nextjs";
 import Link from "next/link";
@@ -113,8 +113,8 @@ export default function SignUpPage() {
             </div>
           </div>
 
-          {/* Welcome Text */}
-          <div className="text-center space-y-2">
+          {/* Welcome Text - Centered with Better Spacing */}
+          <div className="text-center space-y-3 px-4">
             <h2 className="text-3xl font-bold text-gray-900">
               Create Your Account
             </h2>
@@ -124,7 +124,7 @@ export default function SignUpPage() {
           </div>
 
           {/* Clerk Sign Up Component */}
-          <div>
+          <div className="pt-4">
             <SignUp
               appearance={{
                 elements: {
