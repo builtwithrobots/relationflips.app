@@ -1,9 +1,9 @@
 // File: components/marketing/Header.tsx
 // Created: 2024-11-30
-// Version: 1.14.0
-// Last Version: 1.13.0
-// RelationFlips™ - Marketing Header (Added Dashboard Link)
-// CHANGES v1.14.0: Added conditional Dashboard link for authenticated users (before Admin)
+// Version: 1.15.0
+// Last Version: 1.14.0
+// RelationFlips™ - Marketing Header (Added FlipSession Link, Removed About)
+// CHANGES v1.15.0: Removed About link, added FlipSession link for authenticated users
 
 'use client';
 
@@ -135,12 +135,16 @@ export function Header({ isAdmin = false }: HeaderProps) {
             >
               Pricing
             </Link>
-            <Link 
-              href="/about" 
-              className="text-sm font-semibold text-gray-700 hover:text-coral-500 transition-colors duration-200"
-            >
-              About
-            </Link>
+            
+            {/* FlipSession - Only show when signed in */}
+            <SignedIn>
+              <Link 
+                href="/flip-session" 
+                className="text-sm font-semibold text-gray-700 hover:text-coral-500 transition-colors duration-200"
+              >
+                FlipSession
+              </Link>
+            </SignedIn>
             
             {/* User Dashboard - Only show when signed in */}
             <SignedIn>
@@ -240,7 +244,13 @@ export function Header({ isAdmin = false }: HeaderProps) {
                             <MobileNavLink href="/#features">Features</MobileNavLink>
                             <MobileNavLink href="/#products">Products</MobileNavLink>
                             <MobileNavLink href="/pricing">Pricing</MobileNavLink>
-                            <MobileNavLink href="/#about">About</MobileNavLink>
+                            
+                            {/* Mobile FlipSession */}
+                            <SignedIn>
+                              <MobileNavLink href="/flip-session">
+                                FlipSession
+                              </MobileNavLink>
+                            </SignedIn>
                             
                             {/* Mobile User Dashboard */}
                             <SignedIn>
