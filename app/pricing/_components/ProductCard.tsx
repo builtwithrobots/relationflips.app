@@ -1,189 +1,169 @@
-// File: app/pricing/page.tsx
+// File: app/pricing/_components/ProductCard.tsx
 // Created: 2024-12-14
-// Version: 2.0.0
-// Last Version: 1.3.3
-// RelationFlips™ - Pricing Page (Componentized)
-// CHANGES v2.0.0: Refactored into components, added extra padding beneath product cards
+// Version: 1.0.0
+// Last Version: N/A
+// RelationFlips™ - Product Card Component
 
 'use client';
 
-import { useState, useEffect } from 'react';
 import { motion } from 'framer-motion';
-import { Zap, Shield } from '@/lib/icons';
-import { useCart, PLATFORM_PRODUCTS } from '@/contexts/CartContext';
-import { useUser } from '@clerk/nextjs';
-import { PricingHero } from './_components/PricingHero';
-import { ProductCard } from './_components/ProductCard';
-import { PricingTestimonials } from './_components/PricingTestimonials';
-import { ComparisonTable } from './_components/ComparisonTable';
-import { PricingFAQ } from './_components/PricingFAQ';
-import { PricingCTA } from './_components/PricingCTA';
+import Link from 'next/link';
+import { Check, Sparkles, Brain, Zap, ArrowRight } from '@/lib/icons';
+import type { PlatformProduct } from '@/types/cart';
 
-export default function PricingPage() {
-  const { addItem, state: cartState } = useCart();
-  const { user, isLoaded } = useUser();
-  const [ownership, setOwnership] = useState<{
-    hasStandard: boolean;
-    hasPlus: boolean;
-  }>({ hasStandard: false, hasPlus: false });
-  const [isLoadingOwnership, setIsLoadingOwnership] = useState(true);
+interface ProductCardProps {
+  product: PlatformProduct;
+  index: number;
+  isOwned: boolean;
+  isFeatured: boolean;
+  buttonState: {
+    text: string;
+    disabled: boolean;
+    variant: 'default' | 'owned' | 'inCart' | 'requires' | 'disabled';
+  };
+  onAddToCart: () => void;
+  hasStandardInCart: boolean;
+}
 
-  // ================================================================
-  // OWNERSHIP CHECKING
-  // ================================================================
-
-  useEffect(() => {
-    async function checkOwnership() {
-      if (!isLoaded || !user) {
-        setIsLoadingOwnership(false);
-        return;
-      }
-
-      try {
-        const response = await fetch('/api/user/status');
-        if (response.ok) {
-          const data = await response.json();
-          setOwnership({
-            hasStandard: data.hasStandard || false,
-            hasPlus: data.hasPlus || false,
-          });
-        }
-      } catch (error) {
-        console.error('Error checking ownership:', error);
-      } finally {
-        setIsLoadingOwnership(false);
-      }
-    }
-
-    checkOwnership();
-  }, [isLoaded, user]);
-
-  // ================================================================
-  // BUTTON STATE LOGIC
-  // ================================================================
-
-  const getButtonState = (productId: string) => {
-    if (isLoadingOwnership) {
-      return { text: 'Loading...', disabled: true, variant: 'disabled' as const };
-    }
-
-    const isOwned = productId === 'standard' ? ownership.hasStandard : ownership.hasPlus;
-    const isInCart = cartState.items.some(item => item.product.id === productId);
-
-    if (isOwned) {
-      return { text: 'Go to Dashboard', disabled: false, variant: 'owned' as const };
-    }
-
-    if (isInCart) {
-      return { text: 'In Cart', disabled: false, variant: 'inCart' as const };
-    }
-
-    if (productId === 'plus' && !ownership.hasStandard && !cartState.items.some(item => item.product.id === 'standard')) {
-      return { text: 'Requires Standard', disabled: true, variant: 'requires' as const };
-    }
-
-    const product = PLATFORM_PRODUCTS.find(p => p.id === productId);
-    return { text: product?.tagline || 'Add to Cart', disabled: false, variant: 'default' as const };
+export function ProductCard({
+  product,
+  index,
+  isOwned,
+  isFeatured,
+  buttonState,
+  onAddToCart,
+  hasStandardInCart,
+}: ProductCardProps) {
+  const getIcon = (iconName?: string) => {
+    if (iconName === 'Sparkles') return Sparkles;
+    if (iconName === 'Brain') return Brain;
+    return Sparkles;
   };
 
-  // ================================================================
-  // ADD TO CART HANDLER
-  // ================================================================
-
-  const handleAddToCart = (productId: string) => {
-    const product = PLATFORM_PRODUCTS.find(p => p.id === productId);
-    if (!product) return;
-    addItem(product);
-  };
-
-  // ================================================================
-  // RENDER
-  // ================================================================
+  const Icon = getIcon(product.icon);
 
   return (
-    <div className="bg-white">
-      <main>
-        {/* Hero Section */}
-        <PricingHero />
-
-        {/* Product Cards Section */}
-        <div className="mx-auto max-w-7xl px-6 lg:px-8 -mt-16 relative z-10 pb-32">
-          {/* Section Header */}
-          <div className="text-center mb-12">
-            <h2 className="text-3xl font-bold text-gray-900 sm:text-4xl">
-              Choose Your Plan
-            </h2>
-            <p className="mt-4 text-lg text-gray-600">
-              Start with our foundation, upgrade for AI insights
-            </p>
+    <motion.div
+      initial={{ opacity: 0, y: 20 }}
+      animate={{ opacity: 1, y: 0 }}
+      transition={{ duration: 0.5, delay: index * 0.1 }}
+      className={`
+        relative rounded-3xl bg-white p-8 shadow-2xl ring-1
+        ${isFeatured ? 'ring-2 ring-[#2d7d7d] scale-105' : 'ring-gray-200'}
+      `}
+    >
+      {/* Featured Badge OR Owned Badge */}
+      {isOwned ? (
+        <div className="absolute -top-4 left-1/2 -translate-x-1/2">
+          <div className="rounded-full bg-green-500 px-4 py-1.5 text-sm font-semibold text-white shadow-lg flex items-center gap-1.5">
+            <Check className="w-4 h-4" />
+            Owned
           </div>
-
-          {/* Product Cards Grid */}
-          <div className="grid grid-cols-1 gap-8 lg:grid-cols-2 lg:gap-8 max-w-5xl mx-auto">
-            {PLATFORM_PRODUCTS.map((product, index) => {
-              const buttonState = getButtonState(product.id);
-              const isOwned = (product.id === 'standard' && ownership.hasStandard) || (product.id === 'plus' && ownership.hasPlus);
-              const isFeatured = product.id === 'plus';
-              const hasStandardInCart = ownership.hasStandard || cartState.items.some(item => item.product.id === 'standard');
-
-              return (
-                <ProductCard
-                  key={product.id}
-                  product={product}
-                  index={index}
-                  isOwned={isOwned}
-                  isFeatured={isFeatured}
-                  buttonState={buttonState}
-                  onAddToCart={() => handleAddToCart(product.id)}
-                  hasStandardInCart={hasStandardInCart}
-                />
-              );
-            })}
-          </div>
-
-          {/* Bundle Savings */}
-          <motion.div
-            initial={{ opacity: 0, y: 20 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.5, delay: 0.3 }}
-            className="mt-8 max-w-5xl mx-auto text-center"
-          >
-            <div className="inline-flex items-center gap-2 bg-green-50 px-6 py-3 rounded-full ring-1 ring-green-200">
-              <Zap className="w-5 h-5 text-green-600" />
-              <span className="text-sm font-semibold text-green-700">
-                Bundle & Save: Get both for $39.99 first month (save $5)
-              </span>
-            </div>
-          </motion.div>
-
-          {/* Money-Back Guarantee */}
-          <motion.div
-            initial={{ opacity: 0 }}
-            animate={{ opacity: 1 }}
-            transition={{ duration: 0.5, delay: 0.4 }}
-            className="mt-12 text-center"
-          >
-            <div className="inline-flex items-center gap-2 text-gray-600">
-              <Shield className="w-5 h-5 text-[#2d7d7d]" />
-              <span className="text-sm font-medium">
-                30-Day Money-Back Guarantee • Cancel Anytime
-              </span>
-            </div>
-          </motion.div>
         </div>
+      ) : isFeatured && (
+        <div className="absolute -top-4 left-1/2 -translate-x-1/2">
+          <div className="rounded-full bg-[#2d7d7d] px-4 py-1.5 text-sm font-semibold text-white shadow-lg flex items-center gap-1.5">
+            <Zap className="w-4 h-4" />
+            Most Popular
+          </div>
+        </div>
+      )}
 
-        {/* Testimonials */}
-        <PricingTestimonials />
+      {/* Icon */}
+      <div className={`w-16 h-16 rounded-xl bg-gradient-to-br ${product.gradient} flex items-center justify-center mb-6 shadow-lg`}>
+        <Icon className="w-8 h-8 text-white" />
+      </div>
 
-        {/* Competitive Comparison */}
-        <ComparisonTable />
+      {/* Header */}
+      <h3 className="text-3xl font-bold text-gray-900 mb-2">
+        {product.name}
+      </h3>
+      <p className="text-gray-600 mb-6">{product.description}</p>
 
-        {/* FAQ Section */}
-        <PricingFAQ />
+      {/* Price */}
+      <div className="mb-6">
+        <div className="flex items-baseline gap-x-2">
+          <span className="text-5xl font-bold tracking-tight text-gray-900">
+            ${product.price}
+          </span>
+          <span className="text-lg font-semibold text-gray-600">
+            {product.billingType === 'one-time' ? 'one-time' : '/month'}
+          </span>
+        </div>
+        {product.badge && (
+          <div className="mt-2 inline-flex items-center gap-1 bg-[#2d7d7d]/10 px-3 py-1 rounded-full">
+            <Sparkles className="w-3 h-3 text-[#2d7d7d]" />
+            <span className="text-xs font-medium text-[#2d7d7d]">{product.badge}</span>
+          </div>
+        )}
+      </div>
 
-        {/* Final CTA */}
-        <PricingCTA />
-      </main>
-    </div>
+      {/* CTA Button */}
+      {buttonState.variant === 'owned' ? (
+        <Link
+          href="/dashboard"
+          className="
+            mb-6 block w-full rounded-xl px-6 py-4 text-center text-base font-semibold
+            bg-green-600 hover:bg-green-700 text-white
+            shadow-lg hover:shadow-xl
+            transition-all duration-200
+            focus:outline-none focus:ring-2 focus:ring-green-500 focus:ring-offset-2
+            flex items-center justify-center gap-2
+          "
+        >
+          {buttonState.text}
+          <ArrowRight className="w-5 h-5" />
+        </Link>
+      ) : (
+        <button
+          onClick={() => buttonState.variant === 'default' && onAddToCart()}
+          disabled={buttonState.disabled}
+          className={`
+            mb-6 block w-full rounded-xl px-6 py-4 text-center text-base font-semibold
+            transition-all duration-200
+            focus:outline-none focus:ring-2 focus:ring-offset-2
+            ${buttonState.variant === 'default' && !isFeatured
+              ? 'bg-[#ff6f61] hover:bg-[#ff6f61]/90 text-white focus:ring-[#ff6f61] shadow-lg hover:shadow-xl'
+              : ''
+            }
+            ${buttonState.variant === 'default' && isFeatured
+              ? 'bg-[#2d7d7d] hover:bg-[#2d7d7d]/90 text-white focus:ring-[#2d7d7d] shadow-lg hover:shadow-xl'
+              : ''
+            }
+            ${buttonState.variant === 'inCart'
+              ? 'bg-gray-100 text-gray-600 ring-2 ring-gray-300 cursor-pointer hover:bg-gray-200'
+              : ''
+            }
+            ${buttonState.variant === 'requires'
+              ? 'bg-gray-50 text-gray-400 ring-2 ring-gray-200 cursor-not-allowed'
+              : ''
+            }
+            ${buttonState.variant === 'disabled'
+              ? 'bg-gray-100 text-gray-400 cursor-wait'
+              : ''
+            }
+          `}
+        >
+          {buttonState.text}
+        </button>
+      )}
+
+      {/* Dependency Warning */}
+      {product.requires && !hasStandardInCart && (
+        <p className="mb-6 text-sm text-center text-gray-500 bg-gray-50 rounded-lg py-2">
+          💡 Requires Standard subscription
+        </p>
+      )}
+
+      {/* Features */}
+      <ul role="list" className="space-y-3 text-sm leading-6">
+        {product.features.map((feature) => (
+          <li key={feature} className="flex gap-x-3 items-start">
+            <Check className="h-5 w-5 flex-none text-[#2d7d7d] mt-0.5" />
+            <span className="text-gray-600">{feature}</span>
+          </li>
+        ))}
+      </ul>
+    </motion.div>
   );
 }
