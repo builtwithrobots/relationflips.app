@@ -1,14 +1,15 @@
 // File: app/pricing/_components/ProductCard.tsx
 // Created: 2024-12-14
-// Version: 1.0.0
-// Last Version: N/A
+// Version: 1.0.1
+// Last Version: 1.0.0
 // RelationFlips™ - Product Card Component
+// CHANGES v1.0.1: Removed icon display completely
 
 'use client';
 
 import { motion } from 'framer-motion';
 import Link from 'next/link';
-import { Check, Sparkles, Brain, Zap, ArrowRight } from '@/lib/icons';
+import { Check, Zap, ArrowRight } from '@/lib/icons';
 import type { PlatformProduct } from '@/types/cart';
 
 interface ProductCardProps {
@@ -34,14 +35,6 @@ export function ProductCard({
   onAddToCart,
   hasStandardInCart,
 }: ProductCardProps) {
-  const getIcon = (iconName?: string) => {
-    if (iconName === 'Sparkles') return Sparkles;
-    if (iconName === 'Brain') return Brain;
-    return Sparkles;
-  };
-
-  const Icon = getIcon(product.icon);
-
   return (
     <motion.div
       initial={{ opacity: 0, y: 20 }}
@@ -68,11 +61,6 @@ export function ProductCard({
           </div>
         </div>
       )}
-
-      {/* Icon */}
-      <div className={`w-16 h-16 rounded-xl bg-gradient-to-br ${product.gradient} flex items-center justify-center mb-6 shadow-lg`}>
-        <Icon className="w-8 h-8 text-white" />
-      </div>
 
       {/* Header */}
       <h3 className="text-3xl font-bold text-gray-900 mb-2">
