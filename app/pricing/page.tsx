@@ -1,8 +1,9 @@
 // File: app/pricing/page.tsx
 // Created: 2024-12-14
-// Version: 1.1.2
-// Last Version: 1.1.1
+// Version: 1.1.3
+// Last Version: 1.1.2
 // RelationFlips™ - Pricing Page with Cart Integration
+// CHANGES v1.1.3: Removed billingType from addItem (not in FlipPackProduct type)
 // CHANGES v1.1.2: Fixed cart product type - "platform" → "flippack"
 // CHANGES v1.1.1: Fixed icon import - CheckIcon → Check
 // CHANGES v1.1.0: Added "Owned" badges and "Go to Dashboard" buttons
@@ -248,7 +249,6 @@ export default function PricingPage() {
       name: product.name,
       price: product.price,
       type: 'flippack',
-      billingType: product.billingType as 'one-time' | 'monthly',
       metadata: {
         description: product.tagline,
         icon: product.icon.name,
