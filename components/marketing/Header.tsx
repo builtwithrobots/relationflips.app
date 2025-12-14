@@ -1,8 +1,9 @@
 // File: components/marketing/Header.tsx
 // Created: 2024-11-30
-// Version: 1.16.0
-// Last Version: 1.15.0
+// Version: 1.17.0
+// Last Version: 1.16.0
 // RelationFlips™ - Marketing Header with Cart Integration
+// CHANGES v1.17.0: Version bump for cart system deployment (ShoppingBag icon now exported from lib/icons)
 // CHANGES v1.16.0: Added CartButton with animated badge, CartSlideout integration
 
 'use client';
@@ -404,4 +405,4 @@ export function Header({ isAdmin = false }: HeaderProps) {
       <CartSlideout />
     </>
   );
-      }
+}
