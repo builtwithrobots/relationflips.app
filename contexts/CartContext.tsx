@@ -1,65 +1,23 @@
 // File: contexts/CartContext.tsx
-// Created: 2025-09-15
-// Version: 2.3
-// Last Version: 2.2
-// RelationFlips™ - Cart Context with Ownership Check & No Duplicates
-// CHANGES v2.3: Updated Stripe price IDs to live values, added FlipJournal to Plus features
+// Created: 2024-12-14
+// Version: 1.0.0
+// RelationFlips™ - Cart Context Provider
+// State management with LocalStorage, discount codes, and ownership checks
 
 'use client';
 
 import React, { createContext, useContext, useReducer, ReactNode, useEffect } from 'react';
 import { useUser } from '@clerk/nextjs';
-
-// ================================================================
-// TYPES & INTERFACES
-// ================================================================
-
-export interface PlatformProduct {
-  id: string;
-  type: 'platform';
-  name: string;
-  description: string;
-  price: number;
-  billingType: 'one-time' | 'monthly';
-  features: string[];
-  stripePriceId?: string;
-  requires?: string;
-}
-
-export interface FlipPackItem {
-  id: string;
-  type: 'flippack';
-  name: string;
-  description: string;
-  price: number;
-  originalPrice?: number;
-  category: string;
-  foundation?: string;
-  isPremium?: boolean;
-  questionCount?: number;
-  stripePriceId?: string;
-  features?: string[];
-}
-
-export type CartProduct = PlatformProduct | FlipPackItem;
-
-export interface CartItem {
-  id: string;
-  product: CartProduct;
-  quantity: number; // Always 1 - no duplicates allowed
-  addedAt: Date;
-}
-
-export interface CartState {
-  items: CartItem[];
-  isOpen: boolean;
-  total: number;
-  subtotal: number;
-  savings: number;
-  itemCount: number;
-  isLoading: boolean;
-  ownedProducts: string[]; // Track user's existing purchases
-}
+import {
+  CartState,
+  CartAction,
+  CartProduct,
+  CartItem,
+  PlatformProduct,
+  DiscountCode,
+  AppliedDiscount,
+  UserOwnership,
+} from '@/types/cart';
 
 // ================================================================
 // PLATFORM PRODUCTS CONFIGURATION
@@ -71,191 +29,215 @@ export const PLATFORM_PRODUCTS: PlatformProduct[] = [
     type: 'platform',
     name: 'RelationFlips™ Standard',
     description: 'Everything you need for meaningful conversations',
+    tagline: 'Foundation',
     price: 24.99,
     billingType: 'one-time',
+    stripePriceId: 'price_1SRL1VEmTvwe1j5Y2u8qM97O',
+    icon: 'Sparkles',
+    gradient: 'from-coral to-peach',
+    badge: 'Lifetime Access',
     features: [
-      'Universal FlipDeck™',
+      '1,500+ Psychology-Backed Questions',
       '12 Relationship Foundations',
-      'VibeCheck™ Algorithm',
+      'VibeCheck™ Real-Time Adjustment',
       'Couples & Group Modes',
-      'Free Lifetime Universal FlipDeck Updates'
+      'Lifetime Universal FlipDeck Updates',
     ],
-    stripePriceId: 'price_1S6yaqRFg79lxVdwa7YSyFfG'
   },
   {
     id: 'plus',
     type: 'platform',
     name: 'RelationFlips™ Plus',
-    description: 'AI insights + FlipJournal (requires Standard)',
+    description: 'AI-powered relationship intelligence',
+    tagline: 'Intelligence',
     price: 19.99,
     billingType: 'monthly',
+    stripePriceId: 'price_1SRL30EmTvwe1j5YfvWcDphb',
+    icon: 'Brain',
+    gradient: 'from-teal to-teal/80',
+    badge: 'AI-Powered',
     requires: 'standard',
     features: [
       'Everything in Standard',
       'InsightEngine™ AI Analysis',
-      'FlipJournal™ Solo Reflection',
-      'Voice-to-Text Conversation Capture',
+      'Voice-to-Text Transcription',
       'Relationship Progress Tracking',
       'Pattern Recognition & Analytics',
-      'Export & Storage'
+      'PDF Reports & Export',
     ],
-    stripePriceId: 'price_1S6yn8RFg79lxVdwBI2qfSmf'
-  }
+  },
 ];
 
 // ================================================================
-// OWNERSHIP CHECK FUNCTIONS
+// DISCOUNT CODES (Move to database later)
 // ================================================================
 
-// Real Supabase query for owned products
-async function fetchUserOwnedProducts(userId: string): Promise<string[]> {
-  try {
-    // TODO: Import your Supabase client and uncomment
-    // const { data } = await supabase
-    //   .from('profiles')
-    //   .select('purchased_products')
-    //   .eq('id', userId)
-    //   .single();
-    // return data?.purchased_products || [];
-    
-    // Temporary hardcoded for testing - replace with real query above
-    if (userId === 'user_32ZwSSZOT7RU5kYRtPGCLElckO6') {
-      return ['standard']; // Your actual owned products
-    }
-    return [];
-  } catch (error) {
-    console.error('Error fetching owned products:', error);
-    return [];
-  }
-}
+const DISCOUNT_CODES: Record<string, DiscountCode> = {
+  LAUNCH50: {
+    code: 'LAUNCH50',
+    type: 'percentage',
+    amount: 50,
+    products: ['standard'], // Standard only
+  },
+  SAVE10: {
+    code: 'SAVE10',
+    type: 'fixed',
+    amount: 10,
+  },
+  BUNDLE: {
+    code: 'BUNDLE',
+    type: 'fixed',
+    amount: 5,
+    minPurchase: 40, // Only applies if buying both
+  },
+};
 
 // ================================================================
-// CART ACTIONS & REDUCER
+// INITIAL STATE
 // ================================================================
 
-type CartAction =
-  | { type: 'ADD_ITEM'; payload: CartProduct }
-  | { type: 'REMOVE_ITEM'; payload: string }
-  | { type: 'CLEAR_CART' }
-  | { type: 'TOGGLE_CART' }
-  | { type: 'OPEN_CART' }
-  | { type: 'CLOSE_CART' }
-  | { type: 'SET_LOADING'; payload: boolean }
-  | { type: 'SET_OWNED_PRODUCTS'; payload: string[] };
+const initialState: CartState = {
+  items: [],
+  isOpen: false,
+  subtotal: 0,
+  discount: 0,
+  savings: 0,
+  total: 0,
+  itemCount: 0,
+  appliedDiscount: null,
+  discountError: null,
+  isLoading: false,
+  isCheckingOut: false,
+  ownedProducts: [],
+};
+
+// ================================================================
+// CART REDUCER
+// ================================================================
 
 function cartReducer(state: CartState, action: CartAction): CartState {
   switch (action.type) {
     case 'ADD_ITEM': {
-      // Check if item already exists in cart or is owned
+      // Prevent duplicates and owned products
       const existingInCart = state.items.some(item => item.product.id === action.payload.id);
       const isOwned = state.ownedProducts.includes(action.payload.id);
       
       if (existingInCart || isOwned) {
-        // Item already in cart or owned - don't add
         return state;
       }
 
-      // Add new item with quantity 1 (no duplicates allowed)
+      // Create new cart item
       const newItem: CartItem = {
         id: `${action.payload.type}-${action.payload.id}-${Date.now()}`,
         product: action.payload,
-        quantity: 1, // Always 1 - no quantity increases
-        addedAt: new Date()
+        quantity: 1,
+        addedAt: new Date(),
       };
 
       const newItems = [...state.items, newItem];
-      const subtotal = newItems.reduce(
-        (sum, item) => sum + item.product.price, // quantity always 1
-        0
-      );
-
-      const savings = newItems.reduce((sum, item) => {
-        const originalPrice = (item.product as any).originalPrice;
-        if (originalPrice && originalPrice > item.product.price) {
-          return sum + (originalPrice - item.product.price);
-        }
-        return sum;
-      }, 0);
-
-      return {
-        ...state,
-        items: newItems,
-        subtotal,
-        savings,
-        total: subtotal,
-        itemCount: newItems.length, // Always equals items length since quantity = 1
-        isOpen: true
-      };
+      return recalculateCart({ ...state, items: newItems, isOpen: true });
     }
 
     case 'REMOVE_ITEM': {
       const newItems = state.items.filter(item => item.id !== action.payload);
-      const subtotal = newItems.reduce(
-        (sum, item) => sum + item.product.price,
-        0
-      );
-
-      const savings = newItems.reduce((sum, item) => {
-        const originalPrice = (item.product as any).originalPrice;
-        if (originalPrice && originalPrice > item.product.price) {
-          return sum + (originalPrice - item.product.price);
-        }
-        return sum;
-      }, 0);
-
-      return {
-        ...state,
-        items: newItems,
-        subtotal,
-        savings,
-        total: subtotal,
-        itemCount: newItems.length
-      };
+      return recalculateCart({ ...state, items: newItems });
     }
 
     case 'CLEAR_CART':
       return {
-        ...state,
-        items: [],
-        subtotal: 0,
-        savings: 0,
-        total: 0,
-        itemCount: 0
+        ...initialState,
+        ownedProducts: state.ownedProducts,
       };
 
     case 'TOGGLE_CART':
-      return {
-        ...state,
-        isOpen: !state.isOpen
-      };
+      return { ...state, isOpen: !state.isOpen };
 
     case 'OPEN_CART':
-      return {
-        ...state,
-        isOpen: true
-      };
+      return { ...state, isOpen: true };
 
     case 'CLOSE_CART':
-      return {
-        ...state,
-        isOpen: false
-      };
+      return { ...state, isOpen: false };
 
     case 'SET_LOADING':
-      return {
-        ...state,
-        isLoading: action.payload
-      };
+      return { ...state, isLoading: action.payload };
+
+    case 'SET_CHECKING_OUT':
+      return { ...state, isCheckingOut: action.payload };
 
     case 'SET_OWNED_PRODUCTS':
+      // Remove owned products from cart
+      const filteredItems = state.items.filter(
+        item => !action.payload.includes(item.product.id)
+      );
+      return recalculateCart({
+        ...state,
+        ownedProducts: action.payload,
+        items: filteredItems,
+      });
+
+    case 'APPLY_DISCOUNT':
+      return recalculateCart({
+        ...state,
+        appliedDiscount: action.payload,
+        discountError: null,
+      });
+
+    case 'REMOVE_DISCOUNT':
+      return recalculateCart({
+        ...state,
+        appliedDiscount: null,
+        discountError: null,
+      });
+
+    case 'SET_DISCOUNT_ERROR':
       return {
         ...state,
-        ownedProducts: action.payload
+        discountError: action.payload,
       };
 
     default:
       return state;
   }
+}
+
+// ================================================================
+// CART CALCULATION HELPER
+// ================================================================
+
+function recalculateCart(state: CartState): CartState {
+  const subtotal = state.items.reduce((sum, item) => sum + item.product.price, 0);
+  
+  // Calculate savings (original price vs sale price for FlipPacks)
+  const savings = state.items.reduce((sum, item) => {
+    if (item.product.type === 'flippack' && item.product.originalPrice) {
+      return sum + (item.product.originalPrice - item.product.price);
+    }
+    return sum;
+  }, 0);
+
+  // Calculate discount
+  let discount = 0;
+  if (state.appliedDiscount) {
+    if (state.appliedDiscount.type === 'percentage') {
+      discount = subtotal * (state.appliedDiscount.amount / 100);
+    } else {
+      discount = state.appliedDiscount.amount;
+    }
+    // Don't exceed subtotal
+    discount = Math.min(discount, subtotal);
+  }
+
+  const total = subtotal - discount;
+  const itemCount = state.items.length;
+
+  return {
+    ...state,
+    subtotal,
+    savings,
+    discount,
+    total,
+    itemCount,
+  };
 }
 
 // ================================================================
@@ -265,49 +247,103 @@ function cartReducer(state: CartState, action: CartAction): CartState {
 interface CartContextType {
   state: CartState;
   addItem: (product: CartProduct) => void;
-  removeItem: (productId: string) => void;
+  removeItem: (itemId: string) => void;
   clearCart: () => void;
   toggleCart: () => void;
   openCart: () => void;
   closeCart: () => void;
-  setCartOpen: (isOpen: boolean) => void;
   hasProduct: (productId: string) => boolean;
-  isOwned: (productId: string) => boolean;
-  canAddToCart: (productId: string) => boolean;
-  getProduct: (productId: string) => CartProduct | undefined;
-  createStripeCheckout?: (successUrl: string) => Promise<string>;
+  applyDiscountCode: (code: string) => Promise<boolean>;
+  removeDiscount: () => void;
+  checkout: () => Promise<void>;
 }
 
 const CartContext = createContext<CartContextType | undefined>(undefined);
 
-export function CartProvider({ children }: { children: ReactNode }) {
-  const { user } = useUser();
-  const [state, dispatch] = useReducer(cartReducer, {
-    items: [],
-    isOpen: false,
-    total: 0,
-    subtotal: 0,
-    savings: 0,
-    itemCount: 0,
-    isLoading: false,
-    ownedProducts: []
-  });
+// ================================================================
+// CART PROVIDER
+// ================================================================
 
-  // Load user's owned products on mount
+export function CartProvider({ children }: { children: ReactNode }) {
+  const { user, isLoaded } = useUser();
+  const [state, dispatch] = useReducer(cartReducer, initialState);
+
+  // ================================================================
+  // LOCALSTORAGE PERSISTENCE
+  // ================================================================
+
+  // Load cart from localStorage on mount
   useEffect(() => {
-    if (user?.id) {
-      fetchUserOwnedProducts(user.id).then(ownedProducts => {
-        dispatch({ type: 'SET_OWNED_PRODUCTS', payload: ownedProducts });
-      });
+    const savedCart = localStorage.getItem('relationflips_cart');
+    if (savedCart) {
+      try {
+        const parsed = JSON.parse(savedCart);
+        // Restore items
+        parsed.items?.forEach((item: CartItem) => {
+          dispatch({ type: 'ADD_ITEM', payload: item.product });
+        });
+        // Restore discount
+        if (parsed.appliedDiscount) {
+          dispatch({ type: 'APPLY_DISCOUNT', payload: parsed.appliedDiscount });
+        }
+      } catch (error) {
+        console.error('Failed to load cart from localStorage:', error);
+      }
     }
-  }, [user?.id]);
+  }, []);
+
+  // Save cart to localStorage on change
+  useEffect(() => {
+    localStorage.setItem('relationflips_cart', JSON.stringify({
+      items: state.items,
+      appliedDiscount: state.appliedDiscount,
+    }));
+  }, [state.items, state.appliedDiscount]);
+
+  // ================================================================
+  // OWNERSHIP CHECKING
+  // ================================================================
+
+  useEffect(() => {
+    async function checkOwnership() {
+      if (!isLoaded || !user) {
+        dispatch({ type: 'SET_OWNED_PRODUCTS', payload: [] });
+        return;
+      }
+
+      try {
+        const response = await fetch('/api/user/status');
+        if (response.ok) {
+          const data = await response.json();
+          const ownedProducts: string[] = [];
+          
+          if (data.purchased_products?.includes('standard')) {
+            ownedProducts.push('standard');
+          }
+          if (data.subscription_status === 'plus') {
+            ownedProducts.push('plus');
+          }
+          
+          dispatch({ type: 'SET_OWNED_PRODUCTS', payload: ownedProducts });
+        }
+      } catch (error) {
+        console.error('Failed to check ownership:', error);
+      }
+    }
+
+    checkOwnership();
+  }, [isLoaded, user]);
+
+  // ================================================================
+  // CART ACTIONS
+  // ================================================================
 
   const addItem = (product: CartProduct) => {
     dispatch({ type: 'ADD_ITEM', payload: product });
   };
 
-  const removeItem = (productId: string) => {
-    dispatch({ type: 'REMOVE_ITEM', payload: productId });
+  const removeItem = (itemId: string) => {
+    dispatch({ type: 'REMOVE_ITEM', payload: itemId });
   };
 
   const clearCart = () => {
@@ -326,64 +362,140 @@ export function CartProvider({ children }: { children: ReactNode }) {
     dispatch({ type: 'CLOSE_CART' });
   };
 
-  const setCartOpen = (isOpen: boolean) => {
-    if (isOpen) {
-      openCart();
-    } else {
-      closeCart();
-    }
-  };
-
-  // Check if product is in cart
   const hasProduct = (productId: string): boolean => {
     return state.items.some(item => item.product.id === productId);
   };
 
-  // Check if user owns product
-  const isOwned = (productId: string): boolean => {
-    return state.ownedProducts.includes(productId);
+  // ================================================================
+  // DISCOUNT CODE HANDLING
+  // ================================================================
+
+  const applyDiscountCode = async (code: string): Promise<boolean> => {
+    const upperCode = code.toUpperCase();
+    const discountConfig = DISCOUNT_CODES[upperCode];
+
+    if (!discountConfig) {
+      dispatch({ type: 'SET_DISCOUNT_ERROR', payload: 'Invalid discount code' });
+      return false;
+    }
+
+    // Check minimum purchase requirement
+    if (discountConfig.minPurchase && state.subtotal < discountConfig.minPurchase) {
+      dispatch({ 
+        type: 'SET_DISCOUNT_ERROR', 
+        payload: `Minimum purchase of $${discountConfig.minPurchase} required` 
+      });
+      return false;
+    }
+
+    // Check product restrictions
+    if (discountConfig.products && discountConfig.products.length > 0) {
+      const hasEligibleProduct = state.items.some(item =>
+        discountConfig.products!.includes(item.product.id)
+      );
+      if (!hasEligibleProduct) {
+        dispatch({ 
+          type: 'SET_DISCOUNT_ERROR', 
+          payload: 'This code is not valid for items in your cart' 
+        });
+        return false;
+      }
+    }
+
+    // Apply discount
+    const appliedDiscount: AppliedDiscount = {
+      code: discountConfig.code,
+      amount: discountConfig.amount,
+      type: discountConfig.type,
+    };
+
+    dispatch({ type: 'APPLY_DISCOUNT', payload: appliedDiscount });
+    return true;
   };
 
-  // Check if product can be added to cart
-  const canAddToCart = (productId: string): boolean => {
-    return !hasProduct(productId) && !isOwned(productId);
+  const removeDiscount = () => {
+    dispatch({ type: 'REMOVE_DISCOUNT' });
   };
 
-  const getProduct = (productId: string): CartProduct | undefined => {
-    const item = state.items.find(item => item.product.id === productId);
-    return item?.product;
+  // ================================================================
+  // CHECKOUT HANDLING
+  // ================================================================
+
+  const checkout = async () => {
+    if (state.items.length === 0) return;
+
+    dispatch({ type: 'SET_CHECKING_OUT', payload: true });
+
+    try {
+      // Determine checkout endpoint based on cart contents
+      const hasStandard = state.items.some(item => item.product.id === 'standard');
+      const hasPlus = state.items.some(item => item.product.id === 'plus');
+
+      let checkoutEndpoint = '';
+
+      if (hasStandard && hasPlus) {
+        // Both products → Bundle checkout
+        checkoutEndpoint = '/api/checkout/bundle';
+      } else if (hasStandard) {
+        checkoutEndpoint = '/api/checkout/standard';
+      } else if (hasPlus) {
+        checkoutEndpoint = '/api/checkout/plus';
+      } else {
+        throw new Error('Invalid cart configuration');
+      }
+
+      // Call Stripe checkout API
+      const response = await fetch(checkoutEndpoint, {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+        },
+      });
+
+      const data = await response.json();
+
+      if (!response.ok) {
+        throw new Error(data.error || 'Checkout failed');
+      }
+
+      // Redirect to Stripe Checkout
+      window.location.href = data.url;
+    } catch (error) {
+      console.error('Checkout failed:', error);
+      dispatch({ type: 'SET_CHECKING_OUT', payload: false });
+      throw error;
+    }
   };
 
-  const createStripeCheckout = async (successUrl: string): Promise<string> => {
-    // Future: Real Stripe integration
-    return Promise.resolve('mock-stripe-url');
+  // ================================================================
+  // CONTEXT VALUE
+  // ================================================================
+
+  const value: CartContextType = {
+    state,
+    addItem,
+    removeItem,
+    clearCart,
+    toggleCart,
+    openCart,
+    closeCart,
+    hasProduct,
+    applyDiscountCode,
+    removeDiscount,
+    checkout,
   };
 
-  return (
-    <CartContext.Provider value={{
-      state,
-      addItem,
-      removeItem,
-      clearCart,
-      toggleCart,
-      openCart,
-      closeCart,
-      setCartOpen,
-      hasProduct,
-      isOwned,
-      canAddToCart,
-      getProduct,
-      createStripeCheckout
-    }}>
-      {children}
-    </CartContext.Provider>
-  );
+  return <CartContext.Provider value={value}>{children}</CartContext.Provider>;
 }
+
+// ================================================================
+// CUSTOM HOOK
+// ================================================================
 
 export function useCart() {
   const context = useContext(CartContext);
   if (context === undefined) {
-    throw new Error('useCart must be used within a CartProvider');
+    throw new Error('useCart must be used within CartProvider');
   }
   return context;
 }
@@ -392,29 +504,19 @@ export function useCart() {
 // UTILITY FUNCTIONS
 // ================================================================
 
-export function formatPrice(price: number): string {
+/**
+ * Format price for display
+ */
+export function formatPrice(amount: number): string {
   return new Intl.NumberFormat('en-US', {
     style: 'currency',
-    currency: 'USD'
-  }).format(price);
+    currency: 'USD',
+  }).format(amount);
 }
 
-export function calculateCartSummary(items: CartItem[]) {
-  const subtotal = items.reduce((sum, item) => sum + item.product.price, 0);
-  const tax = subtotal * 0.08;
-  const total = subtotal + tax;
-
-  return {
-    subtotal,
-    tax,
-    total,
-    itemCount: items.length
-  };
+/**
+ * Get product by ID
+ */
+export function getProductById(productId: string): PlatformProduct | undefined {
+  return PLATFORM_PRODUCTS.find(p => p.id === productId);
 }
-
-// ================================================================
-// BACKWARDS COMPATIBILITY
-// ================================================================
-
-export const mockFlipPacks: FlipPackItem[] = [];
-export type CartFlipPack = FlipPackItem;
