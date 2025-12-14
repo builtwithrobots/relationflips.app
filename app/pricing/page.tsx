@@ -1,9 +1,9 @@
 // File: app/pricing/page.tsx
 // Created: 2024-12-14
-// Version: 2.0.1
-// Last Version: 2.0.0
+// Version: 2.0.2
+// Last Version: 2.0.1
 // RelationFlips™ - Pricing Page (Componentized)
-// CHANGES v2.0.1: Added relative z-0 to main wrapper for proper stacking above EliteMesh
+// CHANGES v2.0.2: Removed relative z-0 wrapper (no longer needed with absolute EliteMesh positioning)
 
 'use client';
 
@@ -101,7 +101,7 @@ export default function PricingPage() {
   // ================================================================
 
   return (
-    <div className="relative z-0 bg-white">
+    <div className="bg-white">
       <main>
         {/* Hero Section */}
         <PricingHero />
