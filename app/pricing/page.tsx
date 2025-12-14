@@ -1,4 +1,4 @@
-// File: app/pricing/page.tsx
+// File: app/pricing/page.tsx-
 // Created: 2024-12-14
 // Version: 1.1.4
 // Last Version: 1.1.3
