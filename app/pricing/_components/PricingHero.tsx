@@ -1,32 +1,34 @@
 // File: app/pricing/_components/PricingHero.tsx
 // Created: 2024-12-14
-// Version: 1.0.0
-// Last Version: N/A
+// Version: 1.1.0
+// Last Version: 1.0.0
 // RelationFlips™ - Pricing Hero Component
+// CHANGES v1.1.0: Simplified copy, added EliteMesh background
 
 'use client';
 
 import { motion } from 'framer-motion';
+import { EliteMesh } from '@/components/backgrounds/variants/EliteMesh';
 
 export function PricingHero() {
   return (
-    <div className="relative isolate overflow-hidden relationflips-bg-coral-peach-animated">
-      <div className="mx-auto max-w-7xl px-6 py-24 sm:py-32 lg:px-8">
-        <div className="mx-auto max-w-4xl text-center">
+    <div className="relative isolate overflow-hidden">
+      {/* EliteMesh Background */}
+      <EliteMesh intensity="moderate" isMobile={false} />
+      
+      <div className="relative mx-auto max-w-7xl px-6 py-16 sm:py-20 lg:px-8">
+        <div className="mx-auto max-w-3xl text-center">
           <motion.div
             initial={{ opacity: 0, y: 20 }}
             animate={{ opacity: 1, y: 0 }}
             transition={{ duration: 0.5 }}
           >
-            <h1 className="text-5xl font-bold tracking-tight text-white sm:text-6xl lg:text-7xl">
-              Transform Your<br />
-              <span className="bg-gradient-to-r from-white to-white/80 bg-clip-text text-transparent">
-                Relationship Today
-              </span>
+            <h1 className="text-5xl font-bold tracking-tight text-gray-900 sm:text-6xl">
+              Pricing
             </h1>
             
-            <p className="mt-6 text-xl leading-8 text-white/90 max-w-2xl mx-auto">
-              Psychology-backed questions and AI-powered insights for deeper, more meaningful conversations.
+            <p className="mt-4 text-lg leading-8 text-gray-600 max-w-2xl mx-auto">
+              Choose the plan that fits your relationship goals
             </p>
           </motion.div>
         </div>
