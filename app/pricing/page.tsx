@@ -1,8 +1,9 @@
 // File: app/pricing/page.tsx
 // Created: 2024-12-14
-// Version: 1.1.0
-// Last Version: 1.0.0
+// Version: 1.1.1
+// Last Version: 1.1.0
 // RelationFlips™ - Pricing Page with Cart Integration
+// CHANGES v1.1.1: Fixed icon import - Check → Check
 // CHANGES v1.1.0: Added "Owned" badges and "Go to Dashboard" buttons for purchased products
 // Features: Product cards, competitive comparison, FAQs, "Add to Cart" flow
 
@@ -12,7 +13,7 @@ import { useState, useEffect } from 'react';
 import { motion } from 'framer-motion';
 import Link from 'next/link';
 import { 
-  CheckIcon, 
+  Check, 
   Sparkles, 
   Brain,
   X,
@@ -322,7 +323,7 @@ export default function PricingPage() {
                   {isOwned ? (
                     <div className="absolute -top-4 left-1/2 -translate-x-1/2">
                       <div className="rounded-full bg-green-500 px-4 py-1.5 text-sm font-semibold text-white shadow-lg flex items-center gap-1.5">
-                        <CheckIcon className="w-4 h-4" />
+                        <Check className="w-4 h-4" />
                         Owned
                       </div>
                     </div>
@@ -423,7 +424,7 @@ export default function PricingPage() {
                   <ul role="list" className="mt-8 space-y-3 text-sm leading-6 text-gray-600">
                     {product.features.map((feature) => (
                       <li key={feature} className="flex gap-x-3">
-                        <CheckIcon className="h-6 w-5 flex-none text-teal" aria-hidden="true" />
+                        <Check className="h-6 w-5 flex-none text-teal" aria-hidden="true" />
                         {feature}
                       </li>
                     ))}
@@ -498,7 +499,7 @@ export default function PricingPage() {
                       <td className="whitespace-nowrap px-3 py-4 text-center text-sm">
                         {typeof feature.relationflips === 'boolean' ? (
                           feature.relationflips ? (
-                            <CheckIcon className="w-5 h-5 text-coral mx-auto" />
+                            <Check className="w-5 h-5 text-coral mx-auto" />
                           ) : (
                             <X className="w-5 h-5 text-gray-300 mx-auto" />
                           )
@@ -509,7 +510,7 @@ export default function PricingPage() {
                       <td className="whitespace-nowrap py-4 pl-3 pr-6 text-center text-sm">
                         {typeof feature.competitors === 'boolean' ? (
                           feature.competitors ? (
-                            <CheckIcon className="w-5 h-5 text-gray-400 mx-auto" />
+                            <Check className="w-5 h-5 text-gray-400 mx-auto" />
                           ) : (
                             <X className="w-5 h-5 text-gray-300 mx-auto" />
                           )
