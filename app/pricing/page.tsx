@@ -1,9 +1,9 @@
 // File: app/pricing/page.tsx
 // Created: 2024-12-14
-// Version: 1.3.0
-// Last Version: 1.2.0
-// RelationFlips™ - Enhanced Pricing Page with Conversion Optimization
-// CHANGES v1.3.0: Added hero section, social proof, trust signals, testimonials
+// Version: 1.3.1
+// Last Version: 1.3.0
+// RelationFlips™ - Enhanced Pricing Page (Fixed Icons)
+// CHANGES v1.3.1: Fixed icon rendering issues, simplified icon map
 
 'use client';
 
@@ -22,18 +22,11 @@ import {
   Users,
   Heart,
   Shield,
-  Star,
-  TrendingUp
+  Star
 } from '@/lib/icons';
 import { useCart, PLATFORM_PRODUCTS } from '@/contexts/CartContext';
 import { useUser } from '@clerk/nextjs';
 import { Disclosure, DisclosureButton, DisclosurePanel } from '@headlessui/react';
-
-// Map icon names to actual components
-const iconMap = {
-  Sparkles,
-  Brain,
-};
 
 // ================================================================
 // SOCIAL PROOF DATA
@@ -209,7 +202,6 @@ export default function PricingPage() {
       return { text: 'In Cart', disabled: false, variant: 'inCart' as const };
     }
 
-    // Plus requires Standard
     if (productId === 'plus' && !ownership.hasStandard && !cartState.items.some(item => item.product.id === 'standard')) {
       return { text: 'Requires Standard', disabled: true, variant: 'requires' as const };
     }
@@ -226,6 +218,16 @@ export default function PricingPage() {
     const product = PLATFORM_PRODUCTS.find(p => p.id === productId);
     if (!product) return;
     addItem(product);
+  };
+
+  // ================================================================
+  // GET ICON COMPONENT
+  // ================================================================
+
+  const getIcon = (iconName: string) => {
+    if (iconName === 'Sparkles') return Sparkles;
+    if (iconName === 'Brain') return Brain;
+    return Sparkles; // fallback
   };
 
   // ================================================================
@@ -312,7 +314,7 @@ export default function PricingPage() {
           <div className="grid grid-cols-1 gap-8 lg:grid-cols-2 lg:gap-8 max-w-5xl mx-auto">
             {PLATFORM_PRODUCTS.map((product, index) => {
               const buttonState = getButtonState(product.id);
-              const Icon = iconMap[product.icon as keyof typeof iconMap];
+              const Icon = getIcon(product.icon);
               const isOwned = (product.id === 'standard' && ownership.hasStandard) || (product.id === 'plus' && ownership.hasPlus);
               const isFeatured = product.id === 'plus';
 
@@ -341,7 +343,7 @@ export default function PricingPage() {
                   ) : isFeatured && (
                     <div className="absolute -top-4 left-1/2 -translate-x-1/2">
                       <div className="rounded-full bg-teal px-4 py-1.5 text-sm font-semibold text-white shadow-lg flex items-center gap-1.5">
-                        <TrendingUp className="w-4 h-4" />
+                        <Zap className="w-4 h-4" />
                         Most Popular
                       </div>
                     </div>
