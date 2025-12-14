@@ -1,8 +1,9 @@
 // File: components/store/CartSlideout.tsx
 // Created: 2024-12-14
-// Version: 1.1.0
-// Last Version: 1.0.0
+// Version: 1.2.0
+// Last Version: 1.1.0
 // RelationFlips™ - Cart Slideout Component
+// CHANGES v1.2.0: Increased z-index to z-[60] to appear above header (z-50), fixes X button and visual bleeding
 // CHANGES v1.1.0: Removed Button component dependency, replaced with Tailwind-styled native buttons
 // Full screen mobile, right slideout desktop, discount codes, Stripe integration
 
@@ -155,17 +156,17 @@ export function CartSlideout() {
     <AnimatePresence>
       {state.isOpen && (
         <>
-          {/* Backdrop */}
+          {/* Backdrop - MUST be above header (z-50) */}
           <motion.div
             variants={backdropVariants}
             initial="hidden"
             animate="visible"
             exit="exit"
             onClick={closeCart}
-            className="fixed inset-0 bg-black/50 backdrop-blur-sm z-50 lg:z-40"
+            className="fixed inset-0 bg-black/50 backdrop-blur-sm z-[60]"
           />
 
-          {/* Slideout Panel */}
+          {/* Slideout Panel - MUST be above backdrop and header */}
           <motion.div
             variants={slideoutVariants}
             initial="hidden"
@@ -175,7 +176,7 @@ export function CartSlideout() {
               fixed inset-0 lg:inset-y-0 lg:right-0 lg:left-auto
               lg:w-full lg:max-w-md
               bg-gray-50 shadow-2xl
-              z-50 lg:z-40
+              z-[60]
               flex flex-col
               overflow-hidden
             "
@@ -198,7 +199,12 @@ export function CartSlideout() {
                 </div>
                 <button
                   onClick={closeCart}
-                  className="p-2 text-gray-400 hover:text-gray-600 rounded-lg hover:bg-gray-100 transition-colors"
+                  className="
+                    p-2 text-gray-400 hover:text-gray-600 
+                    rounded-lg hover:bg-gray-100 
+                    transition-colors
+                    z-10
+                  "
                   aria-label="Close cart"
                 >
                   <X className="w-5 h-5" />
