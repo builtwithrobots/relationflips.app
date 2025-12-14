@@ -1,9 +1,9 @@
 // File: components/backgrounds/variants/EliteMesh.tsx
 // Created: 2025-12-01
-// Version: 1.7.1
-// Last Version: 1.7.0
+// Version: 1.7.2
+// Last Version: 1.7.1
 // RelationFlips™ - Elite mesh gradient with bubble-like autonomous drift + gentle proximity interaction
-// CHANGES v1.7.1: Fixed initialization race condition - animation waits until center is calculated
+// CHANGES v1.7.2: Changed from fixed to absolute positioning to prevent viewport coverage and footer interference
 
 'use client';
 
@@ -193,7 +193,7 @@ export function EliteMesh({ intensity = 'moderate', isMobile = false }: EliteMes
 
   return (
     <div 
-      className="fixed inset-0 -z-10 overflow-hidden"
+      className="absolute inset-0 -z-10 overflow-hidden"
       onClick={createRipple}
       onTouchStart={createRipple}
     >
