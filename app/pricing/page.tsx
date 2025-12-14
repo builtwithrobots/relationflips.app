@@ -107,7 +107,7 @@ export default function PricingPage() {
         <PricingHero />
 
         {/* Product Cards Section */}
-        <div className="mx-auto max-w-7xl px-6 lg:px-8 -mt-16 relative z-10 pb-32">
+        <div className="mx-auto max-w-7xl px-6 lg:px-8 pb-32 pt-12">
           {/* Section Header */}
           <div className="text-center mb-12">
             <h2 className="text-3xl font-bold text-gray-900 sm:text-4xl">
