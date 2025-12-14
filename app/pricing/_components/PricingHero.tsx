@@ -1,9 +1,9 @@
 // File: app/pricing/_components/PricingHero.tsx
 // Created: 2024-12-14
-// Version: 1.1.0
-// Last Version: 1.0.0
+// Version: 1.1.1
+// Last Version: 1.1.0
 // RelationFlips™ - Pricing Hero Component
-// CHANGES v1.1.0: Simplified copy, added EliteMesh background
+// CHANGES v1.1.1: Improved marketing subtitle with value proposition
 
 'use client';
 
@@ -28,7 +28,7 @@ export function PricingHero() {
             </h1>
             
             <p className="mt-4 text-lg leading-8 text-gray-600 max-w-2xl mx-auto">
-              Choose the plan that fits your relationship goals
+              Start with 1,500+ psychology-backed questions. Upgrade to AI-powered insights that analyze your conversations and identify growth opportunities.
             </p>
           </motion.div>
         </div>
