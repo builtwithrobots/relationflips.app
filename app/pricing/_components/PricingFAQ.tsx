@@ -1,8 +1,9 @@
 // File: app/pricing/_components/PricingFAQ.tsx
 // Created: 2024-12-14
-// Version: 1.0.0
-// Last Version: N/A
+// Version: 1.0.1
+// Last Version: 1.0.0
 // RelationFlips™ - Pricing FAQ Component
+// CHANGES v1.0.1: Added relative z-0 for stacking context above EliteMesh background
 
 'use client';
 
@@ -13,7 +14,7 @@ import { faqs } from './pricingData';
 
 export function PricingFAQ() {
   return (
-    <div className="bg-gray-50 py-24">
+    <div className="relative z-0 bg-gray-50 py-24">
       <div className="mx-auto max-w-7xl px-6 lg:px-8">
         <div className="mx-auto max-w-4xl">
           <motion.div
