@@ -1,8 +1,9 @@
 // File: app/pricing/page.tsx
 // Created: 2024-12-14
-// Version: 1.1.3
-// Last Version: 1.1.2
+// Version: 1.1.4
+// Last Version: 1.1.3
 // RelationFlips™ - Pricing Page with Cart Integration
+// CHANGES v1.1.4: Fixed addItem to use PlatformProduct type (not FlipPackItem)
 // CHANGES v1.1.3: Removed billingType from addItem (not in FlipPackProduct type)
 // CHANGES v1.1.2: Fixed cart product type - "platform" → "flippack"
 // CHANGES v1.1.1: Fixed icon import - CheckIcon → Check
@@ -246,14 +247,16 @@ export default function PricingPage() {
 
     addItem({
       id: productId,
+      type: 'platform',
       name: product.name,
+      description: product.tagline,
       price: product.price,
-      type: 'flippack',
-      metadata: {
-        description: product.tagline,
-        icon: product.icon.name,
-        gradient: product.gradient,
-      },
+      billingType: product.billingType as 'one-time' | 'monthly',
+      features: product.features,
+      stripePriceId: productId === 'standard' 
+        ? 'price_1S6yaqRFg79lxVdwa7YSyFfG' 
+        : 'price_standard_plus',
+      requires: productId === 'plus' ? 'standard' : undefined
     });
   };
 
