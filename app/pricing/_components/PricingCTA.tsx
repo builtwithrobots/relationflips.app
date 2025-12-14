@@ -1,8 +1,9 @@
 // File: app/pricing/_components/PricingCTA.tsx
 // Created: 2024-12-14
-// Version: 1.0.0
-// Last Version: N/A
+// Version: 1.0.1
+// Last Version: 1.0.0
 // RelationFlips™ - Pricing CTA Component
+// CHANGES v1.0.1: Added relative z-0 for stacking context above EliteMesh background
 
 'use client';
 
@@ -12,7 +13,7 @@ import { ArrowRight } from '@/lib/icons';
 
 export function PricingCTA() {
   return (
-    <div className="bg-white py-24 sm:py-32">
+    <div className="relative z-0 bg-white py-24 sm:py-32">
       <div className="mx-auto max-w-7xl px-6 lg:px-8">
         <motion.div
           initial={{ opacity: 0, y: 20 }}
