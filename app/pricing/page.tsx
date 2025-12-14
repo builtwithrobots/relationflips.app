@@ -1,11 +1,11 @@
 // File: app/pricing/page.tsx
 // Created: 2024-12-14
-// Version: 1.1.1
-// Last Version: 1.1.0
+// Version: 1.1.2
+// Last Version: 1.1.1
 // RelationFlips™ - Pricing Page with Cart Integration
-// CHANGES v1.1.1: Fixed icon import - Check → Check
-// CHANGES v1.1.0: Added "Owned" badges and "Go to Dashboard" buttons for purchased products
-// Features: Product cards, competitive comparison, FAQs, "Add to Cart" flow
+// CHANGES v1.1.2: Fixed cart product type - "platform" → "flippack"
+// CHANGES v1.1.1: Fixed icon import - CheckIcon → Check
+// CHANGES v1.1.0: Added "Owned" badges and "Go to Dashboard" buttons
 
 'use client';
 
@@ -18,15 +18,13 @@ import {
   Brain,
   X,
   Zap,
-  Shield,
-  Users,
-  MessageCircle,
-  ArrowRight
+  ArrowRight,
+  Plus as PlusIcon,
+  Minus as MinusIcon
 } from '@/lib/icons';
 import { useCart } from '@/contexts/CartContext';
 import { useUser } from '@clerk/nextjs';
 import { Disclosure, DisclosureButton, DisclosurePanel } from '@headlessui/react';
-import { Plus as PlusIcon, Minus as MinusIcon } from '@/lib/icons';
 
 // ================================================================
 // PRODUCT DATA
@@ -249,7 +247,7 @@ export default function PricingPage() {
       id: productId,
       name: product.name,
       price: product.price,
-      type: productId === 'standard' ? 'platform' : 'platform',
+      type: 'flippack',
       billingType: product.billingType as 'one-time' | 'monthly',
       metadata: {
         description: product.tagline,
@@ -488,7 +486,7 @@ export default function PricingPage() {
                   </tr>
                 </thead>
                 <tbody className="divide-y divide-gray-200 bg-white">
-                  {competitiveFeatures.map((feature, index) => (
+                  {competitiveFeatures.map((feature) => (
                     <tr key={feature.name} className={feature.highlight ? 'bg-coral/5' : ''}>
                       <td className="whitespace-nowrap py-4 pl-6 pr-3 text-sm font-medium text-gray-900">
                         {feature.name}
