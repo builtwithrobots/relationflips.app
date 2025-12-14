@@ -1,9 +1,9 @@
 // File: app/pricing/_components/ProductCard.tsx
 // Created: 2024-12-14
-// Version: 1.0.2
-// Last Version: 1.0.1
+// Version: 1.0.3
+// Last Version: 1.0.2
 // RelationFlips™ - Product Card Component
-// CHANGES v1.0.2: Fixed Sparkles reference in badge, replaced with Zap icon
+// CHANGES v1.0.3: Centered product description, moved dependency notice to bottom of card, updated copy to "Requires RelationFlips Standard" without icon
 
 'use client';
 
@@ -63,14 +63,14 @@ export function ProductCard({
       )}
 
       {/* Header */}
-      <h3 className="text-3xl font-bold text-gray-900 mb-2">
+      <h3 className="text-3xl font-bold text-gray-900 mb-2 text-center">
         {product.name}
       </h3>
-      <p className="text-gray-600 mb-6">{product.description}</p>
+      <p className="text-gray-600 mb-6 text-center">{product.description}</p>
 
       {/* Price */}
       <div className="mb-6">
-        <div className="flex items-baseline gap-x-2">
+        <div className="flex items-baseline gap-x-2 justify-center">
           <span className="text-5xl font-bold tracking-tight text-gray-900">
             ${product.price}
           </span>
@@ -79,9 +79,11 @@ export function ProductCard({
           </span>
         </div>
         {product.badge && (
-          <div className="mt-2 inline-flex items-center gap-1 bg-[#2d7d7d]/10 px-3 py-1 rounded-full">
-            <Zap className="w-3 h-3 text-[#2d7d7d]" />
-            <span className="text-xs font-medium text-[#2d7d7d]">{product.badge}</span>
+          <div className="mt-2 flex justify-center">
+            <div className="inline-flex items-center gap-1 bg-[#2d7d7d]/10 px-3 py-1 rounded-full">
+              <Zap className="w-3 h-3 text-[#2d7d7d]" />
+              <span className="text-xs font-medium text-[#2d7d7d]">{product.badge}</span>
+            </div>
           </div>
         )}
       </div>
@@ -136,15 +138,8 @@ export function ProductCard({
         </button>
       )}
 
-      {/* Dependency Warning */}
-      {product.requires && !hasStandardInCart && (
-        <p className="mb-6 text-sm text-center text-gray-500 bg-gray-50 rounded-lg py-2">
-          💡 Requires Standard subscription
-        </p>
-      )}
-
       {/* Features */}
-      <ul role="list" className="space-y-3 text-sm leading-6">
+      <ul role="list" className="space-y-3 text-sm leading-6 mb-6">
         {product.features.map((feature) => (
           <li key={feature} className="flex gap-x-3 items-start">
             <Check className="h-5 w-5 flex-none text-[#2d7d7d] mt-0.5" />
@@ -152,6 +147,13 @@ export function ProductCard({
           </li>
         ))}
       </ul>
+
+      {/* Dependency Notice - Bottom of Card */}
+      {product.requires && !hasStandardInCart && (
+        <p className="text-sm text-center text-gray-500 bg-gray-50 rounded-lg py-2">
+          Requires RelationFlips Standard
+        </p>
+      )}
     </motion.div>
   );
 }
