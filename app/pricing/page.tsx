@@ -1,9 +1,9 @@
 // File: app/pricing/page.tsx
 // Created: 2024-12-14
-// Version: 1.3.2
-// Last Version: 1.3.1
+// Version: 1.3.3
+// Last Version: 1.3.2
 // RelationFlips™ - Enhanced Pricing Page
-// CHANGES v1.3.2: Fixed TypeScript error - added fallback for optional product.icon property (line 317)
+// CHANGES v1.3.3: Fixed gradient rendering - using explicit hex values instead of custom color names for Tailwind v4 compatibility
 
 'use client';
 
@@ -238,7 +238,7 @@ export default function PricingPage() {
     <div className="bg-white">
       <main>
         {/* Hero Section */}
-        <div className="relative isolate overflow-hidden bg-gradient-to-br from-coral via-peach to-coral/80">
+        <div className="relative isolate overflow-hidden bg-gradient-to-br from-[#ff6f61] via-[#ffd9c0] to-[#ff6f61]/80">
           <div className="mx-auto max-w-7xl px-6 py-24 sm:py-32 lg:px-8">
             <div className="mx-auto max-w-4xl text-center">
               <motion.div
@@ -291,7 +291,7 @@ export default function PricingPage() {
           {/* Gradient decorations */}
           <div className="absolute left-1/2 top-0 -z-10 -translate-x-1/2 blur-3xl xl:-top-6" aria-hidden="true">
             <div
-              className="aspect-[1155/678] w-[72.1875rem] bg-gradient-to-tr from-peach to-coral opacity-30"
+              className="aspect-[1155/678] w-[72.1875rem] bg-gradient-to-tr from-[#ffd9c0] to-[#ff6f61] opacity-30"
               style={{
                 clipPath: 'polygon(74.1% 44.1%, 100% 61.6%, 97.5% 26.9%, 85.5% 0.1%, 80.7% 2%, 72.5% 32.5%, 60.2% 62.4%, 52.4% 68.1%, 47.5% 58.3%, 45.2% 34.5%, 27.5% 76.7%, 0.1% 64.9%, 17.9% 100%, 27.6% 76.8%, 76.1% 97.7%, 74.1% 44.1%)',
               }}
@@ -327,7 +327,7 @@ export default function PricingPage() {
                   className={`
                     relative rounded-3xl bg-white p-8 shadow-2xl ring-1
                     ${isFeatured 
-                      ? 'ring-2 ring-teal scale-105' 
+                      ? 'ring-2 ring-[#2d7d7d] scale-105' 
                       : 'ring-gray-200'
                     }
                   `}
@@ -342,7 +342,7 @@ export default function PricingPage() {
                     </div>
                   ) : isFeatured && (
                     <div className="absolute -top-4 left-1/2 -translate-x-1/2">
-                      <div className="rounded-full bg-teal px-4 py-1.5 text-sm font-semibold text-white shadow-lg flex items-center gap-1.5">
+                      <div className="rounded-full bg-[#2d7d7d] px-4 py-1.5 text-sm font-semibold text-white shadow-lg flex items-center gap-1.5">
                         <Zap className="w-4 h-4" />
                         Most Popular
                       </div>
@@ -371,9 +371,9 @@ export default function PricingPage() {
                       </span>
                     </div>
                     {product.badge && (
-                      <div className="mt-2 inline-flex items-center gap-1 bg-teal/10 px-3 py-1 rounded-full">
-                        <Sparkles className="w-3 h-3 text-teal" />
-                        <span className="text-xs font-medium text-teal">{product.badge}</span>
+                      <div className="mt-2 inline-flex items-center gap-1 bg-[#2d7d7d]/10 px-3 py-1 rounded-full">
+                        <Sparkles className="w-3 h-3 text-[#2d7d7d]" />
+                        <span className="text-xs font-medium text-[#2d7d7d]">{product.badge}</span>
                       </div>
                     )}
                   </div>
@@ -403,11 +403,11 @@ export default function PricingPage() {
                         transition-all duration-200
                         focus:outline-none focus:ring-2 focus:ring-offset-2
                         ${buttonState.variant === 'default' && !isFeatured
-                          ? 'bg-coral hover:bg-coral/90 text-white focus:ring-coral shadow-lg hover:shadow-xl'
+                          ? 'bg-[#ff6f61] hover:bg-[#ff6f61]/90 text-white focus:ring-[#ff6f61] shadow-lg hover:shadow-xl'
                           : ''
                         }
                         ${buttonState.variant === 'default' && isFeatured
-                          ? 'bg-teal hover:bg-teal/90 text-white focus:ring-teal shadow-lg hover:shadow-xl'
+                          ? 'bg-[#2d7d7d] hover:bg-[#2d7d7d]/90 text-white focus:ring-[#2d7d7d] shadow-lg hover:shadow-xl'
                           : ''
                         }
                         ${buttonState.variant === 'inCart'
@@ -439,7 +439,7 @@ export default function PricingPage() {
                   <ul role="list" className="space-y-3 text-sm leading-6">
                     {product.features.map((feature) => (
                       <li key={feature} className="flex gap-x-3 items-start">
-                        <Check className="h-5 w-5 flex-none text-teal mt-0.5" />
+                        <Check className="h-5 w-5 flex-none text-[#2d7d7d] mt-0.5" />
                         <span className="text-gray-600">{feature}</span>
                       </li>
                     ))}
@@ -472,7 +472,7 @@ export default function PricingPage() {
             className="mt-12 text-center"
           >
             <div className="inline-flex items-center gap-2 text-gray-600">
-              <Shield className="w-5 h-5 text-teal" />
+              <Shield className="w-5 h-5 text-[#2d7d7d]" />
               <span className="text-sm font-medium">
                 30-Day Money-Back Guarantee • Cancel Anytime
               </span>
@@ -515,7 +515,7 @@ export default function PricingPage() {
                     "{testimonial.quote}"
                   </p>
                   <div className="flex items-center gap-3">
-                    <Heart className="w-10 h-10 text-coral" />
+                    <Heart className="w-10 h-10 text-[#ff6f61]" />
                     <div>
                       <div className="font-semibold text-gray-900">{testimonial.author}</div>
                       <div className="text-sm text-gray-600">{testimonial.relationship}</div>
@@ -556,7 +556,7 @@ export default function PricingPage() {
                     <th scope="col" className="py-4 pl-6 pr-3 text-left text-sm font-semibold text-gray-900">
                       Feature
                     </th>
-                    <th scope="col" className="px-3 py-4 text-center text-sm font-semibold text-coral">
+                    <th scope="col" className="px-3 py-4 text-center text-sm font-semibold text-[#ff6f61]">
                       RelationFlips
                     </th>
                     <th scope="col" className="py-4 pl-3 pr-6 text-center text-sm font-semibold text-gray-500">
@@ -566,22 +566,22 @@ export default function PricingPage() {
                 </thead>
                 <tbody className="divide-y divide-gray-200 bg-white">
                   {competitiveFeatures.map((feature) => (
-                    <tr key={feature.name} className={feature.highlight ? 'bg-coral/5' : ''}>
+                    <tr key={feature.name} className={feature.highlight ? 'bg-[#ff6f61]/5' : ''}>
                       <td className="whitespace-nowrap py-4 pl-6 pr-3 text-sm font-medium text-gray-900">
                         {feature.name}
                         {feature.highlight && (
-                          <Zap className="inline-block w-4 h-4 ml-1 text-coral" />
+                          <Zap className="inline-block w-4 h-4 ml-1 text-[#ff6f61]" />
                         )}
                       </td>
                       <td className="whitespace-nowrap px-3 py-4 text-center text-sm">
                         {typeof feature.relationflips === 'boolean' ? (
                           feature.relationflips ? (
-                            <Check className="w-5 h-5 text-coral mx-auto" />
+                            <Check className="w-5 h-5 text-[#ff6f61] mx-auto" />
                           ) : (
                             <X className="w-5 h-5 text-gray-300 mx-auto" />
                           )
                         ) : (
-                          <span className="font-semibold text-coral">{feature.relationflips}</span>
+                          <span className="font-semibold text-[#ff6f61]">{feature.relationflips}</span>
                         )}
                       </td>
                       <td className="whitespace-nowrap py-4 pl-3 pr-6 text-center text-sm">
@@ -628,11 +628,11 @@ export default function PricingPage() {
                     {({ open }) => (
                       <>
                         <dt>
-                          <DisclosureButton className="flex w-full items-start justify-between text-left text-gray-900 hover:text-coral transition-colors">
+                          <DisclosureButton className="flex w-full items-start justify-between text-left text-gray-900 hover:text-[#ff6f61] transition-colors">
                             <span className="text-base font-semibold leading-7">{faq.question}</span>
                             <span className="ml-6 flex h-7 items-center">
                               {open ? (
-                                <MinusIcon className="h-6 w-6 text-coral" />
+                                <MinusIcon className="h-6 w-6 text-[#ff6f61]" />
                               ) : (
                                 <PlusIcon className="h-6 w-6 text-gray-400" />
                               )}
@@ -652,7 +652,7 @@ export default function PricingPage() {
         </div>
 
         {/* Final CTA Section */}
-        <div className="relative isolate overflow-hidden bg-gradient-to-br from-coral via-peach to-coral/80">
+        <div className="relative isolate overflow-hidden bg-gradient-to-br from-[#ff6f61] via-[#ffd9c0] to-[#ff6f61]/80">
           <div className="mx-auto max-w-7xl px-6 py-24 sm:py-32 lg:px-8">
             <motion.div
               initial={{ opacity: 0, y: 20 }}
@@ -669,7 +669,7 @@ export default function PricingPage() {
               <div className="mt-10 flex flex-col sm:flex-row items-center justify-center gap-4">
                 <button
                   onClick={() => window.scrollTo({ top: 0, behavior: 'smooth' })}
-                  className="w-full sm:w-auto rounded-xl bg-white px-8 py-4 text-base font-semibold text-coral shadow-lg hover:bg-gray-50 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white transition-all duration-200 flex items-center justify-center gap-2"
+                  className="w-full sm:w-auto rounded-xl bg-white px-8 py-4 text-base font-semibold text-[#ff6f61] shadow-lg hover:bg-gray-50 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white transition-all duration-200 flex items-center justify-center gap-2"
                 >
                   Get Started Today
                   <ArrowRight className="w-5 h-5" />
@@ -704,4 +704,4 @@ export default function PricingPage() {
       </main>
     </div>
   );
-      }
+}
