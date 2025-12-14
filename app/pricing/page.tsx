@@ -1,9 +1,9 @@
 // File: app/pricing/page.tsx
 // Created: 2024-12-14
-// Version: 1.3.1
-// Last Version: 1.3.0
-// RelationFlips™ - Enhanced Pricing Page (Fixed Icons)
-// CHANGES v1.3.1: Fixed icon rendering issues, simplified icon map
+// Version: 1.3.2
+// Last Version: 1.3.1
+// RelationFlips™ - Enhanced Pricing Page
+// CHANGES v1.3.2: Fixed TypeScript error - added fallback for optional product.icon property (line 317)
 
 'use client';
 
@@ -314,7 +314,7 @@ export default function PricingPage() {
           <div className="grid grid-cols-1 gap-8 lg:grid-cols-2 lg:gap-8 max-w-5xl mx-auto">
             {PLATFORM_PRODUCTS.map((product, index) => {
               const buttonState = getButtonState(product.id);
-              const Icon = getIcon(product.icon);
+              const Icon = getIcon(product.icon || 'Sparkles');
               const isOwned = (product.id === 'standard' && ownership.hasStandard) || (product.id === 'plus' && ownership.hasPlus);
               const isFeatured = product.id === 'plus';
 
@@ -704,4 +704,4 @@ export default function PricingPage() {
       </main>
     </div>
   );
-}
+      }
