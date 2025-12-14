@@ -1,9 +1,9 @@
 // File: app/pricing/_components/ProductCard.tsx
 // Created: 2024-12-14
-// Version: 1.0.1
-// Last Version: 1.0.0
+// Version: 1.0.2
+// Last Version: 1.0.1
 // RelationFlips™ - Product Card Component
-// CHANGES v1.0.1: Removed icon display completely
+// CHANGES v1.0.2: Fixed Sparkles reference in badge, replaced with Zap icon
 
 'use client';
 
@@ -80,7 +80,7 @@ export function ProductCard({
         </div>
         {product.badge && (
           <div className="mt-2 inline-flex items-center gap-1 bg-[#2d7d7d]/10 px-3 py-1 rounded-full">
-            <Sparkles className="w-3 h-3 text-[#2d7d7d]" />
+            <Zap className="w-3 h-3 text-[#2d7d7d]" />
             <span className="text-xs font-medium text-[#2d7d7d]">{product.badge}</span>
           </div>
         )}
