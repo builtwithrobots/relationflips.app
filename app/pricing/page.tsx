@@ -1,13 +1,9 @@
-// File: app/pricing/page.tsx-
+// File: app/pricing/page.tsx
 // Created: 2024-12-14
-// Version: 1.1.4
-// Last Version: 1.1.3
+// Version: 1.2.0
+// Last Version: 1.1.4
 // RelationFlips™ - Pricing Page with Cart Integration
-// CHANGES v1.1.4: Fixed addItem to use PlatformProduct type (not FlipPackItem)
-// CHANGES v1.1.3: Removed billingType from addItem (not in FlipPackProduct type)
-// CHANGES v1.1.2: Fixed cart product type - "platform" → "flippack"
-// CHANGES v1.1.1: Fixed icon import - CheckIcon → Check
-// CHANGES v1.1.0: Added "Owned" badges and "Go to Dashboard" buttons
+// CHANGES v1.2.0: Use PLATFORM_PRODUCTS from CartContext directly (fixes type errors)
 
 'use client';
 
@@ -24,61 +20,15 @@ import {
   Plus as PlusIcon,
   Minus as MinusIcon
 } from '@/lib/icons';
-import { useCart } from '@/contexts/CartContext';
+import { useCart, PLATFORM_PRODUCTS } from '@/contexts/CartContext';
 import { useUser } from '@clerk/nextjs';
 import { Disclosure, DisclosureButton, DisclosurePanel } from '@headlessui/react';
 
-// ================================================================
-// PRODUCT DATA
-// ================================================================
-
-const products = [
-  {
-    id: 'standard',
-    name: 'RelationFlips Standard',
-    tagline: 'Build Your Foundation',
-    price: 24.99,
-    billingType: 'one-time',
-    icon: Sparkles,
-    gradient: 'from-coral to-peach',
-    description: 'Everything you need for meaningful conversations and deeper connections.',
-    features: [
-      '1,500+ psychology-backed questions',
-      '12 Relationship Foundations framework',
-      'VibeCheck™ intensity adjustment (Chill → Spicy → Wild)',
-      'Anti-stale algorithm (never repeat questions)',
-      '20-question FlipSessions',
-      'Foundation-specific filtering',
-      'Couples, friends, and group modes',
-      'Lifetime access, no subscription',
-    ],
-    cta: 'Get Started',
-    featured: false,
-  },
-  {
-    id: 'plus',
-    name: 'RelationFlips Plus',
-    tagline: 'Add AI-Powered Insights',
-    price: 19.99,
-    billingType: 'monthly',
-    icon: Brain,
-    gradient: 'from-teal to-teal/80',
-    description: 'Advanced AI analysis that turns conversations into relationship intelligence.',
-    features: [
-      'Everything in Standard',
-      'AI InsightEngine™ powered by Claude',
-      'Real-time conversation analysis',
-      'Voice transcription with speaker detection',
-      'Relationship pattern recognition',
-      'Foundation strength assessments',
-      'Personalized growth recommendations',
-      'Privacy-first: transcripts never stored',
-    ],
-    cta: 'Add AI Insights',
-    featured: true,
-    requiresStandard: true,
-  },
-];
+// Map icon names to actual components
+const iconMap = {
+  Sparkles,
+  Brain,
+};
 
 // ================================================================
 // COMPETITIVE COMPARISON DATA
@@ -219,7 +169,7 @@ export default function PricingPage() {
     }
 
     const isOwned = productId === 'standard' ? ownership.hasStandard : ownership.hasPlus;
-    const isInCart = cartState.items.some(item => item.id === productId);
+    const isInCart = cartState.items.some(item => item.product.id === productId);
 
     if (isOwned) {
       return { text: 'Go to Dashboard', disabled: false, variant: 'owned' as const };
@@ -230,11 +180,12 @@ export default function PricingPage() {
     }
 
     // Plus requires Standard
-    if (productId === 'plus' && !ownership.hasStandard && !cartState.items.some(item => item.id === 'standard')) {
+    if (productId === 'plus' && !ownership.hasStandard && !cartState.items.some(item => item.product.id === 'standard')) {
       return { text: 'Requires Standard', disabled: true, variant: 'requires' as const };
     }
 
-    return { text: products.find(p => p.id === productId)?.cta || 'Add to Cart', disabled: false, variant: 'default' as const };
+    const product = PLATFORM_PRODUCTS.find(p => p.id === productId);
+    return { text: product?.tagline || 'Add to Cart', disabled: false, variant: 'default' as const };
   };
 
   // ================================================================
@@ -242,22 +193,10 @@ export default function PricingPage() {
   // ================================================================
 
   const handleAddToCart = (productId: string) => {
-    const product = products.find(p => p.id === productId);
+    const product = PLATFORM_PRODUCTS.find(p => p.id === productId);
     if (!product) return;
 
-    addItem({
-      id: productId,
-      type: 'platform',
-      name: product.name,
-      description: product.tagline,
-      price: product.price,
-      billingType: product.billingType as 'one-time' | 'monthly',
-      features: product.features,
-      stripePriceId: productId === 'standard' 
-        ? 'price_1S6yaqRFg79lxVdwa7YSyFfG' 
-        : 'price_standard_plus',
-      requires: productId === 'plus' ? 'standard' : undefined
-    });
+    addItem(product); // Pass the entire product object directly
   };
 
   // ================================================================
@@ -301,10 +240,11 @@ export default function PricingPage() {
         {/* Product Cards */}
         <div className="mx-auto max-w-7xl px-6 lg:px-8 -mt-16 relative z-10">
           <div className="grid grid-cols-1 gap-8 lg:grid-cols-2 lg:gap-8 max-w-5xl mx-auto">
-            {products.map((product, index) => {
+            {PLATFORM_PRODUCTS.map((product, index) => {
               const buttonState = getButtonState(product.id);
-              const Icon = product.icon;
+              const Icon = iconMap[product.icon as keyof typeof iconMap];
               const isOwned = (product.id === 'standard' && ownership.hasStandard) || (product.id === 'plus' && ownership.hasPlus);
+              const isFeatured = product.id === 'plus';
 
               return (
                 <motion.div
@@ -314,7 +254,7 @@ export default function PricingPage() {
                   transition={{ duration: 0.5, delay: index * 0.1 }}
                   className={`
                     relative rounded-3xl bg-white p-8 shadow-2xl ring-1
-                    ${product.featured 
+                    ${isFeatured 
                       ? 'ring-2 ring-teal' 
                       : 'ring-gray-200'
                     }
@@ -328,7 +268,7 @@ export default function PricingPage() {
                         Owned
                       </div>
                     </div>
-                  ) : product.featured && (
+                  ) : isFeatured && (
                     <div className="absolute -top-4 left-1/2 -translate-x-1/2">
                       <div className="rounded-full bg-teal px-4 py-1.5 text-sm font-semibold text-white shadow-lg">
                         Most Popular
@@ -347,7 +287,7 @@ export default function PricingPage() {
                       {product.name}
                     </h3>
                   </div>
-                  <p className="mt-2 text-sm text-gray-600">{product.tagline}</p>
+                  <p className="mt-2 text-sm text-gray-600">{product.description}</p>
 
                   {/* Price */}
                   <p className="mt-6 flex items-baseline gap-x-1">
@@ -359,10 +299,12 @@ export default function PricingPage() {
                     </span>
                   </p>
 
-                  {/* Description */}
-                  <p className="mt-6 text-sm leading-6 text-gray-600">
-                    {product.description}
-                  </p>
+                  {/* Badge */}
+                  {product.badge && (
+                    <p className="mt-2 text-xs font-medium text-teal">
+                      {product.badge}
+                    </p>
+                  )}
 
                   {/* CTA Button */}
                   {buttonState.variant === 'owned' ? (
@@ -388,11 +330,11 @@ export default function PricingPage() {
                         mt-8 block w-full rounded-lg px-4 py-3 text-center text-sm font-semibold
                         transition-all duration-200
                         focus:outline-none focus:ring-2 focus:ring-offset-2
-                        ${buttonState.variant === 'default' && !product.featured
+                        ${buttonState.variant === 'default' && !isFeatured
                           ? 'bg-coral hover:bg-coral/90 text-white focus:ring-coral shadow-lg hover:shadow-xl'
                           : ''
                         }
-                        ${buttonState.variant === 'default' && product.featured
+                        ${buttonState.variant === 'default' && isFeatured
                           ? 'bg-teal hover:bg-teal/90 text-white focus:ring-teal shadow-lg hover:shadow-xl'
                           : ''
                         }
@@ -415,7 +357,7 @@ export default function PricingPage() {
                   )}
 
                   {/* Dependency Warning */}
-                  {product.requiresStandard && !ownership.hasStandard && !cartState.items.some(item => item.id === 'standard') && (
+                  {product.requires && !ownership.hasStandard && !cartState.items.some(item => item.product.id === 'standard') && (
                     <p className="mt-3 text-xs text-gray-500 text-center">
                       💡 Add Standard first to unlock Plus
                     </p>
