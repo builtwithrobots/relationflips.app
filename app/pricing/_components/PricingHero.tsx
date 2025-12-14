@@ -1,9 +1,9 @@
 // File: app/pricing/_components/PricingHero.tsx
 // Created: 2024-12-14
-// Version: 1.1.1
-// Last Version: 1.1.0
+// Version: 1.1.2
+// Last Version: 1.1.1
 // RelationFlips™ - Pricing Hero Component
-// CHANGES v1.1.1: Improved marketing subtitle with value proposition
+// CHANGES v1.1.2: EliteMesh now absolute positioned to prevent header click interference
 
 'use client';
 
@@ -13,8 +13,10 @@ import { EliteMesh } from '@/components/backgrounds/variants/EliteMesh';
 export function PricingHero() {
   return (
     <div className="relative isolate overflow-hidden">
-      {/* EliteMesh Background */}
-      <EliteMesh intensity="moderate" isMobile={false} />
+      {/* EliteMesh Background - Absolute positioned within hero */}
+      <div className="absolute inset-0 -z-10">
+        <EliteMesh intensity="moderate" isMobile={false} />
+      </div>
       
       <div className="relative mx-auto max-w-7xl px-6 py-16 sm:py-20 lg:px-8">
         <div className="mx-auto max-w-3xl text-center">
