@@ -1,8 +1,9 @@
 // File: app/pricing/_components/PricingTestimonials.tsx
 // Created: 2024-12-14
-// Version: 1.0.0
-// Last Version: N/A
+// Version: 1.0.1
+// Last Version: 1.0.0
 // RelationFlips™ - Pricing Testimonials Component
+// CHANGES v1.0.1: Added relative z-0 for stacking context above EliteMesh background
 
 'use client';
 
@@ -12,7 +13,7 @@ import { testimonials } from './pricingData';
 
 export function PricingTestimonials() {
   return (
-    <div className="bg-gray-50 py-24">
+    <div className="relative z-0 bg-gray-50 py-24">
       <div className="mx-auto max-w-7xl px-6 lg:px-8">
         <motion.div
           initial={{ opacity: 0, y: 20 }}
