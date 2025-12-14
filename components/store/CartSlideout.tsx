@@ -1,7 +1,9 @@
 // File: components/store/CartSlideout.tsx
 // Created: 2024-12-14
-// Version: 1.0.0
+// Version: 1.1.0
+// Last Version: 1.0.0
 // RelationFlips™ - Cart Slideout Component
+// CHANGES v1.1.0: Removed Button component dependency, replaced with Tailwind-styled native buttons
 // Full screen mobile, right slideout desktop, discount codes, Stripe integration
 
 'use client';
@@ -15,8 +17,7 @@ import {
   Tag,
   Loader2,
   AlertCircle
-} from 'lucide-react';
-import { Button } from '@/components/ui/button';
+} from '@/lib/icons';
 import { useCart, formatPrice } from '@/contexts/CartContext';
 import { CartProductCard } from './CartProductCard';
 
@@ -131,12 +132,18 @@ export function CartSlideout() {
       <p className="text-gray-600 mb-8 max-w-sm">
         Discover RelationFlips to create meaningful conversations and deepen your relationships.
       </p>
-      <Button
+      <button
         onClick={closeCart}
-        className="bg-coral hover:bg-coral/90 text-white"
+        className="
+          px-6 py-3 rounded-lg
+          bg-coral hover:bg-coral/90 
+          text-white font-semibold
+          transition-all duration-200
+          focus:outline-none focus:ring-2 focus:ring-coral focus:ring-offset-2
+        "
       >
         Browse Products
-      </Button>
+      </button>
     </motion.div>
   );
 
@@ -273,27 +280,38 @@ export function CartSlideout() {
                           />
                         </div>
                         {state.appliedDiscount ? (
-                          <Button
+                          <button
                             onClick={removeDiscount}
-                            variant="outline"
-                            size="sm"
-                            className="px-4"
+                            className="
+                              px-4 py-2 rounded-lg
+                              border-2 border-teal
+                              text-teal font-medium text-sm
+                              hover:bg-teal hover:text-white
+                              transition-all duration-200
+                              focus:outline-none focus:ring-2 focus:ring-teal focus:ring-offset-2
+                            "
                           >
                             Remove
-                          </Button>
+                          </button>
                         ) : (
-                          <Button
+                          <button
                             onClick={handleApplyDiscount}
                             disabled={!discountInput.trim() || isApplyingDiscount}
-                            size="sm"
-                            className="bg-gray-200 hover:bg-gray-300 text-gray-700 px-4"
+                            className="
+                              px-4 py-2 rounded-lg
+                              bg-gray-200 hover:bg-gray-300 
+                              text-gray-700 font-medium text-sm
+                              disabled:opacity-50 disabled:cursor-not-allowed
+                              transition-all duration-200
+                              focus:outline-none focus:ring-2 focus:ring-gray-400 focus:ring-offset-2
+                            "
                           >
                             {isApplyingDiscount ? (
                               <Loader2 className="w-4 h-4 animate-spin" />
                             ) : (
                               'Apply'
                             )}
-                          </Button>
+                          </button>
                         )}
                       </div>
 
@@ -372,34 +390,38 @@ export function CartSlideout() {
                     )}
 
                     {/* Checkout Button */}
-                    <Button
+                    <button
                       onClick={handleCheckout}
                       disabled={state.isCheckingOut}
                       className="
-                        w-full bg-gradient-to-r from-coral to-coral/90
+                        w-full py-3 rounded-lg
+                        bg-gradient-to-r from-coral to-coral/90
                         hover:from-coral/90 hover:to-coral/80
-                        text-white font-semibold py-3
+                        text-white font-semibold
                         shadow-lg hover:shadow-xl
+                        disabled:opacity-50 disabled:cursor-not-allowed
                         transition-all duration-200
+                        focus:outline-none focus:ring-2 focus:ring-coral focus:ring-offset-2
+                        flex items-center justify-center gap-2
                       "
                     >
                       {state.isCheckingOut ? (
                         <>
-                          <Loader2 className="w-5 h-5 mr-2 animate-spin" />
+                          <Loader2 className="w-5 h-5 animate-spin" />
                           Processing...
                         </>
                       ) : (
                         <>
                           Proceed to Checkout
-                          <ArrowRight className="w-5 h-5 ml-2" />
+                          <ArrowRight className="w-5 h-5" />
                         </>
                       )}
-                    </Button>
+                    </button>
 
                     {/* Continue Shopping */}
                     <button
                       onClick={closeCart}
-                      className="w-full text-center text-sm text-gray-600 hover:text-coral transition-colors"
+                      className="w-full text-center text-sm text-gray-600 hover:text-coral transition-colors py-2"
                     >
                       Continue Shopping
                     </button>
