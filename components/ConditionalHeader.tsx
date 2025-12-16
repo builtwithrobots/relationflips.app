@@ -1,9 +1,9 @@
 // File: components/ConditionalHeader.tsx
 // Created: 2024-12-10
-// Version: 1.1.0
-// Last Version: 1.0.0
+// Version: 1.2.0
+// Last Version: 1.1.0
 // RelationFlips™ - Conditional Header
-// CHANGES: Hide on dashboard, sign-in, and sign-up pages
+// CHANGES v1.2.0: Added /blocked to hidden routes (IP whitelist page)
 
 'use client';
 
@@ -17,10 +17,11 @@ interface ConditionalHeaderProps {
 export function ConditionalHeader({ isAdmin }: ConditionalHeaderProps) {
   const pathname = usePathname();
   
-  // Hide header on dashboard, sign-in, and sign-up routes
+  // Hide header on dashboard, sign-in, sign-up, and blocked routes
   const hideHeader = pathname?.startsWith('/dashboard') || 
                      pathname?.startsWith('/sign-in') || 
-                     pathname?.startsWith('/sign-up');
+                     pathname?.startsWith('/sign-up') ||
+                     pathname?.startsWith('/blocked');
   
   if (hideHeader) {
     return null;
