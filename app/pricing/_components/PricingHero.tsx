@@ -1,10 +1,9 @@
 // File: app/pricing/_components/PricingHero.tsx
 // Created: 2024-12-14
-// Version: 1.5.0
-// Last Version: 1.4.5
+// Version: 1.5.1
+// Last Version: 1.5.0
 // RelationFlips™ - Pricing Hero Component
-// CHANGES v1.5.0: Expert-recommended enhancements - increased photo opacity (12%), 
-//                 object-top positioning, warm coral overlay (3%), boosted gradient blobs
+// CHANGES v1.5.1: Added "Start your relationship journey" badge above headline
 
 'use client';
 
@@ -77,6 +76,13 @@ export function PricingHero() {
             animate={{ opacity: 1, y: 0 }}
             transition={{ duration: 0.5 }}
           >
+            {/* Badge */}
+            <div className="mb-6">
+              <span className="inline-flex items-center rounded-full bg-[#ff6f61]/10 px-4 py-1.5 text-sm font-medium text-[#ff6f61]">
+                💝 Start your relationship journey
+              </span>
+            </div>
+            
             <h1 className="text-5xl font-bold tracking-tight text-gray-900 sm:text-6xl">
               Pricing
             </h1>
