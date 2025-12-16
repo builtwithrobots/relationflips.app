@@ -1,9 +1,9 @@
 // File: components/store/CartSlideout.tsx
 // Created: 2024-12-14
-// Version: 1.3.0
-// Last Version: 1.2.0
+// Version: 1.4.0
+// Last Version: 1.3.0
 // RelationFlips™ - Cart Slideout Component
-// CHANGES v1.3.0: Added pointer-events safeguard to backdrop to prevent navigation blocking when cart is closed
+// CHANGES v1.4.0: Moved pointer-events to animation variants (fixes exit animation blocking bug)
 // Full screen mobile, right slideout desktop, discount codes, Stripe integration
 
 'use client';
@@ -66,13 +66,22 @@ export function CartSlideout() {
   };
 
   // ================================================================
-  // ANIMATION VARIANTS
+  // ANIMATION VARIANTS (FIXED - pointer-events in variants)
   // ================================================================
 
   const backdropVariants = {
-    hidden: { opacity: 0 },
-    visible: { opacity: 1 },
-    exit: { opacity: 0 }
+    hidden: { 
+      opacity: 0,
+      pointerEvents: 'none' as const
+    },
+    visible: { 
+      opacity: 1,
+      pointerEvents: 'auto' as const
+    },
+    exit: { 
+      opacity: 0,
+      pointerEvents: 'none' as const  // CRITICAL: Disable clicks during exit
+    }
   };
 
   const slideoutVariants = {
@@ -155,7 +164,7 @@ export function CartSlideout() {
     <AnimatePresence>
       {state.isOpen && (
         <>
-          {/* Backdrop - CRITICAL FIX: pointer-events only when open */}
+          {/* Backdrop - pointer-events controlled by animation variants */}
           <motion.div
             variants={backdropVariants}
             initial="hidden"
@@ -163,9 +172,6 @@ export function CartSlideout() {
             exit="exit"
             onClick={closeCart}
             className="fixed inset-0 bg-black/50 backdrop-blur-sm z-[60]"
-            style={{ 
-              pointerEvents: state.isOpen ? 'auto' : 'none' 
-            }}
           />
 
           {/* Slideout Panel - MUST be above backdrop and header */}
