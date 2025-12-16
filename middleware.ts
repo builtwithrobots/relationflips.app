@@ -1,12 +1,60 @@
 // File: middleware.ts
 // Created: 2024-11-30
-// Version: 1.7.0
-// Last Version: 1.6.0
-// RelationFlips™ - Middleware with Admin Protection (JWT Template)
-// CHANGES v1.7.0: Fixed CORS issues by allowing 404s to happen naturally
+// Version: 1.8.0
+// Last Version: 1.7.0
+// RelationFlips™ - Middleware with IP Whitelist + Admin Protection (JWT Template)
+// CHANGES v1.8.0: Added IP whitelist protection for dev mode (blocks non-whitelisted IPs)
 
 import { clerkMiddleware, createRouteMatcher } from '@clerk/nextjs/server';
 import { NextResponse } from 'next/server';
+import type { NextRequest } from 'next/server';
+
+// ================================================================
+// IP WHITELIST PROTECTION
+// ================================================================
+
+function checkIPWhitelist(request: NextRequest): NextResponse | null {
+  // Only enforce in dev mode
+  const devMode = process.env.NEXT_PUBLIC_DEV_MODE === 'true';
+  if (!devMode) return null;
+
+  // Allow the blocked page itself (avoid redirect loop)
+  if (request.nextUrl.pathname === '/blocked') {
+    return null;
+  }
+
+  // Get allowed IPs from environment
+  const allowedIPs = process.env.ALLOWED_IPS?.split(',').map(ip => ip.trim()) || [];
+  
+  // Get visitor's real IP (Vercel provides these headers)
+  const forwardedFor = request.headers.get('x-forwarded-for');
+  const realIP = request.headers.get('x-real-ip');
+  
+  // x-forwarded-for can be comma-separated, take the first one
+  const visitorIP = forwardedFor 
+    ? forwardedFor.split(',')[0].trim()
+    : realIP || 'unknown';
+
+  console.log('🔒 IP Check:', {
+    visitorIP,
+    allowedIPs,
+    devMode,
+    path: request.nextUrl.pathname
+  });
+
+  // Check if visitor IP is in whitelist
+  if (!allowedIPs.includes(visitorIP)) {
+    console.log('❌ IP blocked:', visitorIP);
+    return NextResponse.redirect(new URL('/blocked', request.url));
+  }
+
+  console.log('✅ IP allowed:', visitorIP);
+  return null; // Allow through
+}
+
+// ================================================================
+// CLERK AUTHENTICATION
+// ================================================================
 
 // Public routes that don't require authentication
 const isPublicRoute = createRouteMatcher([
@@ -17,6 +65,7 @@ const isPublicRoute = createRouteMatcher([
   '/pricing',
   '/about',
   '/api/webhooks(.*)',
+  '/blocked',  // Allow blocked page
   // These pages don't exist yet, but links reference them
   '/docs',
   '/community', 
@@ -33,6 +82,11 @@ const isAdminRoute = createRouteMatcher([
 ]);
 
 export default clerkMiddleware(async (auth, request) => {
+  // FIRST: Check IP whitelist (before any Clerk auth)
+  const ipCheck = checkIPWhitelist(request);
+  if (ipCheck) return ipCheck;
+
+  // THEN: Continue with Clerk authentication
   const { userId, getToken } = await auth();
   
   // Check if route is admin route
