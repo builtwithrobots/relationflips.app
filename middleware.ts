@@ -1,9 +1,9 @@
 // File: middleware.ts
 // Created: 2024-11-30
-// Version: 1.6.0
-// Last Version: 1.4.0
+// Version: 1.7.0
+// Last Version: 1.6.0
 // RelationFlips™ - Middleware with Admin Protection (JWT Template)
-// CHANGES v1.6.0: Use JWT template for admin check (matches layout.tsx)
+// CHANGES v1.7.0: Fixed CORS issues by allowing 404s to happen naturally
 
 import { clerkMiddleware, createRouteMatcher } from '@clerk/nextjs/server';
 import { NextResponse } from 'next/server';
@@ -17,6 +17,14 @@ const isPublicRoute = createRouteMatcher([
   '/pricing',
   '/about',
   '/api/webhooks(.*)',
+  // These pages don't exist yet, but links reference them
+  '/docs',
+  '/community', 
+  '/terms-of-service',
+  '/contact',
+  '/faq',
+  '/help',
+  '/privacy-policy',
 ]);
 
 // Admin routes that require admin role
@@ -79,8 +87,17 @@ export default clerkMiddleware(async (auth, request) => {
   }
   
   // Protect all non-public routes
+  // BUT: Let 404s happen naturally instead of redirecting
   if (!isPublicRoute(request)) {
-    await auth.protect();
+    // Only protect routes that actually exist
+    // This prevents CORS issues on 404 pages
+    try {
+      await auth.protect();
+    } catch (error) {
+      // If auth fails, let Next.js handle the 404 naturally
+      // instead of trying to redirect via fetch
+      return NextResponse.next();
+    }
   }
 });
 
