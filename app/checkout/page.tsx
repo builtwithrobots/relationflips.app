@@ -1,8 +1,9 @@
 // File: app/checkout/page.tsx
 // Created: 2024-12-16
-// Version: 1.0.2
-// Last Version: 1.0.1
+// Version: 1.0.3
+// Last Version: 1.0.2
 // RelationFlips™ - Simplified Checkout Page (Stripe Redirect Flow)
+// CHANGES v1.0.3: Fixed features undefined error with optional chaining
 // CHANGES v1.0.2: Fixed additional billingType check (line 137) for type safety
 // CHANGES v1.0.1: Fixed TypeScript errors - tagline optional access, gradient fallback, type-safe billingType check
 // Displays cart summary and redirects to Stripe Checkout
@@ -265,7 +266,7 @@ export default function CheckoutPage() {
               <h3 className="font-semibold text-gray-900 mb-4">What you're getting:</h3>
               <ul className="space-y-3">
                 {state.items.flatMap(item => 
-                  item.product.features.slice(0, 3).map((feature, idx) => (
+                  (item.product.features || []).slice(0, 3).map((feature, idx) => (
                     <li key={`${item.id}-${idx}`} className="flex items-start space-x-3">
                       <CheckCircle2 className="w-5 h-5 text-green-600 flex-shrink-0 mt-0.5" />
                       <span className="text-sm text-gray-700">{feature}</span>
