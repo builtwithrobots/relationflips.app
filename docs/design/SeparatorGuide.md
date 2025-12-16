@@ -2,9 +2,11 @@
 
 **Professional, subtle separators that add depth and visual hierarchy**
 
+**Version:** 1.1.0 - Now with 8 separator variants including branded connection icons!
+
 ---
 
-## 🎨 6 Separator Variants
+## 🎨 8 Separator Variants
 
 ### **1. GRADIENT FADE** (Most Subtle)
 ```
@@ -31,18 +33,43 @@
 
 ---
 
-### **3. DECORATIVE LINE** (Branded)
+### **3. DECORATIVE LINE** (Branded - Love)
 ```
 ─────────── ❤️ ───────────
 ```
 **Visual:** Gradient lines with centered heart icon in coral circle
-**Best for:** Important section breaks
+**Icon:** Heart (Lucide)
+**Best for:** Emotional connection sections, testimonials
 **Subtlety:** ⭐⭐⭐ (Visible, branded)
-**Use case:** Before testimonials, before final CTA
+**Use case:** Before testimonials, relationship-focused content
 
 ---
 
-### **4. RADIAL GLOW** (Atmospheric)
+### **4. DECORATIVE HANDSHAKE** (Branded - Connection) ✨ NEW
+```
+─────────── 🤝 ───────────
+```
+**Visual:** Gradient lines with centered handshake icon in coral circle
+**Icon:** HeartHandshake (Lucide)
+**Best for:** Partnership sections, connection themes, collaboration content
+**Subtlety:** ⭐⭐⭐ (Visible, branded)
+**Use case:** Team features, relationship building, trust sections
+
+---
+
+### **5. DECORATIVE MESSAGE** (Branded - Communication) ✨ NEW
+```
+─────────── 💬 ───────────
+```
+**Visual:** Gradient lines with centered message heart icon in coral circle
+**Icon:** MessageSquareHeart (Lucide)
+**Best for:** Communication sections, conversation features
+**Subtlety:** ⭐⭐⭐ (Visible, branded)
+**Use case:** Before FAQs, communication features, dialogue sections
+
+---
+
+### **6. RADIAL GLOW** (Atmospheric)
 ```
         ░░▒▒▓▓▒▒░░
       ░░░░▒▒▒▒▒▒░░░░
@@ -55,7 +82,7 @@
 
 ---
 
-### **5. DOT PATTERN** (Modern)
+### **7. DOT PATTERN** (Modern)
 ```
   · · · · · · · · · · · ·
   · · · · · · · · · · · ·
@@ -68,7 +95,7 @@
 
 ---
 
-### **6. MESH FADE** (Sophisticated)
+### **8. MESH FADE** (Sophisticated)
 ```
   ┌─┬─┬─┬─┬─┬─┬─┐
   ├─┼─┼─┼─┼─┼─┼─┤
@@ -89,7 +116,9 @@
 import { 
   GradientSeparator,
   WaveSeparator,
-  DecorativeSeparator,
+  DecorativeSeparator,      // Heart icon
+  HandshakeSeparator,        // HeartHandshake icon ✨ NEW
+  MessageSeparator,          // MessageSquareHeart icon ✨ NEW
   GlowSeparator,
   DotSeparator,
   MeshSeparator
@@ -104,16 +133,33 @@ import {
 <ProductCards />
 ```
 
+### **Branded Separators:**
+```tsx
+{/* Emotional/Love content */}
+<Testimonials />
+<DecorativeSeparator />
+
+{/* Partnership/Connection content */}
+<TeamFeatures />
+<HandshakeSeparator />
+
+{/* Communication content */}
+<ConversationGuide />
+<MessageSeparator />
+```
+
 ### **With Custom Styling:**
 ```tsx
 <WaveSeparator className="my-8" />
+<HandshakeSeparator className="my-12" />
 ```
 
 ### **Using Variant Prop:**
 ```tsx
 import { SectionSeparator } from '@/components/ui/SectionSeparator';
 
-<SectionSeparator variant="decorative-line" />
+<SectionSeparator variant="decorative-handshake" />
+<SectionSeparator variant="decorative-message" />
 ```
 
 ---
@@ -121,7 +167,7 @@ import { SectionSeparator } from '@/components/ui/SectionSeparator';
 ## 🎯 Recommended Usage for Pricing Page
 
 ```tsx
-// Pricing Page with Separators
+// Pricing Page with Strategic Separators
 
 <PricingHero />
 
@@ -133,11 +179,11 @@ import { SectionSeparator } from '@/components/ui/SectionSeparator';
 
 <PricingTestimonials />
 
-<GlowSeparator />  {/* Soft transition */}
+<DecorativeSeparator />  {/* Branded heart - emotional */}
 
 <ComparisonTable />
 
-<DecorativeSeparator />  {/* Branded break */}
+<MessageSeparator />  {/* Communication theme for FAQ */}
 
 <PricingFAQ />
 
@@ -148,23 +194,49 @@ import { SectionSeparator } from '@/components/ui/SectionSeparator';
 
 ---
 
+## 🎯 Branded Separator Strategy
+
+### **When to Use Each Branded Icon:**
+
+**Heart Icon (`DecorativeSeparator`):**
+- ❤️ Testimonials (emotional connection)
+- ❤️ Love/relationship focused content
+- ❤️ Personal stories
+- ❤️ Before emotional CTAs
+
+**Handshake Icon (`HandshakeSeparator`):**
+- 🤝 Partnership features
+- 🤝 Trust-building sections
+- 🤝 Team/collaboration content
+- 🤝 Connection foundations
+
+**Message Icon (`MessageSeparator`):**
+- 💬 Communication features
+- 💬 Before FAQs
+- 💬 Conversation guides
+- 💬 Dialogue/question sections
+
+---
+
 ## 🎨 Design Philosophy
 
 **Hierarchy:**
-1. **Gradient Fade** - Default, most common (70% of separators)
-2. **Wave/Decorative** - Major transitions (20%)
-3. **Glow/Dots/Mesh** - Special cases (10%)
+1. **Gradient Fade** - Default, most common (60% of separators)
+2. **Wave** - Major transitions (15%)
+3. **Branded (Heart/Handshake/Message)** - Thematic breaks (15%)
+4. **Glow/Dots/Mesh** - Special cases (10%)
 
-**Placement:**
+**Placement Strategy:**
 - Hero → Cards: Gradient (subtle)
 - Cards → Testimonials: Wave (major transition)
-- Testimonials → Comparison: Glow (soft)
-- Comparison → FAQ: Decorative (break)
+- Testimonials → Comparison: Decorative Heart (emotional)
+- Comparison → FAQ: Message (communication theme)
 - FAQ → CTA: Gradient (clean)
 
 **Mobile Responsive:**
 - All separators scale properly
 - Waves adjust height: `h-8 sm:h-12`
+- Icons maintain 16px (w-4 h-4) for consistency
 - Patterns maintain aspect ratio
 - No horizontal scroll issues
 
@@ -177,11 +249,16 @@ import { SectionSeparator } from '@/components/ui/SectionSeparator';
 - Peach: `#ffd9c0`
 - Gray: `gray-300`
 
+**Icon colors:**
+- All icons use `text-coral` for brand consistency
+
 **To customize:**
 ```tsx
 // Change gradient colors in component
 from-coral/20 to-peach/20  // Adjust opacity
 via-gray-300               // Change gray shade
+
+// Icons automatically inherit coral color
 ```
 
 ---
@@ -196,12 +273,25 @@ via-gray-300               // Change gray shade
 </div>
 ```
 
+**Thematic Grouping:**
+```tsx
+{/* Use appropriate icon for content theme */}
+<TeamCollaboration />
+<HandshakeSeparator />  {/* Partnership theme */}
+
+<UserTestimonials />
+<DecorativeSeparator />  {/* Emotional theme */}
+
+<FAQ />
+<MessageSeparator />  {/* Communication theme */}
+```
+
 **Combination:**
 ```tsx
 {/* Stack for stronger emphasis */}
 <GradientSeparator />
 <div className="h-4" />
-<DecorativeSeparator />
+<MessageSeparator />
 ```
 
 **Sections with Backgrounds:**
@@ -218,17 +308,22 @@ via-gray-300               // Change gray shade
 ## 🚀 Quick Start
 
 **Step 1:** Create component
-- Save `SectionSeparator.tsx` to `/components/ui/`
+- Save `SectionSeparator.tsx` (v1.1.0) to `/components/ui/`
 
 **Step 2:** Import where needed
 ```tsx
-import { GradientSeparator, WaveSeparator } from '@/components/ui/SectionSeparator';
+import { 
+  GradientSeparator, 
+  WaveSeparator,
+  HandshakeSeparator,  // NEW
+  MessageSeparator     // NEW
+} from '@/components/ui/SectionSeparator';
 ```
 
 **Step 3:** Add between sections
 ```tsx
 <Section1 />
-<GradientSeparator />
+<HandshakeSeparator />  {/* Use themed separator */}
 <Section2 />
 ```
 
@@ -248,14 +343,56 @@ Mobile:  ∿∿∿∿∿∿∿∿∿∿∿∿∿∿
 Desktop: ∿∿∿∿∿∿∿∿∿∿∿∿∿∿∿∿
 ```
 
-**Decorative:**
+**Decorative (Heart):**
 ```
 Mobile:  ────── ❤️ ──────
 Desktop: ───────── ❤️ ─────────
+```
+
+**Handshake:**
+```
+Mobile:  ────── 🤝 ──────
+Desktop: ───────── 🤝 ─────────
+```
+
+**Message:**
+```
+Mobile:  ────── 💬 ──────
+Desktop: ───────── 💬 ─────────
 ```
 
 All variants are fully responsive and look great on mobile!
 
 ---
 
-**Result: Professional depth and visual hierarchy without distracting from content!** ✨
+## 🎨 Icon Reference
+
+**Lucide Icons Used:**
+- `Heart` - Classic love/connection
+- `HeartHandshake` - Partnership/collaboration
+- `MessageSquareHeart` - Communication/conversation
+
+All icons render as scalable SVG at 16px (w-4 h-4) in coral color.
+
+---
+
+## 📊 Usage Statistics
+
+**Recommended Distribution:**
+- Gradient Fade: 60% (most sections)
+- Wave: 15% (major breaks)
+- Branded Icons: 15% (thematic breaks)
+  - Heart: 5%
+  - Handshake: 5%
+  - Message: 5%
+- Glow/Dots/Mesh: 10% (special cases)
+
+---
+
+**Result: Professional depth, thematic visual hierarchy, and branded identity without distracting from content!** ✨
+
+**What's New in v1.1.0:**
+- ✨ Added `HandshakeSeparator` with HeartHandshake icon
+- ✨ Added `MessageSeparator` with MessageSquareHeart icon
+- 📚 Expanded usage guide with thematic recommendations
+- 🎨 3 branded separator options for different content themes
