@@ -1,9 +1,9 @@
 // File: app/pricing/page.tsx
 // Created: 2024-12-14
-// Version: 2.0.3
-// Last Version: 2.0.2
+// Version: 2.0.4
+// Last Version: 2.0.3
 // RelationFlips™ - Pricing Page (Componentized)
-// CHANGES v2.0.3: Standardized Product Cards section padding to py-16 sm:py-20
+// CHANGES v2.0.4: Increased mobile card gap from gap-8 to gap-16 sm:gap-12 for better badge clearance
 
 'use client';
 
@@ -118,8 +118,8 @@ export default function PricingPage() {
             </p>
           </div>
 
-          {/* Product Cards Grid */}
-          <div className="grid grid-cols-1 gap-8 lg:grid-cols-2 lg:gap-8 max-w-5xl mx-auto">
+          {/* Product Cards Grid - MOBILE SPACING FIXED */}
+          <div className="grid grid-cols-1 gap-16 sm:gap-12 lg:grid-cols-2 lg:gap-8 max-w-5xl mx-auto">
             {PLATFORM_PRODUCTS.map((product, index) => {
               const buttonState = getButtonState(product.id);
               const isOwned = (product.id === 'standard' && ownership.hasStandard) || (product.id === 'plus' && ownership.hasPlus);
