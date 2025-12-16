@@ -18,7 +18,7 @@ import {
   Heart,
   Brain
 } from 'lucide-react';
-import { Button } from '@/components/ui/button';
+import { Button } from '@/components/dashboard/button';
 
 interface PurchaseSuccessBannerProps {
   purchaseType: string;
