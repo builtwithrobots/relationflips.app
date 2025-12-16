@@ -1,9 +1,9 @@
 // File: app/pricing/_components/PricingHero.tsx
 // Created: 2024-12-14
-// Version: 1.4.4
-// Last Version: 1.4.3
+// Version: 1.4.5
+// Last Version: 1.4.4
 // RelationFlips™ - Pricing Hero Component
-// CHANGES v1.4.4: Increased vertical height (py-24 sm:py-32) for better photo visibility
+// CHANGES v1.4.5: Swapped to new Unsplash image
 
 'use client';
 
@@ -14,11 +14,11 @@ export function PricingHero() {
     <div className="relative isolate overflow-hidden bg-white py-24 sm:py-32">
       {/* ============================================================ */}
       {/* SUBTLE PHOTO BACKGROUND                                      */}
-      {/* Image: Couple relaxing at home (Unsplash)                    */}
+      {/* Image: Couple (Unsplash)                                     */}
       {/* ============================================================ */}
       <img
         alt=""
-        src="https://plus.unsplash.com/premium_photo-1721829327047-6b2b7ebabea5?q=80&w=2400&auto=format&fit=crop"
+        src="https://plus.unsplash.com/premium_photo-1663090748332-40d20287a53a?q=80&w=2400&auto=format&fit=crop"
         className="absolute inset-0 -z-10 size-full object-cover object-center opacity-[0.07]"
       />
       
