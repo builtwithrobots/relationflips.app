@@ -1,9 +1,9 @@
 // File: app/pricing/_components/PricingHero.tsx
 // Created: 2024-12-14
-// Version: 1.5.3
-// Last Version: 1.5.2
+// Version: 1.6.0
+// Last Version: 1.5.3
 // RelationFlips™ - Pricing Hero Component
-// CHANGES v1.5.3: Adjusted image position - couple shifted up and left (40% 40%)
+// CHANGES v1.6.0: Option A copy, badge removed, reduced vertical height (py-20 sm:py-24)
 
 'use client';
 
@@ -11,11 +11,10 @@ import { motion } from 'framer-motion';
 
 export function PricingHero() {
   return (
-    <div className="relative isolate overflow-hidden bg-white py-24 sm:py-32">
+    <div className="relative isolate overflow-hidden bg-white py-20 sm:py-24">
       {/* ============================================================ */}
       {/* SUBTLE PHOTO BACKGROUND                                      */}
       {/* Image: Couple in conversation (Unsplash)                     */}
-      {/* object-[40%_40%] shifts couple up and to the left            */}
       {/* ============================================================ */}
       <img
         alt=""
@@ -34,7 +33,6 @@ export function PricingHero() {
       
       {/* ============================================================ */}
       {/* DECORATIVE GRADIENT BLOB - RIGHT SIDE                        */}
-      {/* Boosted to 25% opacity for more warmth                       */}
       {/* ============================================================ */}
       <div 
         className="hidden sm:absolute sm:-top-10 sm:right-1/2 sm:-z-10 sm:mr-10 sm:block sm:transform-gpu sm:blur-3xl"
@@ -51,7 +49,6 @@ export function PricingHero() {
       
       {/* ============================================================ */}
       {/* DECORATIVE GRADIENT BLOB - LEFT SIDE                         */}
-      {/* Boosted to 20% opacity for balance                           */}
       {/* ============================================================ */}
       <div 
         className="absolute -top-52 left-1/2 -z-10 -translate-x-1/2 transform-gpu blur-3xl sm:top-[-28rem] sm:ml-16 sm:translate-x-0 sm:transform-gpu"
@@ -76,19 +73,12 @@ export function PricingHero() {
             animate={{ opacity: 1, y: 0 }}
             transition={{ duration: 0.5 }}
           >
-            {/* Badge - Solid coral, white text, no icon */}
-            <div className="mb-6">
-              <span className="inline-flex items-center rounded-full bg-[#ff6f61] px-4 py-1.5 text-sm font-medium text-white">
-                Start your relationship journey
-              </span>
-            </div>
-            
             <h1 className="text-5xl font-bold tracking-tight text-gray-900 sm:text-6xl">
-              Pricing
+              Invest in Your Connection
             </h1>
             
-            <p className="mt-4 text-lg leading-8 text-gray-600 max-w-2xl mx-auto">
-              Start with 1,500+ psychology-backed questions. Upgrade to AI-powered insights that analyze your conversations and identify growth opportunities.
+            <p className="mt-4 text-xl leading-8 text-gray-600">
+              Deeper conversations start here.
             </p>
           </motion.div>
         </div>
