@@ -1,9 +1,9 @@
 // File: app/blocked/page.tsx
 // Created: 2024-12-15
-// Version: 1.4.0
-// Last Version: 1.3.0
+// Version: 1.5.0
+// Last Version: 1.4.0
 // RelationFlips™ - Under Construction Page (IP Blocked)
-// CHANGES v1.4.0: Removed teal, using coral/peach palette only
+// CHANGES v1.5.0: Removed pulsing animations (rings and dot), cleaner design
 
 'use client';
 
@@ -56,43 +56,8 @@ export default function BlockedPage() {
           transition={{ duration: 0.8, delay: 0.2, ease: "easeOut" }}
           className="bg-white/90 backdrop-blur-xl rounded-3xl shadow-2xl p-10 border border-white/50"
         >
-          {/* Animated Lock Icon with Pulsing Rings */}
+          {/* Lock Icon - Simple, no pulsing */}
           <div className="relative mx-auto mb-8 inline-block">
-            {/* Multiple pulsing rings */}
-            <motion.div
-              animate={{
-                scale: [1, 1.5],
-                opacity: [0.6, 0],
-              }}
-              transition={{
-                duration: 2,
-                repeat: Infinity,
-                ease: "easeOut"
-              }}
-              style={{
-                background: 'linear-gradient(135deg, #ff6f61 0%, #ffd9c0 100%)',
-              }}
-              className="absolute inset-0 w-24 h-24 rounded-full -m-2"
-            />
-            
-            <motion.div
-              animate={{
-                scale: [1, 1.5],
-                opacity: [0.4, 0],
-              }}
-              transition={{
-                duration: 2,
-                repeat: Infinity,
-                ease: "easeOut",
-                delay: 0.5
-              }}
-              style={{
-                background: 'linear-gradient(135deg, #ffd9c0 0%, #ff6f61 100%)',
-              }}
-              className="absolute inset-0 w-24 h-24 rounded-full -m-2"
-            />
-            
-            {/* Lock container with rotation */}
             <motion.div
               initial={{ opacity: 0, scale: 0, rotate: -180 }}
               animate={{ opacity: 1, scale: 1, rotate: 0 }}
@@ -105,7 +70,7 @@ export default function BlockedPage() {
               style={{
                 background: 'linear-gradient(135deg, #ff6f61 0%, #ffd9c0 100%)',
               }}
-              className="relative w-24 h-24 rounded-full flex items-center justify-center shadow-2xl"
+              className="w-24 h-24 rounded-full flex items-center justify-center shadow-2xl"
             >
               <Lock className="w-12 h-12 text-white drop-shadow-md" strokeWidth={2.5} />
             </motion.div>
@@ -184,26 +149,16 @@ export default function BlockedPage() {
             />
           </motion.div>
 
-          {/* Status indicator */}
+          {/* Status indicator - Simple, no pulsing */}
           <motion.div
             initial={{ opacity: 0 }}
             animate={{ opacity: 1 }}
             transition={{ duration: 0.6, delay: 1.4 }}
             className="flex items-center justify-center gap-2 text-sm"
           >
-            <motion.div
-              animate={{
-                scale: [1, 1.2, 1],
-                opacity: [0.5, 1, 0.5],
-              }}
-              transition={{
-                duration: 2,
-                repeat: Infinity,
-                ease: "easeInOut"
-              }}
+            <div
               style={{
                 backgroundColor: '#ff6f61',
-                boxShadow: '0 0 10px rgba(255, 111, 97, 0.5)',
               }}
               className="w-2 h-2 rounded-full"
             />
