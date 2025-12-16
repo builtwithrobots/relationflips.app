@@ -1,9 +1,10 @@
 // File: app/pricing/_components/PricingHero.tsx
 // Created: 2024-12-14
-// Version: 1.4.5
-// Last Version: 1.4.4
+// Version: 1.5.0
+// Last Version: 1.4.5
 // RelationFlips™ - Pricing Hero Component
-// CHANGES v1.4.5: Swapped to new Unsplash image
+// CHANGES v1.5.0: Expert-recommended enhancements - increased photo opacity (12%), 
+//                 object-top positioning, warm coral overlay (3%), boosted gradient blobs
 
 'use client';
 
@@ -14,16 +15,27 @@ export function PricingHero() {
     <div className="relative isolate overflow-hidden bg-white py-24 sm:py-32">
       {/* ============================================================ */}
       {/* SUBTLE PHOTO BACKGROUND                                      */}
-      {/* Image: Couple (Unsplash)                                     */}
+      {/* Image: Couple in conversation (Unsplash)                     */}
+      {/* Opacity increased to 12% for emotional resonance             */}
       {/* ============================================================ */}
       <img
         alt=""
         src="https://plus.unsplash.com/premium_photo-1663090748332-40d20287a53a?q=80&w=2400&auto=format&fit=crop"
-        className="absolute inset-0 -z-10 size-full object-cover object-center opacity-[0.07]"
+        className="absolute inset-0 -z-10 size-full object-cover object-top opacity-[0.12]"
+      />
+      
+      {/* ============================================================ */}
+      {/* WARM CORAL OVERLAY                                           */}
+      {/* Subtle 3% tint to unify with brand palette                   */}
+      {/* ============================================================ */}
+      <div 
+        className="absolute inset-0 -z-10 bg-gradient-to-b from-[#ff6f61]/[0.03] to-[#ffd9c0]/[0.03]"
+        aria-hidden="true"
       />
       
       {/* ============================================================ */}
       {/* DECORATIVE GRADIENT BLOB - RIGHT SIDE                        */}
+      {/* Boosted to 25% opacity for more warmth                       */}
       {/* ============================================================ */}
       <div 
         className="hidden sm:absolute sm:-top-10 sm:right-1/2 sm:-z-10 sm:mr-10 sm:block sm:transform-gpu sm:blur-3xl"
@@ -34,12 +46,13 @@ export function PricingHero() {
             clipPath:
               'polygon(74.1% 44.1%, 100% 61.6%, 97.5% 26.9%, 85.5% 0.1%, 80.7% 2%, 72.5% 32.5%, 60.2% 62.4%, 52.4% 68.1%, 47.5% 58.3%, 45.2% 34.5%, 27.5% 76.7%, 0.1% 64.9%, 17.9% 100%, 27.6% 76.8%, 76.1% 97.7%, 74.1% 44.1%)',
           }}
-          className="aspect-[1097/845] w-[68.5625rem] bg-gradient-to-tr from-[#ff6f61] to-[#ffd9c0] opacity-20"
+          className="aspect-[1097/845] w-[68.5625rem] bg-gradient-to-tr from-[#ff6f61] to-[#ffd9c0] opacity-25"
         />
       </div>
       
       {/* ============================================================ */}
       {/* DECORATIVE GRADIENT BLOB - LEFT SIDE                         */}
+      {/* Boosted to 20% opacity for balance                           */}
       {/* ============================================================ */}
       <div 
         className="absolute -top-52 left-1/2 -z-10 -translate-x-1/2 transform-gpu blur-3xl sm:top-[-28rem] sm:ml-16 sm:translate-x-0 sm:transform-gpu"
@@ -50,7 +63,7 @@ export function PricingHero() {
             clipPath:
               'polygon(74.1% 44.1%, 100% 61.6%, 97.5% 26.9%, 85.5% 0.1%, 80.7% 2%, 72.5% 32.5%, 60.2% 62.4%, 52.4% 68.1%, 47.5% 58.3%, 45.2% 34.5%, 27.5% 76.7%, 0.1% 64.9%, 17.9% 100%, 27.6% 76.8%, 76.1% 97.7%, 74.1% 44.1%)',
           }}
-          className="aspect-[1097/845] w-[68.5625rem] bg-gradient-to-tr from-[#ffd9c0] to-[#2d7d7d] opacity-15"
+          className="aspect-[1097/845] w-[68.5625rem] bg-gradient-to-tr from-[#ffd9c0] to-[#2d7d7d] opacity-20"
         />
       </div>
 
