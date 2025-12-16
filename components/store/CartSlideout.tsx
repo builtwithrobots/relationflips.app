@@ -1,10 +1,9 @@
 // File: components/store/CartSlideout.tsx
 // Created: 2024-12-14
-// Version: 1.2.0
-// Last Version: 1.1.0
+// Version: 1.3.0
+// Last Version: 1.2.0
 // RelationFlips™ - Cart Slideout Component
-// CHANGES v1.2.0: Increased z-index to z-[60] to appear above header (z-50), fixes X button and visual bleeding
-// CHANGES v1.1.0: Removed Button component dependency, replaced with Tailwind-styled native buttons
+// CHANGES v1.3.0: Added pointer-events safeguard to backdrop to prevent navigation blocking when cart is closed
 // Full screen mobile, right slideout desktop, discount codes, Stripe integration
 
 'use client';
@@ -156,7 +155,7 @@ export function CartSlideout() {
     <AnimatePresence>
       {state.isOpen && (
         <>
-          {/* Backdrop - MUST be above header (z-50) */}
+          {/* Backdrop - CRITICAL FIX: pointer-events only when open */}
           <motion.div
             variants={backdropVariants}
             initial="hidden"
@@ -164,6 +163,9 @@ export function CartSlideout() {
             exit="exit"
             onClick={closeCart}
             className="fixed inset-0 bg-black/50 backdrop-blur-sm z-[60]"
+            style={{ 
+              pointerEvents: state.isOpen ? 'auto' : 'none' 
+            }}
           />
 
           {/* Slideout Panel - MUST be above backdrop and header */}
