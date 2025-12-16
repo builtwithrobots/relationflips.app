@@ -1,9 +1,9 @@
 // File: components/marketing/Footer.tsx
 // Created: 2024-11-30
-// Version: 1.2.3
-// Last Version: 1.2.2
-// RelationFlips™ - Marketing Footer (4-column layout)
-// CHANGES v1.2.3: Removed Blog, added FAQ's to Resources
+// Version: 1.3.0
+// Last Version: 1.2.3
+// RelationFlips™ - Marketing Footer (Mobile-First Clean Stack)
+// CHANGES v1.3.0: Mobile-first redesign - stacked layout, centered logo, improved touch targets
 
 import Link from 'next/link';
 import { MessageSquareHeart } from '@/lib/icons';
@@ -81,27 +81,35 @@ const navigation = {
 export function Footer() {
   return (
     <footer className="bg-white border-t border-gray-200">
-      <div className="mx-auto max-w-7xl px-6 pt-16 pb-8 sm:pt-24 lg:px-8 lg:pt-32">
-        {/* 4-Column Grid with extra spacing */}
-        <div className="grid grid-cols-2 gap-8 gap-x-12 lg:grid-cols-4 lg:gap-x-16">
+      <div className="mx-auto max-w-7xl px-6 pt-12 pb-8 sm:pt-16 lg:px-8 lg:pt-24">
+        
+        {/* ============================================================ */}
+        {/* MAIN GRID: Mobile 1-col → SM 2-col → LG 4-col              */}
+        {/* ============================================================ */}
+        <div className="grid grid-cols-1 gap-12 sm:grid-cols-2 sm:gap-8 lg:grid-cols-4 lg:gap-x-16">
+          
           {/* Column 1: Logo + Tagline */}
-          <div className="col-span-2 lg:col-span-1">
-            <div className="flex items-center gap-1.5">
+          {/* Mobile: Centered | SM+: Left aligned */}
+          <div className="text-center sm:text-left sm:col-span-2 lg:col-span-1">
+            <div className="flex items-center justify-center sm:justify-start gap-1.5">
               <MessageSquareHeart className="w-8 h-8 text-coral-500" />
               <span className="text-2xl font-bold text-gray-900">RelationFlips</span>
             </div>
-            <p className="mt-4 text-sm text-gray-600">
+            <p className="mt-4 text-sm text-gray-600 max-w-xs mx-auto sm:mx-0">
               Deepen connections through meaningful conversation.
             </p>
           </div>
 
           {/* Column 2: Products */}
-          <div>
-            <h3 className="text-sm/6 font-semibold text-gray-900">Products</h3>
-            <ul role="list" className="mt-6 space-y-4">
+          <div className="text-center sm:text-left">
+            <h3 className="text-sm font-semibold text-gray-900">Products</h3>
+            <ul role="list" className="mt-4 sm:mt-6 space-y-3 sm:space-y-4">
               {navigation.products.map((item) => (
                 <li key={item.name}>
-                  <Link href={item.href} className="text-sm/6 text-gray-600 hover:text-coral-500">
+                  <Link 
+                    href={item.href} 
+                    className="text-sm text-gray-600 hover:text-coral-500 transition-colors"
+                  >
                     {item.name}
                   </Link>
                 </li>
@@ -109,13 +117,16 @@ export function Footer() {
             </ul>
           </div>
 
-          {/* Column 3: Resources (includes former Company items) */}
-          <div>
-            <h3 className="text-sm/6 font-semibold text-gray-900">Resources</h3>
-            <ul role="list" className="mt-6 space-y-4">
+          {/* Column 3: Resources */}
+          <div className="text-center sm:text-left">
+            <h3 className="text-sm font-semibold text-gray-900">Resources</h3>
+            <ul role="list" className="mt-4 sm:mt-6 space-y-3 sm:space-y-4">
               {navigation.resources.map((item) => (
                 <li key={item.name}>
-                  <Link href={item.href} className="text-sm/6 text-gray-600 hover:text-coral-500">
+                  <Link 
+                    href={item.href} 
+                    className="text-sm text-gray-600 hover:text-coral-500 transition-colors"
+                  >
                     {item.name}
                   </Link>
                 </li>
@@ -124,12 +135,15 @@ export function Footer() {
           </div>
 
           {/* Column 4: Legal */}
-          <div>
-            <h3 className="text-sm/6 font-semibold text-gray-900">Legal</h3>
-            <ul role="list" className="mt-6 space-y-4">
+          <div className="text-center sm:text-left">
+            <h3 className="text-sm font-semibold text-gray-900">Legal</h3>
+            <ul role="list" className="mt-4 sm:mt-6 space-y-3 sm:space-y-4">
               {navigation.legal.map((item) => (
                 <li key={item.name}>
-                  <Link href={item.href} className="text-sm/6 text-gray-600 hover:text-coral-500">
+                  <Link 
+                    href={item.href} 
+                    className="text-sm text-gray-600 hover:text-coral-500 transition-colors"
+                  >
                     {item.name}
                   </Link>
                 </li>
@@ -138,31 +152,35 @@ export function Footer() {
           </div>
         </div>
 
-        {/* Newsletter Section */}
-        <div className="mt-16 border-t border-gray-900/10 pt-8 sm:mt-20 lg:mt-24 lg:flex lg:items-center lg:justify-between">
-          <div>
-            <h3 className="text-sm/6 font-semibold text-gray-900">Subscribe to our newsletter</h3>
-            <p className="mt-2 text-sm/6 text-gray-600">
+        {/* ============================================================ */}
+        {/* NEWSLETTER SECTION                                          */}
+        {/* ============================================================ */}
+        <div className="mt-12 border-t border-gray-900/10 pt-8 sm:mt-16 lg:mt-20 lg:flex lg:items-center lg:justify-between">
+          <div className="text-center lg:text-left">
+            <h3 className="text-sm font-semibold text-gray-900">Subscribe to our newsletter</h3>
+            <p className="mt-2 text-sm text-gray-600">
               Get relationship tips, conversation starters, and product updates delivered to your inbox.
             </p>
           </div>
-          <form className="mt-6 sm:flex sm:max-w-md lg:mt-0">
-            <label htmlFor="email-address" className="sr-only">
-              Email address
-            </label>
-            <input
-              id="email-address"
-              name="email-address"
-              type="email"
-              required
-              placeholder="Enter your email"
-              autoComplete="email"
-              className="w-full min-w-0 rounded-md bg-white px-3 py-1.5 text-base text-gray-900 outline-1 -outline-offset-1 outline-gray-300 placeholder:text-gray-400 focus:outline-2 focus:-outline-offset-2 focus:outline-coral-500 sm:w-56 sm:text-sm/6"
-            />
-            <div className="mt-4 sm:mt-0 sm:ml-4 sm:shrink-0">
+          
+          {/* Newsletter Form - Full width on mobile */}
+          <form className="mt-6 lg:mt-0 lg:ml-8 lg:flex-shrink-0">
+            <div className="flex flex-col sm:flex-row gap-3 sm:gap-4 max-w-md mx-auto lg:mx-0">
+              <label htmlFor="email-address" className="sr-only">
+                Email address
+              </label>
+              <input
+                id="email-address"
+                name="email-address"
+                type="email"
+                required
+                placeholder="Enter your email"
+                autoComplete="email"
+                className="w-full sm:w-64 rounded-md bg-white px-4 py-2.5 text-base text-gray-900 outline-1 -outline-offset-1 outline-gray-300 placeholder:text-gray-400 focus:outline-2 focus:-outline-offset-2 focus:outline-coral-500"
+              />
               <button
                 type="submit"
-                className="flex w-full items-center justify-center rounded-md bg-coral-500 px-3 py-2 text-sm font-semibold text-white shadow-sm hover:bg-coral-600 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-coral-500"
+                className="w-full sm:w-auto rounded-md bg-coral-500 px-5 py-2.5 text-sm font-semibold text-white shadow-sm hover:bg-coral-600 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-coral-500 transition-colors"
               >
                 Subscribe
               </button>
@@ -170,19 +188,28 @@ export function Footer() {
           </form>
         </div>
 
-        {/* Social Links & Copyright */}
-        <div className="mt-8 border-t border-gray-900/10 pt-8 md:flex md:items-center md:justify-between">
-          <div className="flex gap-x-6 md:order-2">
+        {/* ============================================================ */}
+        {/* SOCIAL LINKS & COPYRIGHT                                    */}
+        {/* ============================================================ */}
+        <div className="mt-8 border-t border-gray-900/10 pt-8 flex flex-col-reverse gap-6 sm:flex-row sm:items-center sm:justify-between">
+          {/* Copyright - Bottom on mobile, Left on desktop */}
+          <p className="text-sm text-gray-600 text-center sm:text-left">
+            &copy; {new Date().getFullYear()} RelationFlips. All rights reserved.
+          </p>
+          
+          {/* Social Icons - Top on mobile (centered), Right on desktop */}
+          <div className="flex justify-center gap-x-6 sm:gap-x-5">
             {navigation.social.map((item) => (
-              <a key={item.name} href={item.href} className="text-gray-600 hover:text-coral-500">
+              <a 
+                key={item.name} 
+                href={item.href} 
+                className="text-gray-500 hover:text-coral-500 transition-colors"
+              >
                 <span className="sr-only">{item.name}</span>
-                <item.icon aria-hidden="true" className="size-6" />
+                <item.icon aria-hidden="true" className="size-6 sm:size-5" />
               </a>
             ))}
           </div>
-          <p className="mt-8 text-sm/6 text-gray-600 md:order-1 md:mt-0">
-            &copy; {new Date().getFullYear()} RelationFlips. All rights reserved.
-          </p>
         </div>
       </div>
     </footer>
