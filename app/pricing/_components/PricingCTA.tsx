@@ -1,9 +1,9 @@
 // File: app/pricing/_components/PricingCTA.tsx
 // Created: 2024-12-14
-// Version: 1.0.2
-// Last Version: 1.0.1
+// Version: 1.0.3
+// Last Version: 1.0.2
 // RelationFlips™ - Pricing CTA Component
-// CHANGES v1.0.2: Changed to solid orange gradient background, white primary button, outlined secondary button
+// CHANGES v1.0.3: Standardized padding to py-16 sm:py-20 for consistency
 
 'use client';
 
@@ -13,7 +13,7 @@ import { ArrowRight } from '@/lib/icons';
 
 export function PricingCTA() {
   return (
-    <div className="relative z-0 bg-gradient-to-br from-[#ff6f61] to-[#ff5a4a] py-24 sm:py-32">
+    <div className="relative z-0 bg-gradient-to-br from-[#ff6f61] to-[#ff5a4a] py-16 sm:py-20">
       <div className="mx-auto max-w-7xl px-6 lg:px-8">
         <motion.div
           initial={{ opacity: 0, y: 20 }}
@@ -43,7 +43,6 @@ export function PricingCTA() {
               <ArrowRight className="w-5 h-5" />
             </Link>
           </div>
-
           <p className="mt-8 text-sm text-white/80">
             30-day money-back guarantee • Cancel anytime • No commitment required
           </p>
