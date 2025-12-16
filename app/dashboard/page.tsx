@@ -1,9 +1,9 @@
 // File: app/dashboard/page.tsx
 // Created: 2024-12-10
-// Version: 1.3.0
-// Last Version: 1.2.0
-// RelationFlips™ - Dashboard Home Page (Error Handling)
-// CHANGES: Added comprehensive error handling, safe data fetching, graceful fallbacks
+// Version: 1.4.0
+// Last Version: 1.3.0
+// RelationFlips™ - Dashboard Home Page with Purchase Success Handling
+// CHANGES v1.4.0: Added success banner, cart clearing on purchase, refresh user status
 
 import { auth } from '@clerk/nextjs/server';
 import { redirect } from 'next/navigation';
@@ -12,6 +12,7 @@ import { MessageSquare, Flame, TrendingUp, CheckCircle2, Sparkles, AlertCircle }
 import { Heading } from '@/components/dashboard/heading';
 import { Stat } from '@/components/dashboard/stat';
 import { Button } from '@/components/dashboard/button';
+import { PurchaseSuccessBanner } from '@/components/dashboard/purchase-success-banner';
 import { createServerSupabaseClient } from '@/lib/supabase/server';
 
 interface SessionStats {
@@ -19,6 +20,10 @@ interface SessionStats {
   completed: number;
   currentStreak: number;
   foundationsExplored: number;
+}
+
+interface PageProps {
+  searchParams: Promise<{ [key: string]: string | string[] | undefined }>;
 }
 
 async function getDashboardStats(userId: string): Promise<SessionStats> {
@@ -111,6 +116,31 @@ async function checkPlusAccess(userId: string): Promise<boolean> {
   }
 }
 
+async function getUserPurchaseInfo(userId: string): Promise<{ hasStandard: boolean; hasPlus: boolean }> {
+  try {
+    const supabase = await createServerSupabaseClient();
+    
+    const { data: profile, error } = await supabase
+      .from('profiles')
+      .select('subscription_status, purchased_products')
+      .eq('id', userId)
+      .single();
+
+    if (error || !profile) {
+      return { hasStandard: false, hasPlus: false };
+    }
+
+    const hasStandard = profile.purchased_products?.includes('standard') || false;
+    const hasPlus = profile.subscription_status === 'plus_active' || 
+                    profile.subscription_status === 'premium';
+    
+    return { hasStandard, hasPlus };
+  } catch (error) {
+    console.error('Error getting purchase info:', error);
+    return { hasStandard: false, hasPlus: false };
+  }
+}
+
 function ErrorState({ message }: { message: string }) {
   return (
     <div className="min-h-screen bg-gray-50 flex items-center justify-center p-4">
@@ -133,7 +163,7 @@ function ErrorState({ message }: { message: string }) {
   );
 }
 
-export default async function DashboardPage() {
+export default async function DashboardPage({ searchParams }: PageProps) {
   try {
     const { userId } = await auth();
     
@@ -141,15 +171,30 @@ export default async function DashboardPage() {
       redirect('/sign-in');
     }
 
-    const [stats, hasPlus] = await Promise.all([
+    // Await searchParams
+    const params = await searchParams;
+    const purchaseSuccess = params.success === 'true';
+    const purchaseType = params.purchase as string | undefined;
+
+    const [stats, hasPlus, purchaseInfo] = await Promise.all([
       getDashboardStats(userId),
-      checkPlusAccess(userId)
+      checkPlusAccess(userId),
+      getUserPurchaseInfo(userId)
     ]);
 
     return (
       <div className="min-h-screen bg-gray-50 py-6 px-4 sm:px-6 lg:px-8">
         <div className="max-w-7xl mx-auto space-y-8">
           
+          {/* Purchase Success Banner */}
+          {purchaseSuccess && purchaseType && (
+            <PurchaseSuccessBanner 
+              purchaseType={purchaseType}
+              hasStandard={purchaseInfo.hasStandard}
+              hasPlus={purchaseInfo.hasPlus}
+            />
+          )}
+
           <div>
             <Heading level={1}>Good afternoon</Heading>
             <p className="mt-2 text-sm text-gray-600">
