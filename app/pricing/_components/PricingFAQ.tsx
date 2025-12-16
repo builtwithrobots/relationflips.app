@@ -1,9 +1,9 @@
 // File: app/pricing/_components/PricingFAQ.tsx
 // Created: 2024-12-14
-// Version: 1.0.1
-// Last Version: 1.0.0
+// Version: 1.0.2
+// Last Version: 1.0.1
 // RelationFlips™ - Pricing FAQ Component
-// CHANGES v1.0.1: Added relative z-0 for stacking context above EliteMesh background
+// CHANGES v1.0.2: Standardized padding to py-16 sm:py-20 for consistency
 
 'use client';
 
@@ -14,7 +14,7 @@ import { faqs } from './pricingData';
 
 export function PricingFAQ() {
   return (
-    <div className="relative z-0 bg-gray-50 py-24">
+    <div className="relative z-0 bg-gray-50 py-16 sm:py-20">
       <div className="mx-auto max-w-7xl px-6 lg:px-8">
         <div className="mx-auto max-w-4xl">
           <motion.div
@@ -26,7 +26,6 @@ export function PricingFAQ() {
               Frequently Asked Questions
             </h2>
           </motion.div>
-
           <motion.dl
             initial={{ opacity: 0, y: 20 }}
             animate={{ opacity: 1, y: 0 }}
