@@ -1,9 +1,9 @@
 // File: app/pricing/_components/PricingHero.tsx
 // Created: 2024-12-14
-// Version: 1.4.3
-// Last Version: 1.4.2
+// Version: 1.4.4
+// Last Version: 1.4.3
 // RelationFlips™ - Pricing Hero Component
-// CHANGES v1.4.3: Fixed with direct Unsplash CDN URL
+// CHANGES v1.4.4: Increased vertical height (py-24 sm:py-32) for better photo visibility
 
 'use client';
 
@@ -11,7 +11,7 @@ import { motion } from 'framer-motion';
 
 export function PricingHero() {
   return (
-    <div className="relative isolate overflow-hidden bg-white py-16 sm:py-20">
+    <div className="relative isolate overflow-hidden bg-white py-24 sm:py-32">
       {/* ============================================================ */}
       {/* SUBTLE PHOTO BACKGROUND                                      */}
       {/* Image: Couple relaxing at home (Unsplash)                    */}
