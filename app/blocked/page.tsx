@@ -1,18 +1,18 @@
 // File: app/blocked/page.tsx
 // Created: 2024-12-15
-// Version: 1.2.0
-// Last Version: 1.1.0
+// Version: 1.4.0
+// Last Version: 1.3.0
 // RelationFlips™ - Under Construction Page (IP Blocked)
-// CHANGES v1.2.0: Fixed icon rendering, enhanced animations, removed footer
+// CHANGES v1.4.0: Removed teal, using coral/peach palette only
 
 'use client';
 
-import { MessageSquareHeart, Lock } from '@/lib/icons';
+import { Lock } from '@/lib/icons';
 import { motion } from 'framer-motion';
 
 export default function BlockedPage() {
   return (
-    <div className="min-h-screen bg-gradient-to-br from-coral/10 via-peach/10 to-teal/10 flex items-center justify-center px-4 overflow-hidden relative">
+    <div className="min-h-screen bg-gradient-to-br from-[#ff6f61]/10 via-[#ffd9c0]/10 to-[#ff6f61]/5 flex items-center justify-center px-4 overflow-hidden relative">
       {/* Animated background blobs */}
       <motion.div
         animate={{
@@ -25,7 +25,10 @@ export default function BlockedPage() {
           repeat: Infinity,
           ease: "easeInOut"
         }}
-        className="absolute top-0 left-0 w-[500px] h-[500px] bg-gradient-to-br from-coral/30 to-peach/30 rounded-full blur-3xl opacity-50"
+        style={{
+          background: 'radial-gradient(circle, rgba(255, 111, 97, 0.3) 0%, rgba(255, 217, 192, 0.3) 100%)',
+        }}
+        className="absolute top-0 left-0 w-[500px] h-[500px] rounded-full blur-3xl opacity-50"
       />
       
       <motion.div
@@ -39,25 +42,13 @@ export default function BlockedPage() {
           repeat: Infinity,
           ease: "easeInOut"
         }}
-        className="absolute bottom-0 right-0 w-[500px] h-[500px] bg-gradient-to-br from-teal/30 to-coral/30 rounded-full blur-3xl opacity-50"
+        style={{
+          background: 'radial-gradient(circle, rgba(255, 217, 192, 0.4) 0%, rgba(255, 111, 97, 0.2) 100%)',
+        }}
+        className="absolute bottom-0 right-0 w-[500px] h-[500px] rounded-full blur-3xl opacity-50"
       />
 
       <div className="max-w-md w-full text-center relative z-10">
-        {/* Logo with fade in */}
-        <motion.div
-          initial={{ opacity: 0, y: -20 }}
-          animate={{ opacity: 1, y: 0 }}
-          transition={{ duration: 0.8, ease: "easeOut" }}
-          className="flex justify-center mb-12"
-        >
-          <div className="flex items-center gap-3">
-            <MessageSquareHeart className="w-14 h-14 text-coral drop-shadow-lg" />
-            <span className="text-4xl font-bold bg-gradient-to-r from-coral to-teal bg-clip-text text-transparent">
-              RelationFlips
-            </span>
-          </div>
-        </motion.div>
-
         {/* Main Card */}
         <motion.div
           initial={{ opacity: 0, scale: 0.9 }}
@@ -65,9 +56,9 @@ export default function BlockedPage() {
           transition={{ duration: 0.8, delay: 0.2, ease: "easeOut" }}
           className="bg-white/90 backdrop-blur-xl rounded-3xl shadow-2xl p-10 border border-white/50"
         >
-          {/* Animated Lock Icon with Pulsing Ring */}
+          {/* Animated Lock Icon with Pulsing Rings */}
           <div className="relative mx-auto mb-8 inline-block">
-            {/* Multiple pulsing rings for more effect */}
+            {/* Multiple pulsing rings */}
             <motion.div
               animate={{
                 scale: [1, 1.5],
@@ -78,7 +69,10 @@ export default function BlockedPage() {
                 repeat: Infinity,
                 ease: "easeOut"
               }}
-              className="absolute inset-0 w-24 h-24 bg-gradient-to-br from-coral via-peach to-teal rounded-full -m-2"
+              style={{
+                background: 'linear-gradient(135deg, #ff6f61 0%, #ffd9c0 100%)',
+              }}
+              className="absolute inset-0 w-24 h-24 rounded-full -m-2"
             />
             
             <motion.div
@@ -92,7 +86,10 @@ export default function BlockedPage() {
                 ease: "easeOut",
                 delay: 0.5
               }}
-              className="absolute inset-0 w-24 h-24 bg-gradient-to-br from-teal via-peach to-coral rounded-full -m-2"
+              style={{
+                background: 'linear-gradient(135deg, #ffd9c0 0%, #ff6f61 100%)',
+              }}
+              className="absolute inset-0 w-24 h-24 rounded-full -m-2"
             />
             
             {/* Lock container with rotation */}
@@ -105,9 +102,12 @@ export default function BlockedPage() {
                 type: "spring",
                 stiffness: 200
               }}
-              className="relative w-24 h-24 bg-gradient-to-br from-coral via-peach to-teal rounded-full flex items-center justify-center shadow-2xl"
+              style={{
+                background: 'linear-gradient(135deg, #ff6f61 0%, #ffd9c0 100%)',
+              }}
+              className="relative w-24 h-24 rounded-full flex items-center justify-center shadow-2xl"
             >
-              <Lock className="w-12 h-12 text-white drop-shadow-md" />
+              <Lock className="w-12 h-12 text-white drop-shadow-md" strokeWidth={2.5} />
             </motion.div>
           </div>
 
@@ -116,7 +116,13 @@ export default function BlockedPage() {
             initial={{ opacity: 0, y: 20 }}
             animate={{ opacity: 1, y: 0 }}
             transition={{ duration: 0.6, delay: 0.8 }}
-            className="text-3xl font-bold bg-gradient-to-r from-gray-900 to-gray-700 bg-clip-text text-transparent mb-4"
+            className="text-3xl font-bold mb-4"
+            style={{
+              background: 'linear-gradient(90deg, #1f2937 0%, #4b5563 100%)',
+              WebkitBackgroundClip: 'text',
+              WebkitTextFillColor: 'transparent',
+              backgroundClip: 'text',
+            }}
           >
             Under Construction
           </motion.h1>
@@ -130,7 +136,9 @@ export default function BlockedPage() {
           >
             We're building something special.
             <br />
-            <span className="text-coral font-medium">Check back soon.</span>
+            <span className="font-medium" style={{ color: '#ff6f61' }}>
+              Check back soon.
+            </span>
           </motion.p>
 
           {/* Animated progress bar */}
@@ -138,7 +146,10 @@ export default function BlockedPage() {
             initial={{ opacity: 0, scaleX: 0 }}
             animate={{ opacity: 1, scaleX: 1 }}
             transition={{ duration: 1.0, delay: 1.2 }}
-            className="relative h-2 bg-gradient-to-r from-gray-100 via-gray-200 to-gray-100 rounded-full overflow-hidden mb-6"
+            style={{
+              background: 'linear-gradient(90deg, #f3f4f6 0%, #e5e7eb 50%, #f3f4f6 100%)',
+            }}
+            className="relative h-2 rounded-full overflow-hidden mb-6"
           >
             <motion.div
               animate={{
@@ -149,7 +160,10 @@ export default function BlockedPage() {
                 repeat: Infinity,
                 ease: "linear"
               }}
-              className="absolute inset-0 w-1/2 bg-gradient-to-r from-transparent via-coral to-transparent"
+              style={{
+                background: 'linear-gradient(90deg, transparent 0%, #ff6f61 50%, transparent 100%)',
+              }}
+              className="absolute inset-0 w-1/2"
             />
             
             <motion.div
@@ -162,7 +176,11 @@ export default function BlockedPage() {
                 ease: "linear",
                 delay: 1
               }}
-              className="absolute inset-0 w-1/3 bg-gradient-to-r from-transparent via-teal to-transparent opacity-50"
+              style={{
+                background: 'linear-gradient(90deg, transparent 0%, #ffd9c0 50%, transparent 100%)',
+                opacity: 0.7,
+              }}
+              className="absolute inset-0 w-1/3"
             />
           </motion.div>
 
@@ -183,7 +201,11 @@ export default function BlockedPage() {
                 repeat: Infinity,
                 ease: "easeInOut"
               }}
-              className="w-2 h-2 bg-coral rounded-full shadow-lg shadow-coral/50"
+              style={{
+                backgroundColor: '#ff6f61',
+                boxShadow: '0 0 10px rgba(255, 111, 97, 0.5)',
+              }}
+              className="w-2 h-2 rounded-full"
             />
             <span className="text-gray-600 font-medium">Launching Soon</span>
           </motion.div>
