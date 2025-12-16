@@ -1,9 +1,9 @@
 // File: app/pricing/page.tsx
 // Created: 2024-12-14
-// Version: 2.0.4
-// Last Version: 2.0.3
+// Version: 2.1.0
+// Last Version: 2.0.4
 // RelationFlips™ - Pricing Page (Componentized)
-// CHANGES v2.0.4: Increased mobile card gap from gap-8 to gap-16 sm:gap-12 for better badge clearance
+// CHANGES v2.1.0: Added section separators (Gradient, Wave, Glow, Decorative) for visual depth
 
 'use client';
 
@@ -18,6 +18,14 @@ import { PricingTestimonials } from './_components/PricingTestimonials';
 import { ComparisonTable } from './_components/ComparisonTable';
 import { PricingFAQ } from './_components/PricingFAQ';
 import { PricingCTA } from './_components/PricingCTA';
+
+// ✨ Section Separators for visual depth
+import { 
+  GradientSeparator,
+  WaveSeparator,
+  DecorativeSeparator,
+  GlowSeparator
+} from '@/components/ui/SectionSeparator';
 
 export default function PricingPage() {
   const { addItem, state: cartState } = useCart();
@@ -106,6 +114,9 @@ export default function PricingPage() {
         {/* Hero Section */}
         <PricingHero />
 
+        {/* ✨ SEPARATOR: Hero → Product Cards (Subtle transition) */}
+        <GradientSeparator />
+
         {/* Product Cards Section */}
         <div className="mx-auto max-w-7xl px-6 lg:px-8 py-16 sm:py-20">
           {/* Section Header */}
@@ -172,14 +183,26 @@ export default function PricingPage() {
           </motion.div>
         </div>
 
+        {/* ✨ SEPARATOR: Product Cards → Testimonials (Major transition) */}
+        <WaveSeparator />
+
         {/* Testimonials */}
         <PricingTestimonials />
+
+        {/* ✨ SEPARATOR: Testimonials → Comparison (Soft glow) */}
+        <GlowSeparator />
 
         {/* Competitive Comparison */}
         <ComparisonTable />
 
+        {/* ✨ SEPARATOR: Comparison → FAQ (Decorative with heart) */}
+        <DecorativeSeparator />
+
         {/* FAQ Section */}
         <PricingFAQ />
+
+        {/* ✨ SEPARATOR: FAQ → Final CTA (Clean finish) */}
+        <GradientSeparator />
 
         {/* Final CTA */}
         <PricingCTA />
