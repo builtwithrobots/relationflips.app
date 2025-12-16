@@ -1,9 +1,9 @@
 // File: app/pricing/_components/PricingHero.tsx
 // Created: 2024-12-14
-// Version: 1.5.2
-// Last Version: 1.5.1
+// Version: 1.5.3
+// Last Version: 1.5.2
 // RelationFlips™ - Pricing Hero Component
-// CHANGES v1.5.2: Solid coral badge with white text (no icon), shifted image position down to show more of couple
+// CHANGES v1.5.3: Adjusted image position - couple shifted up and left (40% 40%)
 
 'use client';
 
@@ -15,12 +15,12 @@ export function PricingHero() {
       {/* ============================================================ */}
       {/* SUBTLE PHOTO BACKGROUND                                      */}
       {/* Image: Couple in conversation (Unsplash)                     */}
-      {/* object-[50%_30%] shifts focal point to show more of couple   */}
+      {/* object-[40%_40%] shifts couple up and to the left            */}
       {/* ============================================================ */}
       <img
         alt=""
         src="https://plus.unsplash.com/premium_photo-1663090748332-40d20287a53a?q=80&w=2400&auto=format&fit=crop"
-        className="absolute inset-0 -z-10 size-full object-cover object-[50%_30%] opacity-[0.12]"
+        className="absolute inset-0 -z-10 size-full object-cover object-[40%_40%] opacity-[0.12]"
       />
       
       {/* ============================================================ */}
