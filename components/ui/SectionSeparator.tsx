@@ -1,20 +1,24 @@
 // File: components/ui/SectionSeparator.tsx
 // Created: 2024-12-16
-// Version: 1.0.0
+// Version: 1.1.0
+// Last Version: 1.0.0
 // RelationFlips™ - Professional Section Separators
 // Multiple subtle, stylish separator options for visual depth and separation
+// CHANGES: Added decorative-handshake and decorative-message variants with Lucide icons
 
 'use client';
 
-import { Heart } from '@/lib/icons';
+import { Heart, HeartHandshake, MessageSquareHeart } from '@/lib/icons';
 
 type SeparatorVariant = 
-  | 'gradient-fade'      // Subtle gradient fade
-  | 'wave'              // Smooth wave pattern
-  | 'decorative-line'   // Line with center icon
-  | 'glow'              // Radial gradient glow
-  | 'dots'              // Subtle dot pattern
-  | 'mesh-fade';        // Mesh pattern transition
+  | 'gradient-fade'         // Subtle gradient fade
+  | 'wave'                  // Smooth wave pattern
+  | 'decorative-line'       // Line with heart icon
+  | 'decorative-handshake'  // Line with handshake icon
+  | 'decorative-message'    // Line with message icon
+  | 'glow'                  // Radial gradient glow
+  | 'dots'                  // Subtle dot pattern
+  | 'mesh-fade';            // Mesh pattern transition
 
 interface SectionSeparatorProps {
   variant?: SeparatorVariant;
@@ -67,7 +71,7 @@ export function SectionSeparator({
   }
 
   // ============================================================
-  // VARIANT 3: DECORATIVE LINE WITH CENTER ICON
+  // VARIANT 3: DECORATIVE LINE WITH HEART ICON
   // ============================================================
   if (variant === 'decorative-line') {
     return (
@@ -89,7 +93,51 @@ export function SectionSeparator({
   }
 
   // ============================================================
-  // VARIANT 4: RADIAL GLOW
+  // VARIANT 4: DECORATIVE LINE WITH HANDSHAKE ICON
+  // ============================================================
+  if (variant === 'decorative-handshake') {
+    return (
+      <div className={`relative flex items-center justify-center w-full py-8 ${className}`}>
+        {/* Left line */}
+        <div className="flex-1 h-px bg-gradient-to-r from-transparent via-gray-300 to-gray-300" />
+        
+        {/* Center icon */}
+        <div className="px-4">
+          <div className="w-8 h-8 rounded-full bg-gradient-to-br from-coral/20 to-peach/20 flex items-center justify-center">
+            <HeartHandshake className="w-4 h-4 text-coral" />
+          </div>
+        </div>
+        
+        {/* Right line */}
+        <div className="flex-1 h-px bg-gradient-to-l from-transparent via-gray-300 to-gray-300" />
+      </div>
+    );
+  }
+
+  // ============================================================
+  // VARIANT 5: DECORATIVE LINE WITH MESSAGE ICON
+  // ============================================================
+  if (variant === 'decorative-message') {
+    return (
+      <div className={`relative flex items-center justify-center w-full py-8 ${className}`}>
+        {/* Left line */}
+        <div className="flex-1 h-px bg-gradient-to-r from-transparent via-gray-300 to-gray-300" />
+        
+        {/* Center icon */}
+        <div className="px-4">
+          <div className="w-8 h-8 rounded-full bg-gradient-to-br from-coral/20 to-peach/20 flex items-center justify-center">
+            <MessageSquareHeart className="w-4 h-4 text-coral" />
+          </div>
+        </div>
+        
+        {/* Right line */}
+        <div className="flex-1 h-px bg-gradient-to-l from-transparent via-gray-300 to-gray-300" />
+      </div>
+    );
+  }
+
+  // ============================================================
+  // VARIANT 6: RADIAL GLOW
   // ============================================================
   if (variant === 'glow') {
     return (
@@ -105,7 +153,7 @@ export function SectionSeparator({
   }
 
   // ============================================================
-  // VARIANT 5: DOT PATTERN
+  // VARIANT 7: DOT PATTERN
   // ============================================================
   if (variant === 'dots') {
     return (
@@ -125,7 +173,7 @@ export function SectionSeparator({
   }
 
   // ============================================================
-  // VARIANT 6: MESH FADE
+  // VARIANT 8: MESH FADE
   // ============================================================
   if (variant === 'mesh-fade') {
     return (
@@ -169,6 +217,14 @@ export function WaveSeparator({ className }: { className?: string }) {
 
 export function DecorativeSeparator({ className }: { className?: string }) {
   return <SectionSeparator variant="decorative-line" className={className} />;
+}
+
+export function HandshakeSeparator({ className }: { className?: string }) {
+  return <SectionSeparator variant="decorative-handshake" className={className} />;
+}
+
+export function MessageSeparator({ className }: { className?: string }) {
+  return <SectionSeparator variant="decorative-message" className={className} />;
 }
 
 export function GlowSeparator({ className }: { className?: string }) {
