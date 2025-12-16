@@ -1,8 +1,9 @@
 // File: app/checkout/page.tsx
 // Created: 2024-12-16
-// Version: 1.0.1
-// Last Version: 1.0.0
+// Version: 1.0.2
+// Last Version: 1.0.1
 // RelationFlips™ - Simplified Checkout Page (Stripe Redirect Flow)
+// CHANGES v1.0.2: Fixed additional billingType check (line 137) for type safety
 // CHANGES v1.0.1: Fixed TypeScript errors - tagline optional access, gradient fallback, type-safe billingType check
 // Displays cart summary and redirects to Stripe Checkout
 
@@ -134,7 +135,7 @@ export default function CheckoutPage() {
                     </div>
                     <div className="text-right">
                       <p className="font-semibold text-gray-900">{formatPrice(item.product.price)}</p>
-                      {item.product.billingType === 'monthly' && (
+                      {item.product.type === 'platform' && item.product.billingType === 'monthly' && (
                         <p className="text-xs text-gray-500">/month</p>
                       )}
                     </div>
