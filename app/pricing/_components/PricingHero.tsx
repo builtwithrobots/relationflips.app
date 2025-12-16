@@ -1,9 +1,9 @@
 // File: app/pricing/_components/PricingHero.tsx
 // Created: 2024-12-14
-// Version: 1.4.1
-// Last Version: 1.4.0
+// Version: 1.4.3
+// Last Version: 1.4.2
 // RelationFlips™ - Pricing Hero Component
-// CHANGES v1.4.1: Updated to user-selected Unsplash image (couple relaxing at home)
+// CHANGES v1.4.3: Fixed with direct Unsplash CDN URL
 
 'use client';
 
@@ -18,7 +18,7 @@ export function PricingHero() {
       {/* ============================================================ */}
       <img
         alt=""
-        src="https://images.unsplash.com/photo-ICmORSfVNTM?auto=format&fit=crop&w=2400&h=1200&q=80"
+        src="https://plus.unsplash.com/premium_photo-1721829327047-6b2b7ebabea5?q=80&w=2400&auto=format&fit=crop"
         className="absolute inset-0 -z-10 size-full object-cover object-center opacity-[0.07]"
       />
       
