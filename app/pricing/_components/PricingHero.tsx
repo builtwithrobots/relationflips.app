@@ -1,9 +1,9 @@
 // File: app/pricing/_components/PricingHero.tsx
 // Created: 2024-12-14
-// Version: 1.4.0
-// Last Version: 1.1.2
+// Version: 1.4.1
+// Last Version: 1.4.0
 // RelationFlips™ - Pricing Hero Component
-// CHANGES v1.4.0: Replaced EliteMesh with subtle photo background + decorative gradient blobs
+// CHANGES v1.4.1: Updated to user-selected Unsplash image (couple relaxing at home)
 
 'use client';
 
@@ -14,10 +14,11 @@ export function PricingHero() {
     <div className="relative isolate overflow-hidden bg-white py-16 sm:py-20">
       {/* ============================================================ */}
       {/* SUBTLE PHOTO BACKGROUND                                      */}
+      {/* Image: Couple relaxing at home (Unsplash)                    */}
       {/* ============================================================ */}
       <img
         alt=""
-        src="https://images.unsplash.com/photo-1516589178581-6cd7833ae3b2?ixlib=rb-4.0.3&auto=format&fit=crop&w=2830&h=1500&q=80"
+        src="https://images.unsplash.com/photo-ICmORSfVNTM?auto=format&fit=crop&w=2400&h=1200&q=80"
         className="absolute inset-0 -z-10 size-full object-cover object-center opacity-[0.07]"
       />
       
