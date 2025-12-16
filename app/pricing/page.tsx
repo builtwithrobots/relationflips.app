@@ -1,9 +1,9 @@
 // File: app/pricing/page.tsx
 // Created: 2024-12-14
-// Version: 2.1.0
-// Last Version: 2.0.4
+// Version: 2.2.0
+// Last Version: 2.1.0
 // RelationFlips™ - Pricing Page (Componentized)
-// CHANGES v2.1.0: Added section separators (Gradient, Wave, Glow, Decorative) for visual depth
+// CHANGES v2.2.0: Simplified separators - GradientSeparator default, HandshakeSeparator after ComparisonTable
 
 'use client';
 
@@ -22,9 +22,7 @@ import { PricingCTA } from './_components/PricingCTA';
 // ✨ Section Separators for visual depth
 import { 
   GradientSeparator,
-  WaveSeparator,
-  DecorativeSeparator,
-  GlowSeparator
+  HandshakeSeparator
 } from '@/components/ui/SectionSeparator';
 
 export default function PricingPage() {
@@ -114,7 +112,7 @@ export default function PricingPage() {
         {/* Hero Section */}
         <PricingHero />
 
-        {/* ✨ SEPARATOR: Hero → Product Cards (Subtle transition) */}
+        {/* ✨ SEPARATOR: Hero → Product Cards */}
         <GradientSeparator />
 
         {/* Product Cards Section */}
@@ -183,25 +181,25 @@ export default function PricingPage() {
           </motion.div>
         </div>
 
-        {/* ✨ SEPARATOR: Product Cards → Testimonials (Major transition) */}
-        <WaveSeparator />
+        {/* ✨ SEPARATOR: Product Cards → Testimonials */}
+        <GradientSeparator />
 
         {/* Testimonials */}
         <PricingTestimonials />
 
-        {/* ✨ SEPARATOR: Testimonials → Comparison (Soft glow) */}
-        <GlowSeparator />
+        {/* ✨ SEPARATOR: Testimonials → Comparison */}
+        <GradientSeparator />
 
         {/* Competitive Comparison */}
         <ComparisonTable />
 
-        {/* ✨ SEPARATOR: Comparison → FAQ (Decorative with heart) */}
-        <DecorativeSeparator />
+        {/* ✨ SEPARATOR: Comparison → FAQ (Connection theme) */}
+        <HandshakeSeparator />
 
         {/* FAQ Section */}
         <PricingFAQ />
 
-        {/* ✨ SEPARATOR: FAQ → Final CTA (Clean finish) */}
+        {/* ✨ SEPARATOR: FAQ → Final CTA */}
         <GradientSeparator />
 
         {/* Final CTA */}
