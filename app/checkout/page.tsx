@@ -1,7 +1,9 @@
 // File: app/checkout/page.tsx
 // Created: 2024-12-16
-// Version: 1.0.0
+// Version: 1.0.1
+// Last Version: 1.0.0
 // RelationFlips™ - Simplified Checkout Page (Stripe Redirect Flow)
+// CHANGES v1.0.1: Fixed TypeScript errors - tagline optional access, gradient fallback, type-safe billingType check
 // Displays cart summary and redirects to Stripe Checkout
 
 'use client';
@@ -118,14 +120,16 @@ export default function CheckoutPage() {
               <div className="space-y-4 mb-6">
                 {state.items.map((item) => (
                   <div key={item.id} className="flex items-start space-x-4">
-                    <div className={`w-12 h-12 rounded-lg bg-gradient-to-br ${item.product.gradient} flex items-center justify-center flex-shrink-0`}>
+                    <div className={`w-12 h-12 rounded-lg ${item.product.gradient || 'bg-gradient-to-br from-[#ff6f61] to-[#ffd9c0]'} flex items-center justify-center flex-shrink-0`}>
                       <Sparkles className="w-6 h-6 text-white" />
                     </div>
                     <div className="flex-1">
                       <h3 className="font-medium text-gray-900">{item.product.name}</h3>
-                      <p className="text-sm text-gray-600">{item.product.tagline}</p>
+                      <p className="text-sm text-gray-600">
+                        {'tagline' in item.product && item.product.tagline ? item.product.tagline : item.product.description}
+                      </p>
                       <p className="text-sm text-gray-500 mt-1">
-                        {item.product.billingType === 'monthly' ? 'Monthly subscription' : 'One-time purchase'}
+                        {item.product.type === 'platform' && item.product.billingType === 'monthly' ? 'Monthly subscription' : 'One-time purchase'}
                       </p>
                     </div>
                     <div className="text-right">
