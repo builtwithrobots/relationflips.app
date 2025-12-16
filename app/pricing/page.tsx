@@ -1,9 +1,9 @@
 // File: app/pricing/page.tsx
 // Created: 2024-12-14
-// Version: 2.0.2
-// Last Version: 2.0.1
+// Version: 2.0.3
+// Last Version: 2.0.2
 // RelationFlips™ - Pricing Page (Componentized)
-// CHANGES v2.0.2: Removed relative z-0 wrapper (no longer needed with absolute EliteMesh positioning)
+// CHANGES v2.0.3: Standardized Product Cards section padding to py-16 sm:py-20
 
 'use client';
 
@@ -107,7 +107,7 @@ export default function PricingPage() {
         <PricingHero />
 
         {/* Product Cards Section */}
-        <div className="mx-auto max-w-7xl px-6 lg:px-8 pb-32 pt-12">
+        <div className="mx-auto max-w-7xl px-6 lg:px-8 py-16 sm:py-20">
           {/* Section Header */}
           <div className="text-center mb-12">
             <h2 className="text-3xl font-bold text-gray-900 sm:text-4xl">
