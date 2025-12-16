@@ -1,11 +1,9 @@
 // File: app/(marketing)/layout.tsx
 // Created: 2024-11-30
-// Version: 1.1.0
-// Last Version: 1.0.0
+// Version: 1.2.0
+// Last Version: 1.1.0
 // RelationFlips™ - Marketing Layout
-// CHANGES v1.1.0: Removed duplicate Header (now handled by root layout with admin logic)
-
-import { Footer } from '@/components/marketing/Footer';
+// CHANGES v1.2.0: Removed duplicate Footer (now handled by ConditionalFooter in root layout)
 
 export default function MarketingLayout({
   children,
@@ -15,7 +13,7 @@ export default function MarketingLayout({
   return (
     <div className="min-h-screen flex flex-col">
       <main className="flex-1">{children}</main>
-      <Footer />
+      {/* Footer removed - ConditionalFooter in app/layout.tsx handles this */}
     </div>
   );
 }
