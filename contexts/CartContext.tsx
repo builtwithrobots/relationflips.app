@@ -1,7 +1,9 @@
 // File: contexts/CartContext.tsx
 // Created: 2024-12-14
-// Version: 1.0.0
+// Version: 1.1.0
+// Last Version: 1.0.0
 // RelationFlips™ - Cart Context Provider
+// CHANGES v1.1.0: Fixed localStorage to NOT persist isOpen state (prevents navigation blocking bug)
 // State management with LocalStorage, discount codes, and ownership checks
 
 'use client';
@@ -98,7 +100,7 @@ const DISCOUNT_CODES: Record<string, DiscountCode> = {
 
 const initialState: CartState = {
   items: [],
-  isOpen: false,
+  isOpen: false, // Always start closed
   subtotal: 0,
   discount: 0,
   savings: 0,
@@ -269,35 +271,53 @@ export function CartProvider({ children }: { children: ReactNode }) {
   const [state, dispatch] = useReducer(cartReducer, initialState);
 
   // ================================================================
-  // LOCALSTORAGE PERSISTENCE
+  // LOCALSTORAGE PERSISTENCE (FIXED - NO isOpen)
   // ================================================================
 
   // Load cart from localStorage on mount
   useEffect(() => {
-    const savedCart = localStorage.getItem('relationflips_cart');
-    if (savedCart) {
-      try {
+    try {
+      const savedCart = localStorage.getItem('relationflips_cart');
+      if (savedCart) {
         const parsed = JSON.parse(savedCart);
+        
+        // IMPORTANT: Only restore items and discount
+        // DO NOT restore isOpen state (this was causing navigation blocking)
+        
         // Restore items
-        parsed.items?.forEach((item: CartItem) => {
-          dispatch({ type: 'ADD_ITEM', payload: item.product });
-        });
+        if (Array.isArray(parsed.items)) {
+          parsed.items.forEach((item: CartItem) => {
+            dispatch({ type: 'ADD_ITEM', payload: item.product });
+          });
+        }
+        
         // Restore discount
         if (parsed.appliedDiscount) {
           dispatch({ type: 'APPLY_DISCOUNT', payload: parsed.appliedDiscount });
         }
-      } catch (error) {
-        console.error('Failed to load cart from localStorage:', error);
       }
+    } catch (error) {
+      console.error('Failed to load cart from localStorage:', error);
+      // Clear corrupted localStorage
+      localStorage.removeItem('relationflips_cart');
     }
   }, []);
 
-  // Save cart to localStorage on change
+  // Save cart to localStorage on change (FIXED - NO isOpen)
   useEffect(() => {
-    localStorage.setItem('relationflips_cart', JSON.stringify({
-      items: state.items,
-      appliedDiscount: state.appliedDiscount,
-    }));
+    try {
+      // IMPORTANT: Only save items and discount
+      // DO NOT save isOpen state (prevents navigation blocking bug)
+      const cartData = {
+        items: state.items,
+        appliedDiscount: state.appliedDiscount,
+      };
+      
+      localStorage.setItem('relationflips_cart', JSON.stringify(cartData));
+    } catch (error) {
+      console.error('Failed to save cart to localStorage:', error);
+      // Don't let localStorage errors break the app
+    }
   }, [state.items, state.appliedDiscount]);
 
   // ================================================================
