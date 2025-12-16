@@ -1,9 +1,9 @@
 // File: app/pricing/_components/ComparisonTable.tsx
 // Created: 2024-12-14
-// Version: 1.0.1
-// Last Version: 1.0.0
+// Version: 1.0.2
+// Last Version: 1.0.1
 // RelationFlips™ - Comparison Table Component
-// CHANGES v1.0.1: Added relative z-0 for stacking context above EliteMesh background
+// CHANGES v1.0.2: Standardized padding to py-16 sm:py-20 for consistency
 
 'use client';
 
@@ -13,7 +13,7 @@ import { competitiveFeatures } from './pricingData';
 
 export function ComparisonTable() {
   return (
-    <div className="relative z-0 mx-auto max-w-7xl px-6 lg:px-8 py-24">
+    <div className="relative z-0 mx-auto max-w-7xl px-6 lg:px-8 py-16 sm:py-20">
       <div className="mx-auto max-w-4xl">
         <motion.div
           initial={{ opacity: 0, y: 20 }}
@@ -28,7 +28,6 @@ export function ComparisonTable() {
             See how we compare to traditional conversation card games
           </p>
         </motion.div>
-
         <motion.div
           initial={{ opacity: 0, y: 20 }}
           animate={{ opacity: 1, y: 0 }}
