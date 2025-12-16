@@ -1,9 +1,9 @@
 // File: app/pricing/_components/ProductCard.tsx
 // Created: 2024-12-14
-// Version: 1.0.3
-// Last Version: 1.0.2
+// Version: 1.1.0
+// Last Version: 1.0.3
 // RelationFlips™ - Product Card Component
-// CHANGES v1.0.3: Centered product description, moved dependency notice to bottom of card, updated copy to "Requires RelationFlips Standard" without icon
+// CHANGES v1.1.0: Improved mobile spacing - more padding, better badge clearance, breathing room
 
 'use client';
 
@@ -41,20 +41,22 @@ export function ProductCard({
       animate={{ opacity: 1, y: 0 }}
       transition={{ duration: 0.5, delay: index * 0.1 }}
       className={`
-        relative rounded-3xl bg-white p-8 shadow-2xl ring-1
+        relative rounded-3xl bg-white shadow-2xl ring-1
         ${isFeatured ? 'ring-2 ring-[#2d7d7d] scale-105' : 'ring-gray-200'}
+        p-6 sm:p-8
+        pt-10 sm:pt-8
       `}
     >
       {/* Featured Badge OR Owned Badge */}
       {isOwned ? (
-        <div className="absolute -top-4 left-1/2 -translate-x-1/2">
+        <div className="absolute -top-3 sm:-top-4 left-1/2 -translate-x-1/2">
           <div className="rounded-full bg-green-500 px-4 py-1.5 text-sm font-semibold text-white shadow-lg flex items-center gap-1.5">
             <Check className="w-4 h-4" />
             Owned
           </div>
         </div>
       ) : isFeatured && (
-        <div className="absolute -top-4 left-1/2 -translate-x-1/2">
+        <div className="absolute -top-3 sm:-top-4 left-1/2 -translate-x-1/2">
           <div className="rounded-full bg-[#2d7d7d] px-4 py-1.5 text-sm font-semibold text-white shadow-lg flex items-center gap-1.5">
             <Zap className="w-4 h-4" />
             Most Popular
@@ -63,18 +65,18 @@ export function ProductCard({
       )}
 
       {/* Header */}
-      <h3 className="text-3xl font-bold text-gray-900 mb-2 text-center">
+      <h3 className="text-2xl sm:text-3xl font-bold text-gray-900 mb-2 text-center mt-2 sm:mt-0">
         {product.name}
       </h3>
-      <p className="text-gray-600 mb-6 text-center">{product.description}</p>
+      <p className="text-gray-600 mb-6 text-center text-sm sm:text-base">{product.description}</p>
 
       {/* Price */}
       <div className="mb-6">
         <div className="flex items-baseline gap-x-2 justify-center">
-          <span className="text-5xl font-bold tracking-tight text-gray-900">
+          <span className="text-4xl sm:text-5xl font-bold tracking-tight text-gray-900">
             ${product.price}
           </span>
-          <span className="text-lg font-semibold text-gray-600">
+          <span className="text-base sm:text-lg font-semibold text-gray-600">
             {product.billingType === 'one-time' ? 'one-time' : '/month'}
           </span>
         </div>
@@ -93,7 +95,7 @@ export function ProductCard({
         <Link
           href="/dashboard"
           className="
-            mb-6 block w-full rounded-xl px-6 py-4 text-center text-base font-semibold
+            mb-6 block w-full rounded-xl px-6 py-3.5 sm:py-4 text-center text-sm sm:text-base font-semibold
             bg-green-600 hover:bg-green-700 text-white
             shadow-lg hover:shadow-xl
             transition-all duration-200
@@ -109,7 +111,7 @@ export function ProductCard({
           onClick={() => buttonState.variant === 'default' && onAddToCart()}
           disabled={buttonState.disabled}
           className={`
-            mb-6 block w-full rounded-xl px-6 py-4 text-center text-base font-semibold
+            mb-6 block w-full rounded-xl px-6 py-3.5 sm:py-4 text-center text-sm sm:text-base font-semibold
             transition-all duration-200
             focus:outline-none focus:ring-2 focus:ring-offset-2
             ${buttonState.variant === 'default' && !isFeatured
@@ -148,9 +150,9 @@ export function ProductCard({
         ))}
       </ul>
 
-      {/* Dependency Notice - Bottom of Card */}
+      {/* Dependency Notice - Bottom of Card with more padding */}
       {product.requires && !hasStandardInCart && (
-        <p className="text-sm text-center text-gray-500 bg-gray-50 rounded-lg py-2">
+        <p className="text-sm text-center text-gray-500 bg-gray-50 rounded-lg py-3 px-4">
           Requires RelationFlips Standard
         </p>
       )}
