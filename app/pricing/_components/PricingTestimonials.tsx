@@ -1,9 +1,9 @@
 // File: app/pricing/_components/PricingTestimonials.tsx
 // Created: 2024-12-14
-// Version: 1.0.1
-// Last Version: 1.0.0
+// Version: 1.0.2
+// Last Version: 1.0.1
 // RelationFlips™ - Pricing Testimonials Component
-// CHANGES v1.0.1: Added relative z-0 for stacking context above EliteMesh background
+// CHANGES v1.0.2: Standardized padding to py-16 sm:py-20 for consistency
 
 'use client';
 
@@ -13,7 +13,7 @@ import { testimonials } from './pricingData';
 
 export function PricingTestimonials() {
   return (
-    <div className="relative z-0 bg-gray-50 py-24">
+    <div className="relative z-0 bg-gray-50 py-16 sm:py-20">
       <div className="mx-auto max-w-7xl px-6 lg:px-8">
         <motion.div
           initial={{ opacity: 0, y: 20 }}
@@ -28,7 +28,6 @@ export function PricingTestimonials() {
             See what others are saying about RelationFlips
           </p>
         </motion.div>
-
         <div className="grid grid-cols-1 gap-8 lg:grid-cols-2 max-w-5xl mx-auto">
           {testimonials.map((testimonial, index) => (
             <motion.div
