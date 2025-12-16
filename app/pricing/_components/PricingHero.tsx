@@ -1,9 +1,9 @@
 // File: app/pricing/_components/PricingHero.tsx
 // Created: 2024-12-14
-// Version: 1.5.1
-// Last Version: 1.5.0
+// Version: 1.5.2
+// Last Version: 1.5.1
 // RelationFlips™ - Pricing Hero Component
-// CHANGES v1.5.1: Added "Start your relationship journey" badge above headline
+// CHANGES v1.5.2: Solid coral badge with white text (no icon), shifted image position down to show more of couple
 
 'use client';
 
@@ -15,12 +15,12 @@ export function PricingHero() {
       {/* ============================================================ */}
       {/* SUBTLE PHOTO BACKGROUND                                      */}
       {/* Image: Couple in conversation (Unsplash)                     */}
-      {/* Opacity increased to 12% for emotional resonance             */}
+      {/* object-[50%_30%] shifts focal point to show more of couple   */}
       {/* ============================================================ */}
       <img
         alt=""
         src="https://plus.unsplash.com/premium_photo-1663090748332-40d20287a53a?q=80&w=2400&auto=format&fit=crop"
-        className="absolute inset-0 -z-10 size-full object-cover object-top opacity-[0.12]"
+        className="absolute inset-0 -z-10 size-full object-cover object-[50%_30%] opacity-[0.12]"
       />
       
       {/* ============================================================ */}
@@ -76,10 +76,10 @@ export function PricingHero() {
             animate={{ opacity: 1, y: 0 }}
             transition={{ duration: 0.5 }}
           >
-            {/* Badge */}
+            {/* Badge - Solid coral, white text, no icon */}
             <div className="mb-6">
-              <span className="inline-flex items-center rounded-full bg-[#ff6f61]/10 px-4 py-1.5 text-sm font-medium text-[#ff6f61]">
-                💝 Start your relationship journey
+              <span className="inline-flex items-center rounded-full bg-[#ff6f61] px-4 py-1.5 text-sm font-medium text-white">
+                Start your relationship journey
               </span>
             </div>
             
