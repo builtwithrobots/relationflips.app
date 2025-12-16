@@ -21,7 +21,7 @@ import {
   AlertCircle
 } from 'lucide-react';
 import { useCart, formatPrice } from '@/contexts/CartContext';
-import { Button } from '@/components/ui/button';
+import { Button } from '@/components/dashboard/button';
 
 export default function CheckoutPage() {
   const router = useRouter();
