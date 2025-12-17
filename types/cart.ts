@@ -1,31 +1,32 @@
 // File: types/cart.ts
-// Created: 2024-12-14
-// Version: 1.0.0
-// RelationFlips™ - Cart System Type Definitions
-// Complete TypeScript interfaces for cart state management
+// Created: 2024-12-16
+// Version: 2.0.0
+// Last Version: 1.0.0
+// RelationFlips™ - Cart System Type Definitions with Trial Support
+// CHANGES v2.0.0: Added 'trial' to PlatformProduct id union, added 'trial' billing type
 
 // ================================================================
 // PRODUCT TYPES
 // ================================================================
 
 /**
- * Platform product (Standard/Plus)
+ * Platform product (Trial/Standard/Plus)
  * Digital products with no physical variants
  */
 export interface PlatformProduct {
-  id: 'standard' | 'plus';
+  id: 'trial' | 'standard' | 'plus';
   type: 'platform';
   name: string;
   description: string;
   tagline?: string;
   price: number;
-  billingType: 'one-time' | 'monthly';
-  stripePriceId: string;
+  billingType: 'trial' | 'one-time' | 'monthly';
+  stripePriceId?: string; // Optional for trial (no Stripe price)
   features: string[];
   icon?: string; // Lucide icon name
   gradient?: string; // Tailwind gradient classes
   requires?: 'standard'; // Dependency (Plus requires Standard)
-  badge?: string; // "AI-Powered", "Foundation", etc.
+  badge?: string; // "AI-Powered", "Foundation", "7 Days Free", etc.
 }
 
 /**
@@ -207,4 +208,11 @@ export function isSubscriptionProduct(product: CartProduct): boolean {
  */
 export function isOneTimeProduct(product: CartProduct): boolean {
   return isPlatformProduct(product) && product.billingType === 'one-time';
+}
+
+/**
+ * Type guard for trial products
+ */
+export function isTrialProduct(product: CartProduct): boolean {
+  return isPlatformProduct(product) && product.billingType === 'trial';
 }
