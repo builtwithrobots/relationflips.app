@@ -1,10 +1,9 @@
 // File: contexts/CartContext.tsx
-// Created: 2024-12-14
-// Version: 1.1.0
-// Last Version: 1.0.0
-// RelationFlips™ - Cart Context Provider
-// CHANGES v1.1.0: Fixed localStorage to NOT persist isOpen state (prevents navigation blocking bug)
-// State management with LocalStorage, discount codes, and ownership checks
+// Created: 2024-12-16
+// Version: 2.0.0
+// Last Version: 1.1.0
+// RelationFlips™ - Cart Context Provider with Trial Product
+// CHANGES v2.0.0: Added trial product to PLATFORM_PRODUCTS array (positioned first), trial cannot be added to cart
 
 'use client';
 
@@ -26,6 +25,28 @@ import {
 // ================================================================
 
 export const PLATFORM_PRODUCTS: PlatformProduct[] = [
+  // TRIAL - First position
+  {
+    id: 'trial',
+    type: 'platform',
+    name: '7-Day Free Trial',
+    description: 'Try Standard features risk-free',
+    tagline: 'Try Now',
+    price: 0,
+    billingType: 'trial' as any, // Special billing type
+    icon: 'Clock',
+    gradient: 'from-amber-400 to-orange-500',
+    badge: '7 Days Free',
+    features: [
+      'Full Standard access for 7 days',
+      '1,500+ Psychology-Backed Questions',
+      '12 Relationship Foundations',
+      'VibeCheck™ Real-Time Adjustment',
+      'Couples & Group Modes',
+      'No credit card required',
+    ],
+  },
+  // STANDARD
   {
     id: 'standard',
     type: 'platform',
@@ -46,6 +67,7 @@ export const PLATFORM_PRODUCTS: PlatformProduct[] = [
       'Lifetime Universal FlipDeck Updates',
     ],
   },
+  // PLUS
   {
     id: 'plus',
     type: 'platform',
@@ -120,6 +142,11 @@ const initialState: CartState = {
 function cartReducer(state: CartState, action: CartAction): CartState {
   switch (action.type) {
     case 'ADD_ITEM': {
+      // Trial product cannot be added to cart (handled via API)
+      if (action.payload.id === 'trial') {
+        return state;
+      }
+
       // Prevent duplicates and owned products
       const existingInCart = state.items.some(item => item.product.id === action.payload.id);
       const isOwned = state.ownedProducts.includes(action.payload.id);
