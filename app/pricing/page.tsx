@@ -1,13 +1,14 @@
 // File: app/pricing/page.tsx
-// Created: 2024-12-14
-// Version: 2.2.0
-// Last Version: 2.1.0
-// RelationFlips™ - Pricing Page (Componentized)
-// CHANGES v2.2.0: Simplified separators - GradientSeparator default, HandshakeSeparator after ComparisonTable
+// Created: 2024-12-16
+// Version: 3.0.0
+// Last Version: 2.2.0
+// RelationFlips™ - Pricing Page with Trial Support
+// CHANGES v3.0.0: Added trial card, trial status checking, 3-column grid, trial start API integration
 
 'use client';
 
 import { useState, useEffect } from 'react';
+import { useRouter } from 'next/navigation';
 import { motion } from 'framer-motion';
 import { Zap, Shield } from '@/lib/icons';
 import { useCart, PLATFORM_PRODUCTS } from '@/contexts/CartContext';
@@ -25,17 +26,36 @@ import {
   HandshakeSeparator
 } from '@/components/ui/SectionSeparator';
 
+interface TrialStatus {
+  isActive: boolean;
+  daysRemaining: number;
+  hasUsed: boolean;
+}
+
+interface UserOwnership {
+  hasStandard: boolean;
+  hasPlus: boolean;
+  trialStatus: TrialStatus;
+}
+
 export default function PricingPage() {
+  const router = useRouter();
   const { addItem, state: cartState } = useCart();
   const { user, isLoaded } = useUser();
-  const [ownership, setOwnership] = useState<{
-    hasStandard: boolean;
-    hasPlus: boolean;
-  }>({ hasStandard: false, hasPlus: false });
+  const [ownership, setOwnership] = useState<UserOwnership>({
+    hasStandard: false,
+    hasPlus: false,
+    trialStatus: {
+      isActive: false,
+      daysRemaining: 0,
+      hasUsed: false
+    }
+  });
   const [isLoadingOwnership, setIsLoadingOwnership] = useState(true);
+  const [startingTrial, setStartingTrial] = useState(false);
 
   // ================================================================
-  // OWNERSHIP CHECKING
+  // OWNERSHIP & TRIAL STATUS CHECKING
   // ================================================================
 
   useEffect(() => {
@@ -49,9 +69,20 @@ export default function PricingPage() {
         const response = await fetch('/api/user/status');
         if (response.ok) {
           const data = await response.json();
+          
+          // Calculate trial status
+          const trialActive = data.trial_active || false;
+          const trialDaysLeft = data.trial_days_left || 0;
+          const hasTrialEnded = data.trial_ends_at && new Date(data.trial_ends_at) <= new Date();
+
           setOwnership({
-            hasStandard: data.hasStandard || false,
-            hasPlus: data.hasPlus || false,
+            hasStandard: data.purchased_products?.includes('standard') || false,
+            hasPlus: data.subscription_status === 'plus',
+            trialStatus: {
+              isActive: trialActive,
+              daysRemaining: trialDaysLeft,
+              hasUsed: !!data.trial_ends_at // Has trial_ends_at = used (active or expired)
+            }
           });
         }
       } catch (error) {
@@ -65,6 +96,44 @@ export default function PricingPage() {
   }, [isLoaded, user]);
 
   // ================================================================
+  // TRIAL START HANDLER
+  // ================================================================
+
+  const handleStartTrial = async () => {
+    if (!isLoaded || !user) {
+      router.push('/sign-up?redirect=/pricing');
+      return;
+    }
+
+    if (ownership.trialStatus.hasUsed) {
+      return; // Already used trial
+    }
+
+    setStartingTrial(true);
+    try {
+      const response = await fetch('/api/trial/start', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' }
+      });
+
+      const data = await response.json();
+
+      if (!response.ok) {
+        alert(data.error || 'Failed to start trial');
+        setStartingTrial(false);
+        return;
+      }
+
+      // Trial started successfully - redirect to flip-session
+      router.push('/flip-session?trial=started');
+    } catch (error) {
+      console.error('Trial start error:', error);
+      alert('Failed to start trial. Please try again.');
+      setStartingTrial(false);
+    }
+  };
+
+  // ================================================================
   // BUTTON STATE LOGIC
   // ================================================================
 
@@ -73,11 +142,26 @@ export default function PricingPage() {
       return { text: 'Loading...', disabled: true, variant: 'disabled' as const };
     }
 
+    // Trial-specific logic
+    if (productId === 'trial') {
+      if (ownership.trialStatus.isActive) {
+        return { text: 'Continue Trial', disabled: false, variant: 'trial' as const };
+      }
+      if (ownership.trialStatus.hasUsed && !ownership.trialStatus.isActive) {
+        return { text: 'Trial Used', disabled: true, variant: 'disabled' as const };
+      }
+      if (startingTrial) {
+        return { text: 'Starting...', disabled: true, variant: 'disabled' as const };
+      }
+      return { text: 'Start Free Trial', disabled: false, variant: 'trial' as const };
+    }
+
+    // Standard/Plus logic
     const isOwned = productId === 'standard' ? ownership.hasStandard : ownership.hasPlus;
     const isInCart = cartState.items.some(item => item.product.id === productId);
 
     if (isOwned) {
-      return { text: 'Go to Dashboard', disabled: false, variant: 'owned' as const };
+      return { text: 'Start Session', disabled: false, variant: 'owned' as const };
     }
 
     if (isInCart) {
@@ -97,6 +181,11 @@ export default function PricingPage() {
   // ================================================================
 
   const handleAddToCart = (productId: string) => {
+    if (!isLoaded || !user) {
+      router.push('/sign-up?redirect=/pricing');
+      return;
+    }
+
     const product = PLATFORM_PRODUCTS.find(p => p.id === productId);
     if (!product) return;
     addItem(product);
@@ -123,12 +212,12 @@ export default function PricingPage() {
               Choose Your Plan
             </h2>
             <p className="mt-4 text-lg text-gray-600">
-              Start with our foundation, upgrade for AI insights
+              Start with a free trial, upgrade for lifetime access
             </p>
           </div>
 
-          {/* Product Cards Grid - MOBILE SPACING FIXED */}
-          <div className="grid grid-cols-1 gap-16 sm:gap-12 lg:grid-cols-2 lg:gap-8 max-w-5xl mx-auto">
+          {/* Product Cards Grid - 3 COLUMNS with Trial first */}
+          <div className="grid grid-cols-1 gap-16 sm:gap-12 lg:grid-cols-3 lg:gap-8 max-w-7xl mx-auto">
             {PLATFORM_PRODUCTS.map((product, index) => {
               const buttonState = getButtonState(product.id);
               const isOwned = (product.id === 'standard' && ownership.hasStandard) || (product.id === 'plus' && ownership.hasPlus);
@@ -142,20 +231,36 @@ export default function PricingPage() {
                   index={index}
                   isOwned={isOwned}
                   isFeatured={isFeatured}
+                  trialStatus={product.id === 'trial' ? ownership.trialStatus : undefined}
                   buttonState={buttonState}
                   onAddToCart={() => handleAddToCart(product.id)}
+                  onStartTrial={product.id === 'trial' ? handleStartTrial : undefined}
                   hasStandardInCart={hasStandardInCart}
                 />
               );
             })}
           </div>
 
-          {/* Bundle Savings */}
+          {/* Trial Notice */}
           <motion.div
             initial={{ opacity: 0, y: 20 }}
             animate={{ opacity: 1, y: 0 }}
             transition={{ duration: 0.5, delay: 0.3 }}
-            className="mt-8 max-w-5xl mx-auto text-center"
+            className="mt-8 max-w-7xl mx-auto"
+          >
+            <div className="bg-gradient-to-br from-amber-50 via-orange-50 to-peach-50 rounded-2xl p-6 text-center border border-amber-200">
+              <p className="text-sm sm:text-base text-gray-700">
+                <span className="font-semibold text-amber-700">💡 Pro Tip:</span> Start with the free trial to experience all Standard features risk-free for 7 days.
+              </p>
+            </div>
+          </motion.div>
+
+          {/* Bundle Savings */}
+          <motion.div
+            initial={{ opacity: 0, y: 20 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ duration: 0.5, delay: 0.4 }}
+            className="mt-4 max-w-7xl mx-auto text-center"
           >
             <div className="inline-flex items-center gap-2 bg-green-50 px-6 py-3 rounded-full ring-1 ring-green-200">
               <Zap className="w-5 h-5 text-green-600" />
@@ -169,8 +274,8 @@ export default function PricingPage() {
           <motion.div
             initial={{ opacity: 0 }}
             animate={{ opacity: 1 }}
-            transition={{ duration: 0.5, delay: 0.4 }}
-            className="mt-12 text-center"
+            transition={{ duration: 0.5, delay: 0.5 }}
+            className="mt-8 text-center"
           >
             <div className="inline-flex items-center gap-2 text-gray-600">
               <Shield className="w-5 h-5 text-[#2d7d7d]" />
