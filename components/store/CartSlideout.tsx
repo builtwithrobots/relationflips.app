@@ -1,11 +1,12 @@
 // File: components/store/CartSlideout.tsx
 // Created: 2024-12-14
-// Version: 1.5.0
-// Last Version: 1.4.0
+// Version: 1.6.0
+// Last Version: 1.5.0
 // RelationFlips™ - Cart Slideout Component
+// CHANGES v1.6.0: Fixed button styling (coral → #ff6f61), restored direct Stripe checkout, added loading state
 // CHANGES v1.5.0: Changed checkout to navigate to /checkout page instead of direct Stripe redirect
 // CHANGES v1.4.0: Moved pointer-events to animation variants (fixes exit animation blocking bug)
-// Full screen mobile, right slideout desktop, discount codes
+// Full screen mobile, right slideout desktop, discount codes, direct Stripe checkout
 
 'use client';
 
@@ -51,12 +52,15 @@ export function CartSlideout() {
   };
 
   // ================================================================
-  // CHECKOUT HANDLING - Navigate to checkout page
+  // CHECKOUT HANDLING - Direct Stripe checkout
   // ================================================================
 
-  const handleCheckout = () => {
-    closeCart();
-    window.location.href = '/checkout';
+  const handleCheckout = async () => {
+    try {
+      await checkout(); // Redirects to Stripe directly
+    } catch (error) {
+      console.error('Checkout failed:', error);
+    }
   };
 
   // ================================================================
@@ -139,10 +143,10 @@ export function CartSlideout() {
         onClick={closeCart}
         className="
           px-6 py-3 rounded-lg
-          bg-coral hover:bg-coral/90 
+          bg-[#ff6f61] hover:bg-[#ff6f61]/90 
           text-white font-semibold
           transition-all duration-200
-          focus:outline-none focus:ring-2 focus:ring-coral focus:ring-offset-2
+          focus:outline-none focus:ring-2 focus:ring-[#ff6f61] focus:ring-offset-2
         "
       >
         Browse Products
@@ -389,25 +393,36 @@ export function CartSlideout() {
                     {/* Checkout Button */}
                     <button
                       onClick={handleCheckout}
+                      disabled={state.isCheckingOut}
                       className="
                         w-full py-3 rounded-lg
-                        bg-gradient-to-r from-coral to-coral/90
-                        hover:from-coral/90 hover:to-coral/80
+                        bg-gradient-to-r from-[#ff6f61] to-[#ff6f61]/90
+                        hover:from-[#ff6f61]/90 hover:to-[#ff6f61]/80
                         text-white font-semibold
                         shadow-lg hover:shadow-xl
+                        disabled:opacity-50 disabled:cursor-not-allowed
                         transition-all duration-200
-                        focus:outline-none focus:ring-2 focus:ring-coral focus:ring-offset-2
+                        focus:outline-none focus:ring-2 focus:ring-[#ff6f61] focus:ring-offset-2
                         flex items-center justify-center gap-2
                       "
                     >
-                      Proceed to Checkout
-                      <ArrowRight className="w-5 h-5" />
+                      {state.isCheckingOut ? (
+                        <>
+                          <Loader2 className="w-5 h-5 animate-spin" />
+                          Redirecting to Stripe...
+                        </>
+                      ) : (
+                        <>
+                          Proceed to Checkout
+                          <ArrowRight className="w-5 h-5" />
+                        </>
+                      )}
                     </button>
 
                     {/* Continue Shopping */}
                     <button
                       onClick={closeCart}
-                      className="w-full text-center text-sm text-gray-600 hover:text-coral transition-colors py-2"
+                      className="w-full text-center text-sm text-gray-600 hover:text-[#ff6f61] transition-colors py-2"
                     >
                       Continue Shopping
                     </button>
