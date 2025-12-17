@@ -1,10 +1,11 @@
 // File: components/store/CartSlideout.tsx
 // Created: 2024-12-14
-// Version: 1.4.0
-// Last Version: 1.3.0
+// Version: 1.5.0
+// Last Version: 1.4.0
 // RelationFlips™ - Cart Slideout Component
+// CHANGES v1.5.0: Changed checkout to navigate to /checkout page instead of direct Stripe redirect
 // CHANGES v1.4.0: Moved pointer-events to animation variants (fixes exit animation blocking bug)
-// Full screen mobile, right slideout desktop, discount codes, Stripe integration
+// Full screen mobile, right slideout desktop, discount codes
 
 'use client';
 
@@ -27,13 +28,11 @@ export function CartSlideout() {
     closeCart,
     clearCart,
     applyDiscountCode,
-    removeDiscount,
-    checkout
+    removeDiscount
   } = useCart();
 
   const [discountInput, setDiscountInput] = useState('');
   const [isApplyingDiscount, setIsApplyingDiscount] = useState(false);
-  const [checkoutError, setCheckoutError] = useState<string | null>(null);
 
   // ================================================================
   // DISCOUNT CODE HANDLING
@@ -52,17 +51,12 @@ export function CartSlideout() {
   };
 
   // ================================================================
-  // CHECKOUT HANDLING
+  // CHECKOUT HANDLING - Navigate to checkout page
   // ================================================================
 
-  const handleCheckout = async () => {
-    setCheckoutError(null);
-    
-    try {
-      await checkout();
-    } catch (error) {
-      setCheckoutError(error instanceof Error ? error.message : 'Checkout failed. Please try again.');
-    }
+  const handleCheckout = () => {
+    closeCart();
+    window.location.href = '/checkout';
   };
 
   // ================================================================
@@ -392,44 +386,22 @@ export function CartSlideout() {
                       </p>
                     </div>
 
-                    {/* Checkout Error */}
-                    {checkoutError && (
-                      <motion.div
-                        initial={{ opacity: 0, y: -10 }}
-                        animate={{ opacity: 1, y: 0 }}
-                        className="bg-red-50 border border-red-200 rounded-lg p-3 text-sm text-red-700"
-                      >
-                        {checkoutError}
-                      </motion.div>
-                    )}
-
                     {/* Checkout Button */}
                     <button
                       onClick={handleCheckout}
-                      disabled={state.isCheckingOut}
                       className="
                         w-full py-3 rounded-lg
                         bg-gradient-to-r from-coral to-coral/90
                         hover:from-coral/90 hover:to-coral/80
                         text-white font-semibold
                         shadow-lg hover:shadow-xl
-                        disabled:opacity-50 disabled:cursor-not-allowed
                         transition-all duration-200
                         focus:outline-none focus:ring-2 focus:ring-coral focus:ring-offset-2
                         flex items-center justify-center gap-2
                       "
                     >
-                      {state.isCheckingOut ? (
-                        <>
-                          <Loader2 className="w-5 h-5 animate-spin" />
-                          Processing...
-                        </>
-                      ) : (
-                        <>
-                          Proceed to Checkout
-                          <ArrowRight className="w-5 h-5" />
-                        </>
-                      )}
+                      Proceed to Checkout
+                      <ArrowRight className="w-5 h-5" />
                     </button>
 
                     {/* Continue Shopping */}
