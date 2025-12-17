@@ -1,12 +1,12 @@
 // File: app/api/checkout/plus/route.ts
 // Created: 2025-09-13
-// Version: 1.2.0
-// Last Version: 1.1.0
+// Version: 1.3.0
+// Last Version: 1.2.0
 // RelationFlips™ - Plus Subscription Checkout
-// CHANGES v1.2.0: Updated to correct test Stripe price ID
+// CHANGES v1.3.0: Auto-create Supabase profile if missing (fixes "user not found" error)
 
 import { NextRequest, NextResponse } from 'next/server';
-import { auth } from '@clerk/nextjs/server';
+import { auth, clerkClient } from '@clerk/nextjs/server';
 import Stripe from 'stripe';
 import { createClient } from '@supabase/supabase-js';
 
@@ -26,14 +26,41 @@ export async function POST(request: NextRequest) {
       return NextResponse.json({ error: 'Unauthorized' }, { status: 401 });
     }
 
-    const { data: user, error: userError } = await supabase
+    // Try to get existing user
+    let { data: user, error: userError } = await supabase
       .from('profiles')
       .select('*')
       .eq('id', userId)
       .single();
 
+    // If user doesn't exist, create profile from Clerk data
     if (userError || !user) {
-      return NextResponse.json({ error: 'User not found' }, { status: 404 });
+      console.log('Profile not found, creating from Clerk data...');
+      
+      const client = await clerkClient();
+      const clerkUser = await client.users.getUser(userId);
+      
+      const { data: newUser, error: createError } = await supabase
+        .from('profiles')
+        .insert({
+          id: userId,
+          email: clerkUser.emailAddresses[0].emailAddress,
+          full_name: clerkUser.fullName || clerkUser.firstName || 'User',
+          subscription_status: 'free',
+          role: 'user',
+          created_at: new Date().toISOString(),
+          updated_at: new Date().toISOString()
+        })
+        .select()
+        .single();
+
+      if (createError) {
+        console.error('Failed to create profile:', createError);
+        return NextResponse.json({ error: 'Failed to create user profile' }, { status: 500 });
+      }
+
+      user = newUser;
+      console.log('Profile created successfully:', user.id);
     }
 
     const hasStandard = user.purchased_products?.includes('standard');
