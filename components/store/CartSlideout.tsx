@@ -29,7 +29,8 @@ export function CartSlideout() {
     closeCart,
     clearCart,
     applyDiscountCode,
-    removeDiscount
+    removeDiscount,
+    checkout
   } = useCart();
 
   const [discountInput, setDiscountInput] = useState('');
