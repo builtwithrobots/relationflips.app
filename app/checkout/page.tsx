@@ -1,11 +1,9 @@
 // File: app/checkout/page.tsx
 // Created: 2024-12-16
-// Version: 1.0.3
-// Last Version: 1.0.2
+// Version: 1.0.4
+// Last Version: 1.0.3
 // RelationFlips™ - Simplified Checkout Page (Stripe Redirect Flow)
-// CHANGES v1.0.3: Fixed features undefined error with optional chaining
-// CHANGES v1.0.2: Fixed additional billingType check (line 137) for type safety
-// CHANGES v1.0.1: Fixed TypeScript errors - tagline optional access, gradient fallback, type-safe billingType check
+// CHANGES v1.0.4: Added CartItem type import to fix TypeScript implicit any error
 // Displays cart summary and redirects to Stripe Checkout
 
 'use client';
@@ -25,6 +23,7 @@ import {
   AlertCircle
 } from 'lucide-react';
 import { useCart, formatPrice } from '@/contexts/CartContext';
+import type { CartItem } from '@/types/cart';
 import { Button } from '@/components/dashboard/button';
 
 export default function CheckoutPage() {
@@ -120,7 +119,7 @@ export default function CheckoutPage() {
 
               {/* Cart Items */}
               <div className="space-y-4 mb-6">
-                {state.items.map((item) => (
+                {state.items.map((item: CartItem) => (
                   <div key={item.id} className="flex items-start space-x-4">
                     <div className={`w-12 h-12 rounded-lg ${item.product.gradient || 'bg-gradient-to-br from-[#ff6f61] to-[#ffd9c0]'} flex items-center justify-center flex-shrink-0`}>
                       <Sparkles className="w-6 h-6 text-white" />
@@ -265,7 +264,7 @@ export default function CheckoutPage() {
             <div className="mt-8 bg-gray-50 rounded-xl p-6">
               <h3 className="font-semibold text-gray-900 mb-4">What you're getting:</h3>
               <ul className="space-y-3">
-                {state.items.flatMap(item => 
+                {state.items.flatMap((item: CartItem) => 
                   (item.product.features || []).slice(0, 3).map((feature, idx) => (
                     <li key={`${item.id}-${idx}`} className="flex items-start space-x-3">
                       <CheckCircle2 className="w-5 h-5 text-green-600 flex-shrink-0 mt-0.5" />
