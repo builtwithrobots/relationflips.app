@@ -1,9 +1,11 @@
 // File: contexts/CartContext.tsx
 // Created: 2024-12-16
-// Version: 2.0.0
-// Last Version: 1.1.0
-// RelationFlips™ - Cart Context Provider with Trial Product
-// CHANGES v2.0.0: Added trial product to PLATFORM_PRODUCTS array (positioned first), trial cannot be added to cart
+// Version: 2.2.0
+// Last Version: 2.1.0
+// RelationFlips™ - Cart Context Provider with Immediate Logout Clearing
+// CHANGES v2.2.0: Cart clears immediately on logout (not waiting for useEffect)
+// CHANGES v2.1.0: Cart now user-specific (clears on logout, separate carts per user)
+// CHANGES v2.0.0: Added trial product to PLATFORM_PRODUCTS array, trial cannot be added to cart
 
 'use client';
 
@@ -298,18 +300,35 @@ export function CartProvider({ children }: { children: ReactNode }) {
   const [state, dispatch] = useReducer(cartReducer, initialState);
 
   // ================================================================
-  // LOCALSTORAGE PERSISTENCE (FIXED - NO isOpen)
+  // LOCALSTORAGE PERSISTENCE (USER-SPECIFIC)
   // ================================================================
 
-  // Load cart from localStorage on mount
+  // Get user-specific cart key
+  const getCartKey = () => {
+    if (!user?.id) return null;
+    return `rf_cart_${user.id}`;
+  };
+
+  // Load cart from localStorage on mount/user change
   useEffect(() => {
+    const cartKey = getCartKey();
+    
+    // If no user, clear cart
+    if (!cartKey || !isLoaded) {
+      dispatch({ type: 'CLEAR_CART' });
+      return;
+    }
+
     try {
-      const savedCart = localStorage.getItem('relationflips_cart');
+      const savedCart = localStorage.getItem(cartKey);
       if (savedCart) {
         const parsed = JSON.parse(savedCart);
         
         // IMPORTANT: Only restore items and discount
         // DO NOT restore isOpen state (this was causing navigation blocking)
+        
+        // Clear existing cart first
+        dispatch({ type: 'CLEAR_CART' });
         
         // Restore items
         if (Array.isArray(parsed.items)) {
@@ -326,12 +345,19 @@ export function CartProvider({ children }: { children: ReactNode }) {
     } catch (error) {
       console.error('Failed to load cart from localStorage:', error);
       // Clear corrupted localStorage
-      localStorage.removeItem('relationflips_cart');
+      if (cartKey) {
+        localStorage.removeItem(cartKey);
+      }
     }
-  }, []);
+  }, [user?.id, isLoaded]);
 
-  // Save cart to localStorage on change (FIXED - NO isOpen)
+  // Save cart to localStorage on change (USER-SPECIFIC)
   useEffect(() => {
+    const cartKey = getCartKey();
+    
+    // Don't save if no user
+    if (!cartKey) return;
+
     try {
       // IMPORTANT: Only save items and discount
       // DO NOT save isOpen state (prevents navigation blocking bug)
@@ -340,12 +366,12 @@ export function CartProvider({ children }: { children: ReactNode }) {
         appliedDiscount: state.appliedDiscount,
       };
       
-      localStorage.setItem('relationflips_cart', JSON.stringify(cartData));
+      localStorage.setItem(cartKey, JSON.stringify(cartData));
     } catch (error) {
       console.error('Failed to save cart to localStorage:', error);
       // Don't let localStorage errors break the app
     }
-  }, [state.items, state.appliedDiscount]);
+  }, [state.items, state.appliedDiscount, user?.id]);
 
   // ================================================================
   // OWNERSHIP CHECKING
@@ -518,8 +544,16 @@ export function CartProvider({ children }: { children: ReactNode }) {
   // CONTEXT VALUE
   // ================================================================
 
+  // Immediate cart clearing when no user (don't wait for useEffect)
+  const effectiveState = !user?.id 
+    ? { 
+        ...initialState, 
+        ownedProducts: state.ownedProducts 
+      }
+    : state;
+
   const value: CartContextType = {
-    state,
+    state: effectiveState,
     addItem,
     removeItem,
     clearCart,
