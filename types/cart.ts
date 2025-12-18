@@ -1,218 +1,594 @@
-// File: types/cart.ts
+// File: contexts/CartContext.tsx
 // Created: 2024-12-16
-// Version: 2.0.0
-// Last Version: 1.0.0
-// RelationFlips™ - Cart System Type Definitions with Trial Support
-// CHANGES v2.0.0: Added 'trial' to PlatformProduct id union, added 'trial' billing type
+// Version: 2.1.0
+// Last Version: 2.0.0
+// RelationFlips™ - Cart Context Provider with User-Specific Storage
+// CHANGES v2.1.0: Cart now user-specific (clears on logout, separate carts per user)
+// CHANGES v2.0.0: Added trial product to PLATFORM_PRODUCTS array, trial cannot be added to cart
+
+'use client';
+
+import React, { createContext, useContext, useReducer, ReactNode, useEffect } from 'react';
+import { useUser } from '@clerk/nextjs';
+import {
+  CartState,
+  CartAction,
+  CartProduct,
+  CartItem,
+  PlatformProduct,
+  DiscountCode,
+  AppliedDiscount,
+  UserOwnership,
+} from '@/types/cart';
 
 // ================================================================
-// PRODUCT TYPES
+// PLATFORM PRODUCTS CONFIGURATION
 // ================================================================
 
-/**
- * Platform product (Trial/Standard/Plus)
- * Digital products with no physical variants
- */
-export interface PlatformProduct {
-  id: 'trial' | 'standard' | 'plus';
-  type: 'platform';
-  name: string;
-  description: string;
-  tagline?: string;
-  price: number;
-  billingType: 'trial' | 'one-time' | 'monthly';
-  stripePriceId?: string; // Optional for trial (no Stripe price)
-  features: string[];
-  icon?: string; // Lucide icon name
-  gradient?: string; // Tailwind gradient classes
-  requires?: 'standard'; // Dependency (Plus requires Standard)
-  badge?: string; // "AI-Powered", "Foundation", "7 Days Free", etc.
+export const PLATFORM_PRODUCTS: PlatformProduct[] = [
+  // TRIAL - First position
+  {
+    id: 'trial',
+    type: 'platform',
+    name: '7-Day Free Trial',
+    description: 'Try Standard features risk-free',
+    tagline: 'Try Now',
+    price: 0,
+    billingType: 'trial' as any, // Special billing type
+    icon: 'Clock',
+    gradient: 'from-amber-400 to-orange-500',
+    badge: '7 Days Free',
+    features: [
+      'Full Standard access for 7 days',
+      '1,500+ Psychology-Backed Questions',
+      '12 Relationship Foundations',
+      'VibeCheck™ Real-Time Adjustment',
+      'Couples & Group Modes',
+      'No credit card required',
+    ],
+  },
+  // STANDARD
+  {
+    id: 'standard',
+    type: 'platform',
+    name: 'RelationFlips™ Standard',
+    description: 'Everything you need for meaningful conversations',
+    tagline: 'Foundation',
+    price: 24.99,
+    billingType: 'one-time',
+    stripePriceId: 'price_1SRL1VEmTvwe1j5Y2u8qM97O',
+    icon: 'Sparkles',
+    gradient: 'from-coral to-peach',
+    badge: 'Lifetime Access',
+    features: [
+      '1,500+ Psychology-Backed Questions',
+      '12 Relationship Foundations',
+      'VibeCheck™ Real-Time Adjustment',
+      'Couples & Group Modes',
+      'Lifetime Universal FlipDeck Updates',
+    ],
+  },
+  // PLUS
+  {
+    id: 'plus',
+    type: 'platform',
+    name: 'RelationFlips™ Plus',
+    description: 'AI-powered relationship intelligence',
+    tagline: 'Intelligence',
+    price: 19.99,
+    billingType: 'monthly',
+    stripePriceId: 'price_1SRL30EmTvwe1j5YfvWcDphb',
+    icon: 'Brain',
+    gradient: 'from-teal to-teal/80',
+    badge: 'AI-Powered',
+    requires: 'standard',
+    features: [
+      'Everything in Standard',
+      'InsightEngine™ AI Analysis',
+      'Voice-to-Text Transcription',
+      'Relationship Progress Tracking',
+      'Pattern Recognition & Analytics',
+      'PDF Reports & Export',
+    ],
+  },
+];
+
+// ================================================================
+// DISCOUNT CODES (Move to database later)
+// ================================================================
+
+const DISCOUNT_CODES: Record<string, DiscountCode> = {
+  LAUNCH50: {
+    code: 'LAUNCH50',
+    type: 'percentage',
+    amount: 50,
+    products: ['standard'], // Standard only
+  },
+  SAVE10: {
+    code: 'SAVE10',
+    type: 'fixed',
+    amount: 10,
+  },
+  BUNDLE: {
+    code: 'BUNDLE',
+    type: 'fixed',
+    amount: 5,
+    minPurchase: 40, // Only applies if buying both
+  },
+};
+
+// ================================================================
+// INITIAL STATE
+// ================================================================
+
+const initialState: CartState = {
+  items: [],
+  isOpen: false, // Always start closed
+  subtotal: 0,
+  discount: 0,
+  savings: 0,
+  total: 0,
+  itemCount: 0,
+  appliedDiscount: null,
+  discountError: null,
+  isLoading: false,
+  isCheckingOut: false,
+  ownedProducts: [],
+};
+
+// ================================================================
+// CART REDUCER
+// ================================================================
+
+function cartReducer(state: CartState, action: CartAction): CartState {
+  switch (action.type) {
+    case 'ADD_ITEM': {
+      // Trial product cannot be added to cart (handled via API)
+      if (action.payload.id === 'trial') {
+        return state;
+      }
+
+      // Prevent duplicates and owned products
+      const existingInCart = state.items.some(item => item.product.id === action.payload.id);
+      const isOwned = state.ownedProducts.includes(action.payload.id);
+      
+      if (existingInCart || isOwned) {
+        return state;
+      }
+
+      // Create new cart item
+      const newItem: CartItem = {
+        id: `${action.payload.type}-${action.payload.id}-${Date.now()}`,
+        product: action.payload,
+        quantity: 1,
+        addedAt: new Date(),
+      };
+
+      const newItems = [...state.items, newItem];
+      return recalculateCart({ ...state, items: newItems, isOpen: true });
+    }
+
+    case 'REMOVE_ITEM': {
+      const newItems = state.items.filter(item => item.id !== action.payload);
+      return recalculateCart({ ...state, items: newItems });
+    }
+
+    case 'CLEAR_CART':
+      return {
+        ...initialState,
+        ownedProducts: state.ownedProducts,
+      };
+
+    case 'TOGGLE_CART':
+      return { ...state, isOpen: !state.isOpen };
+
+    case 'OPEN_CART':
+      return { ...state, isOpen: true };
+
+    case 'CLOSE_CART':
+      return { ...state, isOpen: false };
+
+    case 'SET_LOADING':
+      return { ...state, isLoading: action.payload };
+
+    case 'SET_CHECKING_OUT':
+      return { ...state, isCheckingOut: action.payload };
+
+    case 'SET_OWNED_PRODUCTS':
+      // Remove owned products from cart
+      const filteredItems = state.items.filter(
+        item => !action.payload.includes(item.product.id)
+      );
+      return recalculateCart({
+        ...state,
+        ownedProducts: action.payload,
+        items: filteredItems,
+      });
+
+    case 'APPLY_DISCOUNT':
+      return recalculateCart({
+        ...state,
+        appliedDiscount: action.payload,
+        discountError: null,
+      });
+
+    case 'REMOVE_DISCOUNT':
+      return recalculateCart({
+        ...state,
+        appliedDiscount: null,
+        discountError: null,
+      });
+
+    case 'SET_DISCOUNT_ERROR':
+      return {
+        ...state,
+        discountError: action.payload,
+      };
+
+    default:
+      return state;
+  }
 }
 
-/**
- * FlipPack product (future Life Stage packs)
- * Additional content packs for specific relationship stages
- */
-export interface FlipPackProduct {
-  id: string;
-  type: 'flippack';
-  name: string;
-  description: string;
-  price: number;
-  originalPrice?: number; // For showing savings
-  stripePriceId: string;
-  category: string; // "life-stage" | "foundation" | "special"
-  foundation?: string; // Optional foundation association
-  questionCount?: number;
-  isPremium?: boolean;
-  features?: string[];
-  icon?: string;
-  gradient?: string;
-}
-
-/**
- * Union type for all cart products
- */
-export type CartProduct = PlatformProduct | FlipPackProduct;
-
 // ================================================================
-// CART ITEM TYPES
+// CART CALCULATION HELPER
 // ================================================================
 
-/**
- * Cart item - product wrapper with metadata
- * Quantity always = 1 (no duplicates allowed)
- */
-export interface CartItem {
-  id: string; // Unique cart item ID
-  product: CartProduct;
-  quantity: 1; // Always 1 - no quantity increases
-  addedAt: Date;
-}
-
-// ================================================================
-// DISCOUNT CODE TYPES
-// ================================================================
-
-/**
- * Discount code information
- */
-export interface DiscountCode {
-  code: string;
-  type: 'percentage' | 'fixed';
-  amount: number; // Percentage (0-100) or fixed dollar amount
-  validUntil?: Date;
-  minPurchase?: number;
-  products?: string[]; // Specific product IDs, empty = all products
-}
-
-/**
- * Applied discount state
- */
-export interface AppliedDiscount {
-  code: string;
-  amount: number; // Calculated dollar amount
-  type: 'percentage' | 'fixed';
-}
-
-// ================================================================
-// CART STATE TYPES
-// ================================================================
-
-/**
- * Complete cart state
- */
-export interface CartState {
-  // Items
-  items: CartItem[];
-  isOpen: boolean;
+function recalculateCart(state: CartState): CartState {
+  const subtotal = state.items.reduce((sum, item) => sum + item.product.price, 0);
   
-  // Pricing
-  subtotal: number;
-  discount: number; // Discount amount (dollars)
-  savings: number; // Original price savings
-  total: number;
-  itemCount: number;
-  
-  // Discount code
-  appliedDiscount: AppliedDiscount | null;
-  discountError: string | null;
-  
-  // Loading states
-  isLoading: boolean;
-  isCheckingOut: boolean;
-  
-  // Ownership tracking (prevents adding owned products)
-  ownedProducts: string[];
+  // Calculate savings (original price vs sale price for FlipPacks)
+  const savings = state.items.reduce((sum, item) => {
+    if (item.product.type === 'flippack' && item.product.originalPrice) {
+      return sum + (item.product.originalPrice - item.product.price);
+    }
+    return sum;
+  }, 0);
+
+  // Calculate discount
+  let discount = 0;
+  if (state.appliedDiscount) {
+    if (state.appliedDiscount.type === 'percentage') {
+      discount = subtotal * (state.appliedDiscount.amount / 100);
+    } else {
+      discount = state.appliedDiscount.amount;
+    }
+    // Don't exceed subtotal
+    discount = Math.min(discount, subtotal);
+  }
+
+  const total = subtotal - discount;
+  const itemCount = state.items.length;
+
+  return {
+    ...state,
+    subtotal,
+    savings,
+    discount,
+    total,
+    itemCount,
+  };
 }
 
 // ================================================================
-// CART ACTION TYPES
+// CONTEXT & PROVIDER
 // ================================================================
 
-export type CartAction =
-  | { type: 'ADD_ITEM'; payload: CartProduct }
-  | { type: 'REMOVE_ITEM'; payload: string } // Cart item ID
-  | { type: 'CLEAR_CART' }
-  | { type: 'TOGGLE_CART' }
-  | { type: 'OPEN_CART' }
-  | { type: 'CLOSE_CART' }
-  | { type: 'SET_LOADING'; payload: boolean }
-  | { type: 'SET_CHECKING_OUT'; payload: boolean }
-  | { type: 'SET_OWNED_PRODUCTS'; payload: string[] }
-  | { type: 'APPLY_DISCOUNT'; payload: AppliedDiscount }
-  | { type: 'REMOVE_DISCOUNT' }
-  | { type: 'SET_DISCOUNT_ERROR'; payload: string | null };
+interface CartContextType {
+  state: CartState;
+  addItem: (product: CartProduct) => void;
+  removeItem: (itemId: string) => void;
+  clearCart: () => void;
+  toggleCart: () => void;
+  openCart: () => void;
+  closeCart: () => void;
+  hasProduct: (productId: string) => boolean;
+  applyDiscountCode: (code: string) => Promise<boolean>;
+  removeDiscount: () => void;
+  checkout: () => Promise<void>;
+}
+
+const CartContext = createContext<CartContextType | undefined>(undefined);
 
 // ================================================================
-// UTILITY TYPES
+// CART PROVIDER
+// ================================================================
+
+export function CartProvider({ children }: { children: ReactNode }) {
+  const { user, isLoaded } = useUser();
+  const [state, dispatch] = useReducer(cartReducer, initialState);
+
+  // ================================================================
+  // LOCALSTORAGE PERSISTENCE (USER-SPECIFIC)
+  // ================================================================
+
+  // Get user-specific cart key
+  const getCartKey = () => {
+    if (!user?.id) return null;
+    return `rf_cart_${user.id}`;
+  };
+
+  // Load cart from localStorage on mount/user change
+  useEffect(() => {
+    const cartKey = getCartKey();
+    
+    // If no user, clear cart
+    if (!cartKey || !isLoaded) {
+      dispatch({ type: 'CLEAR_CART' });
+      return;
+    }
+
+    try {
+      const savedCart = localStorage.getItem(cartKey);
+      if (savedCart) {
+        const parsed = JSON.parse(savedCart);
+        
+        // IMPORTANT: Only restore items and discount
+        // DO NOT restore isOpen state (this was causing navigation blocking)
+        
+        // Clear existing cart first
+        dispatch({ type: 'CLEAR_CART' });
+        
+        // Restore items
+        if (Array.isArray(parsed.items)) {
+          parsed.items.forEach((item: CartItem) => {
+            dispatch({ type: 'ADD_ITEM', payload: item.product });
+          });
+        }
+        
+        // Restore discount
+        if (parsed.appliedDiscount) {
+          dispatch({ type: 'APPLY_DISCOUNT', payload: parsed.appliedDiscount });
+        }
+      }
+    } catch (error) {
+      console.error('Failed to load cart from localStorage:', error);
+      // Clear corrupted localStorage
+      if (cartKey) {
+        localStorage.removeItem(cartKey);
+      }
+    }
+  }, [user?.id, isLoaded]);
+
+  // Save cart to localStorage on change (USER-SPECIFIC)
+  useEffect(() => {
+    const cartKey = getCartKey();
+    
+    // Don't save if no user
+    if (!cartKey) return;
+
+    try {
+      // IMPORTANT: Only save items and discount
+      // DO NOT save isOpen state (prevents navigation blocking bug)
+      const cartData = {
+        items: state.items,
+        appliedDiscount: state.appliedDiscount,
+      };
+      
+      localStorage.setItem(cartKey, JSON.stringify(cartData));
+    } catch (error) {
+      console.error('Failed to save cart to localStorage:', error);
+      // Don't let localStorage errors break the app
+    }
+  }, [state.items, state.appliedDiscount, user?.id]);
+
+  // ================================================================
+  // OWNERSHIP CHECKING
+  // ================================================================
+
+  useEffect(() => {
+    async function checkOwnership() {
+      if (!isLoaded || !user) {
+        dispatch({ type: 'SET_OWNED_PRODUCTS', payload: [] });
+        return;
+      }
+
+      try {
+        const response = await fetch('/api/user/status');
+        if (response.ok) {
+          const data = await response.json();
+          const ownedProducts: string[] = [];
+          
+          if (data.purchased_products?.includes('standard')) {
+            ownedProducts.push('standard');
+          }
+          if (data.subscription_status === 'plus') {
+            ownedProducts.push('plus');
+          }
+          
+          dispatch({ type: 'SET_OWNED_PRODUCTS', payload: ownedProducts });
+        }
+      } catch (error) {
+        console.error('Failed to check ownership:', error);
+      }
+    }
+
+    checkOwnership();
+  }, [isLoaded, user]);
+
+  // ================================================================
+  // CART ACTIONS
+  // ================================================================
+
+  const addItem = (product: CartProduct) => {
+    dispatch({ type: 'ADD_ITEM', payload: product });
+  };
+
+  const removeItem = (itemId: string) => {
+    dispatch({ type: 'REMOVE_ITEM', payload: itemId });
+  };
+
+  const clearCart = () => {
+    dispatch({ type: 'CLEAR_CART' });
+  };
+
+  const toggleCart = () => {
+    dispatch({ type: 'TOGGLE_CART' });
+  };
+
+  const openCart = () => {
+    dispatch({ type: 'OPEN_CART' });
+  };
+
+  const closeCart = () => {
+    dispatch({ type: 'CLOSE_CART' });
+  };
+
+  const hasProduct = (productId: string): boolean => {
+    return state.items.some(item => item.product.id === productId);
+  };
+
+  // ================================================================
+  // DISCOUNT CODE HANDLING
+  // ================================================================
+
+  const applyDiscountCode = async (code: string): Promise<boolean> => {
+    const upperCode = code.toUpperCase();
+    const discountConfig = DISCOUNT_CODES[upperCode];
+
+    if (!discountConfig) {
+      dispatch({ type: 'SET_DISCOUNT_ERROR', payload: 'Invalid discount code' });
+      return false;
+    }
+
+    // Check minimum purchase requirement
+    if (discountConfig.minPurchase && state.subtotal < discountConfig.minPurchase) {
+      dispatch({ 
+        type: 'SET_DISCOUNT_ERROR', 
+        payload: `Minimum purchase of $${discountConfig.minPurchase} required` 
+      });
+      return false;
+    }
+
+    // Check product restrictions
+    if (discountConfig.products && discountConfig.products.length > 0) {
+      const hasEligibleProduct = state.items.some(item =>
+        discountConfig.products!.includes(item.product.id)
+      );
+      if (!hasEligibleProduct) {
+        dispatch({ 
+          type: 'SET_DISCOUNT_ERROR', 
+          payload: 'This code is not valid for items in your cart' 
+        });
+        return false;
+      }
+    }
+
+    // Apply discount
+    const appliedDiscount: AppliedDiscount = {
+      code: discountConfig.code,
+      amount: discountConfig.amount,
+      type: discountConfig.type,
+    };
+
+    dispatch({ type: 'APPLY_DISCOUNT', payload: appliedDiscount });
+    return true;
+  };
+
+  const removeDiscount = () => {
+    dispatch({ type: 'REMOVE_DISCOUNT' });
+  };
+
+  // ================================================================
+  // CHECKOUT HANDLING
+  // ================================================================
+
+  const checkout = async () => {
+    if (state.items.length === 0) return;
+
+    dispatch({ type: 'SET_CHECKING_OUT', payload: true });
+
+    try {
+      // Determine checkout endpoint based on cart contents
+      const hasStandard = state.items.some(item => item.product.id === 'standard');
+      const hasPlus = state.items.some(item => item.product.id === 'plus');
+
+      let checkoutEndpoint = '';
+
+      if (hasStandard && hasPlus) {
+        // Both products → Bundle checkout
+        checkoutEndpoint = '/api/checkout/bundle';
+      } else if (hasStandard) {
+        checkoutEndpoint = '/api/checkout/standard';
+      } else if (hasPlus) {
+        checkoutEndpoint = '/api/checkout/plus';
+      } else {
+        throw new Error('Invalid cart configuration');
+      }
+
+      // Call Stripe checkout API
+      const response = await fetch(checkoutEndpoint, {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+        },
+      });
+
+      const data = await response.json();
+
+      if (!response.ok) {
+        throw new Error(data.error || 'Checkout failed');
+      }
+
+      // Redirect to Stripe Checkout
+      window.location.href = data.url;
+    } catch (error) {
+      console.error('Checkout failed:', error);
+      dispatch({ type: 'SET_CHECKING_OUT', payload: false });
+      throw error;
+    }
+  };
+
+  // ================================================================
+  // CONTEXT VALUE
+  // ================================================================
+
+  const value: CartContextType = {
+    state,
+    addItem,
+    removeItem,
+    clearCart,
+    toggleCart,
+    openCart,
+    closeCart,
+    hasProduct,
+    applyDiscountCode,
+    removeDiscount,
+    checkout,
+  };
+
+  return <CartContext.Provider value={value}>{children}</CartContext.Provider>;
+}
+
+// ================================================================
+// CUSTOM HOOK
+// ================================================================
+
+export function useCart() {
+  const context = useContext(CartContext);
+  if (context === undefined) {
+    throw new Error('useCart must be used within CartProvider');
+  }
+  return context;
+}
+
+// ================================================================
+// UTILITY FUNCTIONS
 // ================================================================
 
 /**
- * User ownership status
+ * Format price for display
  */
-export interface UserOwnership {
-  has_standard: boolean;
-  has_plus: boolean;
-  subscription_status: 'free' | 'trial' | 'plus';
-  purchased_products: string[];
-  trial_ends_at?: string;
-  plus_trial_ends_at?: string;
+export function formatPrice(amount: number): string {
+  return new Intl.NumberFormat('en-US', {
+    style: 'currency',
+    currency: 'USD',
+  }).format(amount);
 }
 
 /**
- * Stripe checkout session data
+ * Get product by ID
  */
-export interface CheckoutSession {
-  url: string;
-  sessionId: string;
-}
-
-/**
- * Product button state
- */
-export interface ProductButtonState {
-  text: string;
-  disabled: boolean;
-  variant: 'primary' | 'secondary' | 'outline';
-  icon?: any; // Lucide icon component
-}
-
-// ================================================================
-// HELPER TYPE GUARDS
-// ================================================================
-
-/**
- * Type guard for PlatformProduct
- */
-export function isPlatformProduct(product: CartProduct): product is PlatformProduct {
-  return product.type === 'platform';
-}
-
-/**
- * Type guard for FlipPackProduct
- */
-export function isFlipPackProduct(product: CartProduct): product is FlipPackProduct {
-  return product.type === 'flippack';
-}
-
-/**
- * Type guard for subscription products
- */
-export function isSubscriptionProduct(product: CartProduct): boolean {
-  return isPlatformProduct(product) && product.billingType === 'monthly';
-}
-
-/**
- * Type guard for one-time products
- */
-export function isOneTimeProduct(product: CartProduct): boolean {
-  return isPlatformProduct(product) && product.billingType === 'one-time';
-}
-
-/**
- * Type guard for trial products
- */
-export function isTrialProduct(product: CartProduct): boolean {
-  return isPlatformProduct(product) && product.billingType === 'trial';
+export function getProductById(productId: string): PlatformProduct | undefined {
+  return PLATFORM_PRODUCTS.find(p => p.id === productId);
 }
