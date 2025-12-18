@@ -1,9 +1,9 @@
 // File: middleware.ts
-// Created: 2024-11-30
-// Version: 1.8.0
-// Last Version: 1.7.0
-// RelationFlips™ - Middleware with IP Whitelist + Admin Protection (JWT Template)
-// CHANGES v1.8.0: Added IP whitelist protection for dev mode (blocks non-whitelisted IPs)
+// Created: 2024-12-16
+// Version: 1.9.0
+// Last Version: 1.8.0
+// RelationFlips™ - Middleware with IP Whitelist + Admin Protection (Fixed Auth)
+// CHANGES v1.9.0: Fixed auth.protect() - removed try-catch that was breaking API authentication
 
 import { clerkMiddleware, createRouteMatcher } from '@clerk/nextjs/server';
 import { NextResponse } from 'next/server';
@@ -65,7 +65,7 @@ const isPublicRoute = createRouteMatcher([
   '/pricing',
   '/about',
   '/api/webhooks(.*)',
-  '/blocked',  // Allow blocked page
+  '/blocked',
   // These pages don't exist yet, but links reference them
   '/docs',
   '/community', 
@@ -79,6 +79,7 @@ const isPublicRoute = createRouteMatcher([
 // Admin routes that require admin role
 const isAdminRoute = createRouteMatcher([
   '/admin(.*)',
+  '/rfadmin(.*)',
 ]);
 
 export default clerkMiddleware(async (auth, request) => {
@@ -98,7 +99,7 @@ export default clerkMiddleware(async (auth, request) => {
       return NextResponse.redirect(signInUrl);
     }
     
-    // Check admin status using JWT template (same as layout.tsx)
+    // Check admin status using JWT template
     let isAdmin = false;
     
     try {
@@ -133,7 +134,6 @@ export default clerkMiddleware(async (auth, request) => {
     
     if (!isAdmin) {
       console.log('❌ Middleware: Access denied - not admin');
-      // Redirect non-admins away from admin routes
       return NextResponse.redirect(new URL('/', request.url));
     }
     
@@ -141,17 +141,10 @@ export default clerkMiddleware(async (auth, request) => {
   }
   
   // Protect all non-public routes
-  // BUT: Let 404s happen naturally instead of redirecting
   if (!isPublicRoute(request)) {
-    // Only protect routes that actually exist
-    // This prevents CORS issues on 404 pages
-    try {
-      await auth.protect();
-    } catch (error) {
-      // If auth fails, let Next.js handle the 404 naturally
-      // instead of trying to redirect via fetch
-      return NextResponse.next();
-    }
+    // ✅ FIXED: Let auth.protect() handle authentication properly
+    // Don't catch errors - let Clerk redirect to sign-in if needed
+    await auth.protect();
   }
 });
 
