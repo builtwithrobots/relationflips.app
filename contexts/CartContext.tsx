@@ -1,8 +1,9 @@
 // File: contexts/CartContext.tsx
 // Created: 2024-12-16
-// Version: 2.2.0
-// Last Version: 2.1.0
-// RelationFlips™ - Cart Context Provider with Immediate Logout Clearing
+// Version: 2.3.0
+// Last Version: 2.2.0
+// RelationFlips™ - Cart Context with Debugging and Performance Optimization
+// CHANGES v2.3.0: Added checkout debugging logs, optimized ownership checking with debouncing
 // CHANGES v2.2.0: Cart clears immediately on logout (not waiting for useEffect)
 // CHANGES v2.1.0: Cart now user-specific (clears on logout, separate carts per user)
 // CHANGES v2.0.0: Added trial product to PLATFORM_PRODUCTS array, trial cannot be added to cart
@@ -374,38 +375,57 @@ export function CartProvider({ children }: { children: ReactNode }) {
   }, [state.items, state.appliedDiscount, user?.id]);
 
   // ================================================================
-  // OWNERSHIP CHECKING
+  // OWNERSHIP CHECKING (OPTIMIZED)
   // ================================================================
 
   useEffect(() => {
+    let mounted = true;
+    let timeoutId: NodeJS.Timeout;
+
     async function checkOwnership() {
       if (!isLoaded || !user) {
         dispatch({ type: 'SET_OWNED_PRODUCTS', payload: [] });
         return;
       }
 
-      try {
-        const response = await fetch('/api/user/status');
-        if (response.ok) {
-          const data = await response.json();
-          const ownedProducts: string[] = [];
+      // Debounce to prevent multiple rapid calls
+      timeoutId = setTimeout(async () => {
+        try {
+          console.log('🔍 Checking ownership for user:', user.id);
+          const response = await fetch('/api/user/status');
           
-          if (data.purchased_products?.includes('standard')) {
-            ownedProducts.push('standard');
-          }
-          if (data.subscription_status === 'plus') {
-            ownedProducts.push('plus');
-          }
+          if (!mounted) return;
           
-          dispatch({ type: 'SET_OWNED_PRODUCTS', payload: ownedProducts });
+          if (response.ok) {
+            const data = await response.json();
+            console.log('✅ Ownership data:', data);
+            
+            const ownedProducts: string[] = [];
+            
+            if (data.purchased_products?.includes('standard')) {
+              ownedProducts.push('standard');
+            }
+            if (data.subscription_status === 'plus') {
+              ownedProducts.push('plus');
+            }
+            
+            dispatch({ type: 'SET_OWNED_PRODUCTS', payload: ownedProducts });
+          } else {
+            console.error('❌ Ownership check failed:', response.status);
+          }
+        } catch (error) {
+          console.error('💥 Failed to check ownership:', error);
         }
-      } catch (error) {
-        console.error('Failed to check ownership:', error);
-      }
+      }, 300); // 300ms debounce
     }
 
     checkOwnership();
-  }, [isLoaded, user]);
+
+    return () => {
+      mounted = false;
+      clearTimeout(timeoutId);
+    };
+  }, [isLoaded, user?.id]); // Only trigger on user ID change, not full user object
 
   // ================================================================
   // CART ACTIONS
@@ -497,6 +517,11 @@ export function CartProvider({ children }: { children: ReactNode }) {
   const checkout = async () => {
     if (state.items.length === 0) return;
 
+    console.log('🛒 Starting checkout...', {
+      items: state.items.map(i => i.product.id),
+      userId: user?.id
+    });
+
     dispatch({ type: 'SET_CHECKING_OUT', payload: true });
 
     try {
@@ -507,7 +532,6 @@ export function CartProvider({ children }: { children: ReactNode }) {
       let checkoutEndpoint = '';
 
       if (hasStandard && hasPlus) {
-        // Both products → Bundle checkout
         checkoutEndpoint = '/api/checkout/bundle';
       } else if (hasStandard) {
         checkoutEndpoint = '/api/checkout/standard';
@@ -517,6 +541,8 @@ export function CartProvider({ children }: { children: ReactNode }) {
         throw new Error('Invalid cart configuration');
       }
 
+      console.log('🔗 Calling checkout API:', checkoutEndpoint);
+
       // Call Stripe checkout API
       const response = await fetch(checkoutEndpoint, {
         method: 'POST',
@@ -525,16 +551,27 @@ export function CartProvider({ children }: { children: ReactNode }) {
         },
       });
 
+      console.log('📡 API Response status:', response.status);
+
       const data = await response.json();
+      console.log('📦 API Response data:', data);
 
       if (!response.ok) {
+        console.error('❌ Checkout API error:', data);
         throw new Error(data.error || 'Checkout failed');
       }
 
+      if (!data.url) {
+        console.error('❌ No redirect URL in response:', data);
+        throw new Error('No checkout URL received');
+      }
+
+      console.log('✅ Redirecting to Stripe:', data.url);
+      
       // Redirect to Stripe Checkout
       window.location.href = data.url;
     } catch (error) {
-      console.error('Checkout failed:', error);
+      console.error('💥 Checkout failed:', error);
       dispatch({ type: 'SET_CHECKING_OUT', payload: false });
       throw error;
     }
