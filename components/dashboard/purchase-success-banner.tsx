@@ -1,8 +1,9 @@
 // File: components/dashboard/purchase-success-banner.tsx
 // Created: 2024-12-16
-// Version: 1.0.0
-// RelationFlips™ - Purchase Success Banner Component
-// Shows celebration banner after successful purchase and clears cart
+// Version: 1.1.0
+// Last Version: 1.0.0
+// RelationFlips™ - Purchase Success Banner Component (Simplified)
+// CHANGES v1.1.0: Simplified design, coral colors only, minimal animations
 
 'use client';
 
@@ -11,14 +12,12 @@ import { useRouter } from 'next/navigation';
 import Link from 'next/link';
 import { motion, AnimatePresence } from 'framer-motion';
 import { 
-  CheckCircle, 
-  Sparkles, 
+  CheckCircle2, 
   X, 
   ArrowRight,
   Heart,
-  Brain
+  Sparkles
 } from 'lucide-react';
-import { Button } from '@/components/dashboard/button';
 
 interface PurchaseSuccessBannerProps {
   purchaseType: string;
@@ -37,7 +36,15 @@ export function PurchaseSuccessBanner({
   // Clear cart on mount
   useEffect(() => {
     try {
-      // Clear cart from localStorage
+      // Clear all possible cart keys
+      const keys = Object.keys(localStorage);
+      keys.forEach(key => {
+        if (key.startsWith('rf_cart_')) {
+          localStorage.removeItem(key);
+        }
+      });
+      
+      // Also clear legacy cart key
       localStorage.removeItem('relationflips_cart');
       
       // Trigger a storage event to update CartContext
@@ -68,28 +75,34 @@ export function PurchaseSuccessBanner({
   const getBannerContent = () => {
     if (purchaseType === 'bundle' || (hasStandard && hasPlus)) {
       return {
-        title: '🎉 Welcome to RelationFlips Complete!',
+        icon: Sparkles,
+        iconColor: 'text-purple-600',
+        bgColor: 'bg-gradient-to-r from-purple-50 to-pink-50',
+        borderColor: 'border-purple-200',
+        title: 'Welcome to RelationFlips Complete!',
         description: 'You now have access to everything: 1,500+ questions, AI insights, and voice transcription.',
-        gradient: 'from-purple-500 via-pink-500 to-orange-500',
-        icon: Brain,
         ctaText: 'Start Your First Session',
         ctaLink: '/flip-session'
       };
     } else if (purchaseType === 'plus' || hasPlus) {
       return {
-        title: '✨ RelationFlips Plus Activated!',
-        description: 'Unlock AI-powered insights, voice transcription, and relationship intelligence.',
-        gradient: 'from-purple-500 to-pink-500',
-        icon: Brain,
+        icon: Sparkles,
+        iconColor: 'text-purple-600',
+        bgColor: 'bg-gradient-to-r from-purple-50 to-pink-50',
+        borderColor: 'border-purple-200',
+        title: 'RelationFlips Plus Activated!',
+        description: 'AI-powered insights, voice transcription, and relationship intelligence unlocked.',
         ctaText: 'Explore AI Features',
         ctaLink: '/dashboard/insights'
       };
     } else {
       return {
-        title: '💝 Welcome to RelationFlips!',
-        description: 'You now have lifetime access to 1,500+ psychology-backed questions across 12 foundations.',
-        gradient: 'from-[#ff6f61] to-[#ffd9c0]',
         icon: Heart,
+        iconColor: 'text-[#ff6f61]',
+        bgColor: 'bg-gradient-to-r from-[#ff6f61]/10 to-[#ffd9c0]/20',
+        borderColor: 'border-[#ff6f61]/30',
+        title: 'Welcome to RelationFlips!',
+        description: 'You now have lifetime access to 1,500+ psychology-backed questions across 12 foundations.',
         ctaText: 'Start Your First Session',
         ctaLink: '/flip-session'
       };
@@ -103,126 +116,55 @@ export function PurchaseSuccessBanner({
     <AnimatePresence>
       {isVisible && (
         <motion.div
-          initial={{ opacity: 0, y: -20, scale: 0.95 }}
-          animate={{ opacity: 1, y: 0, scale: 1 }}
-          exit={{ opacity: 0, y: -20, scale: 0.95 }}
-          transition={{ duration: 0.3, ease: 'easeOut' }}
-          className="relative"
+          initial={{ opacity: 0, y: -10 }}
+          animate={{ opacity: 1, y: 0 }}
+          exit={{ opacity: 0, y: -10 }}
+          transition={{ duration: 0.2 }}
+          className="mb-6"
         >
-          <div className={`bg-gradient-to-r ${content.gradient} rounded-2xl shadow-xl overflow-hidden`}>
-            {/* Animated background particles */}
-            <div className="absolute inset-0 overflow-hidden">
-              <div className="absolute -top-4 -right-4 w-32 h-32 bg-white/10 rounded-full blur-xl animate-pulse" />
-              <div className="absolute -bottom-8 -left-8 w-40 h-40 bg-white/10 rounded-full blur-2xl animate-pulse delay-75" />
-            </div>
+          <div className={`${content.bgColor} ${content.borderColor} border-2 rounded-2xl shadow-sm overflow-hidden`}>
+            <div className="p-6">
+              <div className="flex items-start gap-4">
+                {/* Icon */}
+                <div className="flex-shrink-0">
+                  <div className="w-12 h-12 bg-white rounded-xl flex items-center justify-center shadow-sm">
+                    <Icon className={`w-6 h-6 ${content.iconColor}`} />
+                  </div>
+                </div>
 
-            {/* Content */}
-            <div className="relative p-6 sm:p-8">
-              <div className="flex items-start justify-between gap-4">
-                <div className="flex items-start gap-4 flex-1">
-                  {/* Icon */}
-                  <motion.div
-                    initial={{ scale: 0, rotate: -180 }}
-                    animate={{ scale: 1, rotate: 0 }}
-                    transition={{ 
-                      duration: 0.5, 
-                      delay: 0.2,
-                      type: 'spring',
-                      stiffness: 200
-                    }}
-                    className="flex-shrink-0"
-                  >
-                    <div className="w-12 h-12 sm:w-14 sm:h-14 bg-white/20 backdrop-blur-sm rounded-xl flex items-center justify-center border border-white/30">
-                      <Icon className="w-6 h-6 sm:w-7 sm:h-7 text-white" />
+                {/* Content */}
+                <div className="flex-1 min-w-0">
+                  <div className="flex items-start justify-between gap-4 mb-3">
+                    <div className="flex items-center gap-2">
+                      <CheckCircle2 className="w-5 h-5 text-green-600 flex-shrink-0" />
+                      <h3 className="text-lg font-semibold text-gray-900">
+                        {content.title}
+                      </h3>
                     </div>
-                  </motion.div>
-
-                  {/* Text Content */}
-                  <div className="flex-1 min-w-0">
-                    <motion.h2
-                      initial={{ opacity: 0, x: -20 }}
-                      animate={{ opacity: 1, x: 0 }}
-                      transition={{ duration: 0.4, delay: 0.3 }}
-                      className="text-xl sm:text-2xl font-bold text-white mb-2"
+                    
+                    {/* Dismiss Button */}
+                    <button
+                      onClick={handleDismiss}
+                      className="flex-shrink-0 text-gray-400 hover:text-gray-600 transition-colors p-1 rounded-lg hover:bg-white/50"
+                      aria-label="Dismiss"
                     >
-                      {content.title}
-                    </motion.h2>
-                    <motion.p
-                      initial={{ opacity: 0, x: -20 }}
-                      animate={{ opacity: 1, x: 0 }}
-                      transition={{ duration: 0.4, delay: 0.4 }}
-                      className="text-sm sm:text-base text-white/90 mb-4"
-                    >
-                      {content.description}
-                    </motion.p>
-
-                    {/* CTA Buttons */}
-                    <motion.div
-                      initial={{ opacity: 0, y: 10 }}
-                      animate={{ opacity: 1, y: 0 }}
-                      transition={{ duration: 0.4, delay: 0.5 }}
-                      className="flex flex-col sm:flex-row gap-3"
-                    >
-                      <Link href={content.ctaLink}>
-                        <Button
-                          className="bg-white text-gray-900 hover:bg-white/90 shadow-lg"
-                        >
-                          {content.ctaText}
-                          <ArrowRight className="w-4 h-4" />
-                        </Button>
-                      </Link>
-                      <Link href="/dashboard/billing">
-                        <Button
-                          variant="ghost"
-                          className="text-white border-white/30 hover:bg-white/10"
-                        >
-                          View Receipt
-                        </Button>
-                      </Link>
-                    </motion.div>
+                      <X className="w-5 h-5" />
+                    </button>
                   </div>
-                </div>
 
-                {/* Dismiss Button */}
-                <button
-                  onClick={handleDismiss}
-                  className="flex-shrink-0 text-white/80 hover:text-white transition-colors p-1 rounded-lg hover:bg-white/10"
-                  aria-label="Dismiss"
-                >
-                  <X className="w-5 h-5" />
-                </button>
+                  <p className="text-sm text-gray-700 mb-4 leading-relaxed">
+                    {content.description}
+                  </p>
+
+                  {/* CTA Button */}
+                  <Link href={content.ctaLink}>
+                    <button className="inline-flex items-center gap-2 px-4 py-2 bg-[#ff6f61] hover:bg-[#ff6f61]/90 text-white rounded-lg font-medium transition-colors shadow-sm">
+                      {content.ctaText}
+                      <ArrowRight className="w-4 h-4" />
+                    </button>
+                  </Link>
+                </div>
               </div>
-
-              {/* Success Checkmark Animation */}
-              <motion.div
-                initial={{ scale: 0, opacity: 0 }}
-                animate={{ scale: 1, opacity: 1 }}
-                transition={{ 
-                  duration: 0.5,
-                  delay: 0.1,
-                  type: 'spring',
-                  stiffness: 200
-                }}
-                className="absolute top-4 right-4 hidden lg:block"
-              >
-                <div className="relative">
-                  <div className="w-16 h-16 bg-white/20 backdrop-blur-sm rounded-full flex items-center justify-center">
-                    <CheckCircle className="w-10 h-10 text-white" />
-                  </div>
-                  <motion.div
-                    animate={{ 
-                      scale: [1, 1.2, 1],
-                      opacity: [0.5, 1, 0.5]
-                    }}
-                    transition={{ 
-                      duration: 2,
-                      repeat: Infinity,
-                      ease: 'easeInOut'
-                    }}
-                    className="absolute inset-0 w-16 h-16 bg-white/30 rounded-full"
-                  />
-                </div>
-              </motion.div>
             </div>
           </div>
         </motion.div>
