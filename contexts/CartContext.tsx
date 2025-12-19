@@ -1,12 +1,9 @@
 // File: contexts/CartContext.tsx
 // Created: 2024-12-16
-// Version: 2.3.0
-// Last Version: 2.2.0
-// RelationFlips™ - Cart Context with Debugging and Performance Optimization
-// CHANGES v2.3.0: Added checkout debugging logs, optimized ownership checking with debouncing
-// CHANGES v2.2.0: Cart clears immediately on logout (not waiting for useEffect)
-// CHANGES v2.1.0: Cart now user-specific (clears on logout, separate carts per user)
-// CHANGES v2.0.0: Added trial product to PLATFORM_PRODUCTS array, trial cannot be added to cart
+// Version: 2.4.0
+// Last Version: 2.3.0
+// RelationFlips™ - Cart Context with Fixed Auto-Open Behavior
+// CHANGES v2.4.0: Fixed cart auto-opening on sign-in - cart only opens on manual add, not restore from localStorage
 
 'use client';
 
@@ -167,7 +164,10 @@ function cartReducer(state: CartState, action: CartAction): CartState {
       };
 
       const newItems = [...state.items, newItem];
-      return recalculateCart({ ...state, items: newItems, isOpen: true });
+      
+      // ✅ FIX: Don't automatically open cart in reducer
+      // The addItem() function will handle opening when appropriate
+      return recalculateCart({ ...state, items: newItems });
     }
 
     case 'REMOVE_ITEM': {
@@ -300,6 +300,9 @@ export function CartProvider({ children }: { children: ReactNode }) {
   const { user, isLoaded } = useUser();
   const [state, dispatch] = useReducer(cartReducer, initialState);
 
+  // Track if we're restoring from localStorage (don't open cart during restore)
+  const isRestoringRef = React.useRef(false);
+
   // ================================================================
   // LOCALSTORAGE PERSISTENCE (USER-SPECIFIC)
   // ================================================================
@@ -325,13 +328,13 @@ export function CartProvider({ children }: { children: ReactNode }) {
       if (savedCart) {
         const parsed = JSON.parse(savedCart);
         
-        // IMPORTANT: Only restore items and discount
-        // DO NOT restore isOpen state (this was causing navigation blocking)
+        // Set flag to prevent cart from opening during restore
+        isRestoringRef.current = true;
         
         // Clear existing cart first
         dispatch({ type: 'CLEAR_CART' });
         
-        // Restore items
+        // Restore items (cart won't open because isRestoringRef is true)
         if (Array.isArray(parsed.items)) {
           parsed.items.forEach((item: CartItem) => {
             dispatch({ type: 'ADD_ITEM', payload: item.product });
@@ -342,6 +345,11 @@ export function CartProvider({ children }: { children: ReactNode }) {
         if (parsed.appliedDiscount) {
           dispatch({ type: 'APPLY_DISCOUNT', payload: parsed.appliedDiscount });
         }
+        
+        // Clear flag after restoration complete
+        setTimeout(() => {
+          isRestoringRef.current = false;
+        }, 100);
       }
     } catch (error) {
       console.error('Failed to load cart from localStorage:', error);
@@ -433,6 +441,11 @@ export function CartProvider({ children }: { children: ReactNode }) {
 
   const addItem = (product: CartProduct) => {
     dispatch({ type: 'ADD_ITEM', payload: product });
+    
+    // ✅ FIX: Only open cart if NOT restoring from localStorage
+    if (!isRestoringRef.current) {
+      dispatch({ type: 'OPEN_CART' });
+    }
   };
 
   const removeItem = (itemId: string) => {
