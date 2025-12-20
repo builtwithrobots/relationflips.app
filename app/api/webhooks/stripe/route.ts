@@ -1,9 +1,9 @@
 // File: app/api/webhooks/stripe/route.ts
 // Created: 2024-12-20
-// Version: 1.0.0
-// Last Version: N/A
+// Version: 1.0.1
+// Last Version: 1.0.0
 // RelationFlips™ - Stripe Webhook Handler
-// Receives payment events from Stripe and updates Supabase database
+// CHANGES v1.0.1: Fixed Stripe API version to match installed version (2023-10-16)
 
 import { NextRequest, NextResponse } from 'next/server';
 import { headers } from 'next/headers';
@@ -15,7 +15,7 @@ import { createClient } from '@supabase/supabase-js';
 // ================================================================
 
 const stripe = new Stripe(process.env.STRIPE_SECRET_KEY!, {
-  apiVersion: '2024-11-20.acacia',
+  apiVersion: '2023-10-16',
 });
 
 const supabase = createClient(
