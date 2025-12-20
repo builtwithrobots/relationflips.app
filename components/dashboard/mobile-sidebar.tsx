@@ -1,9 +1,9 @@
 // File: components/dashboard/mobile-sidebar.tsx
 // Created: 2024-12-20
-// Version: 1.0.0
-// Last Version: N/A
+// Version: 1.0.1
+// Last Version: 1.0.0
 // RelationFlips™ - Mobile Sidebar Overlay
-// Hamburger menu overlay for secondary navigation on mobile
+// CHANGES v1.0.1: Fixed TypeScript - use DashboardUser type from application-layout
 
 'use client';
 
@@ -11,8 +11,7 @@ import { useEffect } from 'react';
 import Link from 'next/link';
 import { X } from 'lucide-react';
 import { motion, AnimatePresence } from 'framer-motion';
-import type { User } from '@clerk/nextjs/server';
-import { NavItem } from '@/app/dashboard/application-layout';
+import { NavItem, DashboardUser } from '@/app/dashboard/application-layout';
 import { Avatar } from '@/components/dashboard/avatar';
 import { cn } from '@/lib/utils';
 
@@ -21,7 +20,7 @@ interface MobileSidebarProps {
   onClose: () => void;
   navigation: NavItem[];
   isActive: (href: string) => boolean;
-  user: User | null | undefined;
+  user: DashboardUser;
 }
 
 export function MobileSidebar({ isOpen, onClose, navigation, isActive, user }: MobileSidebarProps) {
