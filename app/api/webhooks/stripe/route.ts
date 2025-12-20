@@ -1,9 +1,9 @@
 // File: app/api/webhooks/stripe/route.ts
 // Created: 2024-12-20
-// Version: 1.0.2
-// Last Version: 1.0.1
+// Version: 1.0.3
+// Last Version: 1.0.2
 // RelationFlips™ - Stripe Webhook Handler
-// CHANGES v1.0.2: Fixed header access - use request.headers directly instead of headers() function
+// CHANGES v1.0.3: Added route config to prevent 307 redirects (dynamic, revalidate)
 
 import { NextRequest, NextResponse } from 'next/server';
 import Stripe from 'stripe';
@@ -23,10 +23,12 @@ const supabase = createClient(
 );
 
 // ================================================================
-// ROUTE CONFIG - Disable body parsing for webhook signature verification
+// ROUTE SEGMENT CONFIG
 // ================================================================
 
 export const runtime = 'nodejs';
+export const dynamic = 'force-dynamic'; // Never cache webhook responses
+export const revalidate = 0; // Disable ISR
 
 // ================================================================
 // WEBHOOK HANDLER
