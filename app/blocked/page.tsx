@@ -1,13 +1,13 @@
 // File: app/blocked/page.tsx
 // Created: 2024-12-15
-// Version: 1.5.0
-// Last Version: 1.4.0
+// Version: 1.6.1
+// Last Version: 1.6.0
 // RelationFlips™ - Under Construction Page (IP Blocked)
-// CHANGES v1.5.0: Removed pulsing animations (rings and dot), cleaner design
+// CHANGES v1.6.1: Fixed coral color using inline styles instead of Tailwind arbitrary values
 
 'use client';
 
-import { Lock } from '@/lib/icons';
+import { Lock } from 'lucide-react';
 import { motion } from 'framer-motion';
 
 export default function BlockedPage() {
@@ -56,23 +56,36 @@ export default function BlockedPage() {
           transition={{ duration: 0.8, delay: 0.2, ease: "easeOut" }}
           className="bg-white/90 backdrop-blur-xl rounded-3xl shadow-2xl p-10 border border-white/50"
         >
-          {/* Lock Icon - Simple, no pulsing */}
+          {/* Animated Coral Lock */}
           <div className="relative mx-auto mb-8 inline-block">
             <motion.div
               initial={{ opacity: 0, scale: 0, rotate: -180 }}
               animate={{ opacity: 1, scale: 1, rotate: 0 }}
               transition={{ 
                 duration: 0.8, 
-                delay: 0.5,
+                delay: 0.3,
                 type: "spring",
                 stiffness: 200
               }}
               style={{
-                background: 'linear-gradient(135deg, #ff6f61 0%, #ffd9c0 100%)',
+                backgroundColor: '#ff6f61',
+                width: '96px',
+                height: '96px',
               }}
-              className="w-24 h-24 rounded-full flex items-center justify-center shadow-2xl"
+              className="rounded-full flex items-center justify-center shadow-2xl"
             >
-              <Lock className="w-12 h-12 text-white drop-shadow-md" strokeWidth={2.5} />
+              <motion.div
+                animate={{
+                  y: [0, -8, 0],
+                }}
+                transition={{
+                  duration: 2,
+                  repeat: Infinity,
+                  ease: "easeInOut"
+                }}
+              >
+                <Lock className="w-12 h-12 text-white drop-shadow-md" strokeWidth={2.5} />
+              </motion.div>
             </motion.div>
           </div>
 
@@ -80,7 +93,7 @@ export default function BlockedPage() {
           <motion.h1
             initial={{ opacity: 0, y: 20 }}
             animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.6, delay: 0.8 }}
+            transition={{ duration: 0.6, delay: 0.6 }}
             className="text-3xl font-bold mb-4"
             style={{
               background: 'linear-gradient(90deg, #1f2937 0%, #4b5563 100%)',
@@ -92,78 +105,15 @@ export default function BlockedPage() {
             Under Construction
           </motion.h1>
           
-          {/* Description */}
+          {/* Simple Description */}
           <motion.p
             initial={{ opacity: 0 }}
             animate={{ opacity: 1 }}
-            transition={{ duration: 0.6, delay: 1.0 }}
-            className="text-gray-600 text-lg mb-8"
+            transition={{ duration: 0.6, delay: 0.8 }}
+            className="text-gray-600 text-lg"
           >
             We're building something special.
-            <br />
-            <span className="font-medium" style={{ color: '#ff6f61' }}>
-              Check back soon.
-            </span>
           </motion.p>
-
-          {/* Animated progress bar */}
-          <motion.div
-            initial={{ opacity: 0, scaleX: 0 }}
-            animate={{ opacity: 1, scaleX: 1 }}
-            transition={{ duration: 1.0, delay: 1.2 }}
-            style={{
-              background: 'linear-gradient(90deg, #f3f4f6 0%, #e5e7eb 50%, #f3f4f6 100%)',
-            }}
-            className="relative h-2 rounded-full overflow-hidden mb-6"
-          >
-            <motion.div
-              animate={{
-                x: ['-100%', '200%'],
-              }}
-              transition={{
-                duration: 2,
-                repeat: Infinity,
-                ease: "linear"
-              }}
-              style={{
-                background: 'linear-gradient(90deg, transparent 0%, #ff6f61 50%, transparent 100%)',
-              }}
-              className="absolute inset-0 w-1/2"
-            />
-            
-            <motion.div
-              animate={{
-                x: ['200%', '-100%'],
-              }}
-              transition={{
-                duration: 2,
-                repeat: Infinity,
-                ease: "linear",
-                delay: 1
-              }}
-              style={{
-                background: 'linear-gradient(90deg, transparent 0%, #ffd9c0 50%, transparent 100%)',
-                opacity: 0.7,
-              }}
-              className="absolute inset-0 w-1/3"
-            />
-          </motion.div>
-
-          {/* Status indicator - Simple, no pulsing */}
-          <motion.div
-            initial={{ opacity: 0 }}
-            animate={{ opacity: 1 }}
-            transition={{ duration: 0.6, delay: 1.4 }}
-            className="flex items-center justify-center gap-2 text-sm"
-          >
-            <div
-              style={{
-                backgroundColor: '#ff6f61',
-              }}
-              className="w-2 h-2 rounded-full"
-            />
-            <span className="text-gray-600 font-medium">Launching Soon</span>
-          </motion.div>
         </motion.div>
       </div>
     </div>
