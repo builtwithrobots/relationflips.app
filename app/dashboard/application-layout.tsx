@@ -1,15 +1,15 @@
 // File: app/dashboard/application-layout.tsx
 // Created: 2024-12-10
-// Version: 1.1.0
-// Last Version: 1.0.0
+// Version: 1.2.0
+// Last Version: 1.1.0
 // RelationFlips™ - Dashboard Application Layout
-// CHANGES: Removed fixed marketing header - dashboard-only layout
+// CHANGES v1.2.0: Added Home (Globe icon) and Bugs (Bug icon) links above Support in bottom navigation
 
 'use client';
 
 import { useUser } from '@clerk/nextjs';
 import { usePathname } from 'next/navigation';
-import { Home, TrendingUp, Sparkles, Settings, HelpCircle, Zap } from 'lucide-react';
+import { Home, TrendingUp, Sparkles, Settings, HelpCircle, Zap, Globe, Bug } from 'lucide-react';
 import { Avatar } from '@/components/dashboard/avatar';
 import { 
   Sidebar, 
@@ -38,6 +38,8 @@ const mainNavigation: NavItem[] = [
 ];
 
 const bottomNavigation: NavItem[] = [
+  { name: 'Home', href: '/', icon: Globe },
+  { name: 'Bugs', href: '/bugs', icon: Bug },
   { name: 'Support', href: '/support', icon: HelpCircle },
   { name: "What's New", href: '/changelog', icon: Zap },
 ];
