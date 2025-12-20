@@ -1,43 +1,35 @@
 // File: app/dashboard/application-layout.tsx
 // Created: 2024-12-10
-// Version: 1.2.0
-// Last Version: 1.1.0
-// RelationFlips™ - Dashboard Application Layout
-// CHANGES v1.2.0: Added Home (Globe icon) and Bugs (Bug icon) links above Support in bottom navigation
+// Version: 2.0.0
+// Last Version: 1.2.0
+// RelationFlips™ - Mobile-First Dashboard Layout (Elite Refactor)
+// CHANGES v2.0.0: Complete mobile-first refactor with bottom nav, hamburger menu, responsive design
 
 'use client';
 
+import { useState } from 'react';
 import { useUser } from '@clerk/nextjs';
 import { usePathname } from 'next/navigation';
 import { Home, TrendingUp, Sparkles, Settings, HelpCircle, Zap, Globe, Bug } from 'lucide-react';
-import { Avatar } from '@/components/dashboard/avatar';
-import { 
-  Sidebar, 
-  SidebarHeader, 
-  SidebarBody, 
-  SidebarFooter,
-  SidebarSection,
-  SidebarHeading,
-  SidebarItem,
-  SidebarLabel
-} from '@/components/dashboard/sidebar';
-import { SidebarLayout } from '@/components/dashboard/sidebar-layout';
+import { MobileBottomNav } from '@/components/dashboard/mobile-bottom-nav';
+import { MobileHeader } from '@/components/dashboard/mobile-header';
+import { MobileSidebar } from '@/components/dashboard/mobile-sidebar';
+import { DesktopSidebar } from '@/components/dashboard/desktop-sidebar';
 
-interface NavItem {
+export interface NavItem {
   name: string;
   href: string;
   icon: any;
   badge?: string;
+  primary?: boolean; // Show in mobile bottom nav
 }
 
-const mainNavigation: NavItem[] = [
-  { name: 'Dashboard', href: '/dashboard', icon: Home },
-  { name: 'Growth', href: '/dashboard/growth', icon: TrendingUp },
+// Navigation configuration
+export const navigationConfig: NavItem[] = [
+  { name: 'Dashboard', href: '/dashboard', icon: Home, primary: true },
+  { name: 'Growth', href: '/dashboard/growth', icon: TrendingUp, primary: true },
   { name: 'Insights', href: '/dashboard/insights', icon: Sparkles, badge: 'Plus' },
-  { name: 'Settings', href: '/dashboard/settings', icon: Settings },
-];
-
-const bottomNavigation: NavItem[] = [
+  { name: 'Settings', href: '/dashboard/settings', icon: Settings, primary: true },
   { name: 'Home', href: '/', icon: Globe },
   { name: 'Bugs', href: '/bugs', icon: Bug },
   { name: 'Support', href: '/support', icon: HelpCircle },
@@ -45,6 +37,7 @@ const bottomNavigation: NavItem[] = [
 ];
 
 export function ApplicationLayout({ children }: { children: React.ReactNode }) {
+  const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const { user } = useUser();
   const pathname = usePathname();
 
@@ -58,81 +51,54 @@ export function ApplicationLayout({ children }: { children: React.ReactNode }) {
     return pathname?.startsWith(href);
   };
 
+  // Split navigation for mobile
+  const primaryNav = navigationConfig.filter(item => item.primary);
+  const secondaryNav = navigationConfig.filter(item => !item.primary);
+
   return (
-    <SidebarLayout
-      sidebar={
-        <Sidebar>
-          <SidebarHeader>
-            <a href="/" className="flex items-center gap-2">
-              <div className="w-8 h-8 bg-[#ff6f61] rounded-lg flex items-center justify-center">
-                <span className="text-white font-bold text-sm">RF</span>
-              </div>
-              <span className="text-xl font-bold text-gray-900">Dashboard</span>
-            </a>
-          </SidebarHeader>
+    <>
+      {/* Desktop Layout (lg and above) */}
+      <div className="hidden lg:flex lg:min-h-screen lg:bg-gray-50">
+        {/* Desktop Sidebar */}
+        <DesktopSidebar 
+          navigation={navigationConfig}
+          isActive={isActive}
+          user={user}
+        />
 
-          <SidebarBody>
-            <SidebarSection>
-              {mainNavigation.map((item) => {
-                const Icon = item.icon;
-                return (
-                  <SidebarItem 
-                    key={item.name}
-                    href={item.href}
-                    current={isActive(item.href)}
-                    badge={item.badge}
-                  >
-                    <Icon className="h-5 w-5 shrink-0" />
-                    <SidebarLabel>{item.name}</SidebarLabel>
-                  </SidebarItem>
-                );
-              })}
-            </SidebarSection>
+        {/* Main Content */}
+        <div className="flex-1 lg:pl-64">
+          <main className="w-full">
+            {children}
+          </main>
+        </div>
+      </div>
 
-            <div className="my-4 border-t border-gray-200" />
-            <div className="mb-4">
-              <SidebarHeading>Recent</SidebarHeading>
-              <div className="text-xs text-gray-500 px-3 py-2">
-                Sessions will appear here
-              </div>
-            </div>
+      {/* Mobile Layout (below lg) */}
+      <div className="lg:hidden flex flex-col min-h-screen bg-gray-50">
+        {/* Mobile Header */}
+        <MobileHeader onMenuClick={() => setMobileMenuOpen(true)} />
 
-            <div className="flex-1" />
+        {/* Mobile Sidebar Overlay */}
+        <MobileSidebar
+          isOpen={mobileMenuOpen}
+          onClose={() => setMobileMenuOpen(false)}
+          navigation={secondaryNav}
+          isActive={isActive}
+          user={user}
+        />
 
-            <div className="border-t border-gray-200 pt-4">
-              {bottomNavigation.map((item) => {
-                const Icon = item.icon;
-                return (
-                  <SidebarItem key={item.name} href={item.href}>
-                    <Icon className="h-5 w-5 shrink-0" />
-                    <SidebarLabel>{item.name}</SidebarLabel>
-                  </SidebarItem>
-                );
-              })}
-            </div>
-          </SidebarBody>
+        {/* Main Content */}
+        <main className="flex-1 pb-16 overflow-y-auto">
+          {children}
+        </main>
 
-          <SidebarFooter>
-            <div className="flex items-center gap-3">
-              <Avatar 
-                src={user?.imageUrl} 
-                initials={user?.firstName?.[0] || 'U'}
-                square
-              />
-              <div className="min-w-0 flex-1">
-                <div className="text-sm font-medium text-gray-900 truncate">
-                  {user?.firstName || 'User'}
-                </div>
-                <div className="text-xs text-gray-500 truncate">
-                  {user?.primaryEmailAddress?.emailAddress}
-                </div>
-              </div>
-            </div>
-          </SidebarFooter>
-        </Sidebar>
-      }
-    >
-      {children}
-    </SidebarLayout>
+        {/* Mobile Bottom Navigation */}
+        <MobileBottomNav 
+          navigation={primaryNav}
+          isActive={isActive}
+        />
+      </div>
+    </>
   );
 }
