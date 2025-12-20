@@ -1,22 +1,21 @@
 // File: components/dashboard/desktop-sidebar.tsx
 // Created: 2024-12-20
-// Version: 1.0.0
-// Last Version: N/A
+// Version: 1.0.1
+// Last Version: 1.0.0
 // RelationFlips™ - Desktop Fixed Sidebar
-// Professional sidebar navigation for desktop screens
+// CHANGES v1.0.1: Fixed TypeScript - use DashboardUser type from application-layout
 
 'use client';
 
 import Link from 'next/link';
-import type { User } from '@clerk/nextjs/server';
-import { NavItem } from '@/app/dashboard/application-layout';
+import { NavItem, DashboardUser } from '@/app/dashboard/application-layout';
 import { Avatar } from '@/components/dashboard/avatar';
 import { cn } from '@/lib/utils';
 
 interface DesktopSidebarProps {
   navigation: NavItem[];
   isActive: (href: string) => boolean;
-  user: User | null | undefined;
+  user: DashboardUser;
 }
 
 export function DesktopSidebar({ navigation, isActive, user }: DesktopSidebarProps) {
