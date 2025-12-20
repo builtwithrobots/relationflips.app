@@ -1,12 +1,11 @@
 // File: app/api/webhooks/stripe/route.ts
 // Created: 2024-12-20
-// Version: 1.0.1
-// Last Version: 1.0.0
+// Version: 1.0.2
+// Last Version: 1.0.1
 // RelationFlips™ - Stripe Webhook Handler
-// CHANGES v1.0.1: Fixed Stripe API version to match installed version (2023-10-16)
+// CHANGES v1.0.2: Fixed header access - use request.headers directly instead of headers() function
 
 import { NextRequest, NextResponse } from 'next/server';
-import { headers } from 'next/headers';
 import Stripe from 'stripe';
 import { createClient } from '@supabase/supabase-js';
 
@@ -35,22 +34,24 @@ export const runtime = 'nodejs';
 
 export async function POST(request: NextRequest) {
   try {
-    // Get the raw body and headers
+    // Get the raw body
     const body = await request.text();
-    const headersList = await headers();
-    const signature = headersList.get('stripe-signature');
+    
+    // Get signature from request headers directly
+    const signature = request.headers.get('stripe-signature');
+
+    console.log('🔍 Webhook Debug:', {
+      hasBody: !!body,
+      bodyLength: body.length,
+      hasSignature: !!signature,
+      allHeaders: Object.fromEntries(request.headers.entries())
+    });
 
     if (!signature) {
       console.error('❌ Missing Stripe signature header');
+      console.error('Available headers:', Array.from(request.headers.keys()));
       return NextResponse.json({ error: 'Missing signature' }, { status: 400 });
     }
-
-    // Debug logging (safe - doesn't expose secrets)
-    console.log('🔍 Webhook received:', {
-      bodyLength: body.length,
-      hasSignature: !!signature,
-      hasSecret: !!process.env.STRIPE_WEBHOOK_SECRET
-    });
 
     // Verify webhook signature
     let event: Stripe.Event;
