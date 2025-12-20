@@ -1,14 +1,14 @@
 // File: app/dashboard/application-layout.tsx
 // Created: 2024-12-10
-// Version: 2.0.0
-// Last Version: 1.2.0
+// Version: 2.0.1
+// Last Version: 2.0.0
 // RelationFlips™ - Mobile-First Dashboard Layout (Elite Refactor)
-// CHANGES v2.0.0: Complete mobile-first refactor with bottom nav, hamburger menu, responsive design
+// CHANGES v2.0.1: Fixed TypeScript - use UserResource from Clerk client instead of server User type
 
 'use client';
 
 import { useState } from 'react';
-import { useUser } from '@clerk/nextjs';
+import { useUser, type UserResource } from '@clerk/nextjs';
 import { usePathname } from 'next/navigation';
 import { Home, TrendingUp, Sparkles, Settings, HelpCircle, Zap, Globe, Bug } from 'lucide-react';
 import { MobileBottomNav } from '@/components/dashboard/mobile-bottom-nav';
@@ -23,6 +23,8 @@ export interface NavItem {
   badge?: string;
   primary?: boolean; // Show in mobile bottom nav
 }
+
+export type DashboardUser = UserResource | null | undefined;
 
 // Navigation configuration
 export const navigationConfig: NavItem[] = [
