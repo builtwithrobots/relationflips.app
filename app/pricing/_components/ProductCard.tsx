@@ -50,6 +50,14 @@ export function ProductCard({
   // Determine badge content and styling
   const getBadgeContent = () => {
     if (product.id === 'trial') {
+      // Trial unavailable because user owns Standard/Plus
+      if (buttonState.text === 'Unavailable') {
+        return {
+          text: 'Not Needed',
+          color: 'bg-gray-500',
+          icon: CheckCircle
+        };
+      }
       if (trialStatus?.isActive) {
         return {
           text: `${trialStatus.daysRemaining} days left`,
