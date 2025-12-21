@@ -1,18 +1,19 @@
 // File: app/pricing/page.tsx
 // Created: 2024-12-16
-// Version: 3.0.0
-// Last Version: 2.2.0
-// RelationFlips™ - Pricing Page with Trial Support
-// CHANGES v3.0.0: Added trial card, trial status checking, 3-column grid, trial start API integration
+// Version: 3.0.1
+// Last Version: 3.0.0
+// RelationFlips™ - Pricing Page with Ownership Display & Purchase Prevention
+// CHANGES v3.0.1: Fixed ownership checking, added "Owned" badges, prevent duplicate purchases
 
 'use client';
 
 import { useState, useEffect } from 'react';
 import { useRouter } from 'next/navigation';
 import { motion } from 'framer-motion';
-import { Zap, Shield } from '@/lib/icons';
+import { Zap, Shield, CheckCircle2 } from 'lucide-react';
 import { useCart, PLATFORM_PRODUCTS } from '@/contexts/CartContext';
 import { useUser } from '@clerk/nextjs';
+import { Badge } from '@/components/ui/Badge';
 import { PricingHero } from './_components/PricingHero';
 import { ProductCard } from './_components/ProductCard';
 import { PricingTestimonials } from './_components/PricingTestimonials';
@@ -35,7 +36,13 @@ interface TrialStatus {
 interface UserOwnership {
   hasStandard: boolean;
   hasPlus: boolean;
+  purchased_products: string[];
+  subscription_status: string;
   trialStatus: TrialStatus;
+  plusTrialStatus: {
+    isActive: boolean;
+    daysRemaining: number;
+  };
 }
 
 export default function PricingPage() {
@@ -45,10 +52,16 @@ export default function PricingPage() {
   const [ownership, setOwnership] = useState<UserOwnership>({
     hasStandard: false,
     hasPlus: false,
+    purchased_products: [],
+    subscription_status: 'free',
     trialStatus: {
       isActive: false,
       daysRemaining: 0,
       hasUsed: false
+    },
+    plusTrialStatus: {
+      isActive: false,
+      daysRemaining: 0
     }
   });
   const [isLoadingOwnership, setIsLoadingOwnership] = useState(true);
@@ -70,18 +83,19 @@ export default function PricingPage() {
         if (response.ok) {
           const data = await response.json();
           
-          // Calculate trial status
-          const trialActive = data.trial_active || false;
-          const trialDaysLeft = data.trial_days_left || 0;
-          const hasTrialEnded = data.trial_ends_at && new Date(data.trial_ends_at) <= new Date();
-
           setOwnership({
-            hasStandard: data.purchased_products?.includes('standard') || false,
-            hasPlus: data.subscription_status === 'plus',
+            hasStandard: data.hasStandard || false,
+            hasPlus: data.hasPlus || false,
+            purchased_products: data.purchased_products || [],
+            subscription_status: data.subscription_status || 'free',
             trialStatus: {
-              isActive: trialActive,
-              daysRemaining: trialDaysLeft,
-              hasUsed: !!data.trial_ends_at // Has trial_ends_at = used (active or expired)
+              isActive: data.trial_active || false,
+              daysRemaining: data.trial_days_left || 0,
+              hasUsed: !!data.trial_ends_at
+            },
+            plusTrialStatus: {
+              isActive: data.plus_trial_active || false,
+              daysRemaining: data.plus_trial_days_left || 0
             }
           });
         }
@@ -160,14 +174,17 @@ export default function PricingPage() {
     const isOwned = productId === 'standard' ? ownership.hasStandard : ownership.hasPlus;
     const isInCart = cartState.items.some(item => item.product.id === productId);
 
+    // ✅ OWNED - Show "Start Session" button
     if (isOwned) {
       return { text: 'Start Session', disabled: false, variant: 'owned' as const };
     }
 
+    // In cart
     if (isInCart) {
       return { text: 'In Cart', disabled: false, variant: 'inCart' as const };
     }
 
+    // Plus requires Standard
     if (productId === 'plus' && !ownership.hasStandard && !cartState.items.some(item => item.product.id === 'standard')) {
       return { text: 'Requires Standard', disabled: true, variant: 'requires' as const };
     }
@@ -186,9 +203,25 @@ export default function PricingPage() {
       return;
     }
 
+    // ✅ PREVENT DUPLICATE PURCHASES
+    const isOwned = productId === 'standard' ? ownership.hasStandard : ownership.hasPlus;
+    if (isOwned) {
+      console.log('❌ Product already owned:', productId);
+      return;
+    }
+
     const product = PLATFORM_PRODUCTS.find(p => p.id === productId);
     if (!product) return;
+    
     addItem(product);
+  };
+
+  // ================================================================
+  // START SESSION HANDLER (for owned products)
+  // ================================================================
+
+  const handleStartSession = () => {
+    router.push('/flip-session');
   };
 
   // ================================================================
@@ -234,12 +267,52 @@ export default function PricingPage() {
                   trialStatus={product.id === 'trial' ? ownership.trialStatus : undefined}
                   buttonState={buttonState}
                   onAddToCart={() => handleAddToCart(product.id)}
+                  onStartSession={handleStartSession}
                   onStartTrial={product.id === 'trial' ? handleStartTrial : undefined}
                   hasStandardInCart={hasStandardInCart}
                 />
               );
             })}
           </div>
+
+          {/* Ownership Status (Debug - Remove in production) */}
+          {!isLoadingOwnership && (ownership.hasStandard || ownership.hasPlus) && (
+            <motion.div
+              initial={{ opacity: 0, y: 20 }}
+              animate={{ opacity: 1, y: 0 }}
+              transition={{ duration: 0.5 }}
+              className="mt-8 max-w-7xl mx-auto"
+            >
+              <div className="bg-green-50 rounded-2xl p-6 border border-green-200">
+                <div className="flex items-center gap-3 mb-3">
+                  <CheckCircle2 className="w-6 h-6 text-green-600" />
+                  <h3 className="text-lg font-semibold text-green-900">Your Active Products</h3>
+                </div>
+                <div className="flex flex-wrap gap-2">
+                  {ownership.hasStandard && (
+                    <Badge variant="green" className="text-sm">
+                      ✓ RelationFlips Standard (Owned)
+                    </Badge>
+                  )}
+                  {ownership.hasPlus && (
+                    <Badge variant="green" className="text-sm">
+                      ✓ RelationFlips Plus (Active)
+                    </Badge>
+                  )}
+                  {ownership.trialStatus.isActive && (
+                    <Badge variant="yellow" className="text-sm">
+                      🎯 Trial Active ({ownership.trialStatus.daysRemaining} days left)
+                    </Badge>
+                  )}
+                  {ownership.plusTrialStatus.isActive && (
+                    <Badge variant="blue" className="text-sm">
+                      ⭐ Plus Trial Active ({ownership.plusTrialStatus.daysRemaining} days left)
+                    </Badge>
+                  )}
+                </div>
+              </div>
+            </motion.div>
+          )}
 
           {/* Trial Notice */}
           <motion.div
