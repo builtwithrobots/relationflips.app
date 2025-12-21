@@ -1,9 +1,9 @@
 // File: app/pricing/page.tsx
 // Created: 2024-12-16
-// Version: 3.0.1
-// Last Version: 3.0.0
+// Version: 3.0.2
+// Last Version: 3.0.1
 // RelationFlips™ - Pricing Page with Ownership Display & Purchase Prevention
-// CHANGES v3.0.1: Fixed ownership checking, added "Owned" badges, prevent duplicate purchases
+// CHANGES v3.0.2: Hide trial when user owns Standard/Plus (trial unavailable logic)
 
 'use client';
 
@@ -158,6 +158,10 @@ export default function PricingPage() {
 
     // Trial-specific logic
     if (productId === 'trial') {
+      // ✅ If user owns Standard or Plus, trial is unavailable
+      if (ownership.hasStandard || ownership.hasPlus) {
+        return { text: 'Unavailable', disabled: true, variant: 'disabled' as const };
+      }
       if (ownership.trialStatus.isActive) {
         return { text: 'Continue Trial', disabled: false, variant: 'trial' as const };
       }
