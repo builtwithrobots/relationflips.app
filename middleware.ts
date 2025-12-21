@@ -1,9 +1,9 @@
 // File: middleware.ts
 // Created: 2024-12-16
-// Version: 1.9.0
-// Last Version: 1.8.0
-// RelationFlips™ - Middleware with IP Whitelist + Admin Protection (Fixed Auth)
-// CHANGES v1.9.0: Fixed auth.protect() - removed try-catch that was breaking API authentication
+// Version: 1.9.1
+// Last Version: 1.9.0
+// RelationFlips™ - Middleware with IP Whitelist + Admin Protection + Webhook Exclusion
+// CHANGES v1.9.1: Exclude /api/webhooks/* from IP whitelist (Stripe/Clerk use signature verification)
 
 import { clerkMiddleware, createRouteMatcher } from '@clerk/nextjs/server';
 import { NextResponse } from 'next/server';
@@ -20,6 +20,13 @@ function checkIPWhitelist(request: NextRequest): NextResponse | null {
 
   // Allow the blocked page itself (avoid redirect loop)
   if (request.nextUrl.pathname === '/blocked') {
+    return null;
+  }
+
+  // ✅ Allow webhook endpoints - they use signature verification instead of IP whitelist
+  // Stripe and Clerk webhooks come from multiple IPs that can change
+  if (request.nextUrl.pathname.startsWith('/api/webhooks')) {
+    console.log('✅ Webhook endpoint - skipping IP check (signature verification used instead)');
     return null;
   }
 
