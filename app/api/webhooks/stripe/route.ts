@@ -1,9 +1,9 @@
 // File: app/api/webhooks/stripe/route.ts
 // Created: 2024-12-20
-// Version: 1.0.3
-// Last Version: 1.0.2
+// Version: 1.0.4
+// Last Version: 1.0.3
 // RelationFlips™ - Stripe Webhook Handler
-// CHANGES v1.0.3: Added route config to prevent 307 redirects (dynamic, revalidate)
+// CHANGES v1.0.4: Consume unused trials when Standard/Plus purchased (mark as used, not null)
 
 import { NextRequest, NextResponse } from 'next/server';
 import Stripe from 'stripe';
@@ -147,18 +147,22 @@ async function handleCheckoutCompleted(event: Stripe.Event) {
       const subscription = await stripe.subscriptions.retrieve(session.subscription as string);
       const currentPeriodEnd = new Date(subscription.current_period_end * 1000);
 
+      // ✅ CONSUME TRIALS: Buying Plus consumes BOTH trials
       await supabase
         .from('profiles')
         .update({
           stripe_customer_id: session.customer as string,
           subscription_status: 'plus',
           subscription_ends_at: currentPeriodEnd.toISOString(),
-          plus_trial_ends_at: null, // End trial when Plus purchased
+          // Mark Plus trial as consumed (not null - that would make it reusable)
+          plus_trial_ends_at: new Date('2000-01-01').toISOString(),
+          // Also consume Standard trial since Plus includes Standard
+          trial_ends_at: user.trial_ends_at || new Date('2000-01-01').toISOString(),
           updated_at: new Date().toISOString()
         })
         .eq('id', userId);
 
-      console.log(`✅ Plus subscription activated for user: ${userId}`);
+      console.log(`✅ Plus subscription activated for user: ${userId} (trials consumed)`);
     } else {
       // Standard one-time purchase
       console.log('💎 Processing Standard purchase');
@@ -166,17 +170,19 @@ async function handleCheckoutCompleted(event: Stripe.Event) {
       const currentProducts = user.purchased_products || [];
       const updatedProducts = [...new Set([...currentProducts, 'standard'])];
 
+      // ✅ CONSUME TRIAL: Mark as used (past date), not null
       await supabase
         .from('profiles')
         .update({
           stripe_customer_id: session.customer as string,
           purchased_products: updatedProducts,
-          trial_ends_at: null, // End trial when Standard purchased
+          // Mark trial as consumed - past date means "used" but not active
+          trial_ends_at: user.trial_ends_at || new Date('2000-01-01').toISOString(),
           updated_at: new Date().toISOString()
         })
         .eq('id', userId);
 
-      console.log(`✅ Standard purchase completed for user: ${userId}`);
+      console.log(`✅ Standard purchase completed for user: ${userId} (trial consumed)`);
     }
 
     return NextResponse.json({ success: true });
