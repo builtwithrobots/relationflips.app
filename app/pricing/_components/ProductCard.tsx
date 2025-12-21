@@ -1,9 +1,9 @@
 // File: app/pricing/_components/ProductCard.tsx
 // Created: 2024-12-16
-// Version: 2.0.0
-// Last Version: 1.1.0
+// Version: 2.0.1
+// Last Version: 2.0.0
 // RelationFlips™ - Product Card Component with Trial Support
-// CHANGES v2.0.0: Added trial badge states (Try Now/X days left/Expired), updated button logic for owned products
+// CHANGES v2.0.1: Added onStartSession prop for owned products (fixes TypeScript error)
 
 'use client';
 
@@ -30,6 +30,7 @@ interface ProductCardProps {
     variant: 'default' | 'owned' | 'inCart' | 'requires' | 'disabled' | 'trial';
   };
   onAddToCart: () => void;
+  onStartSession?: () => void;
   onStartTrial?: () => void;
   hasStandardInCart: boolean;
 }
@@ -42,6 +43,7 @@ export function ProductCard({
   trialStatus,
   buttonState,
   onAddToCart,
+  onStartSession,
   onStartTrial,
   hasStandardInCart,
 }: ProductCardProps) {
@@ -103,11 +105,11 @@ export function ProductCard({
 
   // Render button
   const renderButton = () => {
-    // Owned products → "Start Session" link to flip-session
+    // Owned products → "Start Session" button
     if (buttonState.variant === 'owned' && (product.id === 'standard' || product.id === 'plus')) {
       return (
-        <Link
-          href="/flip-session"
+        <button
+          onClick={onStartSession}
           className="
             mb-6 block w-full rounded-xl px-6 py-3.5 sm:py-4 text-center text-sm sm:text-base font-semibold
             bg-green-600 hover:bg-green-700 text-white
@@ -119,7 +121,7 @@ export function ProductCard({
         >
           Start Session
           <ArrowRight className="w-5 h-5" />
-        </Link>
+        </button>
       );
     }
 
