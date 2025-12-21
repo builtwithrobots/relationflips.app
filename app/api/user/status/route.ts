@@ -1,9 +1,9 @@
 // File: app/api/user/status/route.ts
 // Created: 2024-12-14
-// Version: 1.0.0
-// Last Version: N/A
+// Version: 1.1.0
+// Last Version: 1.0.0
 // RelationFlips™ - User Ownership Status API
-// Returns hasStandard and hasPlus flags for pricing page conditional rendering
+// CHANGES v1.1.0: Added complete ownership data (purchased_products, subscription_status, trial info)
 
 import { NextResponse } from 'next/server';
 import { auth } from '@clerk/nextjs/server';
@@ -31,9 +31,11 @@ export async function GET() {
       .from('profiles')
       .select(`
         id,
+        email,
         subscription_status,
         purchased_products,
         subscription_ends_at,
+        trial_ends_at,
         plus_trial_ends_at
       `)
       .eq('id', userId)
@@ -46,13 +48,16 @@ export async function GET() {
       );
     }
 
-    // Calculate ownership flags
+    // ================================================================
+    // OWNERSHIP CALCULATIONS
+    // ================================================================
+
     const now = new Date();
     
-    // Has Standard: Owns it via purchase
+    // Standard Ownership
     const hasStandard = user.purchased_products?.includes('standard') || false;
     
-    // Has Plus: Active subscription OR active Plus trial
+    // Plus Ownership (Active subscription OR active Plus trial)
     const hasActiveSubscription = 
       user.subscription_status === 'plus' && 
       (!user.subscription_ends_at || new Date(user.subscription_ends_at) > now);
@@ -62,10 +67,51 @@ export async function GET() {
     
     const hasPlus = hasActiveSubscription || hasActivePlusTrial;
 
-    // Return ownership status
+    // ================================================================
+    // TRIAL STATUS CALCULATIONS
+    // ================================================================
+
+    // Standard 7-day trial
+    const trialEndsAt = user.trial_ends_at ? new Date(user.trial_ends_at) : null;
+    const trialActive = trialEndsAt ? trialEndsAt > now : false;
+    const trialDaysLeft = trialEndsAt && trialActive 
+      ? Math.ceil((trialEndsAt.getTime() - now.getTime()) / (1000 * 60 * 60 * 24))
+      : 0;
+
+    // Plus 30-day trial (Stripe subscription trial)
+    const plusTrialEndsAt = user.plus_trial_ends_at ? new Date(user.plus_trial_ends_at) : null;
+    const plusTrialActive = plusTrialEndsAt ? plusTrialEndsAt > now : false;
+    const plusTrialDaysLeft = plusTrialEndsAt && plusTrialActive
+      ? Math.ceil((plusTrialEndsAt.getTime() - now.getTime()) / (1000 * 60 * 60 * 24))
+      : 0;
+
+    // ================================================================
+    // RESPONSE DATA
+    // ================================================================
+
     return NextResponse.json({
+      // Simple boolean flags (backward compatibility)
       hasStandard,
-      hasPlus
+      hasPlus,
+      
+      // Detailed ownership data
+      purchased_products: user.purchased_products || [],
+      subscription_status: user.subscription_status || 'free',
+      subscription_ends_at: user.subscription_ends_at,
+      
+      // Standard trial (7 days)
+      trial_active: trialActive,
+      trial_days_left: trialDaysLeft,
+      trial_ends_at: user.trial_ends_at,
+      
+      // Plus trial (30 days via Stripe)
+      plus_trial_active: plusTrialActive,
+      plus_trial_days_left: plusTrialDaysLeft,
+      plus_trial_ends_at: user.plus_trial_ends_at,
+      
+      // User info
+      email: user.email,
+      user_id: user.id
     });
 
   } catch (error) {
