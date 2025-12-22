@@ -1,9 +1,9 @@
 /* File: app/globals.css
    Created: 2024-11-30
-   Version: 4.3.0
-   Last Version: 4.2.0
+   Version: 4.4.0
+   Last Version: 4.3.0
    RelationFlips™ - Complete Design System with Tailwind v4
-   CHANGES v4.3.0: Updated font variables for Inter (removed Geist references) */
+   CHANGES v4.4.0: Added scroll-padding-top to html for sticky header offset */
 
 @layer theme, base, clerk, components, utilities;
 @import "tailwindcss";
@@ -152,9 +152,10 @@
     font-family: var(--font-sans);
   }
 
-  /* Smooth scrolling */
+  /* Smooth scrolling with sticky header offset */
   html {
     scroll-behavior: smooth;
+    scroll-padding-top: 6rem; /* 96px offset for sticky header */
   }
 
   /* Focus visible styles */
