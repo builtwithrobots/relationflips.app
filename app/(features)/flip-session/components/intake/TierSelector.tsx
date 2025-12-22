@@ -1,9 +1,9 @@
-// File: app/(features)/flip-session/components/intake/TierSelector.tsx--
+// File: app/(features)/flip-session/components/intake/TierSelector.tsx
 // Created: 2025-09-24
-// Version: 7.1.1
-// Last Version: 7.1.0
+// Version: 7.1.2
+// Last Version: 7.1.1
 // RelationFlips™ - Tier selector for Standard and Plus
-// CHANGES v7.1.1: Fixed Standard button text during trial, moved Plus requirement badge under price
+// CHANGES v7.1.2: Complete rewrite - Standard button "Get Standard" during trial, Plus badge moved
 
 'use client';
 
@@ -42,7 +42,7 @@ export const TierSelector: React.FC<TierSelectorProps> = ({
   onSelectTier,
   onContinue
 }) => {
-  console.log('🚀 TierSelector v7.1.1 LOADED - Standard button fix + Plus badge fix');
+  console.log('🔥 TierSelector v7.1.2 REWRITE LOADED');
   
   const { user } = useUser();
   const { isSignedIn, isLoaded } = useAuth();
@@ -70,7 +70,6 @@ export const TierSelector: React.FC<TierSelectorProps> = ({
             plus_trial_ends_at: data.plus_trial_ends_at
           });
           
-          // Auto-select if user has access
           if (data.subscription_status === 'plus') {
             onSelectTier('plus');
           } else if (data.purchased_products?.includes('standard')) {
@@ -91,7 +90,6 @@ export const TierSelector: React.FC<TierSelectorProps> = ({
   
   const now = new Date();
   
-  // Standard trial calculations
   const standardTrialActive = ownership?.trial_ends_at 
     ? new Date(ownership.trial_ends_at) > now
     : false;
@@ -102,7 +100,6 @@ export const TierSelector: React.FC<TierSelectorProps> = ({
     ? Math.ceil((new Date(ownership.trial_ends_at).getTime() - now.getTime()) / (1000 * 60 * 60 * 24))
     : 0;
     
-  // Plus trial calculations
   const plusTrialActive = ownership?.plus_trial_ends_at 
     ? new Date(ownership.plus_trial_ends_at) > now
     : false;
@@ -121,17 +118,9 @@ export const TierSelector: React.FC<TierSelectorProps> = ({
     });
   };
   
-  // Access checks
   const standardOwned = ownership?.has_standard || false;
-  const standardHasAccess = standardOwned || standardTrialActive;
-  
   const plusOwned = ownership?.has_plus || false;
-  const plusHasAccess = plusOwned || plusTrialActive || standardTrialActive;
   const plusRequiresStandard = !standardOwned && !standardTrialActive;
-  
-  const plusAccessViaStandardTrial = !plusOwned && !plusTrialActive && standardTrialActive;
-  const plusAccessViaPlusTrial = !plusOwned && plusTrialActive;
-  
   const showTrialCard = !standardOwned && !plusOwned;
 
   if (loading) {
@@ -262,9 +251,9 @@ export const TierSelector: React.FC<TierSelectorProps> = ({
                         className="w-full bg-gradient-to-r from-primary-500 to-primary-600 hover:from-primary-600 hover:to-primary-700 text-white font-semibold py-3 px-6 rounded-xl shadow-md hover:shadow-lg transition-all duration-200"
                         whileHover={{ scale: 1.05 }}
                         whileTap={{ scale: 0.95 }}
-                        onClick={() => router.push('/shop')}
+                        onClick={() => router.push('/pricing')}
                       >
-                        Visit Store
+                        View Pricing
                       </motion.button>
                     </div>
                   )}
@@ -280,11 +269,11 @@ export const TierSelector: React.FC<TierSelectorProps> = ({
               whileHover={{ y: -8 }}
               whileTap={{ scale: 0.98 }}
               onClick={() => {
-                if (standardHasAccess) {
+                if (standardOwned || standardTrialActive) {
                   onSelectTier('standard');
                   onContinue();
                 } else {
-                  router.push('/shop');
+                  router.push('/pricing');
                 }
               }}
               className="relative group cursor-pointer bg-white/95 backdrop-blur-sm p-6 lg:p-8 rounded-3xl shadow-lg hover:shadow-2xl transition-all duration-300 border-2 border-[#ffd9c0] hover:border-[#ff6f61]"
@@ -385,11 +374,11 @@ export const TierSelector: React.FC<TierSelectorProps> = ({
                   alert('RelationFlips Standard is required before using Plus features');
                   return;
                 }
-                if (plusHasAccess) {
+                if (plusOwned || plusTrialActive || standardTrialActive) {
                   onSelectTier('plus');
                   onContinue();
                 } else {
-                  router.push('/shop');
+                  router.push('/pricing');
                 }
               }}
               className={`relative group cursor-pointer bg-white/95 backdrop-blur-sm p-6 lg:p-8 rounded-3xl shadow-lg hover:shadow-2xl transition-all duration-300 border-2 border-[#ffd9c0] hover:border-[#ff6f61] ${plusRequiresStandard ? 'opacity-75' : ''}`}
@@ -405,14 +394,14 @@ export const TierSelector: React.FC<TierSelectorProps> = ({
                     <CheckCircle2 className="w-3 h-3" />
                     Active
                   </span>
-                ) : (plusAccessViaPlusTrial || plusAccessViaStandardTrial) ? (
+                ) : (plusTrialActive || standardTrialActive) ? (
                   <>
                     <span className="bg-teal text-white text-xs font-medium px-3 py-1 rounded-full shadow-lg flex items-center gap-1">
                       <CheckCircle2 className="w-3 h-3" />
                       Trial Active
                     </span>
                     <span className="text-xs font-medium text-gray-600 bg-white/80 px-2 py-1 rounded-full">
-                      {plusAccessViaPlusTrial ? plusTrialDaysRemaining : standardTrialDaysRemaining}d left
+                      {plusTrialActive ? plusTrialDaysRemaining : standardTrialDaysRemaining}d left
                     </span>
                   </>
                 ) : plusTrialExpired && ownership?.plus_trial_ends_at ? (
@@ -439,8 +428,7 @@ export const TierSelector: React.FC<TierSelectorProps> = ({
                   AI insights for couples
                 </p>
                 
-                {/* Badges under price */}
-                <div className="flex items-center justify-center gap-2 mb-4">
+                <div className="flex items-center justify-center gap-2 mb-4 flex-wrap">
                   <span className="inline-flex items-center gap-1 bg-[#2d7d7d]/10 px-3 py-1 rounded-full">
                     <Sparkles className="w-3 h-3 text-[#2d7d7d]" />
                     <span className="text-xs font-medium text-[#2d7d7d]">AI-Powered</span>
@@ -472,7 +460,7 @@ export const TierSelector: React.FC<TierSelectorProps> = ({
                   </li>
                 </ul>
                 
-                {!plusOwned && plusAccessViaPlusTrial && ownership?.plus_trial_ends_at && (
+                {!plusOwned && plusTrialActive && ownership?.plus_trial_ends_at && (
                   <div className="w-full mb-4 p-3 bg-amber-50 rounded-xl border border-amber-200">
                     <p className="text-xs text-amber-800 font-medium">
                       Plus trial expires {formatDate(ownership.plus_trial_ends_at)}
@@ -483,7 +471,7 @@ export const TierSelector: React.FC<TierSelectorProps> = ({
                   </div>
                 )}
                 
-                {!plusOwned && plusAccessViaStandardTrial && ownership?.trial_ends_at && (
+                {!plusOwned && !plusTrialActive && standardTrialActive && ownership?.trial_ends_at && (
                   <div className="w-full mb-4 p-3 bg-amber-50 rounded-xl border border-amber-200">
                     <p className="text-xs text-amber-800 font-medium">
                       Trial expires {formatDate(ownership.trial_ends_at)}
@@ -502,7 +490,7 @@ export const TierSelector: React.FC<TierSelectorProps> = ({
                   >
                     {plusRequiresStandard 
                       ? 'Get Standard First' 
-                      : plusHasAccess 
+                      : (plusOwned || plusTrialActive || standardTrialActive)
                         ? 'Start FlipSession' 
                         : 'Get Plus'
                     }
