@@ -1,19 +1,18 @@
 // File: app/pricing/page.tsx
 // Created: 2024-12-16
-// Version: 3.0.2
-// Last Version: 3.0.1
+// Version: 3.0.3
+// Last Version: 3.0.2
 // RelationFlips™ - Pricing Page with Ownership Display & Purchase Prevention
-// CHANGES v3.0.2: Hide trial when user owns Standard/Plus (trial unavailable logic)
+// CHANGES v3.0.3: Improved card vertical alignment, removed Active Products panel, added Lightbulb icon to Pro Tip, increased spacing
 
 'use client';
 
 import { useState, useEffect } from 'react';
 import { useRouter } from 'next/navigation';
 import { motion } from 'framer-motion';
-import { Zap, Shield, CheckCircle2 } from 'lucide-react';
+import { Zap, Shield, Lightbulb } from 'lucide-react';
 import { useCart, PLATFORM_PRODUCTS } from '@/contexts/CartContext';
 import { useUser } from '@clerk/nextjs';
-import { Badge } from '@/components/ui/Badge';
 import { PricingHero } from './_components/PricingHero';
 import { ProductCard } from './_components/ProductCard';
 import { PricingTestimonials } from './_components/PricingTestimonials';
@@ -254,7 +253,7 @@ export default function PricingPage() {
           </div>
 
           {/* Product Cards Grid - 3 COLUMNS with Trial first */}
-          <div className="grid grid-cols-1 gap-16 sm:gap-12 lg:grid-cols-3 lg:gap-8 max-w-7xl mx-auto">
+          <div className="grid grid-cols-1 gap-16 sm:gap-12 lg:grid-cols-3 lg:gap-8 max-w-7xl mx-auto mb-16">
             {PLATFORM_PRODUCTS.map((product, index) => {
               const buttonState = getButtonState(product.id);
               const isOwned = (product.id === 'standard' && ownership.hasStandard) || (product.id === 'plus' && ownership.hasPlus);
@@ -279,56 +278,20 @@ export default function PricingPage() {
             })}
           </div>
 
-          {/* Ownership Status (Debug - Remove in production) */}
-          {!isLoadingOwnership && (ownership.hasStandard || ownership.hasPlus) && (
-            <motion.div
-              initial={{ opacity: 0, y: 20 }}
-              animate={{ opacity: 1, y: 0 }}
-              transition={{ duration: 0.5 }}
-              className="mt-8 max-w-7xl mx-auto"
-            >
-              <div className="bg-green-50 rounded-2xl p-6 border border-green-200">
-                <div className="flex items-center gap-3 mb-3">
-                  <CheckCircle2 className="w-6 h-6 text-green-600" />
-                  <h3 className="text-lg font-semibold text-green-900">Your Active Products</h3>
-                </div>
-                <div className="flex flex-wrap gap-2">
-                  {ownership.hasStandard && (
-                    <Badge variant="green" className="text-sm">
-                      ✓ RelationFlips Standard (Owned)
-                    </Badge>
-                  )}
-                  {ownership.hasPlus && (
-                    <Badge variant="green" className="text-sm">
-                      ✓ RelationFlips Plus (Active)
-                    </Badge>
-                  )}
-                  {ownership.trialStatus.isActive && (
-                    <Badge variant="yellow" className="text-sm">
-                      🎯 Trial Active ({ownership.trialStatus.daysRemaining} days left)
-                    </Badge>
-                  )}
-                  {ownership.plusTrialStatus.isActive && (
-                    <Badge variant="blue" className="text-sm">
-                      ⭐ Plus Trial Active ({ownership.plusTrialStatus.daysRemaining} days left)
-                    </Badge>
-                  )}
-                </div>
-              </div>
-            </motion.div>
-          )}
-
           {/* Trial Notice */}
           <motion.div
             initial={{ opacity: 0, y: 20 }}
             animate={{ opacity: 1, y: 0 }}
             transition={{ duration: 0.5, delay: 0.3 }}
-            className="mt-8 max-w-7xl mx-auto"
+            className="max-w-7xl mx-auto mb-8"
           >
             <div className="bg-gradient-to-br from-amber-50 via-orange-50 to-peach-50 rounded-2xl p-6 text-center border border-amber-200">
-              <p className="text-sm sm:text-base text-gray-700">
-                <span className="font-semibold text-amber-700">💡 Pro Tip:</span> Start with the free trial to experience all Standard features risk-free for 7 days.
-              </p>
+              <div className="flex items-center justify-center gap-2">
+                <Lightbulb className="w-5 h-5 text-amber-600" />
+                <p className="text-sm sm:text-base text-gray-700">
+                  <span className="font-semibold text-amber-700">Pro Tip:</span> Start with the free trial to experience all Standard features risk-free for 7 days.
+                </p>
+              </div>
             </div>
           </motion.div>
 
