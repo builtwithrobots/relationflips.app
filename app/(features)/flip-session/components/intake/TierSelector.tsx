@@ -1,4 +1,4 @@
-// File: app/(features)/flip-session/components/intake/TierSelector.tsx
+// File: app/(features)/flip-session/components/intake/TierSelector.tsx--
 // Created: 2025-09-24
 // Version: 7.1.1
 // Last Version: 7.1.0
