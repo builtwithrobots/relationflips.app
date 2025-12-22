@@ -1,10 +1,9 @@
 // File: components/marketing/Header.tsx
 // Created: 2024-11-30
-// Version: 1.17.0
-// Last Version: 1.16.0
+// Version: 1.18.0
+// Last Version: 1.17.0
 // RelationFlips™ - Marketing Header with Cart Integration
-// CHANGES v1.17.0: Version bump for cart system deployment (ShoppingBag icon now exported from lib/icons)
-// CHANGES v1.16.0: Added CartButton with animated badge, CartSlideout integration
+// CHANGES v1.18.0: Added Store navigation link after Products
 
 'use client';
 
@@ -133,6 +132,12 @@ export function Header({ isAdmin = false }: HeaderProps) {
                 className="text-sm font-semibold text-gray-700 hover:text-coral-500 transition-colors duration-200"
               >
                 Products
+              </Link>
+              <Link 
+                href="/store" 
+                className="text-sm font-semibold text-gray-700 hover:text-coral-500 transition-colors duration-200"
+              >
+                Store
               </Link>
               <Link 
                 href="/pricing" 
@@ -288,6 +293,7 @@ export function Header({ isAdmin = false }: HeaderProps) {
 
                               <MobileNavLink href="/#features">Features</MobileNavLink>
                               <MobileNavLink href="/#products">Products</MobileNavLink>
+                              <MobileNavLink href="/store">Store</MobileNavLink>
                               <MobileNavLink href="/pricing">Pricing</MobileNavLink>
                               
                               {/* Mobile FlipSession */}
