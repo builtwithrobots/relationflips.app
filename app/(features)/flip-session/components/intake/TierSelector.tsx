@@ -1,9 +1,9 @@
 // File: app/(features)/flip-session/components/intake/TierSelector.tsx
 // Created: 2025-09-24
-// Version: 7.1.0
-// Last Version: 7.0.0
+// Version: 7.1.1
+// Last Version: 7.1.0
 // RelationFlips™ - Tier selector for Standard and Plus
-// CHANGES v7.1.0: Removed FlipJournal tier option
+// CHANGES v7.1.1: Fixed Standard button text during trial, moved Plus requirement badge under price
 
 'use client';
 
@@ -365,7 +365,7 @@ export const TierSelector: React.FC<TierSelectorProps> = ({
                     whileHover={{ scale: 1.05 }}
                     whileTap={{ scale: 0.95 }}
                   >
-                    {standardHasAccess ? 'Start FlipSession' : 'Get Standard'}
+                    {standardOwned ? 'Start FlipSession' : 'Get Standard'}
                   </motion.button>
                 </div>
               </div>
@@ -437,6 +437,20 @@ export const TierSelector: React.FC<TierSelectorProps> = ({
                   AI insights for couples
                 </p>
                 
+                {/* Badges under price */}
+                <div className="flex items-center justify-center gap-2 mb-4">
+                  <span className="inline-flex items-center gap-1 bg-[#2d7d7d]/10 px-3 py-1 rounded-full">
+                    <Sparkles className="w-3 h-3 text-[#2d7d7d]" />
+                    <span className="text-xs font-medium text-[#2d7d7d]">AI-Powered</span>
+                  </span>
+                  {plusRequiresStandard && (
+                    <span className="inline-flex items-center gap-1 bg-gray-200 px-3 py-1 rounded-full">
+                      <Shield className="w-3 h-3 text-gray-600" />
+                      <span className="text-xs font-medium text-gray-600">Standard Required</span>
+                    </span>
+                  )}
+                </div>
+                
                 <ul className="space-y-2 text-sm text-gray-700 mb-4 text-left w-full flex-grow">
                   <li className="flex items-center gap-2">
                     <Check className="w-4 h-4 text-green-500 flex-shrink-0" />
@@ -474,14 +488,6 @@ export const TierSelector: React.FC<TierSelectorProps> = ({
                     </p>
                     <p className="text-xs text-gray-600 mt-1">
                       Purchase Standard or Plus to continue
-                    </p>
-                  </div>
-                )}
-                
-                {plusRequiresStandard && (
-                  <div className="w-full mb-4 p-3 bg-gray-50 rounded-xl border border-gray-200">
-                    <p className="text-xs text-gray-600">
-                      Get Standard first to unlock Plus
                     </p>
                   </div>
                 )}
