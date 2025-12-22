@@ -1,9 +1,9 @@
 // File: app/(features)/flip-session/components/intake/TierSelector.tsx
 // Created: 2025-09-24
-// Version: 7.0.0
-// Last Version: 6.0.0
-// RelationFlips™ - Added FlipJournal as third tier option
-// CHANGES: Added 'journal' tier, ownership checking, and FlipJournal card UI
+// Version: 7.1.0
+// Last Version: 7.0.0
+// RelationFlips™ - Tier selector for Standard and Plus
+// CHANGES v7.1.0: Removed FlipJournal tier option
 
 'use client';
 
@@ -17,8 +17,7 @@ import {
   Clock,
   Calendar,
   CheckCircle2,
-  Shield,
-  BookOpen
+  Shield
 } from 'lucide-react';
 import { AnimatedBackground } from '@/components/backgrounds/AnimatedBackground';
 import { useAuth, useUser } from '@clerk/nextjs';
@@ -32,12 +31,10 @@ interface TierSelectorProps {
 interface UserOwnership {
   has_standard: boolean;
   has_plus: boolean;
-  has_journal: boolean; // NEW
   subscription_status: string;
   purchased_products: string[];
   trial_ends_at: string | null;
   plus_trial_ends_at: string | null;
-  journal_trial_ends_at: string | null; // NEW
 }
 
 export const TierSelector: React.FC<TierSelectorProps> = ({
@@ -65,12 +62,10 @@ export const TierSelector: React.FC<TierSelectorProps> = ({
           setOwnership({
             has_standard: data.purchased_products?.includes('standard') || false,
             has_plus: data.subscription_status === 'plus',
-            has_journal: data.purchased_products?.includes('journal') || false,
             subscription_status: data.subscription_status || 'free',
             purchased_products: data.purchased_products || [],
             trial_ends_at: data.trial_ends_at,
-            plus_trial_ends_at: data.plus_trial_ends_at,
-            journal_trial_ends_at: data.journal_trial_ends_at
+            plus_trial_ends_at: data.plus_trial_ends_at
           });
           
           // Auto-select if user has access
@@ -78,8 +73,6 @@ export const TierSelector: React.FC<TierSelectorProps> = ({
             onSelectTier('plus');
           } else if (data.purchased_products?.includes('standard')) {
             onSelectTier('standard');
-          } else if (data.purchased_products?.includes('journal')) {
-            onSelectTier('journal');
           }
         }
       } catch (error) {
@@ -117,17 +110,6 @@ export const TierSelector: React.FC<TierSelectorProps> = ({
   const plusTrialDaysRemaining = ownership?.plus_trial_ends_at && plusTrialActive
     ? Math.ceil((new Date(ownership.plus_trial_ends_at).getTime() - now.getTime()) / (1000 * 60 * 60 * 24))
     : 0;
-
-  // Journal trial calculations (NEW)
-  const journalTrialActive = ownership?.journal_trial_ends_at 
-    ? new Date(ownership.journal_trial_ends_at) > now
-    : false;
-  const journalTrialExpired = ownership?.journal_trial_ends_at 
-    ? new Date(ownership.journal_trial_ends_at) < now
-    : false;
-  const journalTrialDaysRemaining = ownership?.journal_trial_ends_at && journalTrialActive
-    ? Math.ceil((new Date(ownership.journal_trial_ends_at).getTime() - now.getTime()) / (1000 * 60 * 60 * 24))
-    : 0;
   
   const formatDate = (dateString: string | null) => {
     if (!dateString) return '';
@@ -145,13 +127,10 @@ export const TierSelector: React.FC<TierSelectorProps> = ({
   const plusHasAccess = plusOwned || plusTrialActive || standardTrialActive;
   const plusRequiresStandard = !standardOwned && !standardTrialActive;
   
-  const journalOwned = ownership?.has_journal || false;
-  const journalHasAccess = journalOwned || journalTrialActive;
-  
   const plusAccessViaStandardTrial = !plusOwned && !plusTrialActive && standardTrialActive;
   const plusAccessViaPlusTrial = !plusOwned && plusTrialActive;
   
-  const showTrialCard = !standardOwned && !plusOwned && !journalOwned;
+  const showTrialCard = !standardOwned && !plusOwned;
 
   if (loading) {
     return (
@@ -191,11 +170,11 @@ export const TierSelector: React.FC<TierSelectorProps> = ({
 
           <div className={`grid gap-6 lg:gap-8 mb-12 ${
             showTrialCard 
-              ? 'lg:grid-cols-4 max-w-7xl mx-auto' 
-              : 'lg:grid-cols-3 max-w-5xl mx-auto'
+              ? 'lg:grid-cols-3 max-w-5xl mx-auto' 
+              : 'lg:grid-cols-2 max-w-4xl mx-auto'
           }`}>
             
-            {/* TRIAL CARD (same as before) */}
+            {/* TRIAL CARD */}
             {showTrialCard && (
               <motion.div
                 initial={{ opacity: 0, y: 20 }}
@@ -270,7 +249,7 @@ export const TierSelector: React.FC<TierSelectorProps> = ({
                         </span>
                       </div>
                       <p className="text-xs text-gray-600">
-                        Choose Standard, Plus, or Journal
+                        Choose Standard or Plus
                       </p>
                     </div>
                   )}
@@ -291,7 +270,7 @@ export const TierSelector: React.FC<TierSelectorProps> = ({
               </motion.div>
             )}
 
-            {/* STANDARD CARD (same as before) */}
+            {/* STANDARD CARD */}
             <motion.div
               initial={{ opacity: 0, y: 20 }}
               animate={{ opacity: 1, y: 0 }}
@@ -392,7 +371,7 @@ export const TierSelector: React.FC<TierSelectorProps> = ({
               </div>
             </motion.div>
 
-            {/* PLUS CARD (same as before) */}
+            {/* PLUS CARD */}
             <motion.div
               initial={{ opacity: 0, y: 20 }}
               animate={{ opacity: 1, y: 0 }}
@@ -519,107 +498,6 @@ export const TierSelector: React.FC<TierSelectorProps> = ({
                         ? 'Start FlipSession' 
                         : 'Get Plus'
                     }
-                  </motion.button>
-                </div>
-              </div>
-            </motion.div>
-
-            {/* FLIPJOURNAL CARD (NEW) */}
-            <motion.div
-              initial={{ opacity: 0, y: 20 }}
-              animate={{ opacity: 1, y: 0 }}
-              transition={{ duration: 0.5, delay: showTrialCard ? 0.4 : 0.3 }}
-              whileHover={{ y: -8 }}
-              whileTap={{ scale: 0.98 }}
-              onClick={() => {
-                if (journalHasAccess) {
-                  onSelectTier('journal');
-                  onContinue();
-                } else {
-                  router.push('/shop');
-                }
-              }}
-              className="relative group cursor-pointer bg-white/95 backdrop-blur-sm p-6 lg:p-8 rounded-3xl shadow-lg hover:shadow-2xl transition-all duration-300 border-2 border-[#ffd9c0] hover:border-[#ff6f61]"
-            >
-              <div className="absolute top-4 left-4 right-4 flex items-center justify-between z-10">
-                {journalOwned && (
-                  <span className="bg-green-500 text-white text-xs font-medium px-3 py-1 rounded-full shadow-lg flex items-center gap-1">
-                    <CheckCircle2 className="w-3 h-3" />
-                    Owned
-                  </span>
-                )}
-                {!journalOwned && journalTrialActive && (
-                  <>
-                    <span className="bg-teal text-white text-xs font-medium px-3 py-1 rounded-full shadow-lg flex items-center gap-1">
-                      <CheckCircle2 className="w-3 h-3" />
-                      Trial Active
-                    </span>
-                    <span className="text-xs font-medium text-gray-600 bg-white/80 px-2 py-1 rounded-full">
-                      {journalTrialDaysRemaining}d left
-                    </span>
-                  </>
-                )}
-                {!journalOwned && journalTrialExpired && ownership?.journal_trial_ends_at && (
-                  <span className="bg-gray-400 text-white text-xs font-medium px-3 py-1 rounded-full shadow-lg">
-                    Expired {formatDate(ownership.journal_trial_ends_at)}
-                  </span>
-                )}
-              </div>
-              
-              <div className="flex flex-col items-center text-center h-full">
-                <motion.div 
-                  className="w-14 h-14 bg-gradient-to-br from-purple-500 to-purple-600 rounded-2xl flex items-center justify-center mb-4 shadow-md group-hover:shadow-lg transition-shadow mt-6"
-                  whileHover={{ rotate: 5, scale: 1.1 }}
-                  transition={{ type: "spring", stiffness: 300 }}
-                >
-                  <BookOpen className="w-8 h-8 text-white" />
-                </motion.div>
-                
-                <h3 className="text-2xl font-black text-gray-900 mb-3">
-                  FlipJournal™
-                </h3>
-                
-                <p className="text-gray-700 mb-4 leading-relaxed text-sm">
-                  AI insights for self-reflection
-                </p>
-                
-                <ul className="space-y-2 text-sm text-gray-700 mb-4 text-left w-full flex-grow">
-                  <li className="flex items-center gap-2">
-                    <Check className="w-4 h-4 text-green-500 flex-shrink-0" />
-                    Solo reflection sessions
-                  </li>
-                  <li className="flex items-center gap-2">
-                    <Check className="w-4 h-4 text-green-500 flex-shrink-0" />
-                    Personal growth insights
-                  </li>
-                  <li className="flex items-center gap-2">
-                    <Check className="w-4 h-4 text-green-500 flex-shrink-0" />
-                    Trend analysis over time
-                  </li>
-                  <li className="flex items-center gap-2">
-                    <Check className="w-4 h-4 text-green-500 flex-shrink-0" />
-                    Voice & text responses
-                  </li>
-                </ul>
-                
-                {!journalOwned && journalTrialActive && ownership?.journal_trial_ends_at && (
-                  <div className="w-full mb-4 p-3 bg-amber-50 rounded-xl border border-amber-200">
-                    <p className="text-xs text-amber-800 font-medium">
-                      Trial expires {formatDate(ownership.journal_trial_ends_at)}
-                    </p>
-                    <p className="text-xs text-gray-600 mt-1">
-                      Purchase to keep access
-                    </p>
-                  </div>
-                )}
-                
-                <div className="w-full pt-6 border-t border-gray-200">
-                  <motion.button 
-                    className="w-full bg-gradient-to-r from-purple-500 to-purple-600 hover:from-purple-600 hover:to-purple-700 text-white font-semibold py-3 px-6 rounded-xl shadow-md hover:shadow-lg transition-all duration-200"
-                    whileHover={{ scale: 1.05 }}
-                    whileTap={{ scale: 0.95 }}
-                  >
-                    {journalHasAccess ? 'Start Journal' : 'Get FlipJournal'}
                   </motion.button>
                 </div>
               </div>
