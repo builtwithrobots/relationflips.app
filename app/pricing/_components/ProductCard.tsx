@@ -1,9 +1,9 @@
 // File: app/pricing/_components/ProductCard.tsx
 // Created: 2024-12-16
-// Version: 2.0.1
-// Last Version: 2.0.0
+// Version: 2.0.2
+// Last Version: 2.0.1
 // RelationFlips™ - Product Card Component with Trial Support
-// CHANGES v2.0.1: Added onStartSession prop for owned products (fixes TypeScript error)
+// CHANGES v2.0.2: Fixed vertical alignment (titles 2-line, pricing consistent, buttons at bottom, flex layout)
 
 'use client';
 
@@ -222,6 +222,7 @@ export function ProductCard({
         ${isFeatured ? 'ring-2 ring-[#2d7d7d] scale-105' : 'ring-gray-200'}
         p-6 sm:p-8
         pt-10 sm:pt-8
+        flex flex-col
       `}
     >
       {/* Badge (Trial states / Owned / Featured) */}
@@ -234,45 +235,48 @@ export function ProductCard({
         </div>
       )}
 
-      {/* Header */}
-      <h3 className="text-2xl sm:text-3xl font-bold text-gray-900 mb-2 text-center mt-2 sm:mt-0">
+      {/* Header - Fixed 2-line height */}
+      <h3 className="text-2xl sm:text-3xl font-bold text-gray-900 text-center mt-2 sm:mt-0 min-h-[4rem] flex items-center justify-center">
         {product.name}
       </h3>
-      <p className="text-gray-600 mb-6 text-center text-sm sm:text-base">{product.description}</p>
 
-      {/* Price */}
-      <div className="mb-6">
-        <div className="flex items-baseline gap-x-2 justify-center">
+      {/* Description - Fixed 2-line height */}
+      <p className="text-gray-600 mb-6 text-center text-sm sm:text-base min-h-[3rem] flex items-center justify-center">
+        {product.description}
+      </p>
+
+      {/* Price - Consistent height */}
+      <div className="mb-4">
+        <div className="flex items-baseline gap-x-2 justify-center min-h-[4rem]">
           {product.price === 0 ? (
-            <span className="text-4xl sm:text-5xl font-bold tracking-tight text-gray-900">
+            <span className="text-5xl font-bold tracking-tight text-gray-900">
               FREE
             </span>
           ) : (
             <>
-              <span className="text-4xl sm:text-5xl font-bold tracking-tight text-gray-900">
+              <span className="text-5xl font-bold tracking-tight text-gray-900">
                 ${product.price}
               </span>
-              <span className="text-base sm:text-lg font-semibold text-gray-600">
+              <span className="text-lg font-semibold text-gray-600">
                 {product.billingType === 'one-time' ? 'one-time' : product.billingType === 'monthly' ? '/month' : ''}
               </span>
             </>
           )}
         </div>
-        {product.badge && (
-          <div className="mt-2 flex justify-center">
+        
+        {/* Badge under price - Same height on all cards */}
+        <div className="mt-2 flex justify-center min-h-[2rem]">
+          {product.badge && (
             <div className="inline-flex items-center gap-1 bg-[#2d7d7d]/10 px-3 py-1 rounded-full">
               <Zap className="w-3 h-3 text-[#2d7d7d]" />
               <span className="text-xs font-medium text-[#2d7d7d]">{product.badge}</span>
             </div>
-          </div>
-        )}
+          )}
+        </div>
       </div>
 
-      {/* CTA Button */}
-      {renderButton()}
-
-      {/* Features */}
-      <ul role="list" className="space-y-3 text-sm leading-6 mb-6">
+      {/* Features - Flex-1 to push button to bottom */}
+      <ul role="list" className="space-y-3 text-sm leading-6 mb-6 flex-1">
         {product.features.map((feature) => (
           <li key={feature} className="flex gap-x-3 items-start">
             <Check className="h-5 w-5 flex-none text-[#2d7d7d] mt-0.5" />
@@ -281,9 +285,14 @@ export function ProductCard({
         ))}
       </ul>
 
+      {/* CTA Button - Always at bottom */}
+      <div className="mt-auto">
+        {renderButton()}
+      </div>
+
       {/* Dependency Notice */}
       {product.requires && !hasStandardInCart && (
-        <p className="text-sm text-center text-gray-500 bg-gray-50 rounded-lg py-3 px-4">
+        <p className="text-sm text-center text-gray-500 bg-gray-50 rounded-lg py-3 px-4 mt-4">
           Requires RelationFlips Standard
         </p>
       )}
