@@ -1,9 +1,9 @@
 // File: app/store/page.tsx
 // Created: 2024-12-22
-// Version: 1.0.0
-// Last Version: N/A
+// Version: 1.0.1
+// Last Version: 1.0.0
 // RelationFlips™ - Store Page with Product Categories
-// CHANGES v1.0.0: Initial store page with Standard, Plus, and Life Stage Packs
+// CHANGES v1.0.1: Added scroll-mt-24 to sections for proper anchor link positioning under sticky header
 
 'use client';
 
@@ -209,7 +209,7 @@ export default function StorePage() {
         <GradientSeparator />
 
         {/* Foundation Products Section */}
-        <div id="foundation-products" className="mx-auto max-w-7xl px-6 lg:px-8 py-16 sm:py-20">
+        <div id="foundation-products" className="scroll-mt-24 mx-auto max-w-7xl px-6 lg:px-8 py-16 sm:py-20">
           <div className="text-center mb-12">
             <h2 className="text-3xl font-bold text-gray-900 sm:text-4xl">
               Foundation Products
@@ -265,7 +265,7 @@ export default function StorePage() {
         <GradientSeparator />
 
         {/* Life Stage Packs Section */}
-        <div id="life-stage-packs" className="mx-auto max-w-7xl px-6 lg:px-8 py-16 sm:py-20 bg-gradient-to-b from-white to-peach-50">
+        <div id="life-stage-packs" className="scroll-mt-24 mx-auto max-w-7xl px-6 lg:px-8 py-16 sm:py-20 bg-gradient-to-b from-white to-peach-50">
           <div className="text-center mb-12">
             <motion.div
               initial={{ opacity: 0, y: 20 }}
