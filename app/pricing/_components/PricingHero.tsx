@@ -20,10 +20,10 @@ export function PricingHero() {
             transition={{ duration: 0.5 }}
           >
             <h1 className="text-5xl font-black tracking-tight text-gray-900 sm:text-7xl">
-              Choose Your Plan
+              Invest in Your Connection
             </h1>
             <p className="mt-6 text-xl leading-8 text-gray-600 max-w-2xl mx-auto">
-              Start with a free trial, upgrade for lifetime access, get relationship intelligence
+              Deeper conversations start here.
             </p>
           </motion.div>
         </div>
