@@ -1,9 +1,9 @@
 // File: app/pricing/page.tsx
 // Created: 2024-12-16
-// Version: 3.0.4
-// Last Version: 3.0.3
+// Version: 3.0.5
+// Last Version: 3.0.4
 // RelationFlips™ - Pricing Page with Ownership Display & Purchase Prevention
-// CHANGES v3.0.4: Updated subtitle to include relationship intelligence
+// CHANGES v3.0.5: Standard button shows "Get RelationFlips Standard" when trial active
 
 'use client';
 
@@ -185,6 +185,11 @@ export default function PricingPage() {
     // In cart
     if (isInCart) {
       return { text: 'In Cart', disabled: false, variant: 'inCart' as const };
+    }
+
+    // ✅ TRIAL ACTIVE + STANDARD NOT OWNED - Show upgrade path
+    if (productId === 'standard' && ownership.trialStatus.isActive && !ownership.hasStandard) {
+      return { text: 'Get RelationFlips Standard', disabled: false, variant: 'default' as const };
     }
 
     // Plus requires Standard
