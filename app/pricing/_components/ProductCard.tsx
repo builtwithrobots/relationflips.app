@@ -1,9 +1,9 @@
 // File: app/pricing/_components/ProductCard.tsx
 // Created: 2024-12-16
-// Version: 2.0.2
-// Last Version: 2.0.1
+// Version: 2.0.3
+// Last Version: 2.0.2
 // RelationFlips™ - Product Card Component with Trial Support
-// CHANGES v2.0.2: Fixed vertical alignment (titles 2-line, pricing consistent, buttons at bottom, flex layout)
+// CHANGES v2.0.3: Removed Plus card special styling (green border, scaling), fixed disabled button cursor
 
 'use client';
 
@@ -202,7 +202,7 @@ export function ProductCard({
             : ''
           }
           ${buttonState.variant === 'disabled'
-            ? 'bg-gray-100 text-gray-400 cursor-wait'
+            ? 'bg-gray-100 text-gray-400 cursor-not-allowed hover:bg-gray-100'
             : ''
           }
         `}
@@ -218,8 +218,7 @@ export function ProductCard({
       animate={{ opacity: 1, y: 0 }}
       transition={{ duration: 0.5, delay: index * 0.1 }}
       className={`
-        relative rounded-3xl bg-white shadow-2xl ring-1
-        ${isFeatured ? 'ring-2 ring-[#2d7d7d] scale-105' : 'ring-gray-200'}
+        relative rounded-3xl bg-white shadow-2xl ring-1 ring-gray-200
         p-6 sm:p-8
         pt-10 sm:pt-8
         flex flex-col
