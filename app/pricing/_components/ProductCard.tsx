@@ -3,7 +3,7 @@
 // Version: 2.0.3
 // Last Version: 2.0.2
 // RelationFlips™ - Product Card Component with Trial Support
-// CHANGES v2.0.3: Removed Plus card special styling (green border, scaling), fixed disabled button cursor
+// CHANGES v2.0.3: Removed Plus card special styling (green border, scaling), fixed disabled button cursor, fixed trial button logic for unavailable state
 
 'use client';
 
@@ -133,8 +133,8 @@ export function ProductCard({
       );
     }
 
-    // Trial expired → "Upgrade" link to standard
-    if (product.id === 'trial' && trialStatus?.hasUsed && !trialStatus.isActive) {
+    // Trial expired (but not "Unavailable") → "Upgrade" link to standard
+    if (product.id === 'trial' && trialStatus?.hasUsed && !trialStatus.isActive && buttonState.text !== 'Unavailable') {
       return (
         <Link
           href="#standard"
