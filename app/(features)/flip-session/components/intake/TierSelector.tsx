@@ -42,6 +42,8 @@ export const TierSelector: React.FC<TierSelectorProps> = ({
   onSelectTier,
   onContinue
 }) => {
+  console.log('🚀 TierSelector v7.1.1 LOADED - Standard button fix + Plus badge fix');
+  
   const { user } = useUser();
   const { isSignedIn, isLoaded } = useAuth();
   const router = useRouter();
