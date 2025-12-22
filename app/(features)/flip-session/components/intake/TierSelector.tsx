@@ -1,9 +1,9 @@
 // File: app/(features)/flip-session/components/intake/TierSelector.tsx
 // Created: 2025-09-24
-// Version: 7.1.2
-// Last Version: 7.1.1
+// Version: 7.1.3
+// Last Version: 7.1.2
 // RelationFlips™ - Tier selector for Standard and Plus
-// CHANGES v7.1.2: Complete rewrite - Standard button "Get Standard" during trial, Plus badge moved
+// CHANGES v7.1.3: Button text "Get RelationFlips Standard" when trial active
 
 'use client';
 
@@ -42,7 +42,7 @@ export const TierSelector: React.FC<TierSelectorProps> = ({
   onSelectTier,
   onContinue
 }) => {
-  console.log('🔥 TierSelector v7.1.2 REWRITE LOADED');
+  console.log('🚀 DEPLOY TEST v7.1.3 - Standard button should say Get RelationFlips Standard');
   
   const { user } = useUser();
   const { isSignedIn, isLoaded } = useAuth();
@@ -356,7 +356,7 @@ export const TierSelector: React.FC<TierSelectorProps> = ({
                     whileHover={{ scale: 1.05 }}
                     whileTap={{ scale: 0.95 }}
                   >
-                    {standardOwned ? 'Start FlipSession' : 'Get Standard'}
+                    {standardOwned ? 'Start FlipSession' : 'Get RelationFlips Standard'}
                   </motion.button>
                 </div>
               </div>
