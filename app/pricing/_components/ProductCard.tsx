@@ -1,9 +1,9 @@
 // File: app/pricing/_components/ProductCard.tsx
 // Created: 2024-12-16
-// Version: 2.0.3
-// Last Version: 2.0.2
+// Version: 2.0.4
+// Last Version: 2.0.3
 // RelationFlips™ - Product Card Component with Trial Support
-// CHANGES v2.0.3: Removed Plus card special styling (green border, scaling), fixed disabled button cursor, fixed trial button logic for unavailable state
+// CHANGES v2.0.4: Removed "Requires RelationFlips Standard" notice from bottom of Plus card
 
 'use client';
 
@@ -288,13 +288,6 @@ export function ProductCard({
       <div className="mt-auto">
         {renderButton()}
       </div>
-
-      {/* Dependency Notice */}
-      {product.requires && !hasStandardInCart && (
-        <p className="text-sm text-center text-gray-500 bg-gray-50 rounded-lg py-3 px-4 mt-4">
-          Requires RelationFlips Standard
-        </p>
-      )}
     </motion.div>
   );
 }
