@@ -1,9 +1,9 @@
 // File: app/pricing/page.tsx
 // Created: 2024-12-16
-// Version: 3.0.3
-// Last Version: 3.0.2
+// Version: 3.0.4
+// Last Version: 3.0.3
 // RelationFlips™ - Pricing Page with Ownership Display & Purchase Prevention
-// CHANGES v3.0.3: Improved card vertical alignment, removed Active Products panel, added Lightbulb icon to Pro Tip, increased spacing
+// CHANGES v3.0.4: Updated subtitle to include relationship intelligence
 
 'use client';
 
@@ -248,7 +248,7 @@ export default function PricingPage() {
               Choose Your Plan
             </h2>
             <p className="mt-4 text-lg text-gray-600">
-              Start with a free trial, upgrade for lifetime access
+              Start with a free trial, upgrade for lifetime access, get relationship intelligence
             </p>
           </div>
 
