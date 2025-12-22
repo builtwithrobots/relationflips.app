@@ -1,9 +1,9 @@
 // File: contexts/CartContext.tsx
 // Created: 2024-12-16
-// Version: 2.4.0
-// Last Version: 2.3.0
+// Version: 2.4.1
+// Last Version: 2.4.0
 // RelationFlips™ - Cart Context with Fixed Auto-Open Behavior
-// CHANGES v2.4.0: Fixed cart auto-opening on sign-in - cart only opens on manual add, not restore from localStorage
+// CHANGES v2.4.1: Updated trial to include Plus access, renamed Plus tracking feature
 
 'use client';
 
@@ -38,7 +38,7 @@ export const PLATFORM_PRODUCTS: PlatformProduct[] = [
     gradient: 'from-amber-400 to-orange-500',
     badge: '7 Days Free',
     features: [
-      'Full Standard access for 7 days',
+      'Full Standard & Plus access for 7 days',
       '1,500+ Psychology-Backed Questions',
       '12 Relationship Foundations',
       'VibeCheck™ Real-Time Adjustment',
@@ -85,7 +85,7 @@ export const PLATFORM_PRODUCTS: PlatformProduct[] = [
       'Everything in Standard',
       'InsightEngine™ AI Analysis',
       'Voice-to-Text Transcription',
-      'Relationship Progress Tracking',
+      'Relationship Trend & Observation Tracking',
       'Pattern Recognition & Analytics',
       'PDF Reports & Export',
     ],
