@@ -1,9 +1,9 @@
 // File: app/pricing/_components/PricingHero.tsx
 // Created: 2024-12-14
-// Version: 1.6.0
-// Last Version: 1.5.3
+// Version: 1.7.0
+// Last Version: 1.6.0
 // RelationFlips™ - Pricing Hero Component
-// CHANGES v1.6.0: Option A copy, badge removed, reduced vertical height (py-20 sm:py-24)
+// CHANGES v1.7.0: Matched store page hero styling - clean typography, removed background images
 
 'use client';
 
@@ -11,74 +11,19 @@ import { motion } from 'framer-motion';
 
 export function PricingHero() {
   return (
-    <div className="relative isolate overflow-hidden bg-white py-20 sm:py-24">
-      {/* ============================================================ */}
-      {/* SUBTLE PHOTO BACKGROUND                                      */}
-      {/* Image: Couple in conversation (Unsplash)                     */}
-      {/* ============================================================ */}
-      <img
-        alt=""
-        src="https://plus.unsplash.com/premium_photo-1663090748332-40d20287a53a?q=80&w=2400&auto=format&fit=crop"
-        className="absolute inset-0 -z-10 size-full object-cover object-[40%_40%] opacity-[0.12]"
-      />
-      
-      {/* ============================================================ */}
-      {/* WARM CORAL OVERLAY                                           */}
-      {/* Subtle 3% tint to unify with brand palette                   */}
-      {/* ============================================================ */}
-      <div 
-        className="absolute inset-0 -z-10 bg-gradient-to-b from-[#ff6f61]/[0.03] to-[#ffd9c0]/[0.03]"
-        aria-hidden="true"
-      />
-      
-      {/* ============================================================ */}
-      {/* DECORATIVE GRADIENT BLOB - RIGHT SIDE                        */}
-      {/* ============================================================ */}
-      <div 
-        className="hidden sm:absolute sm:-top-10 sm:right-1/2 sm:-z-10 sm:mr-10 sm:block sm:transform-gpu sm:blur-3xl"
-        aria-hidden="true"
-      >
-        <div
-          style={{
-            clipPath:
-              'polygon(74.1% 44.1%, 100% 61.6%, 97.5% 26.9%, 85.5% 0.1%, 80.7% 2%, 72.5% 32.5%, 60.2% 62.4%, 52.4% 68.1%, 47.5% 58.3%, 45.2% 34.5%, 27.5% 76.7%, 0.1% 64.9%, 17.9% 100%, 27.6% 76.8%, 76.1% 97.7%, 74.1% 44.1%)',
-          }}
-          className="aspect-[1097/845] w-[68.5625rem] bg-gradient-to-tr from-[#ff6f61] to-[#ffd9c0] opacity-25"
-        />
-      </div>
-      
-      {/* ============================================================ */}
-      {/* DECORATIVE GRADIENT BLOB - LEFT SIDE                         */}
-      {/* ============================================================ */}
-      <div 
-        className="absolute -top-52 left-1/2 -z-10 -translate-x-1/2 transform-gpu blur-3xl sm:top-[-28rem] sm:ml-16 sm:translate-x-0 sm:transform-gpu"
-        aria-hidden="true"
-      >
-        <div
-          style={{
-            clipPath:
-              'polygon(74.1% 44.1%, 100% 61.6%, 97.5% 26.9%, 85.5% 0.1%, 80.7% 2%, 72.5% 32.5%, 60.2% 62.4%, 52.4% 68.1%, 47.5% 58.3%, 45.2% 34.5%, 27.5% 76.7%, 0.1% 64.9%, 17.9% 100%, 27.6% 76.8%, 76.1% 97.7%, 74.1% 44.1%)',
-          }}
-          className="aspect-[1097/845] w-[68.5625rem] bg-gradient-to-tr from-[#ffd9c0] to-[#2d7d7d] opacity-20"
-        />
-      </div>
-
-      {/* ============================================================ */}
-      {/* HERO CONTENT                                                 */}
-      {/* ============================================================ */}
-      <div className="relative mx-auto max-w-7xl px-6 lg:px-8">
-        <div className="mx-auto max-w-3xl text-center">
+    <div className="relative isolate overflow-hidden bg-gradient-to-b from-peach-50 via-white to-white">
+      <div className="mx-auto max-w-7xl px-6 pt-10 pb-24 sm:pb-32 lg:flex lg:px-8 lg:pt-20">
+        <div className="mx-auto max-w-4xl text-center">
           <motion.div
             initial={{ opacity: 0, y: 20 }}
             animate={{ opacity: 1, y: 0 }}
             transition={{ duration: 0.5 }}
           >
-            <h1 className="text-5xl font-bold tracking-tight text-gray-900 sm:text-6xl">
-              Invest in Your Connection
+            <h1 className="text-5xl font-black tracking-tight text-gray-900 sm:text-7xl">
+              Choose Your Plan
             </h1>
-            
-            <p className="mt-4 text-xl leading-8 text-gray-600">
-              Deeper conversations start here.
+            <p className="mt-6 text-xl leading-8 text-gray-600 max-w-2xl mx-auto">
+              Start with a free trial, upgrade for lifetime access, get relationship intelligence
             </p>
           </motion.div>
         </div>
