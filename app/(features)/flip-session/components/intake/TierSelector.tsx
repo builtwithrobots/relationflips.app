@@ -1,9 +1,9 @@
 // File: app/(features)/flip-session/components/intake/TierSelector.tsx
 // Created: 2025-09-24
-// Version: 7.1.3
-// Last Version: 7.1.2
+// Version: 7.1.4
+// Last Version: 7.1.3
 // RelationFlips™ - Tier selector for Standard and Plus
-// CHANGES v7.1.3: Button text "Get RelationFlips Standard" when trial active
+// CHANGES v7.1.4: Green badges, all active buttons "Start FlipSession", removed trial notices, "Plus" branding
 
 'use client';
 
@@ -42,7 +42,7 @@ export const TierSelector: React.FC<TierSelectorProps> = ({
   onSelectTier,
   onContinue
 }) => {
-  console.log('🚀 DEPLOY TEST v7.1.3 - Standard button should say Get RelationFlips Standard');
+  console.log('🚀 DEPLOY TEST v7.1.4 - Green badges, Start FlipSession buttons, no notices, Plus branding');
   
   const { user } = useUser();
   const { isSignedIn, isLoaded } = useAuth();
@@ -182,7 +182,7 @@ export const TierSelector: React.FC<TierSelectorProps> = ({
               >
                 <div className="absolute top-4 left-4 right-4 flex items-center justify-between z-10">
                   {standardTrialActive && (
-                    <span className="bg-teal text-white text-xs font-medium px-3 py-1 rounded-full shadow-lg flex items-center gap-1">
+                    <span className="bg-emerald-500 text-white text-xs font-medium px-3 py-1 rounded-full shadow-lg flex items-center gap-1">
                       <CheckCircle2 className="w-3 h-3" />
                       Trial Active
                     </span>
@@ -232,9 +232,9 @@ export const TierSelector: React.FC<TierSelectorProps> = ({
                   </ul>
                   
                   {standardTrialActive && ownership?.trial_ends_at && (
-                    <div className="w-full mb-4 p-3 bg-gradient-to-r from-teal/10 to-teal/5 rounded-xl border border-teal/20">
+                    <div className="w-full mb-4 p-3 bg-gradient-to-r from-emerald-500/10 to-emerald-500/5 rounded-xl border border-emerald-500/20">
                       <div className="flex items-center justify-center gap-2 mb-1">
-                        <Calendar className="w-4 h-4 text-teal" />
+                        <Calendar className="w-4 h-4 text-emerald-600" />
                         <span className="text-sm font-semibold text-gray-800">
                           Expires {formatDate(ownership.trial_ends_at)}
                         </span>
@@ -280,14 +280,14 @@ export const TierSelector: React.FC<TierSelectorProps> = ({
             >
               <div className="absolute top-4 left-4 right-4 flex items-center justify-between z-10">
                 {standardOwned && (
-                  <span className="bg-green-500 text-white text-xs font-medium px-3 py-1 rounded-full shadow-lg flex items-center gap-1">
+                  <span className="bg-emerald-500 text-white text-xs font-medium px-3 py-1 rounded-full shadow-lg flex items-center gap-1">
                     <CheckCircle2 className="w-3 h-3" />
                     Owned
                   </span>
                 )}
                 {!standardOwned && standardTrialActive && (
                   <>
-                    <span className="bg-teal text-white text-xs font-medium px-3 py-1 rounded-full shadow-lg flex items-center gap-1">
+                    <span className="bg-emerald-500 text-white text-xs font-medium px-3 py-1 rounded-full shadow-lg flex items-center gap-1">
                       <CheckCircle2 className="w-3 h-3" />
                       Trial Active
                     </span>
@@ -339,24 +339,13 @@ export const TierSelector: React.FC<TierSelectorProps> = ({
                   </li>
                 </ul>
                 
-                {!standardOwned && standardTrialActive && ownership?.trial_ends_at && (
-                  <div className="w-full mb-4 p-3 bg-amber-50 rounded-xl border border-amber-200">
-                    <p className="text-xs text-amber-800 font-medium">
-                      Trial expires {formatDate(ownership.trial_ends_at)}
-                    </p>
-                    <p className="text-xs text-gray-600 mt-1">
-                      Purchase to keep access
-                    </p>
-                  </div>
-                )}
-                
-                <div className="w-full pt-6 border-t border-gray-200">
+                <div className="w-full pt-6 border-t border-gray-200 mt-auto">
                   <motion.button 
                     className="w-full bg-gradient-to-r from-primary-500 to-primary-600 hover:from-primary-600 hover:to-primary-700 text-white font-semibold py-3 px-6 rounded-xl shadow-md hover:shadow-lg transition-all duration-200"
                     whileHover={{ scale: 1.05 }}
                     whileTap={{ scale: 0.95 }}
                   >
-                    {standardOwned ? 'Start FlipSession' : 'Get RelationFlips Standard'}
+                    {(standardOwned || standardTrialActive) ? 'Start FlipSession' : 'Get RelationFlips Standard'}
                   </motion.button>
                 </div>
               </div>
@@ -390,13 +379,13 @@ export const TierSelector: React.FC<TierSelectorProps> = ({
                     Requires Standard
                   </span>
                 ) : plusOwned ? (
-                  <span className="bg-green-500 text-white text-xs font-medium px-3 py-1 rounded-full shadow-lg flex items-center gap-1">
+                  <span className="bg-emerald-500 text-white text-xs font-medium px-3 py-1 rounded-full shadow-lg flex items-center gap-1">
                     <CheckCircle2 className="w-3 h-3" />
                     Active
                   </span>
                 ) : (plusTrialActive || standardTrialActive) ? (
                   <>
-                    <span className="bg-teal text-white text-xs font-medium px-3 py-1 rounded-full shadow-lg flex items-center gap-1">
+                    <span className="bg-emerald-500 text-white text-xs font-medium px-3 py-1 rounded-full shadow-lg flex items-center gap-1">
                       <CheckCircle2 className="w-3 h-3" />
                       Trial Active
                     </span>
@@ -421,7 +410,7 @@ export const TierSelector: React.FC<TierSelectorProps> = ({
                 </motion.div>
                 
                 <h3 className="text-2xl font-black text-gray-900 mb-3">
-                  RelationFlips+
+                  RelationFlips Plus
                 </h3>
                 
                 <p className="text-gray-700 mb-4 leading-relaxed text-sm">
@@ -460,29 +449,7 @@ export const TierSelector: React.FC<TierSelectorProps> = ({
                   </li>
                 </ul>
                 
-                {!plusOwned && plusTrialActive && ownership?.plus_trial_ends_at && (
-                  <div className="w-full mb-4 p-3 bg-amber-50 rounded-xl border border-amber-200">
-                    <p className="text-xs text-amber-800 font-medium">
-                      Plus trial expires {formatDate(ownership.plus_trial_ends_at)}
-                    </p>
-                    <p className="text-xs text-gray-600 mt-1">
-                      Subscribe to keep Plus features
-                    </p>
-                  </div>
-                )}
-                
-                {!plusOwned && !plusTrialActive && standardTrialActive && ownership?.trial_ends_at && (
-                  <div className="w-full mb-4 p-3 bg-amber-50 rounded-xl border border-amber-200">
-                    <p className="text-xs text-amber-800 font-medium">
-                      Trial expires {formatDate(ownership.trial_ends_at)}
-                    </p>
-                    <p className="text-xs text-gray-600 mt-1">
-                      Purchase Standard or Plus to continue
-                    </p>
-                  </div>
-                )}
-                
-                <div className="w-full pt-6 border-t border-gray-200">
+                <div className="w-full pt-6 border-t border-gray-200 mt-auto">
                   <motion.button 
                     className={`w-full bg-gradient-to-r from-primary-500 to-primary-600 hover:from-primary-600 hover:to-primary-700 text-white font-semibold py-3 px-6 rounded-xl shadow-md hover:shadow-lg transition-all duration-200 ${plusRequiresStandard ? 'opacity-50 cursor-not-allowed' : ''}`}
                     whileHover={plusRequiresStandard ? {} : { scale: 1.05 }}
