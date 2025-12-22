@@ -85,7 +85,7 @@ export const PLATFORM_PRODUCTS: PlatformProduct[] = [
       'Everything in Standard',
       'InsightEngine™ AI Analysis',
       'Voice-to-Text Transcription',
-      'Relationship Trend & Observation Tracking',
+      'Relationship Trends & Observations',
       'Pattern Recognition & Analytics',
       'PDF Reports & Export',
     ],
