@@ -1,9 +1,9 @@
 // File: app/rfadmin/components/admin-sidebar-nav.tsx
 // Created: 2024-12-22
-// Version: 1.1.0
-// Last Version: 1.0.0
+// Version: 1.2.0
+// Last Version: 1.1.0
 // RelationFlips™ - Admin Desktop Sidebar Navigation
-// CHANGES v1.1.0: Replace useClerk with SignOutButton to avoid API errors
+// CHANGES v1.2.0: Added User Dashboard and Home quick links
 
 'use client';
 
@@ -17,7 +17,9 @@ import {
   MessageSquare,
   Sparkles,
   Settings,
-  LogOut
+  LogOut,
+  Home,
+  User
 } from 'lucide-react';
 import { SignOutButton } from '@clerk/nextjs';
 import { cn } from '@/lib/utils';
@@ -30,6 +32,11 @@ const navigation = [
   { name: 'Questions', href: '/rfadmin/question-mgmt', icon: MessageSquare },
   { name: 'InsightEngine', href: '/rfadmin/insightengine-tester', icon: Sparkles },
   { name: 'System', href: '/rfadmin/system', icon: Settings },
+];
+
+const quickLinks = [
+  { name: 'User Dashboard', href: '/dashboard', icon: User },
+  { name: 'Home', href: '/', icon: Home },
 ];
 
 export function AdminSidebarNav() {
@@ -50,7 +57,7 @@ export function AdminSidebarNav() {
         </div>
       </div>
 
-      {/* Navigation */}
+      {/* Main Navigation */}
       <nav className="flex-1 space-y-1 px-3 py-4 overflow-y-auto">
         {navigation.map((item) => {
           const isActive = pathname === item.href;
@@ -72,6 +79,26 @@ export function AdminSidebarNav() {
             </Link>
           );
         })}
+
+        {/* Quick Links Section */}
+        <div className="pt-4 border-t border-gray-200 mt-4">
+          <p className="px-3 text-xs font-semibold text-gray-400 uppercase tracking-wider mb-2">
+            Quick Links
+          </p>
+          {quickLinks.map((item) => {
+            const Icon = item.icon;
+            return (
+              <Link
+                key={item.name}
+                href={item.href}
+                className="flex items-center px-3 py-2 text-sm font-medium text-gray-700 rounded-md hover:bg-gray-50 hover:text-gray-900 transition-colors"
+              >
+                <Icon className="mr-3 h-5 w-5 text-gray-400" />
+                {item.name}
+              </Link>
+            );
+          })}
+        </div>
       </nav>
 
       {/* Sign Out */}
