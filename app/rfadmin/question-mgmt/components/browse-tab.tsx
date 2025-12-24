@@ -1,9 +1,9 @@
 // File: app/rfadmin/question-mgmt/components/browse-tab.tsx
 // Created: 2024-12-23
-// Version: 1.0.0
-// Last Version: N/A
+// Version: 1.0.1
+// Last Version: 1.0.0
 // RelationFlips™ - Question Browser Orchestrator
-// Client component with server-side data fetching via API
+// CHANGES v1.0.1: Fixed TypeScript error - explicit type guard for life_stage filter
 
 'use client';
 
@@ -157,7 +157,11 @@ export function BrowseTab() {
   }, [questions]);
 
   const availableLifeStages = useMemo(() => {
-    const stages = new Set(questions.map(q => q.life_stage).filter(Boolean));
+    const stages = new Set(
+      questions
+        .map(q => q.life_stage)
+        .filter((stage): stage is string => stage !== null)
+    );
     return Array.from(stages).sort();
   }, [questions]);
 
