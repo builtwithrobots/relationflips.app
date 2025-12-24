@@ -1,11 +1,12 @@
 // File: app/rfadmin/layout.tsx
 // Created: 2024-12-22
-// Version: 1.0.0
-// Last Version: N/A
+// Version: 1.1.0
+// Last Version: 1.0.0
 // RelationFlips™ - Admin Portal Layout with Auth Protection
+// CHANGES v1.1.0: Fixed auth check - use auth() and sessionClaims.user_role
 
 import { redirect } from 'next/navigation';
-import { currentUser } from '@clerk/nextjs/server';
+import { auth } from '@clerk/nextjs/server';
 import { AdminLayoutClient } from './admin-layout-client';
 
 export const metadata = {
@@ -18,16 +19,15 @@ export default async function RFAdminLayout({
 }: {
   children: React.ReactNode;
 }) {
-  // Check authentication
-  const user = await currentUser();
+  // Check authentication and admin role
+  const { userId, sessionClaims } = await auth();
   
-  if (!user) {
+  if (!userId) {
     redirect('/sign-in?redirect_url=/rfadmin');
   }
 
-  // Check admin role from public metadata
-  // This should be set in Clerk Dashboard for admin users
-  const isAdmin = user.publicMetadata?.role === 'admin';
+  // Check admin role from session claims (configured in Clerk Dashboard)
+  const isAdmin = sessionClaims?.user_role === 'admin';
 
   if (!isAdmin) {
     redirect('/dashboard');
