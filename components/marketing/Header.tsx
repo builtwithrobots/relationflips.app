@@ -1,9 +1,9 @@
 // File: components/marketing/Header.tsx
 // Created: 2024-11-30
-// Version: 1.18.0
-// Last Version: 1.17.0
+// Version: 1.19.0
+// Last Version: 1.18.0
 // RelationFlips™ - Marketing Header with Cart Integration
-// CHANGES v1.18.0: Added Store navigation link after Products
+// CHANGES v1.19.0: Enabled Admin Dashboard link to /rfadmin
 
 'use client';
 
@@ -40,9 +40,9 @@ function MobileNavLink(
 const adminMenuItems = [
   { 
     name: 'Dashboard', 
-    description: 'Admin dashboard overview', 
-    href: '/admin/dashboard', 
-    disabled: true 
+    description: 'Admin portal overview', 
+    href: '/rfadmin', 
+    disabled: false 
   },
   { 
     name: 'Deck Testing', 
@@ -180,29 +180,17 @@ export function Header({ isAdmin = false }: HeaderProps) {
                     <div className="w-screen max-w-sm flex-auto overflow-hidden rounded-xl bg-white text-sm shadow-lg ring-1 ring-gray-900/5">
                       <div className="p-2">
                         {adminMenuItems.map((item) => (
-                          item.disabled ? (
-                            <div 
-                              key={item.name}
-                              className="px-4 py-3 opacity-50 cursor-not-allowed"
-                            >
-                              <div className="font-semibold text-gray-400">
-                                {item.name}
-                              </div>
-                              <div className="mt-1 text-xs text-gray-400">{item.description}</div>
-                            </div>
-                          ) : (
-                            <PopoverButton
-                              key={item.name}
-                              as={Link}
-                              href={item.href} 
-                              className="flex flex-col px-4 py-3 rounded-lg hover:bg-gray-50 transition-colors duration-200 w-full text-left"
-                            >
-                              <span className="font-semibold text-gray-900">
-                                {item.name}
-                              </span>
-                              <span className="mt-1 text-xs text-gray-600">{item.description}</span>
-                            </PopoverButton>
-                          )
+                          <PopoverButton
+                            key={item.name}
+                            as={Link}
+                            href={item.href} 
+                            className="flex flex-col px-4 py-3 rounded-lg hover:bg-gray-50 transition-colors duration-200 w-full text-left"
+                          >
+                            <span className="font-semibold text-gray-900">
+                              {item.name}
+                            </span>
+                            <span className="mt-1 text-xs text-gray-600">{item.description}</span>
+                          </PopoverButton>
                         ))}
                       </div>
                     </div>
@@ -315,9 +303,9 @@ export function Header({ isAdmin = false }: HeaderProps) {
                                 <div className="pt-4 border-t border-gray-200">
                                   <p className="text-xs font-semibold text-gray-500 uppercase tracking-wider mb-3">Admin</p>
                                   <div className="space-y-3 pl-3">
-                                    <span className="block text-base/7 tracking-tight text-gray-400 cursor-not-allowed">
+                                    <MobileNavLink href="/rfadmin">
                                       Dashboard
-                                    </span>
+                                    </MobileNavLink>
                                     <MobileNavLink href="/admin/decktesting">
                                       Deck Testing
                                     </MobileNavLink>
