@@ -1,0 +1,217 @@
+// File: app/rfadmin/question-mgmt/components/browse/question-filters.tsx
+// Created: 2024-12-23
+// Version: 1.0.0
+// Last Version: N/A
+// RelationFlips™ - Question Filters Component
+
+'use client';
+
+import { Search, X } from 'lucide-react';
+
+interface QuestionFiltersProps {
+  searchTerm: string;
+  foundationFilter: string;
+  vibeFilter: string;
+  directedFilter: string;
+  lifeStageFilter: string;
+  dateFromFilter: string;
+  dateToFilter: string;
+  onSearchChange: (value: string) => void;
+  onFoundationChange: (value: string) => void;
+  onVibeChange: (value: string) => void;
+  onDirectedChange: (value: string) => void;
+  onLifeStageChange: (value: string) => void;
+  onDateFromChange: (value: string) => void;
+  onDateToChange: (value: string) => void;
+  onClearDates: () => void;
+  availableFoundations: string[];
+  availableVibes: string[];
+  availableLifeStages: string[];
+}
+
+export function QuestionFilters({
+  searchTerm,
+  foundationFilter,
+  vibeFilter,
+  directedFilter,
+  lifeStageFilter,
+  dateFromFilter,
+  dateToFilter,
+  onSearchChange,
+  onFoundationChange,
+  onVibeChange,
+  onDirectedChange,
+  onLifeStageChange,
+  onDateFromChange,
+  onDateToChange,
+  onClearDates,
+  availableFoundations,
+  availableVibes,
+  availableLifeStages
+}: QuestionFiltersProps) {
+  const activeFilterCount = [
+    searchTerm,
+    foundationFilter !== 'all',
+    vibeFilter !== 'all',
+    directedFilter !== 'all',
+    lifeStageFilter !== 'all',
+    dateFromFilter,
+    dateToFilter
+  ].filter(Boolean).length;
+
+  const clearAllFilters = () => {
+    onSearchChange('');
+    onFoundationChange('all');
+    onVibeChange('all');
+    onDirectedChange('all');
+    onLifeStageChange('all');
+    onClearDates();
+  };
+
+  return (
+    <div className="bg-white rounded-lg border border-gray-200 p-6">
+      <div className="flex items-center justify-between mb-4">
+        <h3 className="text-sm font-semibold text-gray-900">Filters</h3>
+        {activeFilterCount > 0 && (
+          <button
+            onClick={clearAllFilters}
+            className="text-sm text-coral-600 hover:text-coral-700 font-medium"
+          >
+            Clear all ({activeFilterCount})
+          </button>
+        )}
+      </div>
+
+      <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+        {/* Search */}
+        <div className="lg:col-span-3">
+          <label className="block text-sm font-medium text-gray-700 mb-2">
+            Search Questions
+          </label>
+          <div className="relative">
+            <div className="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none">
+              <Search className="h-5 w-5 text-gray-400" />
+            </div>
+            <input
+              type="text"
+              value={searchTerm}
+              onChange={(e) => onSearchChange(e.target.value)}
+              placeholder="Search by question text..."
+              className="block w-full pl-10 pr-3 py-2 border border-gray-300 rounded-lg focus:ring-coral-500 focus:border-coral-500"
+            />
+          </div>
+        </div>
+
+        {/* Foundation Filter */}
+        <div>
+          <label className="block text-sm font-medium text-gray-700 mb-2">
+            Foundation
+          </label>
+          <select
+            value={foundationFilter}
+            onChange={(e) => onFoundationChange(e.target.value)}
+            className="block w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-coral-500 focus:border-coral-500"
+          >
+            <option value="all">All Foundations</option>
+            {availableFoundations.map(foundation => (
+              <option key={foundation} value={foundation}>
+                {foundation.charAt(0).toUpperCase() + foundation.slice(1).replace('_', ' ')}
+              </option>
+            ))}
+          </select>
+        </div>
+
+        {/* Vibe Filter */}
+        <div>
+          <label className="block text-sm font-medium text-gray-700 mb-2">
+            Vibe
+          </label>
+          <select
+            value={vibeFilter}
+            onChange={(e) => onVibeChange(e.target.value)}
+            className="block w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-coral-500 focus:border-coral-500"
+          >
+            <option value="all">All Vibes</option>
+            {availableVibes.map(vibe => (
+              <option key={vibe} value={vibe}>
+                {vibe.charAt(0).toUpperCase() + vibe.slice(1)}
+              </option>
+            ))}
+          </select>
+        </div>
+
+        {/* Directed Filter */}
+        <div>
+          <label className="block text-sm font-medium text-gray-700 mb-2">
+            Question Type
+          </label>
+          <select
+            value={directedFilter}
+            onChange={(e) => onDirectedChange(e.target.value)}
+            className="block w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-coral-500 focus:border-coral-500"
+          >
+            <option value="all">All Types</option>
+            <option value="universal">👥 Universal</option>
+            <option value="directed">🎯 Directed</option>
+          </select>
+        </div>
+
+        {/* Life Stage Filter */}
+        <div>
+          <label className="block text-sm font-medium text-gray-700 mb-2">
+            Life Stage
+          </label>
+          <select
+            value={lifeStageFilter}
+            onChange={(e) => onLifeStageChange(e.target.value)}
+            className="block w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-coral-500 focus:border-coral-500"
+          >
+            <option value="all">All Stages</option>
+            {availableLifeStages.map(stage => (
+              <option key={stage} value={stage}>
+                {stage.charAt(0).toUpperCase() + stage.slice(1).replace('_', ' ')}
+              </option>
+            ))}
+          </select>
+        </div>
+
+        {/* Date From */}
+        <div>
+          <label className="block text-sm font-medium text-gray-700 mb-2">
+            Created After
+          </label>
+          <input
+            type="date"
+            value={dateFromFilter}
+            onChange={(e) => onDateFromChange(e.target.value)}
+            className="block w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-coral-500 focus:border-coral-500"
+          />
+        </div>
+
+        {/* Date To */}
+        <div>
+          <label className="block text-sm font-medium text-gray-700 mb-2">
+            Created Before
+          </label>
+          <div className="flex gap-2">
+            <input
+              type="date"
+              value={dateToFilter}
+              onChange={(e) => onDateToChange(e.target.value)}
+              className="block w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-coral-500 focus:border-coral-500"
+            />
+            {(dateFromFilter || dateToFilter) && (
+              <button
+                onClick={onClearDates}
+                className="px-3 py-2 text-gray-400 hover:text-gray-600 transition-colors"
+                title="Clear date filters"
+              >
+                <X className="w-5 h-5" />
+              </button>
+            )}
+          </div>
+        </div>
+      </div>
+    </div>
+  );
+}
