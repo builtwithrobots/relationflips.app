@@ -1,0 +1,278 @@
+// File: app/rfadmin/question-mgmt/components/browse-tab.tsx
+// Created: 2024-12-23
+// Version: 1.0.0
+// Last Version: N/A
+// RelationFlips™ - Question Browser Orchestrator
+// Client component with server-side data fetching via API
+
+'use client';
+
+import { useState, useEffect, useMemo } from 'react';
+import { QuestionStatsHeader } from './browse/question-stats-header';
+import { QuestionFilters } from './browse/question-filters';
+import { BulkActionsBar } from './browse/bulk-actions-bar';
+import { QuestionTable } from './browse/question-table';
+import { PaginationControls } from './browse/pagination-controls';
+
+interface Question {
+  id: string;
+  question_text: string;
+  foundation: string;
+  vibe: string;
+  directed: string | null;
+  character_count: number;
+  combo_key: string | null;
+  life_stage: string | null;
+  question_type: string;
+  created_at: string;
+}
+
+export function BrowseTab() {
+  const [questions, setQuestions] = useState<Question[]>([]);
+  const [isLoading, setIsLoading] = useState(true);
+  const [currentPage, setCurrentPage] = useState(1);
+  const [selectedIds, setSelectedIds] = useState<Set<string>>(new Set());
+  
+  // Filters
+  const [searchTerm, setSearchTerm] = useState('');
+  const [foundationFilter, setFoundationFilter] = useState('all');
+  const [vibeFilter, setVibeFilter] = useState('all');
+  const [directedFilter, setDirectedFilter] = useState('all');
+  const [lifeStageFilter, setLifeStageFilter] = useState('all');
+  const [dateFromFilter, setDateFromFilter] = useState('');
+  const [dateToFilter, setDateToFilter] = useState('');
+  
+  const itemsPerPage = 50;
+
+  // Load questions on mount
+  useEffect(() => {
+    loadQuestions();
+  }, []);
+
+  const loadQuestions = async () => {
+    setIsLoading(true);
+    try {
+      const { getQuestions } = await import('../actions');
+      const data = await getQuestions();
+      setQuestions(data);
+      console.log(`✅ Loaded ${data.length} questions`);
+    } catch (error) {
+      console.error('Failed to load questions:', error);
+      setQuestions([]);
+    } finally {
+      setIsLoading(false);
+    }
+  };
+
+  // Filter questions
+  const filteredQuestions = useMemo(() => {
+    return questions.filter(q => {
+      // Search filter
+      if (searchTerm && !q.question_text.toLowerCase().includes(searchTerm.toLowerCase())) {
+        return false;
+      }
+      
+      // Foundation filter
+      if (foundationFilter !== 'all' && q.foundation !== foundationFilter) {
+        return false;
+      }
+      
+      // Vibe filter
+      if (vibeFilter !== 'all' && q.vibe !== vibeFilter) {
+        return false;
+      }
+      
+      // Directed filter
+      if (directedFilter === 'directed' && q.directed !== 'true') {
+        return false;
+      }
+      if (directedFilter === 'universal' && q.directed === 'true') {
+        return false;
+      }
+      
+      // Life stage filter
+      if (lifeStageFilter !== 'all' && q.life_stage !== lifeStageFilter) {
+        return false;
+      }
+      
+      // Date filters
+      if (dateFromFilter && new Date(q.created_at) < new Date(dateFromFilter)) {
+        return false;
+      }
+      if (dateToFilter && new Date(q.created_at) > new Date(dateToFilter)) {
+        return false;
+      }
+      
+      return true;
+    });
+  }, [questions, searchTerm, foundationFilter, vibeFilter, directedFilter, lifeStageFilter, dateFromFilter, dateToFilter]);
+
+  // Reset to page 1 when filters change
+  useEffect(() => {
+    setCurrentPage(1);
+  }, [filteredQuestions.length]);
+
+  // Pagination
+  const totalPages = Math.ceil(filteredQuestions.length / itemsPerPage);
+  const paginatedQuestions = filteredQuestions.slice(
+    (currentPage - 1) * itemsPerPage,
+    currentPage * itemsPerPage
+  );
+
+  // Selection handlers
+  const toggleSelect = (id: string) => {
+    const newSelected = new Set(selectedIds);
+    if (newSelected.has(id)) {
+      newSelected.delete(id);
+    } else {
+      newSelected.add(id);
+    }
+    setSelectedIds(newSelected);
+  };
+
+  const toggleSelectAll = (ids: string[]) => {
+    const allSelected = ids.every(id => selectedIds.has(id));
+    if (allSelected) {
+      const newSelected = new Set(selectedIds);
+      ids.forEach(id => newSelected.delete(id));
+      setSelectedIds(newSelected);
+    } else {
+      setSelectedIds(new Set([...selectedIds, ...ids]));
+    }
+  };
+
+  const clearSelection = () => {
+    setSelectedIds(new Set());
+  };
+
+  // Available filter options
+  const availableFoundations = useMemo(() => {
+    const foundations = new Set(questions.map(q => q.foundation));
+    return Array.from(foundations).sort();
+  }, [questions]);
+
+  const availableVibes = useMemo(() => {
+    const vibes = new Set(questions.map(q => q.vibe));
+    return Array.from(vibes).sort();
+  }, [questions]);
+
+  const availableLifeStages = useMemo(() => {
+    const stages = new Set(questions.map(q => q.life_stage).filter(Boolean));
+    return Array.from(stages).sort();
+  }, [questions]);
+
+  const handleEdit = (question: Question) => {
+    console.log('Edit question:', question.id);
+    // TODO: Phase 2B - Open edit modal
+  };
+
+  const handleDelete = async (questionId: string) => {
+    if (!confirm('Delete this question permanently?')) return;
+    
+    try {
+      const { deleteQuestion } = await import('../actions');
+      const result = await deleteQuestion(questionId);
+      
+      if (result.success) {
+        await loadQuestions();
+      } else {
+        alert(`Failed to delete question: ${result.error}`);
+      }
+    } catch (error) {
+      console.error('Delete error:', error);
+      alert('Failed to delete question');
+    }
+  };
+
+  const handleBulkDelete = async () => {
+    if (selectedIds.size === 0) return;
+    if (!confirm(`Delete ${selectedIds.size} selected questions permanently?`)) return;
+    
+    try {
+      const { deleteQuestions } = await import('../actions');
+      const result = await deleteQuestions(Array.from(selectedIds));
+      
+      if (result.success) {
+        clearSelection();
+        await loadQuestions();
+      } else {
+        alert(`Failed to delete questions: ${result.error}`);
+      }
+    } catch (error) {
+      console.error('Bulk delete error:', error);
+      alert('Failed to delete questions');
+    }
+  };
+
+  const clearDateFilters = () => {
+    setDateFromFilter('');
+    setDateToFilter('');
+  };
+
+  return (
+    <div className="space-y-6">
+      <QuestionStatsHeader
+        totalCount={questions.length}
+        filteredCount={filteredQuestions.length}
+        missingComboKeyCount={questions.filter(q => !q.combo_key).length}
+        isLoading={isLoading}
+        onRefresh={loadQuestions}
+      />
+
+      <QuestionFilters
+        searchTerm={searchTerm}
+        foundationFilter={foundationFilter}
+        vibeFilter={vibeFilter}
+        directedFilter={directedFilter}
+        lifeStageFilter={lifeStageFilter}
+        dateFromFilter={dateFromFilter}
+        dateToFilter={dateToFilter}
+        onSearchChange={setSearchTerm}
+        onFoundationChange={setFoundationFilter}
+        onVibeChange={setVibeFilter}
+        onDirectedChange={setDirectedFilter}
+        onLifeStageChange={setLifeStageFilter}
+        onDateFromChange={setDateFromFilter}
+        onDateToChange={setDateToFilter}
+        onClearDates={clearDateFilters}
+        availableFoundations={availableFoundations}
+        availableVibes={availableVibes}
+        availableLifeStages={availableLifeStages}
+      />
+
+      <BulkActionsBar
+        selectedCount={selectedIds.size}
+        onDelete={handleBulkDelete}
+      />
+
+      <QuestionTable
+        questions={paginatedQuestions}
+        selectedIds={selectedIds}
+        onToggleSelect={toggleSelect}
+        onToggleSelectAll={() => toggleSelectAll(paginatedQuestions.map(q => q.id))}
+        onEdit={handleEdit}
+        onDelete={handleDelete}
+      />
+
+      {totalPages > 1 && (
+        <PaginationControls
+          currentPage={currentPage}
+          totalPages={totalPages}
+          totalItems={filteredQuestions.length}
+          itemsPerPage={itemsPerPage}
+          onPageChange={setCurrentPage}
+        />
+      )}
+
+      {/* Loading State */}
+      {isLoading && (
+        <div className="fixed inset-0 bg-black/10 flex items-center justify-center z-50">
+          <div className="bg-white rounded-lg shadow-lg p-6">
+            <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-coral-500 mx-auto"></div>
+            <p className="mt-4 text-sm text-gray-600">Loading questions...</p>
+          </div>
+        </div>
+      )}
+    </div>
+  );
+}
