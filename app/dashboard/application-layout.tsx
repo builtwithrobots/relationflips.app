@@ -1,16 +1,16 @@
 // File: app/dashboard/application-layout.tsx
 // Created: 2024-12-10
-// Version: 2.0.2
-// Last Version: 2.0.1
+// Version: 2.1.0
+// Last Version: 2.0.2
 // RelationFlips™ - Mobile-First Dashboard Layout (Elite Refactor)
-// CHANGES v2.0.2: Fixed TypeScript - use inferred type from useUser hook
+// CHANGES v2.1.0: Added conditional Admin Portal link for admin users
 
 'use client';
 
-import { useState } from 'react';
-import { useUser } from '@clerk/nextjs';
+import { useState, useEffect } from 'react';
+import { useUser, useAuth } from '@clerk/nextjs';
 import { usePathname } from 'next/navigation';
-import { Home, TrendingUp, Sparkles, Settings, HelpCircle, Zap, Globe, Bug } from 'lucide-react';
+import { Home, TrendingUp, Sparkles, Settings, HelpCircle, Zap, Globe, Bug, Shield } from 'lucide-react';
 import { MobileBottomNav } from '@/components/dashboard/mobile-bottom-nav';
 import { MobileHeader } from '@/components/dashboard/mobile-header';
 import { MobileSidebar } from '@/components/dashboard/mobile-sidebar';
@@ -22,13 +22,14 @@ export interface NavItem {
   icon: any;
   badge?: string;
   primary?: boolean; // Show in mobile bottom nav
+  adminOnly?: boolean; // Only show for admin users
 }
 
 // Use inferred type from useUser hook
 export type DashboardUser = ReturnType<typeof useUser>['user'];
 
-// Navigation configuration
-export const navigationConfig: NavItem[] = [
+// Base navigation configuration
+const baseNavigationConfig: NavItem[] = [
   { name: 'Dashboard', href: '/dashboard', icon: Home, primary: true },
   { name: 'Growth', href: '/dashboard/growth', icon: TrendingUp, primary: true },
   { name: 'Insights', href: '/dashboard/insights', icon: Sparkles, badge: 'Plus' },
@@ -39,10 +40,54 @@ export const navigationConfig: NavItem[] = [
   { name: "What's New", href: '/changelog', icon: Zap },
 ];
 
+// Admin-only navigation item
+const adminNavItem: NavItem = {
+  name: 'Admin Portal',
+  href: '/rfadmin',
+  icon: Shield,
+  adminOnly: true,
+};
+
 export function ApplicationLayout({ children }: { children: React.ReactNode }) {
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
+  const [isAdmin, setIsAdmin] = useState(false);
   const { user } = useUser();
+  const { getToken } = useAuth();
   const pathname = usePathname();
+
+  // Check if user is admin
+  useEffect(() => {
+    async function checkAdminStatus() {
+      try {
+        const token = await getToken({ template: 'rf-defaultv2' });
+        
+        if (token) {
+          const base64Url = token.split('.')[1];
+          const base64 = base64Url.replace(/-/g, '+').replace(/_/g, '/');
+          const jsonPayload = decodeURIComponent(
+            atob(base64)
+              .split('')
+              .map((c) => '%' + ('00' + c.charCodeAt(0).toString(16)).slice(-2))
+              .join('')
+          );
+          
+          const claims = JSON.parse(jsonPayload);
+          setIsAdmin(claims.role === 'admin');
+        }
+      } catch (error) {
+        console.error('Error checking admin status:', error);
+      }
+    }
+    
+    if (user) {
+      checkAdminStatus();
+    }
+  }, [user, getToken]);
+
+  // Build navigation config with conditional admin link
+  const navigationConfig = isAdmin 
+    ? [...baseNavigationConfig, adminNavItem]
+    : baseNavigationConfig;
 
   const isActive = (href: string) => {
     if (href === '/dashboard') return pathname === href;
