@@ -1,11 +1,10 @@
 // File: app/rfadmin/page.tsx
 // Created: 2024-12-22
-// Version: 1.0.1
-// Last Version: 1.0.0
+// Version: 1.1.0
+// Last Version: 1.0.1
 // RelationFlips™ - Admin Dashboard Overview
-// CHANGES v1.0.1: Fixed Supabase import - use createServerSupabaseClient
+// CHANGES v1.1.0: Simplified test version without Supabase queries to debug auth
 
-import { createServerSupabaseClient } from '@/lib/supabase/server';
 import { AdminStatCard } from './components/admin-stat-card';
 import { 
   Users, 
@@ -16,66 +15,26 @@ import {
   Zap
 } from 'lucide-react';
 
-async function getAdminStats() {
-  const supabase = await createServerSupabaseClient();
-
-  // Get total users
-  const { count: totalUsers } = await supabase
-    .from('profiles')
-    .select('*', { count: 'exact', head: true });
-
-  // Get total questions
-  const { count: totalQuestions } = await supabase
-    .from('questions')
-    .select('*', { count: 'exact', head: true });
-
-  // Get total sessions (flip_sessions)
-  const { count: totalSessions } = await supabase
-    .from('flip_sessions')
-    .select('*', { count: 'exact', head: true });
-
-  // Get active subscriptions
-  const { count: activeSubscriptions } = await supabase
-    .from('subscriptions')
-    .select('*', { count: 'exact', head: true })
-    .eq('status', 'active');
-
-  // Get Plus users
-  const { count: plusUsers } = await supabase
-    .from('subscriptions')
-    .select('*', { count: 'exact', head: true })
-    .eq('plan', 'plus')
-    .eq('status', 'active');
-
-  // Get recent activity (last 7 days)
-  const sevenDaysAgo = new Date();
-  sevenDaysAgo.setDate(sevenDaysAgo.getDate() - 7);
-  
-  const { count: recentSessions } = await supabase
-    .from('flip_sessions')
-    .select('*', { count: 'exact', head: true })
-    .gte('created_at', sevenDaysAgo.toISOString());
-
-  return {
-    totalUsers: totalUsers || 0,
-    totalQuestions: totalQuestions || 0,
-    totalSessions: totalSessions || 0,
-    activeSubscriptions: activeSubscriptions || 0,
-    plusUsers: plusUsers || 0,
-    recentSessions: recentSessions || 0,
-  };
-}
+// Temporary mock data for testing
+const mockStats = {
+  totalUsers: 0,
+  totalQuestions: 0,
+  totalSessions: 0,
+  activeSubscriptions: 0,
+  plusUsers: 0,
+  recentSessions: 0,
+};
 
 export default async function RFAdminDashboard() {
-  const stats = await getAdminStats();
-
+  console.log('✅ rfadmin page rendering');
+  
   return (
     <div>
       {/* Header */}
       <div className="mb-8">
         <h1 className="text-3xl font-bold text-gray-900">Dashboard Overview</h1>
         <p className="mt-2 text-sm text-gray-600">
-          Real-time metrics and platform statistics
+          Real-time metrics and platform statistics (TEST MODE - Mock Data)
         </p>
       </div>
 
@@ -83,7 +42,7 @@ export default async function RFAdminDashboard() {
       <div className="grid grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-3">
         <AdminStatCard
           title="Total Users"
-          value={stats.totalUsers.toLocaleString()}
+          value={mockStats.totalUsers.toLocaleString()}
           icon={Users}
           iconBgColor="bg-blue-100"
           iconColor="text-blue-600"
@@ -91,7 +50,7 @@ export default async function RFAdminDashboard() {
 
         <AdminStatCard
           title="Total Questions"
-          value={stats.totalQuestions.toLocaleString()}
+          value={mockStats.totalQuestions.toLocaleString()}
           icon={MessageSquare}
           iconBgColor="bg-coral-100"
           iconColor="text-coral-600"
@@ -99,7 +58,7 @@ export default async function RFAdminDashboard() {
 
         <AdminStatCard
           title="Total Sessions"
-          value={stats.totalSessions.toLocaleString()}
+          value={mockStats.totalSessions.toLocaleString()}
           icon={Activity}
           iconBgColor="bg-purple-100"
           iconColor="text-purple-600"
@@ -107,7 +66,7 @@ export default async function RFAdminDashboard() {
 
         <AdminStatCard
           title="Active Subscriptions"
-          value={stats.activeSubscriptions.toLocaleString()}
+          value={mockStats.activeSubscriptions.toLocaleString()}
           icon={DollarSign}
           iconBgColor="bg-green-100"
           iconColor="text-green-600"
@@ -115,7 +74,7 @@ export default async function RFAdminDashboard() {
 
         <AdminStatCard
           title="Plus Users"
-          value={stats.plusUsers.toLocaleString()}
+          value={mockStats.plusUsers.toLocaleString()}
           icon={Zap}
           iconBgColor="bg-amber-100"
           iconColor="text-amber-600"
@@ -123,7 +82,7 @@ export default async function RFAdminDashboard() {
 
         <AdminStatCard
           title="Sessions (7 days)"
-          value={stats.recentSessions.toLocaleString()}
+          value={mockStats.recentSessions.toLocaleString()}
           icon={TrendingUp}
           iconBgColor="bg-teal-100"
           iconColor="text-teal-600"
@@ -170,6 +129,14 @@ export default async function RFAdminDashboard() {
             <p className="text-sm text-gray-500 mt-1">Maintenance and utilities</p>
           </a>
         </div>
+      </div>
+      
+      {/* Debug Info */}
+      <div className="mt-8 p-4 bg-yellow-50 border border-yellow-200 rounded-lg">
+        <h3 className="font-semibold text-yellow-900">⚠️ Test Mode</h3>
+        <p className="text-sm text-yellow-800 mt-1">
+          Database queries disabled for testing. Auth working if you can see this page.
+        </p>
       </div>
     </div>
   );
