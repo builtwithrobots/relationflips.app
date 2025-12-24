@@ -1,9 +1,9 @@
 // File: components/dashboard/desktop-sidebar.tsx
 // Created: 2024-12-20
-// Version: 1.0.1
-// Last Version: 1.0.0
+// Version: 1.1.0
+// Last Version: 1.0.1
 // RelationFlips™ - Desktop Fixed Sidebar
-// CHANGES v1.0.1: Fixed TypeScript - use DashboardUser type from application-layout
+// CHANGES v1.1.0: Added special styling for Admin Portal link
 
 'use client';
 
@@ -38,22 +38,28 @@ export function DesktopSidebar({ navigation, isActive, user }: DesktopSidebarPro
             {navigation.map((item) => {
               const Icon = item.icon;
               const active = isActive(item.href);
-
+              const isAdminLink = item.adminOnly;
+              
               return (
                 <Link
                   key={item.name}
                   href={item.href}
                   className={cn(
                     'group flex items-center gap-3 px-3 py-2 rounded-lg text-sm font-medium transition-all duration-200',
-                    active
-                      ? 'bg-[#ff6f61]/10 text-[#ff6f61]'
-                      : 'text-gray-700 hover:bg-gray-50 hover:text-[#ff6f61]'
+                    isAdminLink && 'border border-purple-200 bg-purple-50/50',
+                    active && !isAdminLink && 'bg-[#ff6f61]/10 text-[#ff6f61]',
+                    active && isAdminLink && 'bg-purple-100 text-purple-700 border-purple-300',
+                    !active && !isAdminLink && 'text-gray-700 hover:bg-gray-50 hover:text-[#ff6f61]',
+                    !active && isAdminLink && 'text-purple-700 hover:bg-purple-100 hover:border-purple-300'
                   )}
                 >
                   <Icon 
                     className={cn(
                       'h-5 w-5 shrink-0 transition-colors',
-                      active ? 'text-[#ff6f61]' : 'text-gray-400 group-hover:text-[#ff6f61]'
+                      active && !isAdminLink && 'text-[#ff6f61]',
+                      active && isAdminLink && 'text-purple-600',
+                      !active && !isAdminLink && 'text-gray-400 group-hover:text-[#ff6f61]',
+                      !active && isAdminLink && 'text-purple-500'
                     )} 
                   />
                   <span className="truncate">{item.name}</span>
