@@ -1,8 +1,9 @@
 // File: app/rfadmin/components/admin-sidebar-nav.tsx
 // Created: 2024-12-22
-// Version: 1.0.0
-// Last Version: N/A
+// Version: 1.1.0
+// Last Version: 1.0.0
 // RelationFlips™ - Admin Desktop Sidebar Navigation
+// CHANGES v1.1.0: Replace useClerk with SignOutButton to avoid API errors
 
 'use client';
 
@@ -18,7 +19,7 @@ import {
   Settings,
   LogOut
 } from 'lucide-react';
-import { useClerk } from '@clerk/nextjs';
+import { SignOutButton } from '@clerk/nextjs';
 import { cn } from '@/lib/utils';
 
 const navigation = [
@@ -33,7 +34,6 @@ const navigation = [
 
 export function AdminSidebarNav() {
   const pathname = usePathname();
-  const { signOut } = useClerk();
 
   return (
     <div className="flex h-full w-64 flex-col fixed inset-y-0 bg-white border-r border-gray-200">
@@ -76,13 +76,12 @@ export function AdminSidebarNav() {
 
       {/* Sign Out */}
       <div className="border-t border-gray-200 p-4">
-        <button
-          onClick={() => signOut()}
-          className="flex w-full items-center px-3 py-2 text-sm font-medium text-gray-700 rounded-md hover:bg-gray-50 transition-colors"
-        >
-          <LogOut className="mr-3 h-5 w-5 text-gray-400" />
-          Sign Out
-        </button>
+        <SignOutButton>
+          <button className="flex w-full items-center px-3 py-2 text-sm font-medium text-gray-700 rounded-md hover:bg-gray-50 transition-colors">
+            <LogOut className="mr-3 h-5 w-5 text-gray-400" />
+            Sign Out
+          </button>
+        </SignOutButton>
       </div>
     </div>
   );
