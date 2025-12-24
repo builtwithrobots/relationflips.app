@@ -1,10 +1,11 @@
 // File: app/rfadmin/page.tsx
 // Created: 2024-12-22
-// Version: 1.0.0
-// Last Version: N/A
+// Version: 1.0.1
+// Last Version: 1.0.0
 // RelationFlips™ - Admin Dashboard Overview
+// CHANGES v1.0.1: Fixed Supabase import - use createServerSupabaseClient
 
-import { createClient } from '@/lib/supabase/server';
+import { createServerSupabaseClient } from '@/lib/supabase/server';
 import { AdminStatCard } from './components/admin-stat-card';
 import { 
   Users, 
@@ -16,7 +17,7 @@ import {
 } from 'lucide-react';
 
 async function getAdminStats() {
-  const supabase = await createClient();
+  const supabase = await createServerSupabaseClient();
 
   // Get total users
   const { count: totalUsers } = await supabase
