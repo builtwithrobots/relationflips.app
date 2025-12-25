@@ -1,9 +1,9 @@
 // File: app/rfadmin/question-mgmt/components/browse-tab.tsx
 // Created: 2024-12-23
-// Version: 1.0.2
-// Last Version: 1.0.1
+// Version: 1.0.3
+// Last Version: 1.0.2
 // RelationFlips™ - Question Browser Orchestrator
-// CHANGES v1.0.2: Added QuestionEditorModal integration with full edit workflow
+// CHANGES v1.0.3: Fixed type compatibility with QuestionTable component
 
 'use client';
 
@@ -188,7 +188,7 @@ export function BrowseTab() {
     } catch (error) {
       console.error('Update error:', error);
       alert('Failed to update question');
-      throw error; // Re-throw so modal can handle
+      throw error;
     }
   };
 
