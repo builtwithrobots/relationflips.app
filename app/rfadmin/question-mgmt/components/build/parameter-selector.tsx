@@ -1,14 +1,15 @@
 // File: app/rfadmin/question-mgmt/components/build/parameter-selector.tsx
 // Created: 2024-12-25
-// Version: 1.0.0
-// Last Version: N/A
+// Version: 1.0.1
+// Last Version: 1.0.0
 // RelationFlips™ - Question Generation Parameter Selector
+// CHANGES: Fixed Button import to match existing components/ui/Button.tsx
 
 'use client';
 
 import { useState } from 'react';
 import { ArrowRight } from 'lucide-react';
-import { Button } from '@/components/ui/button';
+import { Button } from '@/components/ui/Button';
 
 const FOUNDATIONS = [
   'trust', 'safety', 'boundaries', 'communication', 'respect',
@@ -176,7 +177,8 @@ export function ParameterSelector({ onComplete }: ParameterSelectorProps) {
       <div className="flex justify-end pt-4">
         <Button
           onClick={handleContinue}
-          variant="primary"
+          variant="solid"
+          color="coral"
           className="bg-coral-500 hover:bg-coral-600"
         >
           Continue to Prompt
