@@ -1,9 +1,9 @@
 // File: app/rfadmin/question-mgmt/page.tsx
 // Created: 2024-12-23
-// Version: 1.0.0
-// Last Version: N/A
+// Version: 1.0.1
+// Last Version: 1.0.0
 // RelationFlips™ - Question Management Hub
-// Server Component wrapper with client-side tab orchestration
+// CHANGES: Fixed DuplicatesTab - added missing onDuplicateCountChange prop
 
 'use client';
 
@@ -105,6 +105,7 @@ function MotivationalCarousel({ username }: { username: string }) {
 export default function QuestionManagementPage() {
   const { user } = useUser();
   const [activeTab, setActiveTab] = useState('browse');
+  const [duplicateCount, setDuplicateCount] = useState(0);
 
   const username = user?.firstName || user?.username || 'Admin';
 
@@ -149,6 +150,11 @@ export default function QuestionManagementPage() {
             <TabsTrigger value="duplicates" className="flex items-center gap-2">
               <AlertTriangle className="w-4 h-4" />
               <span className="hidden sm:inline">Duplicates</span>
+              {duplicateCount > 0 && (
+                <span className="ml-1 px-2 py-0.5 text-xs bg-red-100 text-red-700 rounded-full">
+                  {duplicateCount}
+                </span>
+              )}
             </TabsTrigger>
             
             <TabsTrigger value="upload" className="flex items-center gap-2">
@@ -171,7 +177,7 @@ export default function QuestionManagementPage() {
           </TabsContent>
 
           <TabsContent value="duplicates" className="mt-0">
-            <DuplicatesTab />
+            <DuplicatesTab onDuplicateCountChange={setDuplicateCount} />
           </TabsContent>
 
           <TabsContent value="upload" className="mt-0">
