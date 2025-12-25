@@ -1,9 +1,9 @@
 // File: app/rfadmin/question-mgmt/components/build-tab.tsx
 // Created: 2025-11-20
-// Version: 1.0.4
-// Last Version: 1.0.3
+// Version: 1.0.5
+// Last Version: 1.0.4
 // RelationFlips™ - AI Question Generation Wizard
-// CHANGES: Removed DEBUG notice for production admin interface
+// CHANGES: Fixed Button import to match existing components/ui/Button.tsx
 
 'use client';
 
@@ -12,7 +12,7 @@ import { ParameterSelector } from './build/parameter-selector';
 import { PromptEditor } from './build/prompt-editor';
 import { ResultsPreview } from './build/results-preview';
 import { ChevronLeft } from 'lucide-react';
-import { Button } from '@/components/ui/button';
+import { Button } from '@/components/ui/Button';
 
 type WizardStep = 'parameters' | 'prompt' | 'results';
 
@@ -98,7 +98,7 @@ export function BuildTab() {
           </h2>
           {currentStep !== 'parameters' && (
             <Button
-              variant="ghost"
+              variant="outline"
               size="sm"
               onClick={handleBack}
             >
