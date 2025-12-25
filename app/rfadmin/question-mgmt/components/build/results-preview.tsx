@@ -1,14 +1,15 @@
 // File: app/rfadmin/question-mgmt/components/build/results-preview.tsx
 // Created: 2024-12-25
-// Version: 1.0.0
-// Last Version: N/A
+// Version: 1.0.1
+// Last Version: 1.0.0
 // RelationFlips™ - Question Generation Results
+// CHANGES: Fixed Button import to match existing components/ui/Button.tsx
 
 'use client';
 
 import { useState, useEffect } from 'react';
 import { Loader2, CheckCircle, RefreshCw, Download } from 'lucide-react';
-import { Button } from '@/components/ui/button';
+import { Button } from '@/components/ui/Button';
 
 interface ResultsPreviewProps {
   parameters: {
@@ -242,7 +243,8 @@ export function ResultsPreview({ parameters, systemPrompt, onComplete, onReset }
           <Button
             onClick={handleSaveSelected}
             disabled={selectedIds.size === 0}
-            variant="primary"
+            variant="solid"
+            color="coral"
             className="bg-coral-500 hover:bg-coral-600"
           >
             <Download className="w-4 h-4 mr-2" />
