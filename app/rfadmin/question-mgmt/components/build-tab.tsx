@@ -1,146 +1,197 @@
 // File: app/rfadmin/question-mgmt/components/build-tab.tsx
-// Created: 2024-12-23
-// Version: 1.0.0
-// Last Version: N/A
-// RelationFlips™ - AI Question Builder Tab (Phase 2B)
+// Created: 2025-11-20
+// Version: 1.0.4
+// Last Version: 1.0.3
+// RelationFlips™ - AI Question Generation Wizard
+// CHANGES: Removed DEBUG notice for production admin interface
 
 'use client';
 
-import { Sparkles, Wand2, Zap } from 'lucide-react';
+import { useState } from 'react';
+import { ParameterSelector } from './build/parameter-selector';
+import { PromptEditor } from './build/prompt-editor';
+import { ResultsPreview } from './build/results-preview';
+import { ChevronLeft } from 'lucide-react';
+import { Button } from '@/components/ui/button';
 
-export function BuildTab() {
-  return (
-    <div className="space-y-6">
-      {/* Coming Soon Banner */}
-      <div className="bg-white rounded-lg border border-gray-200 p-12 text-center">
-        <div className="max-w-2xl mx-auto">
-          <div className="w-16 h-16 bg-gradient-to-br from-purple-100 to-coral-100 rounded-full flex items-center justify-center mx-auto mb-4">
-            <Sparkles className="w-8 h-8 text-coral-600" />
-          </div>
-          
-          <h3 className="text-2xl font-bold text-gray-900 mb-2">
-            AI Question Builder - Coming in Phase 2B
-          </h3>
-          
-          <p className="text-gray-600 mb-8">
-            Generate psychology-backed relationship questions using Claude Sonnet 4 with our proprietary prompt engineering system.
-          </p>
+type WizardStep = 'parameters' | 'prompt' | 'results';
 
-          {/* Feature Grid */}
-          <div className="grid grid-cols-1 md:grid-cols-3 gap-6 mb-8">
-            {/* Step 1: Parameters */}
-            <div className="bg-gradient-to-br from-blue-50 to-white rounded-lg p-6 border border-blue-200">
-              <div className="w-12 h-12 bg-blue-100 rounded-full flex items-center justify-center mx-auto mb-4">
-                <Wand2 className="w-6 h-6 text-blue-600" />
-              </div>
-              <h4 className="text-sm font-bold text-gray-900 mb-2">Step 1: Parameters</h4>
-              <ul className="space-y-1 text-xs text-gray-600 text-left">
-                <li>• Select foundation</li>
-                <li>• Choose vibe (chill/bold/wild)</li>
-                <li>• Set life stage</li>
-                <li>• Define target audience</li>
-                <li>• Specify quantity</li>
-              </ul>
-            </div>
-
-            {/* Step 2: Prompt Engineering */}
-            <div className="bg-gradient-to-br from-purple-50 to-white rounded-lg p-6 border border-purple-200">
-              <div className="w-12 h-12 bg-purple-100 rounded-full flex items-center justify-center mx-auto mb-4">
-                <FileText className="w-6 h-6 text-purple-600" />
-              </div>
-              <h4 className="text-sm font-bold text-gray-900 mb-2">Step 2: Prompt</h4>
-              <ul className="space-y-1 text-xs text-gray-600 text-left">
-                <li>• Pre-loaded system prompt</li>
-                <li>• Custom modifications</li>
-                <li>• Psychology guidelines</li>
-                <li>• Character optimization</li>
-                <li>• Template preview</li>
-              </ul>
-            </div>
-
-            {/* Step 3: Results */}
-            <div className="bg-gradient-to-br from-green-50 to-white rounded-lg p-6 border border-green-200">
-              <div className="w-12 h-12 bg-green-100 rounded-full flex items-center justify-center mx-auto mb-4">
-                <Zap className="w-6 h-6 text-green-600" />
-              </div>
-              <h4 className="text-sm font-bold text-gray-900 mb-2">Step 3: Results</h4>
-              <ul className="space-y-1 text-xs text-gray-600 text-left">
-                <li>• Real-time AI streaming</li>
-                <li>• Accept/reject individual</li>
-                <li>• Bulk insert to database</li>
-                <li>• Cost tracking</li>
-                <li>• Generation history</li>
-              </ul>
-            </div>
-          </div>
-
-          {/* Advanced Features */}
-          <div className="bg-gray-50 rounded-lg p-6 text-left">
-            <h4 className="text-sm font-semibold text-gray-900 mb-4 text-center">Advanced AI Features:</h4>
-            <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-              <ul className="space-y-2 text-sm text-gray-600">
-                <li className="flex items-start gap-2">
-                  <span className="text-coral-500 mt-0.5">•</span>
-                  <span>Claude Sonnet 4 integration (latest model)</span>
-                </li>
-                <li className="flex items-start gap-2">
-                  <span className="text-coral-500 mt-0.5">•</span>
-                  <span>Psychology-backed prompt templates</span>
-                </li>
-                <li className="flex items-start gap-2">
-                  <span className="text-coral-500 mt-0.5">•</span>
-                  <span>Character count optimization (35-114 chars)</span>
-                </li>
-                <li className="flex items-start gap-2">
-                  <span className="text-coral-500 mt-0.5">•</span>
-                  <span>Automatic combo_key generation</span>
-                </li>
-              </ul>
-              <ul className="space-y-2 text-sm text-gray-600">
-                <li className="flex items-start gap-2">
-                  <span className="text-coral-500 mt-0.5">•</span>
-                  <span>Book recommendation pairing</span>
-                </li>
-                <li className="flex items-start gap-2">
-                  <span className="text-coral-500 mt-0.5">•</span>
-                  <span>"Why it matters" generation</span>
-                </li>
-                <li className="flex items-start gap-2">
-                  <span className="text-coral-500 mt-0.5">•</span>
-                  <span>Directed vs universal auto-detection</span>
-                </li>
-                <li className="flex items-start gap-2">
-                  <span className="text-coral-500 mt-0.5">•</span>
-                  <span>Generation logging (ai_generation_log table)</span>
-                </li>
-              </ul>
-            </div>
-          </div>
-        </div>
-      </div>
-
-      {/* Current Status */}
-      <div className="bg-purple-50 border border-purple-200 rounded-lg p-4">
-        <div className="flex items-start gap-3">
-          <div className="flex-shrink-0">
-            <Sparkles className="w-5 h-5 text-purple-600" />
-          </div>
-          <div>
-            <h4 className="text-sm font-semibold text-purple-900">AI Infrastructure Ready</h4>
-            <p className="mt-1 text-sm text-purple-700">
-              The ai_generation_log table with 33 columns is already deployed. Phase 2B will connect Claude Sonnet 4 API with streaming responses, cost tracking, and complete question generation workflow including the 3-step wizard interface.
-            </p>
-          </div>
-        </div>
-      </div>
-    </div>
-  );
+interface GenerationParams {
+  foundation: string;
+  vibe: 'chill' | 'bold' | 'wild';
+  life_stage: string;
+  target_audience: string;
+  player_number: string;
+  count: number;
 }
 
-function FileText({ className }: { className: string }) {
+interface GeneratedQuestion {
+  question_text: string;
+  template_if_directed: string | null;
+  directed: string | null;
+  player_number: string;
+  foundation: string;
+  vibe: string;
+  character_count: number;
+  why_it_matters: string;
+  book_recommendation: string;
+  amazon_link: string;
+  created: string;
+  target_audience: string;
+  life_stage: string;
+}
+
+interface GenerationResult {
+  generation_id: string;
+  questions: GeneratedQuestion[];
+  metadata: {
+    tokens_used: { input: number; output: number };
+    cost_usd: number;
+    response_time_ms: number;
+    formulas_used: number;
+    model: string;
+  };
+}
+
+export function BuildTab() {
+  const [currentStep, setCurrentStep] = useState<WizardStep>('parameters');
+  const [parameters, setParameters] = useState<GenerationParams | null>(null);
+  const [systemPrompt, setSystemPrompt] = useState<string>('');
+  const [generationResult, setGenerationResult] = useState<GenerationResult | null>(null);
+
+  const handleParametersComplete = (params: GenerationParams) => {
+    setParameters(params);
+    setCurrentStep('prompt');
+  };
+
+  const handlePromptComplete = (prompt: string) => {
+    setSystemPrompt(prompt);
+    setCurrentStep('results');
+  };
+
+  const handleGenerationComplete = (result: GenerationResult) => {
+    setGenerationResult(result);
+  };
+
+  const handleBack = () => {
+    if (currentStep === 'prompt') {
+      setCurrentStep('parameters');
+    } else if (currentStep === 'results') {
+      setCurrentStep('prompt');
+    }
+  };
+
+  const handleReset = () => {
+    setCurrentStep('parameters');
+    setParameters(null);
+    setSystemPrompt('');
+    setGenerationResult(null);
+  };
+
   return (
-    <svg className={className} fill="none" stroke="currentColor" viewBox="0 0 24 24">
-      <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z" />
-    </svg>
+    <div className="space-y-6">
+      {/* Progress Indicator */}
+      <div className="bg-white rounded-xl border border-gray-200 p-6">
+        <div className="flex items-center justify-between mb-4">
+          <h2 className="text-lg font-semibold text-gray-900">
+            AI Question Generator
+          </h2>
+          {currentStep !== 'parameters' && (
+            <Button
+              variant="ghost"
+              size="sm"
+              onClick={handleBack}
+            >
+              <ChevronLeft className="w-4 h-4 mr-1" />
+              Back
+            </Button>
+          )}
+        </div>
+
+        <div className="flex items-center gap-4">
+          {/* Step 1 */}
+          <div className="flex items-center gap-2">
+            <div 
+              className={`w-8 h-8 rounded-full flex items-center justify-center text-sm font-medium transition-colors ${
+                currentStep === 'parameters' 
+                  ? 'text-white' 
+                  : 'bg-gray-300 text-gray-600'
+              }`}
+              style={currentStep === 'parameters' ? { backgroundColor: '#ff6f61' } : {}}
+            >
+              1
+            </div>
+            <span className={`text-sm font-medium transition-colors ${
+              currentStep === 'parameters' ? 'text-gray-900 font-semibold' : 'text-gray-500'
+            }`}>
+              Parameters
+            </span>
+          </div>
+
+          <div className="flex-1 h-px bg-gray-300" />
+
+          {/* Step 2 */}
+          <div className="flex items-center gap-2">
+            <div 
+              className={`w-8 h-8 rounded-full flex items-center justify-center text-sm font-medium transition-colors ${
+                currentStep === 'prompt'
+                  ? 'text-white'
+                  : 'bg-gray-300 text-gray-600'
+              }`}
+              style={currentStep === 'prompt' ? { backgroundColor: '#ff6f61' } : {}}
+            >
+              2
+            </div>
+            <span className={`text-sm font-medium transition-colors ${
+              currentStep === 'prompt' ? 'text-gray-900 font-semibold' : 'text-gray-500'
+            }`}>
+              Prompt
+            </span>
+          </div>
+
+          <div className="flex-1 h-px bg-gray-300" />
+
+          {/* Step 3 */}
+          <div className="flex items-center gap-2">
+            <div 
+              className={`w-8 h-8 rounded-full flex items-center justify-center text-sm font-medium transition-colors ${
+                currentStep === 'results'
+                  ? 'text-white'
+                  : 'bg-gray-300 text-gray-600'
+              }`}
+              style={currentStep === 'results' ? { backgroundColor: '#ff6f61' } : {}}
+            >
+              3
+            </div>
+            <span className={`text-sm font-medium transition-colors ${
+              currentStep === 'results' ? 'text-gray-900 font-semibold' : 'text-gray-500'
+            }`}>
+              Results
+            </span>
+          </div>
+        </div>
+      </div>
+
+      {/* Step Content */}
+      {currentStep === 'parameters' && (
+        <ParameterSelector onComplete={handleParametersComplete} />
+      )}
+
+      {currentStep === 'prompt' && parameters && (
+        <PromptEditor
+          parameters={parameters}
+          onComplete={handlePromptComplete}
+        />
+      )}
+
+      {currentStep === 'results' && parameters && (
+        <ResultsPreview
+          parameters={parameters}
+          systemPrompt={systemPrompt}
+          onComplete={handleGenerationComplete}
+          onReset={handleReset}
+        />
+      )}
+    </div>
   );
 }
