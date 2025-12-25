@@ -1,14 +1,15 @@
 // File: app/rfadmin/question-mgmt/components/build/prompt-editor.tsx
 // Created: 2024-12-25
-// Version: 1.0.0
-// Last Version: N/A
+// Version: 1.0.1
+// Last Version: 1.0.0
 // RelationFlips™ - System Prompt Editor
+// CHANGES: Fixed Button import to match existing components/ui/Button.tsx
 
 'use client';
 
 import { useState } from 'react';
 import { ArrowRight } from 'lucide-react';
-import { Button } from '@/components/ui/button';
+import { Button } from '@/components/ui/Button';
 
 interface PromptEditorProps {
   parameters: {
@@ -89,7 +90,8 @@ export function PromptEditor({ parameters, onComplete }: PromptEditorProps) {
         </Button>
         <Button
           onClick={handleContinue}
-          variant="primary"
+          variant="solid"
+          color="coral"
           className="bg-coral-500 hover:bg-coral-600"
         >
           Generate Questions
