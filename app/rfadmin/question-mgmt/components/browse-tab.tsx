@@ -1,9 +1,9 @@
 // File: app/rfadmin/question-mgmt/components/browse-tab.tsx
 // Created: 2024-12-23
-// Version: 1.0.3
-// Last Version: 1.0.2
+// Version: 1.0.4
+// Last Version: 1.0.3
 // RelationFlips™ - Question Browser Orchestrator
-// CHANGES v1.0.3: Fixed type compatibility with QuestionTable component
+// CHANGES v1.0.4: Changed from server actions to API route fetch calls
 
 'use client';
 
@@ -55,10 +55,10 @@ export function BrowseTab() {
   const loadQuestions = async () => {
     setIsLoading(true);
     try {
-      const { getQuestions } = await import('../actions');
-      const data = await getQuestions();
-      setQuestions(data);
-      console.log(`✅ Loaded ${data.length} questions`);
+      const response = await fetch('/api/admin/questions/browse');
+      const data = await response.json();
+      setQuestions(data.questions || []);
+      console.log(`✅ Loaded ${data.total || data.questions?.length || 0} questions`);
     } catch (error) {
       console.error('Failed to load questions:', error);
       setQuestions([]);
@@ -176,57 +176,64 @@ export function BrowseTab() {
     if (!editingQuestion) return;
 
     try {
-      const { updateQuestion } = await import('../actions');
-      const result = await updateQuestion(editingQuestion.id, updates);
-      
-      if (result.success) {
+      const response = await fetch('/api/admin/questions/update', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          question_id: editingQuestion.id,
+          updates,
+          edit_reason: 'Manual edit from browse tab',
+          ai_assisted: false
+        })
+      });
+
+      if (response.ok) {
         await loadQuestions();
         setEditingQuestion(null);
       } else {
-        alert(`Failed to update question: ${result.error}`);
+        throw new Error('Update failed');
       }
     } catch (error) {
-      console.error('Update error:', error);
-      alert('Failed to update question');
+      console.error('Failed to save edit:', error);
       throw error;
     }
   };
 
   const handleDelete = async (questionId: string) => {
-    if (!confirm('Delete this question permanently?')) return;
-    
+    if (!confirm('Delete this question?')) return;
+
     try {
-      const { deleteQuestion } = await import('../actions');
-      const result = await deleteQuestion(questionId);
-      
-      if (result.success) {
-        await loadQuestions();
-      } else {
-        alert(`Failed to delete question: ${result.error}`);
+      const response = await fetch('/api/admin/questions/delete', {
+        method: 'DELETE',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ questionId })
+      });
+
+      if (response.ok) {
+        loadQuestions();
       }
     } catch (error) {
-      console.error('Delete error:', error);
-      alert('Failed to delete question');
+      console.error('Failed to delete question:', error);
     }
   };
 
   const handleBulkDelete = async () => {
     if (selectedIds.size === 0) return;
-    if (!confirm(`Delete ${selectedIds.size} selected questions permanently?`)) return;
-    
+    if (!confirm(`Delete ${selectedIds.size} selected questions?`)) return;
+
     try {
-      const { deleteQuestions } = await import('../actions');
-      const result = await deleteQuestions(Array.from(selectedIds));
-      
-      if (result.success) {
+      const response = await fetch('/api/admin/questions/delete', {
+        method: 'DELETE',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ questionIds: Array.from(selectedIds) })
+      });
+
+      if (response.ok) {
         clearSelection();
-        await loadQuestions();
-      } else {
-        alert(`Failed to delete questions: ${result.error}`);
+        loadQuestions();
       }
     } catch (error) {
-      console.error('Bulk delete error:', error);
-      alert('Failed to delete questions');
+      console.error('Failed to bulk delete:', error);
     }
   };
 
