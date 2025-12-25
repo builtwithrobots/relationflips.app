@@ -1,9 +1,9 @@
 // File: app/rfadmin/question-mgmt/components/browse-tab.tsx
 // Created: 2024-12-23
-// Version: 1.0.1
-// Last Version: 1.0.0
+// Version: 1.0.2
+// Last Version: 1.0.1
 // RelationFlips™ - Question Browser Orchestrator
-// CHANGES v1.0.1: Fixed TypeScript error - explicit type guard for life_stage filter
+// CHANGES v1.0.2: Added QuestionEditorModal integration with full edit workflow
 
 'use client';
 
@@ -13,6 +13,7 @@ import { QuestionFilters } from './browse/question-filters';
 import { BulkActionsBar } from './browse/bulk-actions-bar';
 import { QuestionTable } from './browse/question-table';
 import { PaginationControls } from './browse/pagination-controls';
+import { QuestionEditorModal } from './editing/question-editor-modal';
 
 interface Question {
   id: string;
@@ -25,6 +26,7 @@ interface Question {
   life_stage: string | null;
   question_type: string;
   created_at: string;
+  template_if_directed: string | null;
 }
 
 export function BrowseTab() {
@@ -32,6 +34,7 @@ export function BrowseTab() {
   const [isLoading, setIsLoading] = useState(true);
   const [currentPage, setCurrentPage] = useState(1);
   const [selectedIds, setSelectedIds] = useState<Set<string>>(new Set());
+  const [editingQuestion, setEditingQuestion] = useState<Question | null>(null);
   
   // Filters
   const [searchTerm, setSearchTerm] = useState('');
@@ -166,8 +169,27 @@ export function BrowseTab() {
   }, [questions]);
 
   const handleEdit = (question: Question) => {
-    console.log('Edit question:', question.id);
-    // TODO: Phase 2B - Open edit modal
+    setEditingQuestion(question);
+  };
+
+  const handleSaveEdit = async (updates: Partial<Question>) => {
+    if (!editingQuestion) return;
+
+    try {
+      const { updateQuestion } = await import('../actions');
+      const result = await updateQuestion(editingQuestion.id, updates);
+      
+      if (result.success) {
+        await loadQuestions();
+        setEditingQuestion(null);
+      } else {
+        alert(`Failed to update question: ${result.error}`);
+      }
+    } catch (error) {
+      console.error('Update error:', error);
+      alert('Failed to update question');
+      throw error; // Re-throw so modal can handle
+    }
   };
 
   const handleDelete = async (questionId: string) => {
@@ -265,6 +287,15 @@ export function BrowseTab() {
           totalItems={filteredQuestions.length}
           itemsPerPage={itemsPerPage}
           onPageChange={setCurrentPage}
+        />
+      )}
+
+      {/* Question Editor Modal */}
+      {editingQuestion && (
+        <QuestionEditorModal
+          question={editingQuestion}
+          onClose={() => setEditingQuestion(null)}
+          onSave={handleSaveEdit}
         />
       )}
 
