@@ -1,9 +1,9 @@
 // File: app/api/admin/questions/generate/route.ts
 // Created: 2024-12-26
-// Version: 1.0.0
-// Last Version: N/A
+// Version: 1.1.0
+// Last Version: 1.0.0
 // RelationFlips™ - AI Question Generation API
-// PURPOSE: Generate psychology-backed relationship questions using Claude Sonnet 4
+// CHANGES: Added support for custom parameter descriptions in question generation
 
 import { NextRequest, NextResponse } from 'next/server';
 import { createClient } from '@supabase/supabase-js';
@@ -27,6 +27,9 @@ interface GenerateRequest {
   count: number;
   custom_system_prompt?: string;
   prompt_template_id?: string;
+  custom_foundation_description?: string;
+  custom_life_stage_description?: string;
+  custom_target_audience_description?: string;
 }
 
 interface GeneratedQuestion {
@@ -151,17 +154,42 @@ Output valid JSON only.`;
 }
 
 // ============================================================================
-// HELPER: BUILD USER PROMPT
+// HELPER: BUILD USER PROMPT WITH CUSTOM DESCRIPTIONS
 // ============================================================================
 
 function buildUserPrompt(params: GenerateRequest): string {
-  return `Generate ${params.count} ${params.vibe} questions for the ${params.foundation} foundation.
+  let basePrompt = `Generate ${params.count} ${params.vibe} questions for the ${params.foundation} foundation.
 
 Target audience: ${params.target_audience}
 Life stage: ${params.life_stage}
-Player number: ${params.player_number}
+Player number: ${params.player_number}`;
 
-Create engaging, psychology-backed questions that match the ${params.vibe} vibe intensity.`;
+  // Add custom parameter descriptions when present
+  const customContext: string[] = [];
+  
+  if (params.custom_foundation_description) {
+    customContext.push(`**Custom Foundation Context:**
+The "${params.foundation}" foundation explores: ${params.custom_foundation_description}`);
+  }
+  
+  if (params.custom_life_stage_description) {
+    customContext.push(`**Custom Life Stage Context:**
+The "${params.life_stage}" life stage involves: ${params.custom_life_stage_description}`);
+  }
+  
+  if (params.custom_target_audience_description) {
+    customContext.push(`**Custom Target Audience Context:**
+The "${params.target_audience}" audience experiences: ${params.custom_target_audience_description}`);
+  }
+
+  if (customContext.length > 0) {
+    basePrompt += '\n\n' + customContext.join('\n\n');
+    basePrompt += '\n\nUse these custom contexts to generate highly relevant, specific questions that authentically explore these unique parameters.';
+  } else {
+    basePrompt += '\n\nCreate engaging, psychology-backed questions that match the ' + params.vibe + ' vibe intensity.';
+  }
+
+  return basePrompt;
 }
 
 // ============================================================================
@@ -341,6 +369,17 @@ export async function POST(request: NextRequest) {
 
     if (params.count < 5 || params.count > 20) {
       return NextResponse.json({ error: 'Count must be 5-20' }, { status: 400 });
+    }
+
+    // Log custom parameters if present
+    if (params.custom_foundation_description) {
+      console.log(`[Custom Foundation] ${params.foundation}: ${params.custom_foundation_description}`);
+    }
+    if (params.custom_life_stage_description) {
+      console.log(`[Custom Life Stage] ${params.life_stage}: ${params.custom_life_stage_description}`);
+    }
+    if (params.custom_target_audience_description) {
+      console.log(`[Custom Target Audience] ${params.target_audience}: ${params.custom_target_audience_description}`);
     }
 
     // Fetch formulas
