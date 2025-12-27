@@ -1,9 +1,9 @@
 // File: app/rfadmin/question-mgmt/components/build/prompt-editor.tsx
 // Created: 2025-11-20
-// Version: 3.0.6
-// Last Version: 3.0.5
+// Version: 3.0.7
+// Last Version: 3.0.6
 // RelationFlips™ - AI Question Generation Prompt Editor with AI Assistant
-// CHANGES: Simplified Button color prop to static "coral" (valid for both solid and outline variants)
+// CHANGES: Split Button into two separate components to satisfy TypeScript discriminated union requirements
 
 'use client';
 
@@ -341,15 +341,25 @@ Generated: ${new Date().toLocaleString()}
                 : 'Edit your system prompt or get AI help'}
             </p>
           </div>
-          <Button
-            variant={showAssistant ? "solid" : "outline"}
-            color="coral"
-            onClick={() => showAssistant ? setShowAssistant(false) : handleStartAssistant()}
-            className={showAssistant ? 'bg-coral-500 hover:bg-coral-600' : ''}
-          >
-            <Bot className="w-4 h-4 mr-2" />
-            {showAssistant ? 'Hide' : 'Get'} AI Help
-          </Button>
+          {showAssistant ? (
+            <Button
+              variant="solid"
+              color="coral"
+              onClick={() => setShowAssistant(false)}
+              className="bg-coral-500 hover:bg-coral-600"
+            >
+              <Bot className="w-4 h-4 mr-2" />
+              Hide AI Help
+            </Button>
+          ) : (
+            <Button
+              variant="outline"
+              onClick={handleStartAssistant}
+            >
+              <Bot className="w-4 h-4 mr-2" />
+              Get AI Help
+            </Button>
+          )}
         </div>
 
         {/* Parameter Summary */}
