@@ -1,9 +1,9 @@
 // File: app/rfadmin/question-mgmt/components/build/CustomParameterModal.tsx
 // Created: 2024-12-26
-// Version: 2.1.0
-// Last Version: 2.0.0
+// Version: 2.1.1
+// Last Version: 2.1.0
 // RelationFlips™ - Custom Parameter Creation Modal
-// CHANGES: Added AI description helper to improve parameter descriptions
+// CHANGES: Fixed API payload structure for prompt-assistant endpoint
 
 'use client';
 
@@ -97,7 +97,7 @@ export function CustomParameterModal({
     setError('');
 
     try {
-      const prompt = `I'm creating a custom ${parameterType.replace('_', ' ')} parameter called "${value}" for a relationship question generator.
+      const userMessage = `I'm creating a custom ${parameterType.replace('_', ' ')} parameter called "${value}" for a relationship question generator.
 
 ${description ? `I've started describing it: "${description}"` : ''}
 
@@ -111,18 +111,35 @@ Keep it concise and actionable for AI question generation.`;
       const response = await fetch('/api/admin/prompt-assistant', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ prompt })
+        body: JSON.stringify({
+          userMessage: userMessage,
+          currentPrompt: '',
+          parameters: {
+            foundation: parameterType === 'foundation' ? value : 'trust',
+            vibe: 'chill',
+            life_stage: parameterType === 'life_stage' ? value : 'universal',
+            target_audience: parameterType === 'target_audience' ? value : 'social',
+            player_number: 'both',
+            count: 10
+          },
+          conversationHistory: []
+        })
       });
 
       if (!response.ok) {
-        throw new Error('AI assistance failed');
+        const errorData = await response.json();
+        throw new Error(errorData.error || 'AI assistance failed');
       }
 
       const data = await response.json();
+      
+      // Extract just the description from the response
+      // The AI will provide a helpful description we can use directly
       setAiSuggestion(data.response || '');
-    } catch (error) {
+      
+    } catch (error: any) {
       console.error('[AI Help] Error:', error);
-      setError('AI help unavailable. Please try again.');
+      setError(error.message || 'AI help unavailable. Please try again.');
     } finally {
       setAiLoading(false);
     }
@@ -273,7 +290,7 @@ Keep it concise and actionable for AI question generation.`;
                 <Sparkles className="w-5 h-5 text-purple-600 flex-shrink-0 mt-0.5" />
                 <div className="flex-1">
                   <h4 className="text-sm font-semibold text-purple-900 mb-2">AI Suggestion:</h4>
-                  <p className="text-sm text-purple-800 italic">"{aiSuggestion}"</p>
+                  <p className="text-sm text-purple-800">{aiSuggestion}</p>
                 </div>
               </div>
               <div className="flex gap-2">
