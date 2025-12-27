@@ -1,9 +1,9 @@
 // File: app/rfadmin/question-mgmt/components/build/parameter-selector.tsx
 // Created: 2024-12-25
-// Version: 2.0.0
-// Last Version: 1.0.1
+// Version: 3.0.0
+// Last Version: 2.0.0
 // RelationFlips™ - Question Generation Parameter Selector with Custom Parameters
-// CHANGES: Added custom parameter creation for foundations (Phase 1 MVP)
+// CHANGES: Added custom parameter creation for Life Stage and Target Audience (Phase 1 Complete)
 
 'use client';
 
@@ -41,6 +41,8 @@ interface ParameterSelectorProps {
     player_number: string;
     count: number;
     custom_foundation_description?: string;
+    custom_life_stage_description?: string;
+    custom_target_audience_description?: string;
   }) => void;
 }
 
@@ -54,6 +56,7 @@ export function ParameterSelector({ onComplete }: ParameterSelectorProps) {
   const [count, setCount] = useState(10);
 
   // Custom parameter state
+  const [currentCustomType, setCurrentCustomType] = useState<'foundation' | 'life_stage' | 'target_audience'>('foundation');
   const [showCustomModal, setShowCustomModal] = useState(false);
   const [showVerificationModal, setShowVerificationModal] = useState(false);
   const [pendingCustom, setPendingCustom] = useState<{
@@ -62,13 +65,41 @@ export function ParameterSelector({ onComplete }: ParameterSelectorProps) {
     description: string;
   } | null>(null);
 
+  // Store custom descriptions for all parameters
+  const [customFoundationDesc, setCustomFoundationDesc] = useState('');
+  const [customLifeStageDesc, setCustomLifeStageDesc] = useState('');
+  const [customTargetAudienceDesc, setCustomTargetAudienceDesc] = useState('');
+
   // Handle foundation dropdown change
   const handleFoundationChange = (value: string) => {
     if (value === '__custom__') {
-      // Open custom parameter modal
+      setCurrentCustomType('foundation');
       setShowCustomModal(true);
     } else {
       setFoundation(value);
+      setCustomFoundationDesc(''); // Clear custom description if switching to standard
+    }
+  };
+
+  // Handle life stage dropdown change
+  const handleLifeStageChange = (value: string) => {
+    if (value === '__custom__') {
+      setCurrentCustomType('life_stage');
+      setShowCustomModal(true);
+    } else {
+      setLifeStage(value);
+      setCustomLifeStageDesc(''); // Clear custom description if switching to standard
+    }
+  };
+
+  // Handle target audience dropdown change
+  const handleTargetAudienceChange = (value: string) => {
+    if (value === '__custom__') {
+      setCurrentCustomType('target_audience');
+      setShowCustomModal(true);
+    } else {
+      setTargetAudience(value);
+      setCustomTargetAudienceDesc(''); // Clear custom description if switching to standard
     }
   };
 
@@ -76,7 +107,7 @@ export function ParameterSelector({ onComplete }: ParameterSelectorProps) {
   const handleCustomSubmit = (value: string, description: string) => {
     // Store pending custom parameter
     setPendingCustom({
-      type: 'foundation',
+      type: currentCustomType,
       value,
       description
     });
@@ -106,24 +137,23 @@ export function ParameterSelector({ onComplete }: ParameterSelectorProps) {
         throw new Error('Failed to save custom parameter');
       }
 
-      console.log('[Custom Parameter] Saved successfully');
+      console.log('[Custom Parameter] Saved successfully:', pendingCustom.type);
 
-      // Set the custom value as the foundation
-      setFoundation(pendingCustom.value);
+      // Set the custom value based on type
+      if (pendingCustom.type === 'foundation') {
+        setFoundation(pendingCustom.value);
+        setCustomFoundationDesc(pendingCustom.description);
+      } else if (pendingCustom.type === 'life_stage') {
+        setLifeStage(pendingCustom.value);
+        setCustomLifeStageDesc(pendingCustom.description);
+      } else if (pendingCustom.type === 'target_audience') {
+        setTargetAudience(pendingCustom.value);
+        setCustomTargetAudienceDesc(pendingCustom.description);
+      }
 
-      // Close verification modal
+      // Close verification modal and clear pending
       setShowVerificationModal(false);
-
-      // Proceed to next step with custom foundation description
-      onComplete({
-        foundation: pendingCustom.value,
-        vibe,
-        life_stage: lifeStage,
-        target_audience: targetAudience,
-        player_number: playerNumber,
-        count,
-        custom_foundation_description: pendingCustom.description
-      });
+      setPendingCustom(null);
 
     } catch (error) {
       console.error('[Custom Parameter] Error:', error);
@@ -145,14 +175,27 @@ export function ParameterSelector({ onComplete }: ParameterSelectorProps) {
 
   // Handle standard continue
   const handleContinue = () => {
-    onComplete({
+    const params: any = {
       foundation,
       vibe,
       life_stage: lifeStage,
       target_audience: targetAudience,
       player_number: playerNumber,
       count
-    });
+    };
+
+    // Add custom descriptions if they exist
+    if (customFoundationDesc) {
+      params.custom_foundation_description = customFoundationDesc;
+    }
+    if (customLifeStageDesc) {
+      params.custom_life_stage_description = customLifeStageDesc;
+    }
+    if (customTargetAudienceDesc) {
+      params.custom_target_audience_description = customTargetAudienceDesc;
+    }
+
+    onComplete(params);
   };
 
   return (
@@ -220,7 +263,7 @@ export function ParameterSelector({ onComplete }: ParameterSelectorProps) {
             </label>
             <select
               value={lifeStage}
-              onChange={(e) => setLifeStage(e.target.value)}
+              onChange={(e) => handleLifeStageChange(e.target.value)}
               className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-coral-500 focus:border-coral-500 capitalize"
             >
               {LIFE_STAGES.map(ls => (
@@ -228,7 +271,16 @@ export function ParameterSelector({ onComplete }: ParameterSelectorProps) {
                   {ls.replace('_', ' ')}
                 </option>
               ))}
+              <option value="__custom__" className="font-semibold text-coral-600">
+                ✨ Create Custom Life Stage...
+              </option>
             </select>
+            {!LIFE_STAGES.includes(lifeStage) && (
+              <div className="mt-2 flex items-center gap-2 text-sm text-purple-600">
+                <Sparkles className="w-4 h-4" />
+                <span>Custom: {lifeStage}</span>
+              </div>
+            )}
           </div>
 
           {/* Target Audience */}
@@ -238,13 +290,22 @@ export function ParameterSelector({ onComplete }: ParameterSelectorProps) {
             </label>
             <select
               value={targetAudience}
-              onChange={(e) => setTargetAudience(e.target.value)}
+              onChange={(e) => handleTargetAudienceChange(e.target.value)}
               className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-coral-500 focus:border-coral-500 capitalize"
             >
               {TARGET_AUDIENCES.map(ta => (
                 <option key={ta} value={ta}>{ta}</option>
               ))}
+              <option value="__custom__" className="font-semibold text-coral-600">
+                ✨ Create Custom Target Audience...
+              </option>
             </select>
+            {!TARGET_AUDIENCES.includes(targetAudience) && (
+              <div className="mt-2 flex items-center gap-2 text-sm text-purple-600">
+                <Sparkles className="w-4 h-4" />
+                <span>Custom: {targetAudience}</span>
+              </div>
+            )}
           </div>
 
           {/* Player Number */}
@@ -296,7 +357,7 @@ export function ParameterSelector({ onComplete }: ParameterSelectorProps) {
       <CustomParameterModal
         isOpen={showCustomModal}
         onClose={() => setShowCustomModal(false)}
-        parameterType="foundation"
+        parameterType={currentCustomType}
         onSubmit={handleCustomSubmit}
       />
 
@@ -309,7 +370,7 @@ export function ParameterSelector({ onComplete }: ParameterSelectorProps) {
           onBack={handleVerificationBack}
           customParameter={pendingCustom}
           allParameters={{
-            foundation: pendingCustom.value,
+            foundation,
             vibe,
             life_stage: lifeStage,
             target_audience: targetAudience,
