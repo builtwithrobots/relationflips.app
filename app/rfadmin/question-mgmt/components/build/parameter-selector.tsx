@@ -1,9 +1,9 @@
 // File: app/rfadmin/question-mgmt/components/build/parameter-selector.tsx
 // Created: 2024-12-25
-// Version: 3.0.0
-// Last Version: 2.0.0
+// Version: 3.0.1
+// Last Version: 3.0.0
 // RelationFlips™ - Question Generation Parameter Selector with Custom Parameters
-// CHANGES: Added custom parameter creation for Life Stage and Target Audience (Phase 1 Complete)
+// CHANGES: Removed sparkle icons from dropdown options, added light orange background for professional look
 
 'use client';
 
@@ -226,8 +226,8 @@ export function ParameterSelector({ onComplete }: ParameterSelectorProps) {
                   {f.replace('_', ' ')}
                 </option>
               ))}
-              <option value="__custom__" className="font-semibold text-coral-600">
-                ✨ Create Custom Foundation...
+              <option value="__custom__" className="font-semibold text-coral-600 bg-coral-50">
+                Create Custom Foundation...
               </option>
             </select>
             {!FOUNDATIONS.includes(foundation) && (
@@ -271,8 +271,8 @@ export function ParameterSelector({ onComplete }: ParameterSelectorProps) {
                   {ls.replace('_', ' ')}
                 </option>
               ))}
-              <option value="__custom__" className="font-semibold text-coral-600">
-                ✨ Create Custom Life Stage...
+              <option value="__custom__" className="font-semibold text-coral-600 bg-coral-50">
+                Create Custom Life Stage...
               </option>
             </select>
             {!LIFE_STAGES.includes(lifeStage) && (
@@ -296,8 +296,8 @@ export function ParameterSelector({ onComplete }: ParameterSelectorProps) {
               {TARGET_AUDIENCES.map(ta => (
                 <option key={ta} value={ta}>{ta}</option>
               ))}
-              <option value="__custom__" className="font-semibold text-coral-600">
-                ✨ Create Custom Target Audience...
+              <option value="__custom__" className="font-semibold text-coral-600 bg-coral-50">
+                Create Custom Target Audience...
               </option>
             </select>
             {!TARGET_AUDIENCES.includes(targetAudience) && (
