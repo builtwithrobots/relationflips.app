@@ -1,0 +1,245 @@
+// File: app/rfadmin/question-mgmt/components/build/CustomParameterModal.tsx
+// Created: 2024-12-26
+// Version: 1.0.0
+// RelationFlips™ - Custom Parameter Creation Modal
+// PURPOSE: Allow users to create custom foundations, life stages, and target audiences
+
+'use client';
+
+import { useState } from 'react';
+import { X, Sparkles, AlertCircle, Lightbulb } from 'lucide-react';
+import { Button } from '@/components/ui/Button';
+
+// ============================================================================
+// TYPES
+// ============================================================================
+
+interface CustomParameterModalProps {
+  isOpen: boolean;
+  onClose: () => void;
+  parameterType: 'foundation' | 'life_stage' | 'target_audience';
+  onSubmit: (value: string, description: string) => void;
+}
+
+// ============================================================================
+// HELPER TEXT
+// ============================================================================
+
+const HELPER_TEXT = {
+  foundation: {
+    title: 'Create Custom Foundation',
+    nameLabel: 'Foundation Name',
+    namePlaceholder: 'e.g., Spiritual Growth, Adventure, Creativity',
+    descriptionLabel: 'What does this foundation explore?',
+    descriptionPlaceholder: 'Describe what questions about this foundation should explore. Be specific to help AI generate relevant questions.',
+    examples: [
+      'Spiritual Growth → Exploring faith, values, meaning, and transcendence',
+      'Adventure → Shared experiences, spontaneity, and trying new things together',
+      'Creativity → Artistic expression, innovation, and collaborative creation'
+    ]
+  },
+  life_stage: {
+    title: 'Create Custom Life Stage',
+    nameLabel: 'Life Stage Name',
+    namePlaceholder: 'e.g., Empty Nester, New Parents, Retirement',
+    descriptionLabel: 'What defines this life stage?',
+    descriptionPlaceholder: 'Describe the unique challenges, transitions, or experiences of this life stage.',
+    examples: [
+      'Empty Nester → Adjusting to children leaving home, rediscovering partnership',
+      'New Parents → Navigating parenthood together, balancing responsibilities',
+      'Retirement → Planning future together, reimagining daily life and purpose'
+    ]
+  },
+  target_audience: {
+    title: 'Create Custom Target Audience',
+    nameLabel: 'Audience Name',
+    namePlaceholder: 'e.g., Long Distance, Blended Family, LGBTQ+',
+    descriptionLabel: 'What are this audience\'s unique dynamics?',
+    descriptionPlaceholder: 'Describe the specific relationship context and dynamics for this audience.',
+    examples: [
+      'Long Distance → Managing separation, communication across distance',
+      'Blended Family → Merging families, step-parenting, loyalty dynamics',
+      'LGBTQ+ → Navigating identity, coming out, societal challenges together'
+    ]
+  }
+};
+
+// ============================================================================
+// COMPONENT
+// ============================================================================
+
+export function CustomParameterModal({
+  isOpen,
+  onClose,
+  parameterType,
+  onSubmit
+}: CustomParameterModalProps) {
+  const [value, setValue] = useState('');
+  const [description, setDescription] = useState('');
+  const [error, setError] = useState('');
+
+  const helper = HELPER_TEXT[parameterType];
+
+  const handleSubmit = () => {
+    // Validation
+    if (!value.trim()) {
+      setError('Please enter a name');
+      return;
+    }
+
+    if (value.length < 2) {
+      setError('Name must be at least 2 characters');
+      return;
+    }
+
+    if (value.length > 50) {
+      setError('Name must be 50 characters or less');
+      return;
+    }
+
+    if (description.length > 500) {
+      setError('Description must be 500 characters or less');
+      return;
+    }
+
+    // Submit
+    onSubmit(value.trim(), description.trim());
+    
+    // Reset form
+    setValue('');
+    setDescription('');
+    setError('');
+  };
+
+  const handleCancel = () => {
+    setValue('');
+    setDescription('');
+    setError('');
+    onClose();
+  };
+
+  if (!isOpen) return null;
+
+  return (
+    <div className="fixed inset-0 bg-black/50 flex items-center justify-center z-50 p-4">
+      <div className="bg-white rounded-xl shadow-2xl max-w-2xl w-full max-h-[90vh] overflow-y-auto">
+        {/* Header */}
+        <div className="flex items-center justify-between p-6 border-b bg-gradient-to-r from-coral-50 to-peach-50">
+          <div className="flex items-center gap-3">
+            <div className="w-10 h-10 rounded-full bg-coral-500 flex items-center justify-center">
+              <Sparkles className="w-5 h-5 text-white" />
+            </div>
+            <div>
+              <h3 className="text-xl font-bold text-gray-900">{helper.title}</h3>
+              <p className="text-sm text-gray-600">Customize your question generation</p>
+            </div>
+          </div>
+          <button
+            onClick={handleCancel}
+            className="text-gray-400 hover:text-gray-600 transition-colors"
+          >
+            <X className="w-6 h-6" />
+          </button>
+        </div>
+
+        {/* Content */}
+        <div className="p-6 space-y-6">
+          {/* Name Input */}
+          <div>
+            <label className="block text-sm font-semibold text-gray-700 mb-2">
+              {helper.nameLabel}
+              <span className="text-coral-500 ml-1">*</span>
+            </label>
+            <input
+              type="text"
+              value={value}
+              onChange={(e) => {
+                setValue(e.target.value);
+                setError('');
+              }}
+              placeholder={helper.namePlaceholder}
+              maxLength={50}
+              className="w-full px-4 py-3 border-2 border-gray-300 rounded-lg focus:ring-2 focus:ring-coral-500 focus:border-coral-500 transition-all"
+            />
+            <p className="text-xs text-gray-500 mt-1">
+              {value.length}/50 characters
+            </p>
+          </div>
+
+          {/* Description Input */}
+          <div>
+            <label className="block text-sm font-semibold text-gray-700 mb-2">
+              {helper.descriptionLabel}
+              <span className="text-gray-400 ml-1 font-normal">(Optional but recommended)</span>
+            </label>
+            <textarea
+              value={description}
+              onChange={(e) => setDescription(e.target.value)}
+              placeholder={helper.descriptionPlaceholder}
+              rows={4}
+              maxLength={500}
+              className="w-full px-4 py-3 border-2 border-gray-300 rounded-lg focus:ring-2 focus:ring-coral-500 focus:border-coral-500 transition-all resize-none"
+            />
+            <p className="text-xs text-gray-500 mt-1">
+              {description.length}/500 characters
+            </p>
+          </div>
+
+          {/* Examples Section */}
+          <div className="bg-blue-50 border-2 border-blue-200 rounded-lg p-4">
+            <div className="flex items-start gap-2">
+              <Lightbulb className="w-5 h-5 text-blue-600 flex-shrink-0 mt-0.5" />
+              <div>
+                <h4 className="text-sm font-semibold text-blue-900 mb-2">Examples:</h4>
+                <ul className="space-y-2">
+                  {helper.examples.map((example, idx) => (
+                    <li key={idx} className="text-sm text-blue-800">
+                      • {example}
+                    </li>
+                  ))}
+                </ul>
+              </div>
+            </div>
+          </div>
+
+          {/* Error Message */}
+          {error && (
+            <div className="bg-red-50 border-2 border-red-200 rounded-lg p-4">
+              <div className="flex items-start gap-2">
+                <AlertCircle className="w-5 h-5 text-red-600 flex-shrink-0 mt-0.5" />
+                <p className="text-sm text-red-800">{error}</p>
+              </div>
+            </div>
+          )}
+
+          {/* Info Box */}
+          <div className="bg-gray-50 border border-gray-200 rounded-lg p-4">
+            <p className="text-xs text-gray-600">
+              💡 <strong>Tip:</strong> The more specific your description, the better AI can generate 
+              relevant questions. Include what topics, dynamics, or experiences this parameter should explore.
+            </p>
+          </div>
+        </div>
+
+        {/* Footer */}
+        <div className="flex items-center justify-end gap-3 p-6 border-t bg-gray-50">
+          <Button
+            variant="outline"
+            onClick={handleCancel}
+          >
+            Cancel
+          </Button>
+          <Button
+            variant="solid"
+            color="coral"
+            onClick={handleSubmit}
+            disabled={!value.trim() || value.length < 2}
+            className="bg-coral-500 hover:bg-coral-600"
+          >
+            Preview & Confirm →
+          </Button>
+        </div>
+      </div>
+    </div>
+  );
+}
