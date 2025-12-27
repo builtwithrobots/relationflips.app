@@ -1,9 +1,9 @@
 // File: app/rfadmin/question-mgmt/components/build/prompt-editor.tsx
 // Created: 2025-11-20
-// Version: 3.0.3
-// Last Version: 3.0.2
+// Version: 3.0.4
+// Last Version: 3.0.3
 // RelationFlips™ - AI Question Generation Prompt Editor with AI Assistant
-// CHANGES: Fixed Button import path to use capital B for .app build compatibility
+// CHANGES: Fixed Button variant prop - changed "primary" to "solid" for .app build compatibility
 
 'use client';
 
@@ -342,7 +342,7 @@ Generated: ${new Date().toLocaleString()}
             </p>
           </div>
           <Button
-            variant={showAssistant ? "primary" : "outline"}
+            variant={showAssistant ? "solid" : "outline"}
             onClick={() => showAssistant ? setShowAssistant(false) : handleStartAssistant()}
             className={showAssistant ? 'bg-coral-500 hover:bg-coral-600' : ''}
           >
