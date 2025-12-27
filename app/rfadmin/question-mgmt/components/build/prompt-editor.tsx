@@ -1,9 +1,9 @@
 // File: app/rfadmin/question-mgmt/components/build/prompt-editor.tsx
 // Created: 2025-11-20
-// Version: 3.0.7
-// Last Version: 3.0.6
+// Version: 3.0.8
+// Last Version: 3.0.7
 // RelationFlips™ - AI Question Generation Prompt Editor with AI Assistant
-// CHANGES: Split Button into two separate components to satisfy TypeScript discriminated union requirements
+// CHANGES: Replaced all variant="ghost" with variant="outline" (.app build has no ghost variant)
 
 'use client';
 
@@ -488,7 +488,7 @@ Generated: ${new Date().toLocaleString()}
                   </Button>
                   <Button
                     size="sm"
-                    variant="ghost"
+                    variant="outline"
                     onClick={() => setSuggestedPrompt(null)}
                   >
                     <X className="w-4 h-4" />
@@ -527,7 +527,7 @@ Generated: ${new Date().toLocaleString()}
                 </div>
               </div>
               <Button
-                variant="ghost"
+                variant="outline"
                 size="sm"
                 onClick={() => setShowAssistant(false)}
               >
