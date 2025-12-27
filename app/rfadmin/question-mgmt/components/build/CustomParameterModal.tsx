@@ -1,14 +1,14 @@
 // File: app/rfadmin/question-mgmt/components/build/CustomParameterModal.tsx
 // Created: 2024-12-26
-// Version: 2.0.0
-// Last Version: 1.0.0
+// Version: 2.1.0
+// Last Version: 2.0.0
 // RelationFlips™ - Custom Parameter Creation Modal
-// CHANGES: Added Life Stage/Target Audience support, 22 char limit, updated icons and examples
+// CHANGES: Added AI description helper to improve parameter descriptions
 
 'use client';
 
 import { useState } from 'react';
-import { X, Sparkles, Heart, Users, AlertCircle, Lightbulb } from 'lucide-react';
+import { X, Sparkles, Heart, Users, AlertCircle, Lightbulb, Wand2, Loader2 } from 'lucide-react';
 import { Button } from '@/components/ui/Button';
 
 // ============================================================================
@@ -80,9 +80,64 @@ export function CustomParameterModal({
   const [value, setValue] = useState('');
   const [description, setDescription] = useState('');
   const [error, setError] = useState('');
+  const [aiLoading, setAiLoading] = useState(false);
+  const [aiSuggestion, setAiSuggestion] = useState('');
 
   const helper = HELPER_TEXT[parameterType];
   const IconComponent = helper.icon;
+
+  // Get AI help for description
+  const handleGetAIHelp = async () => {
+    if (!value.trim()) {
+      setError('Please enter a parameter name first');
+      return;
+    }
+
+    setAiLoading(true);
+    setError('');
+
+    try {
+      const prompt = `I'm creating a custom ${parameterType.replace('_', ' ')} parameter called "${value}" for a relationship question generator.
+
+${description ? `I've started describing it: "${description}"` : ''}
+
+Please help me write a clear, specific description (2-3 sentences, under 200 characters) that explains:
+- What topics this ${parameterType.replace('_', ' ')} explores
+- What relationship dynamics or experiences it addresses
+- What makes it unique or important
+
+Keep it concise and actionable for AI question generation.`;
+
+      const response = await fetch('/api/admin/prompt-assistant', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ prompt })
+      });
+
+      if (!response.ok) {
+        throw new Error('AI assistance failed');
+      }
+
+      const data = await response.json();
+      setAiSuggestion(data.response || '');
+    } catch (error) {
+      console.error('[AI Help] Error:', error);
+      setError('AI help unavailable. Please try again.');
+    } finally {
+      setAiLoading(false);
+    }
+  };
+
+  // Apply AI suggestion
+  const handleApplySuggestion = () => {
+    setDescription(aiSuggestion);
+    setAiSuggestion('');
+  };
+
+  // Dismiss AI suggestion
+  const handleDismissSuggestion = () => {
+    setAiSuggestion('');
+  };
 
   const handleSubmit = () => {
     // Validation
@@ -113,12 +168,14 @@ export function CustomParameterModal({
     setValue('');
     setDescription('');
     setError('');
+    setAiSuggestion('');
   };
 
   const handleCancel = () => {
     setValue('');
     setDescription('');
     setError('');
+    setAiSuggestion('');
     onClose();
   };
 
@@ -172,10 +229,30 @@ export function CustomParameterModal({
 
           {/* Description Input */}
           <div>
-            <label className="block text-sm font-semibold text-gray-700 mb-2">
-              {helper.descriptionLabel}
-              <span className="text-gray-400 ml-1 font-normal">(Optional but recommended)</span>
-            </label>
+            <div className="flex items-center justify-between mb-2">
+              <label className="block text-sm font-semibold text-gray-700">
+                {helper.descriptionLabel}
+                <span className="text-gray-400 ml-1 font-normal">(Optional but recommended)</span>
+              </label>
+              <Button
+                variant="outline"
+                onClick={handleGetAIHelp}
+                disabled={aiLoading || !value.trim()}
+                className="text-xs"
+              >
+                {aiLoading ? (
+                  <>
+                    <Loader2 className="w-3 h-3 mr-1 animate-spin" />
+                    Getting AI Help...
+                  </>
+                ) : (
+                  <>
+                    <Wand2 className="w-3 h-3 mr-1" />
+                    Get AI Help
+                  </>
+                )}
+              </Button>
+            </div>
             <textarea
               value={description}
               onChange={(e) => setDescription(e.target.value)}
@@ -188,6 +265,35 @@ export function CustomParameterModal({
               {description.length}/500 characters
             </p>
           </div>
+
+          {/* AI Suggestion */}
+          {aiSuggestion && (
+            <div className="bg-purple-50 border-2 border-purple-200 rounded-lg p-4">
+              <div className="flex items-start gap-3 mb-3">
+                <Sparkles className="w-5 h-5 text-purple-600 flex-shrink-0 mt-0.5" />
+                <div className="flex-1">
+                  <h4 className="text-sm font-semibold text-purple-900 mb-2">AI Suggestion:</h4>
+                  <p className="text-sm text-purple-800 italic">"{aiSuggestion}"</p>
+                </div>
+              </div>
+              <div className="flex gap-2">
+                <Button
+                  variant="solid"
+                  onClick={handleApplySuggestion}
+                  className="text-xs bg-purple-600 hover:bg-purple-700"
+                >
+                  Use This Description
+                </Button>
+                <Button
+                  variant="outline"
+                  onClick={handleDismissSuggestion}
+                  className="text-xs"
+                >
+                  Dismiss
+                </Button>
+              </div>
+            </div>
+          )}
 
           {/* Examples Section */}
           <div className="bg-blue-50 border-2 border-blue-200 rounded-lg p-4">
