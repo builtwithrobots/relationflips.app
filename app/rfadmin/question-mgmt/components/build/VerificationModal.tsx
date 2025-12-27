@@ -1,12 +1,13 @@
 // File: app/rfadmin/question-mgmt/components/build/VerificationModal.tsx
 // Created: 2024-12-26
-// Version: 1.0.0
+// Version: 2.0.0
+// Last Version: 1.0.0
 // RelationFlips™ - Custom Parameter Verification Modal
-// PURPOSE: Preview and confirm custom parameter before question generation
+// CHANGES: Updated icons to use Lucide components (Sparkles, Heart, Users) for better consistency
 
 'use client';
 
-import { CheckCircle, AlertTriangle, ArrowLeft } from 'lucide-react';
+import { CheckCircle, AlertTriangle, ArrowLeft, Sparkles, Heart, Users } from 'lucide-react';
 import { Button } from '@/components/ui/Button';
 
 // ============================================================================
@@ -38,9 +39,15 @@ interface VerificationModalProps {
 // ============================================================================
 
 const PARAMETER_ICONS = {
-  foundation: '📌',
-  life_stage: '📍',
-  target_audience: '👥'
+  foundation: Sparkles,
+  life_stage: Heart,
+  target_audience: Users
+};
+
+const PARAMETER_ICON_COLORS = {
+  foundation: 'text-coral-600',
+  life_stage: 'text-pink-600',
+  target_audience: 'text-teal-600'
 };
 
 const PARAMETER_LABELS = {
@@ -70,6 +77,8 @@ export function VerificationModal({
   if (!isOpen) return null;
 
   const { type, value, description } = customParameter;
+  const ParameterIcon = PARAMETER_ICONS[type];
+  const iconColor = PARAMETER_ICON_COLORS[type];
 
   return (
     <div className="fixed inset-0 bg-black/50 flex items-center justify-center z-50 p-4">
@@ -92,7 +101,9 @@ export function VerificationModal({
           {/* Custom Parameter Highlight */}
           <div className="bg-gradient-to-r from-purple-50 to-pink-50 border-2 border-purple-200 rounded-lg p-6">
             <div className="flex items-start gap-3 mb-4">
-              <span className="text-3xl">{PARAMETER_ICONS[type]}</span>
+              <div className="mt-1">
+                <ParameterIcon className={`w-8 h-8 ${iconColor}`} />
+              </div>
               <div className="flex-1">
                 <h4 className="text-sm font-medium text-purple-600 uppercase tracking-wide mb-1">
                   Custom {PARAMETER_LABELS[type]}
@@ -117,9 +128,9 @@ export function VerificationModal({
                 <p className="text-xs font-medium text-gray-500 uppercase tracking-wide mb-1">
                   Foundation
                 </p>
-                <p className="text-lg font-semibold text-gray-900 capitalize">
+                <p className="text-lg font-semibold text-gray-900 capitalize flex items-center gap-2">
                   {allParameters.foundation}
-                  {type === 'foundation' && ' ✨'}
+                  {type === 'foundation' && <Sparkles className="w-4 h-4 text-coral-600" />}
                 </p>
               </div>
               <div className="bg-gray-50 rounded-lg p-4">
@@ -134,18 +145,18 @@ export function VerificationModal({
                 <p className="text-xs font-medium text-gray-500 uppercase tracking-wide mb-1">
                   Life Stage
                 </p>
-                <p className="text-lg font-semibold text-gray-900 capitalize">
+                <p className="text-lg font-semibold text-gray-900 capitalize flex items-center gap-2">
                   {allParameters.life_stage}
-                  {type === 'life_stage' && ' ✨'}
+                  {type === 'life_stage' && <Heart className="w-4 h-4 text-pink-600" />}
                 </p>
               </div>
               <div className="bg-gray-50 rounded-lg p-4">
                 <p className="text-xs font-medium text-gray-500 uppercase tracking-wide mb-1">
                   Target Audience
                 </p>
-                <p className="text-lg font-semibold text-gray-900 capitalize">
+                <p className="text-lg font-semibold text-gray-900 capitalize flex items-center gap-2">
                   {allParameters.target_audience}
-                  {type === 'target_audience' && ' ✨'}
+                  {type === 'target_audience' && <Users className="w-4 h-4 text-teal-600" />}
                 </p>
               </div>
               <div className="bg-gray-50 rounded-lg p-4">
