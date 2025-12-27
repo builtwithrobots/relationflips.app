@@ -1,9 +1,9 @@
 // File: app/rfadmin/question-mgmt/components/build/prompt-editor.tsx
 // Created: 2025-11-20
-// Version: 3.0.2
-// Last Version: 3.0.1
+// Version: 3.0.3
+// Last Version: 3.0.2
 // RelationFlips™ - AI Question Generation Prompt Editor with AI Assistant
-// CHANGES: Fixed column name from is_active to is_public to match database schema
+// CHANGES: Fixed Button import path to use capital B for .app build compatibility
 
 'use client';
 
@@ -21,7 +21,7 @@ import {
   AlertCircle,
   Lightbulb
 } from 'lucide-react';
-import { Button } from '@/components/ui/button';
+import { Button } from '@/components/ui/Button';
 import { createClient } from '@supabase/supabase-js';
 
 const supabase = createClient(
