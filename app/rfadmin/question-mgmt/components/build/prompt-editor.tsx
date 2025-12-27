@@ -1,9 +1,9 @@
 // File: app/rfadmin/question-mgmt/components/build/prompt-editor.tsx
 // Created: 2025-11-20
-// Version: 3.0.8
-// Last Version: 3.0.7
+// Version: 3.0.9
+// Last Version: 3.0.8
 // RelationFlips™ - AI Question Generation Prompt Editor with AI Assistant
-// CHANGES: Replaced all variant="ghost" with variant="outline" (.app build has no ghost variant)
+// CHANGES: Added matching h-[700px] container to left side for visual balance with AI chat panel
 
 'use client';
 
@@ -383,10 +383,10 @@ Generated: ${new Date().toLocaleString()}
       <div className={`grid ${showAssistant ? 'grid-cols-2' : 'grid-cols-1'} gap-6`}>
         
         {/* LEFT: Prompt Editor */}
-        <div className="space-y-4">
+        <div className={`${showAssistant ? 'bg-white border-2 border-gray-300 rounded-xl overflow-hidden flex flex-col h-[700px]' : 'space-y-4'}`}>
           {/* Template Selector */}
           {templates.length > 0 && (
-            <div>
+            <div className={showAssistant ? 'p-4 border-b bg-gray-50' : ''}>
               <label className="block text-sm font-medium text-gray-700 mb-2">
                 Load Template
               </label>
@@ -405,7 +405,7 @@ Generated: ${new Date().toLocaleString()}
           )}
 
           {/* System Prompt Textarea */}
-          <div>
+          <div className={showAssistant ? 'flex-1 flex flex-col p-4 overflow-hidden' : ''}>
             <div className="flex items-center justify-between mb-2">
               <label className="block text-sm font-medium text-gray-700">
                 System Prompt
@@ -457,15 +457,15 @@ Generated: ${new Date().toLocaleString()}
               value={systemPrompt}
               onChange={(e) => setSystemPrompt(e.target.value)}
               rows={showAssistant ? 20 : 16}
-              className="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-coral-500 focus:border-coral-500 font-mono text-sm resize-none"
+              className={`w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-coral-500 focus:border-coral-500 font-mono text-sm resize-none ${showAssistant ? 'flex-1' : ''}`}
               placeholder="Your system prompt will appear here..."
             />
           </div>
 
           {/* Suggested Prompt Banner */}
           {suggestedPrompt && (
-            <div className="p-4 bg-blue-50 border-2 border-blue-300 rounded-lg animate-pulse">
-              <div className="flex items-start justify-between gap-4">
+            <div className={`bg-blue-50 border-2 border-blue-300 rounded-lg animate-pulse ${showAssistant ? 'mx-4' : 'p-4'}`}>
+              <div className="flex items-start justify-between gap-4 p-4">
                 <div className="flex items-start gap-3 flex-1">
                   <Sparkles className="w-5 h-5 text-blue-600 flex-shrink-0 mt-0.5" />
                   <div>
@@ -499,7 +499,7 @@ Generated: ${new Date().toLocaleString()}
           )}
 
           {/* Continue Button */}
-          <div className="flex justify-end pt-4">
+          <div className={`flex justify-end ${showAssistant ? 'p-4 border-t bg-gray-50' : 'pt-4'}`}>
             <Button
               onClick={() => onComplete(systemPrompt)}
               disabled={!systemPrompt.trim()}
