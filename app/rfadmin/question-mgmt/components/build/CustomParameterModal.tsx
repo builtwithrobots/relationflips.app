@@ -1,13 +1,14 @@
 // File: app/rfadmin/question-mgmt/components/build/CustomParameterModal.tsx
 // Created: 2024-12-26
-// Version: 1.0.0
+// Version: 2.0.0
+// Last Version: 1.0.0
 // RelationFlips™ - Custom Parameter Creation Modal
-// PURPOSE: Allow users to create custom foundations, life stages, and target audiences
+// CHANGES: Added Life Stage/Target Audience support, 22 char limit, updated icons and examples
 
 'use client';
 
 import { useState } from 'react';
-import { X, Sparkles, AlertCircle, Lightbulb } from 'lucide-react';
+import { X, Sparkles, Heart, Users, AlertCircle, Lightbulb } from 'lucide-react';
 import { Button } from '@/components/ui/Button';
 
 // ============================================================================
@@ -28,6 +29,8 @@ interface CustomParameterModalProps {
 const HELPER_TEXT = {
   foundation: {
     title: 'Create Custom Foundation',
+    icon: Sparkles,
+    iconColor: 'bg-coral-500',
     nameLabel: 'Foundation Name',
     namePlaceholder: 'e.g., Spiritual Growth, Adventure, Creativity',
     descriptionLabel: 'What does this foundation explore?',
@@ -40,26 +43,26 @@ const HELPER_TEXT = {
   },
   life_stage: {
     title: 'Create Custom Life Stage',
+    icon: Heart,
+    iconColor: 'bg-pink-500',
     nameLabel: 'Life Stage Name',
-    namePlaceholder: 'e.g., Empty Nester, New Parents, Retirement',
+    namePlaceholder: 'e.g., New Parents',
     descriptionLabel: 'What defines this life stage?',
     descriptionPlaceholder: 'Describe the unique challenges, transitions, or experiences of this life stage.',
     examples: [
-      'Empty Nester → Adjusting to children leaving home, rediscovering partnership',
-      'New Parents → Navigating parenthood together, balancing responsibilities',
-      'Retirement → Planning future together, reimagining daily life and purpose'
+      'New Parents → Navigating parenthood together, balancing responsibilities and partnership'
     ]
   },
   target_audience: {
     title: 'Create Custom Target Audience',
+    icon: Users,
+    iconColor: 'bg-teal-500',
     nameLabel: 'Audience Name',
-    namePlaceholder: 'e.g., Long Distance, Blended Family, LGBTQ+',
+    namePlaceholder: 'e.g., Long Distance',
     descriptionLabel: 'What are this audience\'s unique dynamics?',
     descriptionPlaceholder: 'Describe the specific relationship context and dynamics for this audience.',
     examples: [
-      'Long Distance → Managing separation, communication across distance',
-      'Blended Family → Merging families, step-parenting, loyalty dynamics',
-      'LGBTQ+ → Navigating identity, coming out, societal challenges together'
+      'Long Distance → Managing separation, communication across distance, maintaining connection'
     ]
   }
 };
@@ -79,6 +82,7 @@ export function CustomParameterModal({
   const [error, setError] = useState('');
 
   const helper = HELPER_TEXT[parameterType];
+  const IconComponent = helper.icon;
 
   const handleSubmit = () => {
     // Validation
@@ -92,8 +96,8 @@ export function CustomParameterModal({
       return;
     }
 
-    if (value.length > 50) {
-      setError('Name must be 50 characters or less');
+    if (value.length > 22) {
+      setError('Name must be 22 characters or less');
       return;
     }
 
@@ -126,8 +130,8 @@ export function CustomParameterModal({
         {/* Header */}
         <div className="flex items-center justify-between p-6 border-b bg-gradient-to-r from-coral-50 to-peach-50">
           <div className="flex items-center gap-3">
-            <div className="w-10 h-10 rounded-full bg-coral-500 flex items-center justify-center">
-              <Sparkles className="w-5 h-5 text-white" />
+            <div className={`w-10 h-10 rounded-full ${helper.iconColor} flex items-center justify-center`}>
+              <IconComponent className="w-5 h-5 text-white" />
             </div>
             <div>
               <h3 className="text-xl font-bold text-gray-900">{helper.title}</h3>
@@ -158,11 +162,11 @@ export function CustomParameterModal({
                 setError('');
               }}
               placeholder={helper.namePlaceholder}
-              maxLength={50}
+              maxLength={22}
               className="w-full px-4 py-3 border-2 border-gray-300 rounded-lg focus:ring-2 focus:ring-coral-500 focus:border-coral-500 transition-all"
             />
             <p className="text-xs text-gray-500 mt-1">
-              {value.length}/50 characters
+              {value.length}/22 characters (max length for card display)
             </p>
           </div>
 
@@ -190,7 +194,9 @@ export function CustomParameterModal({
             <div className="flex items-start gap-2">
               <Lightbulb className="w-5 h-5 text-blue-600 flex-shrink-0 mt-0.5" />
               <div>
-                <h4 className="text-sm font-semibold text-blue-900 mb-2">Examples:</h4>
+                <h4 className="text-sm font-semibold text-blue-900 mb-2">
+                  {helper.examples.length === 1 ? 'Example:' : 'Examples:'}
+                </h4>
                 <ul className="space-y-2">
                   {helper.examples.map((example, idx) => (
                     <li key={idx} className="text-sm text-blue-800">
