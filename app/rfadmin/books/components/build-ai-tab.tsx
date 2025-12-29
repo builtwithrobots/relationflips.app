@@ -1,14 +1,14 @@
 // File: app/rfadmin/books/components/build-ai-tab.tsx
 // Created: 2024-12-29
-// Version: 1.0.0
-// Last Version: N/A
+// Version: 1.0.1
+// Last Version: 1.0.0
 // RelationFlips™ - AI Book Research Assistant
-// CHANGES: Initial creation - Claude-powered book research with Amazon/Audible lookup
+// CHANGES: Added missing Sparkles icon import
 
 'use client';
 
 import { useState, useRef, useEffect } from 'react';
-import { Send, Loader2, BookOpen, Star, Headphones, ExternalLink, Plus } from 'lucide-react';
+import { Send, Loader2, BookOpen, Star, Headphones, ExternalLink, Plus, Sparkles } from 'lucide-react';
 import { Button } from '@/components/ui/Button';
 import { BookEditorModal } from './book-editor-modal';
 
