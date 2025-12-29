@@ -1,9 +1,9 @@
 // File: app/rfadmin/question-mgmt/components/build/results-preview.tsx
 // Created: 2025-11-20
-// Version: 2.5.1
-// Last Version: 2.5.0
+// Version: 2.5.2
+// Last Version: 2.5.1
 // RelationFlips™ - AI Generation Results Preview - Centered Layout & Lucide Icons
-// CHANGES: Centered all elements, replaced emojis with Lucide icons, improved visual hierarchy
+// CHANGES: Version bump for custom descriptions support (parameters already contain descriptions from parameter-selector)
 
 'use client';
 
@@ -20,6 +20,9 @@ interface ResultsPreviewProps {
     target_audience: string;
     player_number: string;
     count: number;
+    custom_foundation_description?: string;
+    custom_life_stage_description?: string;
+    custom_target_audience_description?: string;
   };
   systemPrompt: string;
   onComplete: (result: any) => void;
@@ -148,6 +151,9 @@ export function ResultsPreview({ parameters, systemPrompt, onComplete, onReset }
     setError('');
 
     try {
+      // NOTE: parameters object already contains custom_foundation_description,
+      // custom_life_stage_description, and custom_target_audience_description
+      // if they were set in parameter-selector. No additional handling needed.
       const response = await fetch('/api/admin/questions/generate', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
@@ -358,7 +364,7 @@ export function ResultsPreview({ parameters, systemPrompt, onComplete, onReset }
 
     const messageInterval = setInterval(() => {
       setCurrentMessageIndex((prev) => (prev + 1) % LOADING_MESSAGES.length);
-    }, 5000); // Increased from 3000ms to 5000ms
+    }, 5000);
 
     return () => clearInterval(messageInterval);
   }, [isGenerating]);
@@ -373,7 +379,7 @@ export function ResultsPreview({ parameters, systemPrompt, onComplete, onReset }
 
     const stageInterval = setInterval(() => {
       setLoadingStage((prev) => Math.min(prev + 1, LOADING_STAGES.length - 1));
-    }, 10000); // Increased from 8000ms to 10000ms for more deliberate progression
+    }, 10000);
 
     return () => clearInterval(stageInterval);
   }, [isGenerating]);
@@ -387,11 +393,6 @@ export function ResultsPreview({ parameters, systemPrompt, onComplete, onReset }
       <div className="min-h-[600px] flex items-center justify-center p-8 bg-gradient-to-br from-coral-50 to-peach-50">
         <div className="max-w-3xl w-full">
           <div className="bg-white/95 backdrop-blur-sm rounded-3xl shadow-2xl p-12 border border-white/50">
-            {/* DEBUG: Confirm this version is loading */}
-            <div className="text-xs text-green-600 mb-4 text-center font-mono">
-              ✓ DEBUG: results-preview.tsx v2.5.2-debug loaded
-            </div>
-
             {/* Animated Spinner with Glow - CENTERED */}
             <div className="flex justify-center mb-8">
               <div className="relative">
