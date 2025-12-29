@@ -1,9 +1,9 @@
 // File: app/rfadmin/books/components/book-editor-modal.tsx
 // Created: 2024-12-29
-// Version: 1.0.0
-// Last Version: N/A
+// Version: 1.0.1
+// Last Version: 1.0.0
 // RelationFlips™ - Book Editor Modal
-// CHANGES: Initial creation - comprehensive book editing form
+// CHANGES: Fixed TypeScript strict mode error - added explicit string type to filter parameter
 
 'use client';
 
@@ -66,7 +66,7 @@ export function BookEditorModal({ initialData, onClose, onSave, mode = 'create' 
   const toggleBadge = (badge: string) => {
     const current = formData.content_badges || [];
     if (current.includes(badge)) {
-      handleChange('content_badges', current.filter(b => b !== badge));
+      handleChange('content_badges', current.filter((b: string) => b !== badge));
     } else {
       handleChange('content_badges', [...current, badge]);
     }
