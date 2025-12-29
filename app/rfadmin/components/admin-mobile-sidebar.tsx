@@ -1,9 +1,9 @@
 // File: app/rfadmin/components/admin-mobile-sidebar.tsx
 // Created: 2024-12-22
-// Version: 1.2.0
-// Last Version: 1.1.0
+// Version: 1.3.0
+// Last Version: 1.2.0
 // RelationFlips™ - Admin Mobile Sidebar Overlay
-// CHANGES v1.2.0: Added User Dashboard and Home quick links
+// CHANGES v1.3.0: Added Books management link
 
 'use client';
 
@@ -15,6 +15,7 @@ import {
   Users, 
   FileText, 
   MessageSquare,
+  BookOpen,
   Sparkles,
   Settings,
   X,
@@ -31,6 +32,7 @@ const navigation = [
   { name: 'Users', href: '/rfadmin/users', icon: Users },
   { name: 'Content', href: '/rfadmin/content', icon: FileText },
   { name: 'Questions', href: '/rfadmin/question-mgmt', icon: MessageSquare },
+  { name: 'Books', href: '/rfadmin/books', icon: BookOpen },
   { name: 'InsightEngine', href: '/rfadmin/insightengine-tester', icon: Sparkles },
   { name: 'System', href: '/rfadmin/system', icon: Settings },
 ];
