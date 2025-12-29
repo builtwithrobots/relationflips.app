@@ -1,0 +1,330 @@
+// File: app/rfadmin/books/components/browse-tab.tsx
+// Created: 2024-12-29
+// Version: 1.0.0
+// Last Version: N/A
+// RelationFlips™ - Book Library Browser
+// CHANGES: Initial creation - view, edit, delete books
+
+'use client';
+
+import { useState, useEffect, useMemo } from 'react';
+import { Search, Edit2, Trash2, RefreshCw, ExternalLink, Star, Headphones } from 'lucide-react';
+import { Button } from '@/components/ui/Button';
+import { BookEditorModal } from './book-editor-modal';
+
+interface Book {
+  id: string;
+  foundation: string;
+  vibe_level: string;
+  priority_level: string;
+  title: string;
+  author: string;
+  asin: string;
+  cover_image_url?: string;
+  rating?: number;
+  review_count?: number;
+  summary?: string;
+  audible_available: boolean;
+  content_badges: string[];
+  availability_status: string;
+  created_at: string;
+}
+
+interface BrowseTabProps {
+  onBookCountChange: (count: number) => void;
+}
+
+export function BrowseTab({ onBookCountChange }: BrowseTabProps) {
+  const [books, setBooks] = useState<Book[]>([]);
+  const [isLoading, setIsLoading] = useState(true);
+  const [editingBook, setEditingBook] = useState<Book | null>(null);
+  
+  // Filters
+  const [searchTerm, setSearchTerm] = useState('');
+  const [foundationFilter, setFoundationFilter] = useState('all');
+  const [vibeFilter, setVibeFilter] = useState('all');
+  const [priorityFilter, setPriorityFilter] = useState('all');
+
+  useEffect(() => {
+    loadBooks();
+  }, []);
+
+  useEffect(() => {
+    onBookCountChange(books.length);
+  }, [books.length, onBookCountChange]);
+
+  const loadBooks = async () => {
+    setIsLoading(true);
+    try {
+      const response = await fetch('/api/admin/books/list');
+      const data = await response.json();
+      setBooks(data.books || []);
+    } catch (error) {
+      console.error('Failed to load books:', error);
+      setBooks([]);
+    } finally {
+      setIsLoading(false);
+    }
+  };
+
+  // Filter books
+  const filteredBooks = useMemo(() => {
+    return books.filter(book => {
+      if (searchTerm && !book.title.toLowerCase().includes(searchTerm.toLowerCase()) &&
+          !book.author.toLowerCase().includes(searchTerm.toLowerCase())) {
+        return false;
+      }
+      if (foundationFilter !== 'all' && book.foundation !== foundationFilter) {
+        return false;
+      }
+      if (vibeFilter !== 'all' && book.vibe_level !== vibeFilter) {
+        return false;
+      }
+      if (priorityFilter !== 'all' && book.priority_level !== priorityFilter) {
+        return false;
+      }
+      return true;
+    });
+  }, [books, searchTerm, foundationFilter, vibeFilter, priorityFilter]);
+
+  // Get unique filter options
+  const foundations = useMemo(() => {
+    return Array.from(new Set(books.map(b => b.foundation))).sort();
+  }, [books]);
+
+  const handleEdit = (book: Book) => {
+    setEditingBook(book);
+  };
+
+  const handleSaveEdit = async (updates: any) => {
+    if (!editingBook) return;
+
+    try {
+      const response = await fetch('/api/admin/books/update', {
+        method: 'PUT',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          id: editingBook.id,
+          ...updates
+        })
+      });
+
+      if (response.ok) {
+        await loadBooks();
+        setEditingBook(null);
+      }
+    } catch (error) {
+      console.error('Failed to update book:', error);
+      throw error;
+    }
+  };
+
+  const handleDelete = async (id: string, title: string) => {
+    if (!confirm(`Delete "${title}"?`)) return;
+
+    try {
+      const response = await fetch(`/api/admin/books/delete?id=${id}`, {
+        method: 'DELETE'
+      });
+
+      if (response.ok) {
+        loadBooks();
+      }
+    } catch (error) {
+      console.error('Failed to delete book:', error);
+    }
+  };
+
+  return (
+    <div className="space-y-6">
+      {/* Stats Header */}
+      <div className="bg-white rounded-lg border border-gray-200 p-6">
+        <div className="flex items-center justify-between">
+          <div>
+            <h3 className="text-lg font-semibold text-gray-900">
+              Library Overview
+            </h3>
+            <p className="text-sm text-gray-600 mt-1">
+              {filteredBooks.length} of {books.length} books shown
+            </p>
+          </div>
+          <Button
+            variant="outline"
+            size="sm"
+            onClick={loadBooks}
+            disabled={isLoading}
+          >
+            <RefreshCw className={`w-4 h-4 mr-2 ${isLoading ? 'animate-spin' : ''}`} />
+            Refresh
+          </Button>
+        </div>
+      </div>
+
+      {/* Filters */}
+      <div className="bg-white rounded-lg border border-gray-200 p-4">
+        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+          {/* Search */}
+          <div className="relative">
+            <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-gray-400" />
+            <input
+              type="text"
+              placeholder="Search books..."
+              value={searchTerm}
+              onChange={(e) => setSearchTerm(e.target.value)}
+              className="w-full pl-9 pr-3 py-2 border border-gray-300 rounded-lg text-sm focus:ring-2 focus:ring-coral-500 focus:border-transparent"
+            />
+          </div>
+
+          {/* Foundation Filter */}
+          <select
+            value={foundationFilter}
+            onChange={(e) => setFoundationFilter(e.target.value)}
+            className="px-3 py-2 border border-gray-300 rounded-lg text-sm focus:ring-2 focus:ring-coral-500 focus:border-transparent"
+          >
+            <option value="all">All Foundations</option>
+            {foundations.map(f => (
+              <option key={f} value={f}>{f}</option>
+            ))}
+          </select>
+
+          {/* Vibe Filter */}
+          <select
+            value={vibeFilter}
+            onChange={(e) => setVibeFilter(e.target.value)}
+            className="px-3 py-2 border border-gray-300 rounded-lg text-sm focus:ring-2 focus:ring-coral-500 focus:border-transparent"
+          >
+            <option value="all">All Vibes</option>
+            <option value="chill">Chill</option>
+            <option value="bold">Bold</option>
+            <option value="wild">Wild</option>
+          </select>
+
+          {/* Priority Filter */}
+          <select
+            value={priorityFilter}
+            onChange={(e) => setPriorityFilter(e.target.value)}
+            className="px-3 py-2 border border-gray-300 rounded-lg text-sm focus:ring-2 focus:ring-coral-500 focus:border-transparent"
+          >
+            <option value="all">All Priorities</option>
+            <option value="primary">Primary</option>
+            <option value="secondary">Secondary</option>
+            <option value="tertiary">Tertiary</option>
+          </select>
+        </div>
+      </div>
+
+      {/* Books Grid */}
+      {isLoading ? (
+        <div className="bg-white rounded-lg border border-gray-200 p-12 text-center">
+          <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-coral-500 mx-auto mb-4"></div>
+          <p className="text-sm text-gray-600">Loading books...</p>
+        </div>
+      ) : filteredBooks.length === 0 ? (
+        <div className="bg-white rounded-lg border border-gray-200 p-12 text-center">
+          <p className="text-gray-600">No books found. Use the Build AI tab to research and add books.</p>
+        </div>
+      ) : (
+        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+          {filteredBooks.map((book) => (
+            <div
+              key={book.id}
+              className="bg-white rounded-lg border border-gray-200 shadow-sm hover:shadow-md transition-shadow overflow-hidden"
+            >
+              {/* Book Cover */}
+              {book.cover_image_url && (
+                <div className="aspect-[3/4] bg-gray-100 relative">
+                  <img
+                    src={book.cover_image_url}
+                    alt={book.title}
+                    className="w-full h-full object-cover"
+                  />
+                </div>
+              )}
+
+              {/* Book Details */}
+              <div className="p-4">
+                {/* Tags */}
+                <div className="flex flex-wrap gap-1 mb-3">
+                  <span className="px-2 py-0.5 text-xs font-medium bg-blue-100 text-blue-700 rounded">
+                    {book.foundation}
+                  </span>
+                  <span className="px-2 py-0.5 text-xs font-medium bg-purple-100 text-purple-700 rounded">
+                    {book.vibe_level}
+                  </span>
+                  <span className="px-2 py-0.5 text-xs font-medium bg-gray-100 text-gray-700 rounded">
+                    {book.priority_level}
+                  </span>
+                  {book.audible_available && (
+                    <span className="px-2 py-0.5 text-xs font-medium bg-green-100 text-green-700 rounded flex items-center gap-1">
+                      <Headphones className="w-3 h-3" />
+                      Audible
+                    </span>
+                  )}
+                </div>
+
+                {/* Title & Author */}
+                <h3 className="font-semibold text-gray-900 mb-1 line-clamp-2">
+                  {book.title}
+                </h3>
+                <p className="text-sm text-gray-600 mb-2">by {book.author}</p>
+
+                {/* Rating */}
+                {book.rating && (
+                  <div className="flex items-center gap-2 mb-3">
+                    <div className="flex items-center gap-1">
+                      <Star className="w-4 h-4 fill-amber-400 text-amber-400" />
+                      <span className="text-sm font-medium">{book.rating}</span>
+                    </div>
+                    {book.review_count && (
+                      <span className="text-xs text-gray-500">
+                        ({book.review_count.toLocaleString()})
+                      </span>
+                    )}
+                  </div>
+                )}
+
+                {/* Actions */}
+                <div className="flex gap-2">
+                  <Button
+                    size="sm"
+                    variant="outline"
+                    onClick={() => handleEdit(book)}
+                    className="flex-1"
+                  >
+                    <Edit2 className="w-4 h-4 mr-1" />
+                    Edit
+                  </Button>
+                  <Button
+                    size="sm"
+                    variant="outline"
+                    onClick={() => window.open(`https://www.amazon.com/dp/${book.asin}`, '_blank')}
+                  >
+                    <ExternalLink className="w-4 h-4" />
+                  </Button>
+                  <Button
+                    size="sm"
+                    variant="outline"
+                    onClick={() => handleDelete(book.id, book.title)}
+                    className="text-red-600 hover:bg-red-50"
+                  >
+                    <Trash2 className="w-4 h-4" />
+                  </Button>
+                </div>
+              </div>
+            </div>
+          ))}
+        </div>
+      )}
+
+      {/* Book Editor Modal */}
+      {editingBook && (
+        <BookEditorModal
+          initialData={editingBook}
+          onClose={() => setEditingBook(null)}
+          onSave={handleSaveEdit}
+          mode="edit"
+        />
+      )}
+    </div>
+  );
+}
