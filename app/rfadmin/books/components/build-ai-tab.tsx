@@ -1,4 +1,4 @@
-// File: app/rfadmin/books/components/build-ai-tab.tsx--
+// File: app/rfadmin/books/components/build-ai-tab.tsx
 // Created: 2024-12-29
 // Version: 1.1.1
 // Last Version: 1.1.0
@@ -35,7 +35,6 @@ interface BookResearchResult {
   suggestedVibe?: string;
 }
 
-// Simple markdown formatter
 function formatMarkdown(text: string): JSX.Element {
   const lines = text.split('\n');
   const elements: JSX.Element[] = [];
@@ -56,7 +55,6 @@ function formatMarkdown(text: string): JSX.Element {
   };
 
   lines.forEach((line, index) => {
-    // Headers
     if (line.startsWith('### ')) {
       if (inList) { flushList(index); inList = false; }
       elements.push(<h3 key={index} className="text-lg font-bold text-gray-900 mt-4 mb-2">{line.slice(4)}</h3>);
@@ -73,12 +71,10 @@ function formatMarkdown(text: string): JSX.Element {
       return;
     }
 
-    // Bold and italic
     let formattedLine = line
       .replace(/\*\*(.+?)\*\*/g, '<strong>$1</strong>')
       .replace(/\*(.+?)\*/g, '<em>$1</em>');
 
-    // List items
     if (line.trim().startsWith('- ')) {
       inList = true;
       listItems.push(formattedLine.slice(2));
@@ -88,13 +84,11 @@ function formatMarkdown(text: string): JSX.Element {
       inList = false;
     }
 
-    // Regular paragraph
     if (line.trim()) {
       elements.push(<p key={index} className="mb-2" dangerouslySetInnerHTML={{ __html: formattedLine }} />);
     }
   });
 
-  // Flush any remaining list
   if (inList) flushList(lines.length);
 
   return <div>{elements}</div>;
@@ -153,7 +147,6 @@ Ready when you are! 🚀`
     const userMessage = inputValue.trim();
     setInputValue('');
     
-    // Add user message
     setMessages(prev => [...prev, { role: 'user', content: userMessage }]);
     setIsLoading(true);
 
@@ -165,20 +158,14 @@ Ready when you are! 🚀`
           userMessage,
           conversationHistory: messages
             .filter(m => m.role !== 'assistant' || !m.content.includes('👋'))
-            .map(m => ({
-              role: m.role,
-              content: m.content
-            }))
+            .map(m => ({ role: m.role, content: m.content }))
         })
       });
 
-      if (!response.ok) {
-        throw new Error('Failed to get AI response');
-      }
+      if (!response.ok) throw new Error('Failed to get AI response');
 
       const data = await response.json();
       
-      // Add assistant message with thinking
       setMessages(prev => [...prev, {
         role: 'assistant',
         content: data.response,
@@ -226,16 +213,13 @@ Ready when you are! 🚀`
 
   return (
     <div className="space-y-6">
-      {/* Instructions Card */}
       <div className="bg-gradient-to-r from-coral-50 to-peach-50 rounded-xl border border-coral-200 p-6">
         <div className="flex items-start gap-4">
           <div className="p-3 bg-white rounded-lg">
             <Sparkles className="w-6 h-6 text-coral-600" />
           </div>
           <div className="flex-1">
-            <h3 className="font-semibold text-gray-900 mb-2">
-              AI Book Research Assistant
-            </h3>
+            <h3 className="font-semibold text-gray-900 mb-2">AI Book Research Assistant</h3>
             <p className="text-sm text-gray-700 mb-4">
               I'll research books on Amazon and Audible, check ratings, verify audiobook availability, and help you build your Foundation × Vibe learning library.
             </p>
@@ -261,15 +245,10 @@ Ready when you are! 🚀`
         </div>
       </div>
 
-      {/* Chat Interface */}
       <div className="bg-white rounded-xl border border-gray-200 shadow-sm">
-        {/* Chat Messages */}
         <div className="h-[600px] overflow-y-auto p-6 space-y-6">
           {messages.map((message, index) => (
-            <div
-              key={index}
-              className={`flex gap-4 ${message.role === 'user' ? 'justify-end' : 'justify-start'}`}
-            >
+            <div key={index} className={`flex gap-4 ${message.role === 'user' ? 'justify-end' : 'justify-start'}`}>
               {message.role === 'assistant' && (
                 <div className="w-8 h-8 rounded-full bg-coral-100 flex items-center justify-center flex-shrink-0">
                   <Sparkles className="w-4 h-4 text-coral-600" />
@@ -277,18 +256,13 @@ Ready when you are! 🚀`
               )}
               
               <div className={`max-w-3xl ${message.role === 'user' ? 'order-first' : ''}`}>
-                {/* Thinking Process (collapsible) */}
                 {message.thinking && (
                   <div className="mb-2">
                     <button
                       onClick={() => toggleThinking(index)}
                       className="flex items-center gap-1 text-xs text-gray-500 hover:text-gray-700 transition-colors"
                     >
-                      {expandedThinking.includes(index) ? (
-                        <ChevronDown className="w-3 h-3" />
-                      ) : (
-                        <ChevronRight className="w-3 h-3" />
-                      )}
+                      {expandedThinking.includes(index) ? <ChevronDown className="w-3 h-3" /> : <ChevronRight className="w-3 h-3" />}
                       <span className="italic">Research process...</span>
                     </button>
                     {expandedThinking.includes(index) && (
@@ -299,93 +273,51 @@ Ready when you are! 🚀`
                   </div>
                 )}
 
-                {/* Main Message */}
-                <div
-                  className={`rounded-2xl px-4 py-3 ${
-                    message.role === 'user'
-                      ? 'bg-coral-500 text-white'
-                      : 'bg-gray-100 text-gray-900'
-                  }`}
-                >
+                <div className={`rounded-2xl px-4 py-3 ${message.role === 'user' ? 'bg-coral-500 text-white' : 'bg-gray-100 text-gray-900'}`}>
                   <div className="text-sm">
-                    {message.role === 'user' ? (
-                      <p className="whitespace-pre-wrap">{message.content}</p>
-                    ) : (
-                      formatMarkdown(message.content)
-                    )}
+                    {message.role === 'user' ? <p className="whitespace-pre-wrap">{message.content}</p> : formatMarkdown(message.content)}
                   </div>
                 </div>
 
-                {/* Book Data Card */}
                 {message.bookData && (
                   <div className="mt-3 bg-white border border-gray-200 rounded-lg p-4 shadow-sm">
                     <div className="flex gap-4">
-                      {/* Cover Image */}
                       {message.bookData.coverImageUrl && (
-                        <img
-                          src={message.bookData.coverImageUrl}
-                          alt={message.bookData.title}
-                          className="w-24 h-32 object-cover rounded shadow-sm"
-                        />
+                        <img src={message.bookData.coverImageUrl} alt={message.bookData.title} className="w-24 h-32 object-cover rounded shadow-sm" />
                       )}
-
-                      {/* Book Details */}
                       <div className="flex-1">
-                        <h4 className="font-semibold text-gray-900 mb-1">
-                          {message.bookData.title}
-                        </h4>
-                        <p className="text-sm text-gray-600 mb-2">
-                          by {message.bookData.author}
-                        </p>
+                        <h4 className="font-semibold text-gray-900 mb-1">{message.bookData.title}</h4>
+                        <p className="text-sm text-gray-600 mb-2">by {message.bookData.author}</p>
 
-                        {/* Rating & Reviews */}
                         {message.bookData.rating && (
                           <div className="flex items-center gap-2 mb-2">
                             <div className="flex items-center gap-1">
                               <Star className="w-4 h-4 fill-amber-400 text-amber-400" />
-                              <span className="text-sm font-medium text-gray-900">
-                                {message.bookData.rating}
-                              </span>
+                              <span className="text-sm font-medium text-gray-900">{message.bookData.rating}</span>
                             </div>
                             {message.bookData.reviewCount && (
-                              <span className="text-xs text-gray-500">
-                                ({message.bookData.reviewCount.toLocaleString()} reviews)
-                              </span>
+                              <span className="text-xs text-gray-500">({message.bookData.reviewCount.toLocaleString()} reviews)</span>
                             )}
                           </div>
                         )}
 
-                        {/* Audible Badge */}
                         {message.bookData.audibleAvailable && (
                           <div className="flex items-center gap-1 mb-3">
                             <Headphones className="w-4 h-4 text-blue-600" />
-                            <span className="text-xs font-medium text-blue-600">
-                              Audible Available
-                            </span>
+                            <span className="text-xs font-medium text-blue-600">Audible Available</span>
                           </div>
                         )}
 
-                        {/* Summary */}
                         {message.bookData.summary && (
-                          <p className="text-sm text-gray-700 mb-3 line-clamp-3">
-                            {message.bookData.summary}
-                          </p>
+                          <p className="text-sm text-gray-700 mb-3 line-clamp-3">{message.bookData.summary}</p>
                         )}
 
-                        {/* Actions */}
                         <div className="flex gap-2">
-                          <Button
-                            size="sm"
-                            onClick={() => handleAddToLibrary(message.bookData!)}
-                          >
+                          <Button size="sm" onClick={() => handleAddToLibrary(message.bookData!)}>
                             <Plus className="w-4 h-4 mr-1" />
                             Add to Library
                           </Button>
-                          <Button
-                            size="sm"
-                            variant="outline"
-                            onClick={() => window.open(`https://www.amazon.com/dp/${message.bookData!.asin}`, '_blank')}
-                          >
+                          <Button size="sm" variant="outline" onClick={() => window.open(`https://www.amazon.com/dp/${message.bookData!.asin}`, '_blank')}>
                             <ExternalLink className="w-4 h-4 mr-1" />
                             View on Amazon
                           </Button>
@@ -418,7 +350,6 @@ Ready when you are! 🚀`
           <div ref={messagesEndRef} />
         </div>
 
-        {/* Input Form */}
         <div className="border-t border-gray-200 p-4">
           <form onSubmit={handleSubmit} className="flex gap-2">
             <input
@@ -429,21 +360,13 @@ Ready when you are! 🚀`
               disabled={isLoading}
               className="flex-1 px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-coral-500 focus:border-transparent disabled:opacity-50 disabled:cursor-not-allowed"
             />
-            <Button
-              type="submit"
-              disabled={isLoading || !inputValue.trim()}
-            >
-              {isLoading ? (
-                <Loader2 className="w-4 h-4 animate-spin" />
-              ) : (
-                <Send className="w-4 h-4" />
-              )}
+            <Button type="submit" disabled={isLoading || !inputValue.trim()}>
+              {isLoading ? <Loader2 className="w-4 h-4 animate-spin" /> : <Send className="w-4 h-4" />}
             </Button>
           </form>
         </div>
       </div>
 
-      {/* Book Editor Modal */}
       {editingBook && (
         <BookEditorModal
           initialData={editingBook}
