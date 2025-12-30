@@ -1,9 +1,9 @@
 // File: app/rfadmin/books/components/book-editor-modal.tsx
 // Created: 2024-12-29
-// Version: 1.0.3
-// Last Version: 1.0.2
+// Version: 1.0.4
+// Last Version: 1.0.3
 // RelationFlips™ - Book Editor Modal
-// CHANGES v1.0.3: Replace emoji with lucide icons for content badges
+// CHANGES v1.0.4: Reduce Save button icon size
 
 'use client';
 
@@ -430,12 +430,12 @@ export function BookEditorModal({ initialData, onClose, onSave, mode = 'create' 
           >
             {isSaving ? (
               <>
-                <Loader2 className="w-4 h-4 mr-2 animate-spin" />
+                <Loader2 className="w-3.5 h-3.5 mr-2 animate-spin" />
                 Saving...
               </>
             ) : (
               <>
-                <Save className="w-4 h-4 mr-2" />
+                <Save className="w-3.5 h-3.5 mr-2" />
                 Save Book
               </>
             )}
