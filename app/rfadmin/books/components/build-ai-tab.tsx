@@ -1,9 +1,9 @@
 // File: app/rfadmin/books/components/build-ai-tab.tsx
-// Created: 2024-12-29
-// Version: 1.1.1
-// Last Version: 1.1.0
+// Created: 2025-12-29
+// Version: 1.1.2
+// Last Version: 1.1.1
 // RelationFlips™ - AI Book Research Assistant
-// CHANGES v1.1.1: Fixed JSX namespace error - added React import
+// CHANGES v1.1.2: Fixed JSX namespace - using React.ReactElement instead
 
 'use client';
 
@@ -35,9 +35,9 @@ interface BookResearchResult {
   suggestedVibe?: string;
 }
 
-function formatMarkdown(text: string): JSX.Element {
+function formatMarkdown(text: string): React.ReactElement {
   const lines = text.split('\n');
-  const elements: JSX.Element[] = [];
+  const elements: React.ReactElement[] = [];
   let inList = false;
   let listItems: string[] = [];
 
