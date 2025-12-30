@@ -1,13 +1,13 @@
 // File: app/rfadmin/books/components/build-ai-tab.tsx
 // Created: 2024-12-29
-// Version: 1.1.0
-// Last Version: 1.0.1
+// Version: 1.1.1
+// Last Version: 1.1.0
 // RelationFlips™ - AI Book Research Assistant
-// CHANGES v1.1.0: Added welcome message, markdown rendering, collapsible thinking display
+// CHANGES v1.1.1: Fixed JSX namespace error - added React import
 
 'use client';
 
-import { useState, useRef, useEffect } from 'react';
+import React, { useState, useRef, useEffect } from 'react';
 import { Send, Loader2, BookOpen, Star, Headphones, ExternalLink, Plus, Sparkles, ChevronDown, ChevronRight } from 'lucide-react';
 import { Button } from '@/components/ui/Button';
 import { BookEditorModal } from './book-editor-modal';
