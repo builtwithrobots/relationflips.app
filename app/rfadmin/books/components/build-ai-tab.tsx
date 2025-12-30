@@ -1,9 +1,9 @@
 // File: app/rfadmin/books/components/build-ai-tab.tsx
 // Created: 2025-12-29
-// Version: 1.1.3
-// Last Version: 1.1.2
+// Version: 1.1.4
+// Last Version: 1.1.3
 // RelationFlips™ - AI Book Research Assistant
-// CHANGES v1.1.3: Clean orphaned punctuation and weird line breaks in markdown
+// CHANGES v1.1.4: Fixed auto-scroll on tab mount, removed Sparkles icon from avatar
 
 'use client';
 
@@ -136,7 +136,10 @@ Ready when you are! 🚀`
   };
 
   useEffect(() => {
-    scrollToBottom();
+    // Only scroll if there's more than just the initial welcome message
+    if (messages.length > 1) {
+      scrollToBottom();
+    }
   }, [messages]);
 
   const toggleThinking = (index: number) => {
@@ -258,7 +261,7 @@ Ready when you are! 🚀`
             <div key={index} className={`flex gap-4 ${message.role === 'user' ? 'justify-end' : 'justify-start'}`}>
               {message.role === 'assistant' && (
                 <div className="w-8 h-8 rounded-full bg-coral-100 flex items-center justify-center flex-shrink-0">
-                  <Sparkles className="w-4 h-4 text-coral-600" />
+                  <span className="text-xs font-semibold text-coral-600">AI</span>
                 </div>
               )}
               
