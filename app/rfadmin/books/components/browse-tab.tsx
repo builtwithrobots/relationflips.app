@@ -1,9 +1,9 @@
 // File: app/rfadmin/books/components/browse-tab.tsx
 // Created: 2024-12-29
-// Version: 1.2.3
-// Last Version: 1.2.2
+// Version: 1.2.4
+// Last Version: 1.2.3
 // RelationFlips™ - Book Library Browser
-// CHANGES v1.2.3: Affiliate links always visible, fallback to basic URLs if config not loaded
+// CHANGES v1.2.4: Fixed Audible URLs - use /pd/ instead of /dp/
 
 'use client';
 
@@ -90,8 +90,12 @@ export function BrowseTab({ onBookCountChange }: BrowseTabProps) {
   const generateAffiliateLink = (provider: 'amazon' | 'audible', asin: string): string => {
     if (!affiliateConfig) return '#';
     const tag = provider === 'amazon' ? affiliateConfig.amazon.tag : affiliateConfig.audible.tag;
-    const baseUrl = provider === 'amazon' ? 'https://www.amazon.com' : 'https://www.audible.com';
-    return `${baseUrl}/dp/${asin}?tag=${tag}`;
+    
+    if (provider === 'amazon') {
+      return `https://www.amazon.com/dp/${asin}?tag=${tag}`;
+    } else {
+      return `https://www.audible.com/pd/${asin}?tag=${tag}`;
+    }
   };
 
   // Filter books
@@ -342,7 +346,7 @@ export function BrowseTab({ onBookCountChange }: BrowseTabProps) {
                       </a>
                       {book.audible_available && book.audible_asin && (
                         <a
-                          href={affiliateConfig ? generateAffiliateLink('audible', book.audible_asin) : `https://www.audible.com/dp/${book.audible_asin}`}
+                          href={affiliateConfig ? generateAffiliateLink('audible', book.audible_asin) : `https://www.audible.com/pd/${book.audible_asin}`}
                           target="_blank"
                           rel="noopener noreferrer"
                           className="text-xs text-blue-600 hover:text-blue-800 hover:underline flex items-center gap-1"
