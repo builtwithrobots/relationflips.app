@@ -1,9 +1,9 @@
 // File: app/rfadmin/books/components/build-ai-tab.tsx
 // Created: 2025-12-29
-// Version: 1.1.7
-// Last Version: 1.1.6
+// Version: 1.1.8
+// Last Version: 1.1.7
 // RelationFlips™ - AI Book Research Assistant
-// CHANGES v1.1.7: Added duplicate detection by ASIN, update existing book functionality, tag merging capability
+// CHANGES v1.1.8: Added quick-select prompt chips (Search/Analyze/Database), Shift+Enter for multi-line input
 
 'use client';
 
@@ -43,12 +43,54 @@ interface BookResearchResult {
   };
 }
 
+interface QuickPrompt {
+  category: 'Search' | 'Analyze' | 'Database';
+  label: string;
+  prompt: string;
+}
+
+const QUICK_PROMPTS: QuickPrompt[] = [
+  // Search
+  { category: "Search", label: "Trust for beginners", 
+    prompt: "Find a highly-rated trust-building book for couples starting out" },
+  { category: "Search", label: "Communication books", 
+    prompt: "Find communication books with 4.5+ stars covering conflict resolution" },
+  { category: "Search", label: "Attachment theory", 
+    prompt: "Find top attachment theory books for relationships" },
+  { category: "Search", label: "Boundaries books", 
+    prompt: "Find accessible boundaries books with Audible available" },
+  { category: "Search", label: "Bold content", 
+    prompt: "Find provocative relationship books for adventurous couples" },
+  
+  // Analyze
+  { category: "Analyze", label: "Full analysis + tags", 
+    prompt: "Analyze this book - suggest Foundation, Vibe, Priority, and micro-journey tags: " },
+  { category: "Analyze", label: "Check duplicate", 
+    prompt: "Is this book already in my library: " },
+  { category: "Analyze", label: "Suggest tags only", 
+    prompt: "What micro-journey tags fit this book: " },
+  { category: "Analyze", label: "Foundation match", 
+    prompt: "Which of the 12 Foundations fits this book: " },
+  { category: "Analyze", label: "Vibe level", 
+    prompt: "Is this book Chill, Bold, or Wild: " },
+  { category: "Analyze", label: "Audible check", 
+    prompt: "Is this available on Audible: " },
+  
+  // Database
+  { category: "Database", label: "Add to library", 
+    prompt: "Research this book and add it to the library: " },
+  { category: "Database", label: "Update existing", 
+    prompt: "Update tags and info for this book: " },
+  { category: "Database", label: "Find & delete", 
+    prompt: "Find this book in library and confirm delete: " }
+];
+
 function formatMarkdown(text: string): React.ReactElement {
   // Clean orphaned punctuation and weird line breaks
   const cleaned = text
-    .replace(/\n\s*\.\s*\n/g, '.\n')  // Remove periods on their own line
-    .replace(/\n\s*,\s*\n/g, ',\n')   // Remove commas on their own line
-    .replace(/\s+\n/g, '\n')           // Remove trailing spaces before newlines
+    .replace(/\n\s*\.\s*\n/g, '.\n')
+    .replace(/\n\s*,\s*\n/g, ',\n')
+    .replace(/\s+\n/g, '\n')
     .trim();
   
   const lines = cleaned.split('\n');
@@ -126,13 +168,7 @@ I'll help you find the perfect books for your 12 Foundations × 3 Vibes learning
 - **Check if books already exist in your library**
 - **Suggest micro-journey tags for categorization**
 
-**Try asking:**
-- "Find a trust-building book for beginners"
-- "Research ASIN B001GQ3E7W"
-- "Books about attachment theory with 4.5+ stars"
-- "Is 'Hold Me Tight' available on Audible?"
-
-Ready when you are! 🚀`
+**Try the quick prompts below or type your own request!** 🚀`
     }
   ]);
   const [inputValue, setInputValue] = useState('');
@@ -140,17 +176,25 @@ Ready when you are! 🚀`
   const [editingBook, setEditingBook] = useState<BookResearchResult | null>(null);
   const [expandedThinking, setExpandedThinking] = useState<number[]>([]);
   const messagesEndRef = useRef<HTMLDivElement>(null);
+  const textareaRef = useRef<HTMLTextAreaElement>(null);
 
   const scrollToBottom = () => {
     messagesEndRef.current?.scrollIntoView({ behavior: 'smooth' });
   };
 
   useEffect(() => {
-    // Only scroll if there's more than just the initial welcome message
     if (messages.length > 1) {
       scrollToBottom();
     }
   }, [messages]);
+
+  useEffect(() => {
+    // Auto-resize textarea
+    if (textareaRef.current) {
+      textareaRef.current.style.height = 'auto';
+      textareaRef.current.style.height = textareaRef.current.scrollHeight + 'px';
+    }
+  }, [inputValue]);
 
   const toggleThinking = (index: number) => {
     setExpandedThinking(prev => 
@@ -169,6 +213,18 @@ Ready when you are! 🚀`
     } catch (error) {
       console.error('Error checking for existing book:', error);
       return null;
+    }
+  };
+
+  const handleQuickPrompt = (prompt: string) => {
+    setInputValue(prompt);
+    textareaRef.current?.focus();
+  };
+
+  const handleKeyDown = (e: React.KeyboardEvent<HTMLTextAreaElement>) => {
+    if (e.key === 'Enter' && !e.shiftKey) {
+      e.preventDefault();
+      handleSubmit(e as any);
     }
   };
 
@@ -239,7 +295,6 @@ Ready when you are! 🚀`
   };
 
   const handleUpdateExisting = (bookData: BookResearchResult) => {
-    // Pre-populate with existing data but allow updates
     setEditingBook({
       ...bookData,
       suggestedFoundation: bookData.existingBook?.foundation,
@@ -247,13 +302,12 @@ Ready when you are! 🚀`
       suggestedTags: [
         ...(bookData.existingBook?.micro_journey_tags || []),
         ...(bookData.suggestedTags || [])
-      ].filter((tag, index, arr) => arr.indexOf(tag) === index) // Remove duplicates
+      ].filter((tag, index, arr) => arr.indexOf(tag) === index)
     });
   };
 
   const handleSaveBook = async (bookData: any) => {
     try {
-      // Determine if this is an update or create
       const isUpdate = editingBook?.existingBook?.id;
       const endpoint = isUpdate ? '/api/admin/books/update' : '/api/admin/books/create';
       const method = isUpdate ? 'PUT' : 'POST';
@@ -284,6 +338,10 @@ Ready when you are! 🚀`
       alert('Failed to save book. Please try again.');
     }
   };
+
+  const searchPrompts = QUICK_PROMPTS.filter(p => p.category === 'Search');
+  const analyzePrompts = QUICK_PROMPTS.filter(p => p.category === 'Analyze');
+  const databasePrompts = QUICK_PROMPTS.filter(p => p.category === 'Database');
 
   return (
     <div className="space-y-6">
@@ -364,7 +422,6 @@ Ready when you are! 🚀`
 
                 {message.bookData && (
                   <div className="mt-3 bg-white border border-gray-200 rounded-lg p-4 shadow-sm">
-                    {/* Existing Book Alert */}
                     {message.bookData.existingBook && (
                       <div className="mb-4 p-3 bg-blue-50 border border-blue-200 rounded-lg">
                         <div className="flex items-start gap-2">
@@ -484,20 +541,79 @@ Ready when you are! 🚀`
           <div ref={messagesEndRef} />
         </div>
 
+        {/* Quick Prompts */}
+        <div className="border-t border-gray-200 p-4 space-y-3">
+          {/* Search Prompts */}
+          <div>
+            <p className="text-xs font-medium text-gray-600 mb-2">Search Library</p>
+            <div className="flex flex-wrap gap-2">
+              {searchPrompts.map((prompt, idx) => (
+                <button
+                  key={idx}
+                  onClick={() => handleQuickPrompt(prompt.prompt)}
+                  className="px-3 py-1.5 text-xs bg-blue-50 text-blue-700 rounded-lg hover:bg-blue-100 transition-colors"
+                >
+                  {prompt.label}
+                </button>
+              ))}
+            </div>
+          </div>
+
+          {/* Analyze Prompts */}
+          <div>
+            <p className="text-xs font-medium text-gray-600 mb-2">Analyze Link</p>
+            <div className="flex flex-wrap gap-2">
+              {analyzePrompts.map((prompt, idx) => (
+                <button
+                  key={idx}
+                  onClick={() => handleQuickPrompt(prompt.prompt)}
+                  className="px-3 py-1.5 text-xs bg-purple-50 text-purple-700 rounded-lg hover:bg-purple-100 transition-colors"
+                >
+                  {prompt.label}
+                </button>
+              ))}
+            </div>
+          </div>
+
+          {/* Database Prompts */}
+          <div>
+            <p className="text-xs font-medium text-gray-600 mb-2">Database Actions</p>
+            <div className="flex flex-wrap gap-2">
+              {databasePrompts.map((prompt, idx) => (
+                <button
+                  key={idx}
+                  onClick={() => handleQuickPrompt(prompt.prompt)}
+                  className="px-3 py-1.5 text-xs bg-coral-50 text-coral-700 rounded-lg hover:bg-coral-100 transition-colors"
+                >
+                  {prompt.label}
+                </button>
+              ))}
+            </div>
+          </div>
+        </div>
+
+        {/* Input Form */}
         <div className="border-t border-gray-200 p-4">
-          <form onSubmit={handleSubmit} className="flex gap-2">
-            <input
-              type="text"
+          <form onSubmit={handleSubmit} className="flex gap-2 items-end">
+            <textarea
+              ref={textareaRef}
               value={inputValue}
               onChange={(e) => setInputValue(e.target.value)}
-              placeholder="What book are you looking for?"
+              onKeyDown={handleKeyDown}
+              placeholder="What book are you looking for? (Shift+Enter for new line)"
               disabled={isLoading}
-              className="flex-1 px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-coral-500 focus:border-transparent disabled:opacity-50 disabled:cursor-not-allowed"
+              rows={1}
+              className="flex-1 px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-coral-500 focus:border-transparent disabled:opacity-50 disabled:cursor-not-allowed resize-none max-h-32 overflow-y-auto"
             />
-            <Button type="submit" disabled={isLoading || !inputValue.trim()} className="flex items-center justify-center">
+            <Button 
+              type="submit" 
+              disabled={isLoading || !inputValue.trim()} 
+              className="flex items-center justify-center flex-shrink-0"
+            >
               {isLoading ? <Loader2 className="w-4 h-4 animate-spin" /> : <Send className="w-4 h-4" />}
             </Button>
           </form>
+          <p className="text-xs text-gray-500 mt-2">Press Enter to send, Shift+Enter for new line</p>
         </div>
       </div>
 
