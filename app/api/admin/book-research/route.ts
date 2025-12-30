@@ -1,10 +1,10 @@
 // File: app/api/admin/book-research/route.ts
 // Created: 2024-12-29
-// Version: 1.2.0
-// Last Version: 1.1.0
+// Version: 1.3.0
+// Last Version: 1.2.0
 // RelationFlips™ - AI Book Research Assistant API
 // PURPOSE: Claude-powered book research with Amazon/Audible web search
-// CHANGES v1.2.0: Fixed thinking extraction, removed search narration from response
+// CHANGES v1.3.0: Use separate ANTHROPIC_ADMIN_API_KEY for admin tools
 
 import { NextRequest, NextResponse } from 'next/server';
 import { auth, currentUser } from '@clerk/nextjs/server';
@@ -234,7 +234,7 @@ export async function POST(request: NextRequest) {
       method: 'POST',
       headers: {
         'Content-Type': 'application/json',
-        'x-api-key': process.env.ANTHROPIC_API_KEY!,
+        'x-api-key': process.env.ANTHROPIC_ADMIN_API_KEY!,
         'anthropic-version': '2023-06-01'
       },
       body: JSON.stringify({
