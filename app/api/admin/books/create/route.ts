@@ -1,8 +1,9 @@
 // File: app/api/admin/books/create/route.ts
 // Created: 2024-12-29
-// Version: 1.0.0
+// Version: 1.0.2
+// Last Version: 1.0.1
 // RelationFlips™ - Create Book API
-// PURPOSE: Save researched books to foundation_books table
+// CHANGES v1.0.2: Use why_it_matters (requires DB column rename)
 
 import { NextRequest, NextResponse } from 'next/server';
 import { auth, currentUser } from '@clerk/nextjs/server';
