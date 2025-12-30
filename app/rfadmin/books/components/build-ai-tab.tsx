@@ -1,9 +1,9 @@
 // File: app/rfadmin/books/components/build-ai-tab.tsx
 // Created: 2025-12-29
-// Version: 1.2.0
-// Last Version: 1.1.9
+// Version: 1.2.1
+// Last Version: 1.2.0
 // RelationFlips™ - AI Book Research Assistant
-// CHANGES v1.2.0: Dynamic prompts from DB, add/delete prompts, both sections collapsed by default
+// CHANGES v1.2.1: Collapsible "What I can do", styled prompt starters header, taller input box, removed intro icons
 
 'use client';
 
@@ -120,20 +120,11 @@ export function BuildAITab() {
   const [messages, setMessages] = useState<Message[]>([
     {
       role: 'assistant',
-      content: `👋 **Hey! I'm your AI Book Research Assistant.**
+      content: `**Hey! I'm your AI Book Research Assistant.**
 
 I'll help you find the perfect books for your 12 Foundations × 3 Vibes learning library. Just tell me what you're looking for and I'll search Amazon and Audible for you.
 
-**What I can do:**
-- Find books by topic, author, or ASIN
-- Check Amazon ratings and reviews
-- Verify Audible availability
-- Suggest which Foundation × Vibe combination fits best
-- Extract all the metadata you need
-- **Check if books already exist in your library**
-- **Suggest micro-journey tags for categorization**
-
-**Try the quick prompts below or type your own request!** 🚀`
+**Try the quick prompts below or type your own request!**`
     }
   ]);
   const [inputValue, setInputValue] = useState('');
@@ -141,6 +132,7 @@ I'll help you find the perfect books for your 12 Foundations × 3 Vibes learning
   const [editingBook, setEditingBook] = useState<BookResearchResult | null>(null);
   const [expandedThinking, setExpandedThinking] = useState<number[]>([]);
   const [infoExpanded, setInfoExpanded] = useState(false);
+  const [capabilitiesExpanded, setCapabilitiesExpanded] = useState(false);
   const [promptsExpanded, setPromptsExpanded] = useState(false);
   const [prompts, setPrompts] = useState<PromptStarter[]>([]);
   const [showAddPrompt, setShowAddPrompt] = useState(false);
@@ -269,7 +261,7 @@ I'll help you find the perfect books for your 12 Foundations × 3 Vibes learning
         body: JSON.stringify({
           userMessage,
           conversationHistory: messages
-            .filter(m => m.role !== 'assistant' || !m.content.includes('👋'))
+            .filter(m => m.role !== 'assistant' || !m.content.includes('Hey! I\'m your AI'))
             .map(m => ({ role: m.role, content: m.content }))
         })
       });
@@ -390,6 +382,33 @@ I'll help you find the perfect books for your 12 Foundations × 3 Vibes learning
             <p className="text-sm text-gray-700">
               I'll research books on Amazon and Audible, check ratings, verify audiobook availability, detect duplicates, suggest tags, and help you build your Foundation × Vibe learning library.
             </p>
+
+            {/* What I can do - Collapsible */}
+            <div className="border-t border-coral-200 pt-4">
+              <button
+                onClick={() => setCapabilitiesExpanded(!capabilitiesExpanded)}
+                className="flex items-center gap-2 text-sm font-medium text-gray-900 hover:text-coral-600 transition-colors"
+              >
+                {capabilitiesExpanded ? (
+                  <ChevronDown className="w-4 h-4" />
+                ) : (
+                  <ChevronRight className="w-4 h-4" />
+                )}
+                What I can do:
+              </button>
+              
+              {capabilitiesExpanded && (
+                <ul className="mt-2 ml-6 space-y-1 text-sm text-gray-700">
+                  <li>• Find books by topic, author, or ASIN</li>
+                  <li>• Check Amazon ratings and reviews</li>
+                  <li>• Verify Audible availability</li>
+                  <li>• Suggest which Foundation × Vibe combination fits best</li>
+                  <li>• Extract all the metadata you need</li>
+                  <li>• Check if books already exist in your library</li>
+                  <li>• Suggest micro-journey tags for categorization</li>
+                </ul>
+              )}
+            </div>
 
             <div className="space-y-3">
               <div>
@@ -579,27 +598,27 @@ I'll help you find the perfect books for your 12 Foundations × 3 Vibes learning
           <div ref={messagesEndRef} />
         </div>
 
-        {/* Prompt Starters - Collapsible */}
-        <div className="border-t border-gray-200">
+        {/* Prompt Starters - Styled Header */}
+        <div className="border-t border-gray-200 bg-gradient-to-r from-gray-50 to-gray-100">
           <button
             onClick={() => setPromptsExpanded(!promptsExpanded)}
-            className="w-full p-4 flex items-center justify-between hover:bg-gray-50 transition-colors"
+            className="w-full p-6 flex items-center justify-between hover:bg-gray-200/50 transition-colors"
           >
             <div className="flex items-center gap-3">
-              <h4 className="text-sm font-semibold text-gray-900">Prompt Starters</h4>
+              <h4 className="font-semibold text-gray-900">Prompt Starters</h4>
               <span className="text-xs text-gray-500">({prompts.length} prompts • click to {promptsExpanded ? 'collapse' : 'expand'})</span>
             </div>
             {promptsExpanded ? (
-              <ChevronDown className="w-4 h-4 text-gray-600" />
+              <ChevronDown className="w-5 h-5 text-gray-600" />
             ) : (
-              <ChevronRight className="w-4 h-4 text-gray-600" />
+              <ChevronRight className="w-5 h-5 text-gray-600" />
             )}
           </button>
 
           {promptsExpanded && (
-            <div className="px-4 pb-4 space-y-3">
+            <div className="px-6 pb-6 space-y-3">
               {/* Add New Prompt */}
-              <div className="border-b border-gray-200 pb-3">
+              <div className="border-b border-gray-300 pb-3">
                 {showAddPrompt ? (
                   <div className="space-y-2">
                     <select
@@ -718,7 +737,7 @@ I'll help you find the perfect books for your 12 Foundations × 3 Vibes learning
           )}
         </div>
 
-        {/* Input Form */}
+        {/* Input Form - Taller */}
         <div className="border-t border-gray-200 p-4">
           <form onSubmit={handleSubmit} className="flex gap-2 items-end">
             <textarea
@@ -728,13 +747,13 @@ I'll help you find the perfect books for your 12 Foundations × 3 Vibes learning
               onKeyDown={handleKeyDown}
               placeholder="What book are you looking for? (Shift+Enter for new line)"
               disabled={isLoading}
-              rows={1}
-              className="flex-1 px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-coral-500 focus:border-transparent disabled:opacity-50 disabled:cursor-not-allowed resize-none max-h-32 overflow-y-auto"
+              rows={2}
+              className="flex-1 px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-coral-500 focus:border-transparent disabled:opacity-50 disabled:cursor-not-allowed resize-none max-h-40 overflow-y-auto"
             />
             <Button 
               type="submit" 
               disabled={isLoading || !inputValue.trim()} 
-              className="flex items-center justify-center flex-shrink-0"
+              className="flex items-center justify-center flex-shrink-0 h-11"
             >
               {isLoading ? <Loader2 className="w-4 h-4 animate-spin" /> : <Send className="w-4 h-4" />}
             </Button>
