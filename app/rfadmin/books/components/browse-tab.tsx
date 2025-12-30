@@ -1,9 +1,9 @@
 // File: app/rfadmin/books/components/browse-tab.tsx
 // Created: 2024-12-29
-// Version: 1.2.5
-// Last Version: 1.2.4
+// Version: 1.2.6
+// Last Version: 1.2.5
 // RelationFlips™ - Book Library Browser
-// CHANGES v1.2.5: Added micro-journey tag display and filter
+// CHANGES v1.2.6: Fixed missing <a> opening tags for affiliate links (Amazon & Audible)
 
 'use client';
 
@@ -376,7 +376,7 @@ export function BrowseTab({ onBookCountChange }: BrowseTabProps) {
 
                     {/* Affiliate Links - Right */}
                     <div className="flex items-center gap-2">
-                      
+                      <a
                         href={affiliateConfig ? generateAffiliateLink('amazon', book.asin) : `https://www.amazon.com/dp/${book.asin}`}
                         target="_blank"
                         rel="noopener noreferrer"
@@ -386,7 +386,7 @@ export function BrowseTab({ onBookCountChange }: BrowseTabProps) {
                         Amazon
                       </a>
                       {book.audible_available && book.audible_asin && (
-                        
+                        <a
                           href={affiliateConfig ? generateAffiliateLink('audible', book.audible_asin) : `https://www.audible.com/pd/${book.audible_asin}`}
                           target="_blank"
                           rel="noopener noreferrer"
