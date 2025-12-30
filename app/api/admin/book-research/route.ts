@@ -1,9 +1,10 @@
 // File: app/api/admin/book-research/route.ts
 // Created: 2024-12-29
-// Version: 1.0.0
-// Last Version: N/A
+// Version: 1.1.0
+// Last Version: 1.0.0
 // RelationFlips™ - AI Book Research Assistant API
 // PURPOSE: Claude-powered book research with Amazon/Audible web search
+// CHANGES v1.1.0: Structured response with thinking process separated from main response
 
 import { NextRequest, NextResponse } from 'next/server';
 import { auth, currentUser } from '@clerk/nextjs/server';
@@ -72,29 +73,25 @@ Help admins find and evaluate relationship psychology books for their 12 Foundat
 - Is audiobook available? (boolean)
 - Audible ASIN if different from Amazon
 
-**How to Respond:**
+**Response Format:**
 
-**If User is Searching:**
-"What book would be good for [foundation] × [vibe]?"
-→ Use web_search to find options
-→ Present 1-2 best matches with full details
-→ Explain WHY it fits that foundation/vibe
+Start with a brief research note (1-2 sentences about what you're searching for).
 
-**If User Provides ASIN:**
-"Research ASIN B001GQ3E7W"
-→ Search Amazon for that specific ASIN
-→ Extract all book data
-→ Check Audible availability
-→ Suggest foundation/vibe placement
+Then provide a polished, well-formatted recommendation using markdown:
+- Use **bold** for emphasis
+- Use headers (##) for sections
+- Use bullet points for lists
+- Write conversationally but professionally
 
-**Conversation Style:**
-- Friendly and expert
-- Explain your recommendations clearly
-- If book has content warnings (faith-based, trauma, etc.), mention them
-- Always include "Add to Library" suggestion when you present book data
+Include:
+- Book title and author
+- Why it fits the Foundation × Vibe
+- Key highlights from reviews  
+- Rating and review count
+- Audible availability
+- Any content advisories
 
-**CRITICAL: Structured Book Data**
-When you present a book, ALWAYS end your response with this JSON block:
+End with a JSON block containing structured data:
 
 \`\`\`json
 {
@@ -122,7 +119,7 @@ Flag if book contains:
 - 🕯️ Death/mortality themes
 - 📚 Clinical/dense (academic, therapist-focused)
 
-Remember: You're helping build a curated learning library. Quality and fit matter more than quantity.`;
+**Tone:** Enthusiastic, helpful, conversational. Like a knowledgeable friend.`;
 }
 
 // ============================================================================
@@ -130,7 +127,6 @@ Remember: You're helping build a curated learning library. Quality and fit matte
 // ============================================================================
 
 function extractBookDataFromResponse(response: string): BookData | null {
-  // Look for JSON code block
   const jsonMatch = response.match(/```json\n([\s\S]*?)\n```/);
   
   if (jsonMatch && jsonMatch[1]) {
@@ -240,7 +236,7 @@ export async function POST(request: NextRequest) {
     const claudeData = await claudeResponse.json();
     
     // Extract text from all content blocks
-    const responseText = claudeData.content
+    let fullResponse = claudeData.content
       .filter((block: any) => block.type === 'text')
       .map((block: any) => block.text)
       .join('\n');
@@ -248,28 +244,39 @@ export async function POST(request: NextRequest) {
     console.log(`[Book Research] Response received (${claudeData.usage.output_tokens} tokens)`);
 
     // ============================================================================
-    // 5. EXTRACT BOOK DATA IF PRESENT
+    // 5. SEPARATE THINKING FROM MAIN RESPONSE
+    // ============================================================================
+
+    let thinking = '';
+    let responseText = fullResponse;
+
+    // Extract thinking (first brief paragraph before main content)
+    const paragraphs = fullResponse.split('\n\n');
+    if (paragraphs.length > 1 && paragraphs[0].length < 200 && !paragraphs[0].includes('##')) {
+      thinking = paragraphs[0];
+      responseText = paragraphs.slice(1).join('\n\n');
+    }
+
+    // ============================================================================
+    // 6. EXTRACT BOOK DATA AND REMOVE JSON FROM DISPLAY
     // ============================================================================
 
     const bookData = extractBookDataFromResponse(responseText);
     
+    // Remove JSON block from response text (keep it only in bookData)
     if (bookData) {
+      responseText = responseText.replace(/```json\n[\s\S]*?\n```/, '').trim();
       console.log(`[Book Research] Extracted book data for: ${bookData.title}`);
     }
 
     // ============================================================================
-    // 6. LOG RESEARCH SESSION
-    // ============================================================================
-
-    // TODO: Log to book_research_log table for audit trail
-
-    // ============================================================================
-    // 7. RETURN RESPONSE
+    // 7. RETURN STRUCTURED RESPONSE
     // ============================================================================
 
     const responseTime = Date.now() - startTime;
 
     return NextResponse.json({
+      thinking: thinking || null,
       response: responseText,
       bookData: bookData,
       metadata: {
