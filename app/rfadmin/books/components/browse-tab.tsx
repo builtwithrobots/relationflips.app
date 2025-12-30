@@ -1,9 +1,9 @@
 // File: app/rfadmin/books/components/browse-tab.tsx
 // Created: 2024-12-29
-// Version: 1.2.1
-// Last Version: 1.2.0
+// Version: 1.2.2
+// Last Version: 1.2.1
 // RelationFlips™ - Book Library Browser
-// CHANGES v1.2.1: Fixed vertical icon alignment in buttons
+// CHANGES v1.2.2: Rating and affiliate links on same line (rating left, links right)
 
 'use client';
 
@@ -308,32 +308,33 @@ export function BrowseTab({ onBookCountChange }: BrowseTabProps) {
                   <h3 className="font-semibold text-gray-900 mb-1 line-clamp-2">
                     {book.title}
                   </h3>
-                  <p className="text-sm text-gray-600 mb-2">by {book.author}</p>
+                  <p className="text-sm text-gray-600 mb-3">by {book.author}</p>
 
-                  {/* Rating */}
-                  {book.rating && (
-                    <div className="flex items-center gap-2 mb-3">
-                      <div className="flex items-center gap-1">
-                        <Star className="w-4 h-4 fill-amber-400 text-amber-400" />
-                        <span className="text-sm font-medium">{book.rating}</span>
+                  {/* Rating & Affiliate Links - Same Line */}
+                  <div className="flex items-center justify-between mb-3">
+                    {/* Rating - Left */}
+                    {book.rating && (
+                      <div className="flex items-center gap-2">
+                        <div className="flex items-center gap-1">
+                          <Star className="w-4 h-4 fill-amber-400 text-amber-400" />
+                          <span className="text-sm font-medium">{book.rating}</span>
+                        </div>
+                        {book.review_count && (
+                          <span className="text-xs text-gray-500">
+                            ({book.review_count.toLocaleString()})
+                          </span>
+                        )}
                       </div>
-                      {book.review_count && (
-                        <span className="text-xs text-gray-500">
-                          ({book.review_count.toLocaleString()})
-                        </span>
-                      )}
-                    </div>
-                  )}
+                    )}
 
-                  {/* Affiliate Links */}
-                  {affiliateConfig && (
-                    <div className="mb-3 p-2 bg-gray-50 rounded border border-gray-200">
+                    {/* Affiliate Links - Right */}
+                    {affiliateConfig && (
                       <div className="flex items-center gap-2">
                         <a
                           href={generateAffiliateLink('amazon', book.asin)}
                           target="_blank"
                           rel="noopener noreferrer"
-                          className="flex-1 text-xs text-blue-600 hover:text-blue-800 hover:underline flex items-center gap-1"
+                          className="text-xs text-blue-600 hover:text-blue-800 hover:underline flex items-center gap-1"
                         >
                           <ExternalLink className="w-3 h-3" />
                           Amazon
@@ -343,15 +344,15 @@ export function BrowseTab({ onBookCountChange }: BrowseTabProps) {
                             href={generateAffiliateLink('audible', book.audible_asin)}
                             target="_blank"
                             rel="noopener noreferrer"
-                            className="flex-1 text-xs text-blue-600 hover:text-blue-800 hover:underline flex items-center gap-1"
+                            className="text-xs text-blue-600 hover:text-blue-800 hover:underline flex items-center gap-1"
                           >
                             <Headphones className="w-3 h-3" />
                             Audible
                           </a>
                         )}
                       </div>
-                    </div>
-                  )}
+                    )}
+                  </div>
 
                   {/* Actions */}
                   <div className="flex gap-2">
