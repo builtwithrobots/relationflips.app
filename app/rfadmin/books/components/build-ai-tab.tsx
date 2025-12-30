@@ -1,9 +1,9 @@
 // File: app/rfadmin/books/components/build-ai-tab.tsx
 // Created: 2025-12-29
-// Version: 1.2.2
-// Last Version: 1.2.1
+// Version: 1.2.3
+// Last Version: 1.2.2
 // RelationFlips™ - AI Book Research Assistant
-// CHANGES v1.2.2: Added personalized greeting with user's first name from Clerk
+// CHANGES v1.2.3: Changed chat area to dynamic height (min 200px, max 600px) that grows with messages
 
 'use client';
 
@@ -448,7 +448,7 @@ I'll help you find the perfect books for your 12 Foundations × 3 Vibes learning
       </div>
 
       <div className="bg-white rounded-xl border border-gray-200 shadow-sm">
-        <div className="h-[600px] overflow-y-auto p-6 space-y-6">
+        <div className="min-h-[200px] max-h-[600px] overflow-y-auto p-6 space-y-6">
           {messages.map((message, index) => (
             <div key={index} className={`flex gap-4 ${message.role === 'user' ? 'justify-end' : 'justify-start'}`}>
               {message.role === 'assistant' && (
