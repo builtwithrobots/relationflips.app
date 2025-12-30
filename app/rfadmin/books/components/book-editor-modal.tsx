@@ -1,9 +1,9 @@
 // File: app/rfadmin/books/components/book-editor-modal.tsx
 // Created: 2024-12-29
-// Version: 1.0.1
-// Last Version: 1.0.0
+// Version: 1.0.2
+// Last Version: 1.0.1
 // RelationFlips™ - Book Editor Modal
-// CHANGES: Fixed TypeScript strict mode error - added explicit string type to filter parameter
+// CHANGES v1.0.2: Capitalize foundation labels in dropdown
 
 'use client';
 
@@ -31,6 +31,14 @@ const CONTENT_BADGES = [
   { value: 'death_mortality', label: '🕯️ Death/Mortality', color: 'bg-gray-100 text-gray-700' },
   { value: 'clinical_dense', label: '📚 Clinical/Dense', color: 'bg-blue-100 text-blue-700' },
 ];
+
+// Helper to format foundation labels
+function formatFoundationLabel(foundation: string): string {
+  return foundation
+    .split('_')
+    .map(word => word.charAt(0).toUpperCase() + word.slice(1))
+    .join(' ');
+}
 
 export function BookEditorModal({ initialData, onClose, onSave, mode = 'create' }: BookEditorModalProps) {
   const [formData, setFormData] = useState({
@@ -125,7 +133,7 @@ export function BookEditorModal({ initialData, onClose, onSave, mode = 'create' 
               >
                 <option value="">Select...</option>
                 {FOUNDATIONS.map(f => (
-                  <option key={f} value={f}>{f}</option>
+                  <option key={f} value={f}>{formatFoundationLabel(f)}</option>
                 ))}
               </select>
             </div>
