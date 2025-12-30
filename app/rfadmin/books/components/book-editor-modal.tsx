@@ -1,14 +1,14 @@
 // File: app/rfadmin/books/components/book-editor-modal.tsx
 // Created: 2024-12-29
-// Version: 1.0.2
-// Last Version: 1.0.1
+// Version: 1.0.3
+// Last Version: 1.0.2
 // RelationFlips™ - Book Editor Modal
-// CHANGES v1.0.2: Capitalize foundation labels in dropdown
+// CHANGES v1.0.3: Replace emoji with lucide icons for content badges
 
 'use client';
 
 import { useState, useEffect } from 'react';
-import { X, Save, Loader2, Upload, ExternalLink } from 'lucide-react';
+import { X, Save, Loader2, Upload, ExternalLink, Church, AlertTriangle, Heart, Flame, BookOpen } from 'lucide-react';
 import { Button } from '@/components/ui/Button';
 
 interface BookEditorModalProps {
@@ -25,11 +25,11 @@ const FOUNDATIONS = [
 ];
 
 const CONTENT_BADGES = [
-  { value: 'faith_informed', label: '🕊️ Faith-Informed', color: 'bg-purple-100 text-purple-700' },
-  { value: 'trauma_content', label: '⚠️ Trauma Content', color: 'bg-red-100 text-red-700' },
-  { value: 'non_traditional', label: '🌈 Non-Traditional', color: 'bg-pink-100 text-pink-700' },
-  { value: 'death_mortality', label: '🕯️ Death/Mortality', color: 'bg-gray-100 text-gray-700' },
-  { value: 'clinical_dense', label: '📚 Clinical/Dense', color: 'bg-blue-100 text-blue-700' },
+  { value: 'faith_informed', label: 'Faith-Informed', icon: Church, color: 'bg-purple-100 text-purple-700' },
+  { value: 'trauma_content', label: 'Trauma Content', icon: AlertTriangle, color: 'bg-red-100 text-red-700' },
+  { value: 'non_traditional', label: 'Non-Traditional', icon: Heart, color: 'bg-pink-100 text-pink-700' },
+  { value: 'death_mortality', label: 'Death/Mortality', icon: Flame, color: 'bg-gray-100 text-gray-700' },
+  { value: 'clinical_dense', label: 'Clinical/Dense', icon: BookOpen, color: 'bg-blue-100 text-blue-700' },
 ];
 
 // Helper to format foundation labels
@@ -320,20 +320,24 @@ export function BookEditorModal({ initialData, onClose, onSave, mode = 'create' 
               Content Advisories
             </label>
             <div className="flex flex-wrap gap-2">
-              {CONTENT_BADGES.map(badge => (
-                <button
-                  key={badge.value}
-                  type="button"
-                  onClick={() => toggleBadge(badge.value)}
-                  className={`px-3 py-1.5 rounded-lg text-sm font-medium transition-all ${
-                    formData.content_badges.includes(badge.value)
-                      ? badge.color
-                      : 'bg-gray-100 text-gray-600 hover:bg-gray-200'
-                  }`}
-                >
-                  {badge.label}
-                </button>
-              ))}
+              {CONTENT_BADGES.map(badge => {
+                const Icon = badge.icon;
+                return (
+                  <button
+                    key={badge.value}
+                    type="button"
+                    onClick={() => toggleBadge(badge.value)}
+                    className={`px-3 py-1.5 rounded-lg text-sm font-medium transition-all flex items-center gap-1.5 ${
+                      formData.content_badges.includes(badge.value)
+                        ? badge.color
+                        : 'bg-gray-100 text-gray-600 hover:bg-gray-200'
+                    }`}
+                  >
+                    <Icon className="w-4 h-4" />
+                    {badge.label}
+                  </button>
+                );
+              })}
             </div>
           </div>
 
