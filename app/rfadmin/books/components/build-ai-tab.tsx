@@ -1,9 +1,9 @@
 // File: app/rfadmin/books/components/build-ai-tab.tsx
 // Created: 2025-12-29
-// Version: 1.2.1
-// Last Version: 1.2.0
+// Version: 1.2.2
+// Last Version: 1.2.1
 // RelationFlips™ - AI Book Research Assistant
-// CHANGES v1.2.1: Collapsible "What I can do", styled prompt starters header, taller input box, removed intro icons
+// CHANGES v1.2.2: Added personalized greeting with user's first name from Clerk
 
 'use client';
 
@@ -11,6 +11,7 @@ import React, { useState, useRef, useEffect } from 'react';
 import { Send, Loader2, BookOpen, Star, Headphones, ExternalLink, Plus, Sparkles, ChevronDown, ChevronRight, RefreshCw, Tag, X, Save } from 'lucide-react';
 import { Button } from '@/components/ui/Button';
 import { BookEditorModal } from './book-editor-modal';
+import { useUser } from '@clerk/nextjs';
 
 interface Message {
   role: 'user' | 'assistant';
@@ -117,10 +118,13 @@ function formatMarkdown(text: string): React.ReactElement {
 }
 
 export function BuildAITab() {
+  const { user } = useUser();
+  const userName = user?.firstName || user?.username || 'there';
+
   const [messages, setMessages] = useState<Message[]>([
     {
       role: 'assistant',
-      content: `**Hey! I'm your AI Book Research Assistant.**
+      content: `**Hey, ${userName}! I'm your AI Book Research Assistant.**
 
 I'll help you find the perfect books for your 12 Foundations × 3 Vibes learning library. Just tell me what you're looking for and I'll search Amazon and Audible for you.
 
@@ -261,7 +265,7 @@ I'll help you find the perfect books for your 12 Foundations × 3 Vibes learning
         body: JSON.stringify({
           userMessage,
           conversationHistory: messages
-            .filter(m => m.role !== 'assistant' || !m.content.includes('Hey! I\'m your AI'))
+            .filter(m => m.role !== 'assistant' || !m.content.includes('Hey,'))
             .map(m => ({ role: m.role, content: m.content }))
         })
       });
