@@ -1,9 +1,9 @@
 // File: app/rfadmin/books/components/build-ai-tab.tsx
 // Created: 2025-12-29
-// Version: 1.1.2
-// Last Version: 1.1.1
+// Version: 1.1.3
+// Last Version: 1.1.2
 // RelationFlips™ - AI Book Research Assistant
-// CHANGES v1.1.2: Fixed JSX namespace - using React.ReactElement instead
+// CHANGES v1.1.3: Clean orphaned punctuation and weird line breaks in markdown
 
 'use client';
 
@@ -36,7 +36,14 @@ interface BookResearchResult {
 }
 
 function formatMarkdown(text: string): React.ReactElement {
-  const lines = text.split('\n');
+  // Clean orphaned punctuation and weird line breaks
+  const cleaned = text
+    .replace(/\n\s*\.\s*\n/g, '.\n')  // Remove periods on their own line
+    .replace(/\n\s*,\s*\n/g, ',\n')   // Remove commas on their own line
+    .replace(/\s+\n/g, '\n')           // Remove trailing spaces before newlines
+    .trim();
+  
+  const lines = cleaned.split('\n');
   const elements: React.ReactElement[] = [];
   let inList = false;
   let listItems: string[] = [];
