@@ -1,9 +1,9 @@
 // File: app/rfadmin/books/components/browse-tab.tsx
 // Created: 2024-12-29
-// Version: 1.1.0
-// Last Version: 1.0.0
+// Version: 1.2.0
+// Last Version: 1.1.0
 // RelationFlips™ - Book Library Browser
-// CHANGES v1.1.0: Hide cover art by default, add reveal button
+// CHANGES v1.2.0: Added dynamic affiliate links with database-backed tags
 
 'use client';
 
@@ -25,6 +25,7 @@ interface Book {
   review_count?: number;
   summary?: string;
   audible_available: boolean;
+  audible_asin?: string;
   content_badges: string[];
   availability_status: string;
   created_at: string;
@@ -34,11 +35,17 @@ interface BrowseTabProps {
   onBookCountChange: (count: number) => void;
 }
 
+interface AffiliateConfig {
+  amazon: { tag: string };
+  audible: { tag: string };
+}
+
 export function BrowseTab({ onBookCountChange }: BrowseTabProps) {
   const [books, setBooks] = useState<Book[]>([]);
   const [isLoading, setIsLoading] = useState(true);
   const [editingBook, setEditingBook] = useState<Book | null>(null);
   const [visibleCovers, setVisibleCovers] = useState<Set<string>>(new Set());
+  const [affiliateConfig, setAffiliateConfig] = useState<AffiliateConfig | null>(null);
   
   // Filters
   const [searchTerm, setSearchTerm] = useState('');
@@ -48,6 +55,7 @@ export function BrowseTab({ onBookCountChange }: BrowseTabProps) {
 
   useEffect(() => {
     loadBooks();
+    loadAffiliateConfig();
   }, []);
 
   useEffect(() => {
@@ -66,6 +74,24 @@ export function BrowseTab({ onBookCountChange }: BrowseTabProps) {
     } finally {
       setIsLoading(false);
     }
+  };
+
+  const loadAffiliateConfig = async () => {
+    try {
+      const response = await fetch('/api/admin/affiliate-config');
+      const data = await response.json();
+      setAffiliateConfig(data);
+    } catch (error) {
+      console.error('Failed to load affiliate config:', error);
+    }
+  };
+
+  // Generate affiliate link
+  const generateAffiliateLink = (provider: 'amazon' | 'audible', asin: string): string => {
+    if (!affiliateConfig) return '#';
+    const tag = provider === 'amazon' ? affiliateConfig.amazon.tag : affiliateConfig.audible.tag;
+    const baseUrl = provider === 'amazon' ? 'https://www.amazon.com' : 'https://www.audible.com';
+    return `${baseUrl}/dp/${asin}?tag=${tag}`;
   };
 
   // Filter books
@@ -261,13 +287,13 @@ export function BrowseTab({ onBookCountChange }: BrowseTabProps) {
                 <div className="p-4">
                   {/* Tags */}
                   <div className="flex flex-wrap gap-1 mb-3">
-                    <span className="px-2 py-0.5 text-xs font-medium bg-blue-100 text-blue-700 rounded">
+                    <span className="px-2 py-0.5 text-xs font-medium bg-blue-100 text-blue-700 rounded capitalize">
                       {book.foundation}
                     </span>
-                    <span className="px-2 py-0.5 text-xs font-medium bg-purple-100 text-purple-700 rounded">
+                    <span className="px-2 py-0.5 text-xs font-medium bg-purple-100 text-purple-700 rounded capitalize">
                       {book.vibe_level}
                     </span>
-                    <span className="px-2 py-0.5 text-xs font-medium bg-gray-100 text-gray-700 rounded">
+                    <span className="px-2 py-0.5 text-xs font-medium bg-gray-100 text-gray-700 rounded capitalize">
                       {book.priority_level}
                     </span>
                     {book.audible_available && (
@@ -299,6 +325,34 @@ export function BrowseTab({ onBookCountChange }: BrowseTabProps) {
                     </div>
                   )}
 
+                  {/* Affiliate Links */}
+                  {affiliateConfig && (
+                    <div className="mb-3 p-2 bg-gray-50 rounded border border-gray-200">
+                      <div className="flex items-center gap-2">
+                        <a
+                          href={generateAffiliateLink('amazon', book.asin)}
+                          target="_blank"
+                          rel="noopener noreferrer"
+                          className="flex-1 text-xs text-blue-600 hover:text-blue-800 hover:underline flex items-center gap-1"
+                        >
+                          <ExternalLink className="w-3 h-3" />
+                          Amazon
+                        </a>
+                        {book.audible_available && book.audible_asin && (
+                          <a
+                            href={generateAffiliateLink('audible', book.audible_asin)}
+                            target="_blank"
+                            rel="noopener noreferrer"
+                            className="flex-1 text-xs text-blue-600 hover:text-blue-800 hover:underline flex items-center gap-1"
+                          >
+                            <Headphones className="w-3 h-3" />
+                            Audible
+                          </a>
+                        )}
+                      </div>
+                    </div>
+                  )}
+
                   {/* Actions */}
                   <div className="flex gap-2">
                     {book.cover_image_url && (
@@ -323,13 +377,6 @@ export function BrowseTab({ onBookCountChange }: BrowseTabProps) {
                     >
                       <Edit2 className="w-3.5 h-3.5 mr-1" />
                       Edit
-                    </Button>
-                    <Button
-                      size="sm"
-                      variant="outline"
-                      onClick={() => window.open(`https://www.amazon.com/dp/${book.asin}`, '_blank')}
-                    >
-                      <ExternalLink className="w-3.5 h-3.5" />
                     </Button>
                     <Button
                       size="sm"
