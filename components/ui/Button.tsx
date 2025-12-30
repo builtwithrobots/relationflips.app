@@ -1,8 +1,9 @@
 // File: components/ui/Button.tsx
 // Created: 2024-11-30
-// Version: 1.1.0
-// Last Version: 1.0.0
+// Version: 1.2.0
+// Last Version: 1.1.0
 // RelationFlips™ - Primary Button Component
+// CHANGES v1.2.0: Added coral to outline variant for admin UI consistency
 
 import Link from 'next/link';
 import clsx from 'clsx';
@@ -29,8 +30,8 @@ const variantStyles = {
     teal: 'bg-teal-500 text-white hover:bg-teal-600 active:bg-teal-700 active:text-white/80',
   },
   outline: {
-    gray: 'border-gray-300 text-gray-700 hover:border-gray-400 active:bg-gray-100 active:text-gray-700/80',
-    coral: 'border-coral-500 text-coral-500 hover:border-coral-600 active:bg-coral-50 active:text-coral-600/80',
+    gray: 'border-gray-300 text-gray-700 hover:border-gray-400 hover:bg-gray-50 active:bg-gray-100 active:text-gray-700/80',
+    coral: 'border-coral-300 text-coral-600 hover:border-coral-400 hover:bg-coral-50 active:bg-coral-100 active:text-coral-700',
   },
 };
 
