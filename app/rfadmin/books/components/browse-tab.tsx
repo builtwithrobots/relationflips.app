@@ -1,9 +1,9 @@
 // File: app/rfadmin/books/components/browse-tab.tsx
 // Created: 2024-12-29
-// Version: 1.2.0
-// Last Version: 1.1.0
+// Version: 1.2.1
+// Last Version: 1.2.0
 // RelationFlips™ - Book Library Browser
-// CHANGES v1.2.0: Added dynamic affiliate links with database-backed tags
+// CHANGES v1.2.1: Fixed vertical icon alignment in buttons
 
 'use client';
 
@@ -361,6 +361,7 @@ export function BrowseTab({ onBookCountChange }: BrowseTabProps) {
                         variant="outline"
                         onClick={() => toggleCoverVisibility(book.id)}
                         title={isCoverVisible ? 'Hide Cover' : 'Show Cover'}
+                        className="flex items-center justify-center"
                       >
                         {isCoverVisible ? (
                           <EyeOff className="w-3.5 h-3.5" />
@@ -373,7 +374,7 @@ export function BrowseTab({ onBookCountChange }: BrowseTabProps) {
                       size="sm"
                       variant="outline"
                       onClick={() => handleEdit(book)}
-                      className="flex-1"
+                      className="flex-1 flex items-center justify-center"
                     >
                       <Edit2 className="w-3.5 h-3.5 mr-1" />
                       Edit
@@ -382,7 +383,7 @@ export function BrowseTab({ onBookCountChange }: BrowseTabProps) {
                       size="sm"
                       variant="outline"
                       onClick={() => handleDelete(book.id, book.title)}
-                      className="text-red-600 hover:bg-red-50"
+                      className="text-red-600 hover:bg-red-50 flex items-center justify-center"
                     >
                       <Trash2 className="w-3.5 h-3.5" />
                     </Button>
