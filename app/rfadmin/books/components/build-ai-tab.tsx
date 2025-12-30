@@ -1,9 +1,9 @@
 // File: app/rfadmin/books/components/build-ai-tab.tsx
 // Created: 2025-12-29
-// Version: 1.1.8
-// Last Version: 1.1.7
+// Version: 1.1.9
+// Last Version: 1.1.8
 // RelationFlips™ - AI Book Research Assistant
-// CHANGES v1.1.8: Added quick-select prompt chips (Search/Analyze/Database), Shift+Enter for multi-line input
+// CHANGES v1.1.9: Made info box and prompt starters collapsible with dropdown controls
 
 'use client';
 
@@ -86,7 +86,6 @@ const QUICK_PROMPTS: QuickPrompt[] = [
 ];
 
 function formatMarkdown(text: string): React.ReactElement {
-  // Clean orphaned punctuation and weird line breaks
   const cleaned = text
     .replace(/\n\s*\.\s*\n/g, '.\n')
     .replace(/\n\s*,\s*\n/g, ',\n')
@@ -175,6 +174,8 @@ I'll help you find the perfect books for your 12 Foundations × 3 Vibes learning
   const [isLoading, setIsLoading] = useState(false);
   const [editingBook, setEditingBook] = useState<BookResearchResult | null>(null);
   const [expandedThinking, setExpandedThinking] = useState<number[]>([]);
+  const [infoExpanded, setInfoExpanded] = useState(true);
+  const [promptsExpanded, setPromptsExpanded] = useState(true);
   const messagesEndRef = useRef<HTMLDivElement>(null);
   const textareaRef = useRef<HTMLTextAreaElement>(null);
 
@@ -189,7 +190,6 @@ I'll help you find the perfect books for your 12 Foundations × 3 Vibes learning
   }, [messages]);
 
   useEffect(() => {
-    // Auto-resize textarea
     if (textareaRef.current) {
       textareaRef.current.style.height = 'auto';
       textareaRef.current.style.height = textareaRef.current.scrollHeight + 'px';
@@ -254,7 +254,6 @@ I'll help you find the perfect books for your 12 Foundations × 3 Vibes learning
 
       const data = await response.json();
       
-      // Check if book exists in library
       let bookDataWithExisting = data.bookData;
       if (data.bookData?.asin) {
         const existingBook = await checkIfBookExists(data.bookData.asin);
@@ -345,45 +344,60 @@ I'll help you find the perfect books for your 12 Foundations × 3 Vibes learning
 
   return (
     <div className="space-y-6">
-      <div className="bg-gradient-to-r from-coral-50 to-peach-50 rounded-xl border border-coral-200 p-6">
-        <div className="space-y-4">
-          <div>
-            <h3 className="font-semibold text-gray-900 mb-2">AI Book Research Assistant</h3>
+      {/* Info Box - Collapsible */}
+      <div className="bg-gradient-to-r from-coral-50 to-peach-50 rounded-xl border border-coral-200">
+        <button
+          onClick={() => setInfoExpanded(!infoExpanded)}
+          className="w-full p-6 flex items-center justify-between hover:bg-coral-100/30 transition-colors rounded-xl"
+        >
+          <div className="flex items-center gap-3">
+            <h3 className="font-semibold text-gray-900">AI Book Research Assistant</h3>
+            <span className="text-xs text-gray-500">(click to {infoExpanded ? 'collapse' : 'expand'})</span>
+          </div>
+          {infoExpanded ? (
+            <ChevronDown className="w-5 h-5 text-gray-600" />
+          ) : (
+            <ChevronRight className="w-5 h-5 text-gray-600" />
+          )}
+        </button>
+
+        {infoExpanded && (
+          <div className="px-6 pb-6 space-y-4">
             <p className="text-sm text-gray-700">
               I'll research books on Amazon and Audible, check ratings, verify audiobook availability, detect duplicates, suggest tags, and help you build your Foundation × Vibe learning library.
             </p>
-          </div>
 
-          <div className="space-y-3">
-            <div>
-              <p className="text-sm font-medium text-gray-900 mb-2">Give AI instructions to search:</p>
-              <div className="space-y-1 text-sm text-gray-600 ml-4">
-                <div className="flex items-start gap-2">
-                  <span className="text-coral-600 font-bold">→</span>
-                  <span>"Find a trust-building book for beginners"</span>
+            <div className="space-y-3">
+              <div>
+                <p className="text-sm font-medium text-gray-900 mb-2">Give AI instructions to search:</p>
+                <div className="space-y-1 text-sm text-gray-600 ml-4">
+                  <div className="flex items-start gap-2">
+                    <span className="text-coral-600 font-bold">→</span>
+                    <span>"Find a trust-building book for beginners"</span>
+                  </div>
+                  <div className="flex items-start gap-2">
+                    <span className="text-coral-600 font-bold">→</span>
+                    <span>"Books about attachment theory with 4.5+ stars"</span>
+                  </div>
                 </div>
-                <div className="flex items-start gap-2">
-                  <span className="text-coral-600 font-bold">→</span>
-                  <span>"Books about attachment theory with 4.5+ stars"</span>
+              </div>
+
+              <div>
+                <p className="text-sm font-medium text-gray-900 mb-2">Or paste a link if you found one:</p>
+                <div className="space-y-1 text-sm text-gray-600 ml-4">
+                  <div className="flex items-start gap-2">
+                    <span className="text-coral-600 font-bold">→</span>
+                    <span>Amazon: https://www.amazon.com/dp/ASIN</span>
+                  </div>
+                  <div className="flex items-start gap-2">
+                    <span className="text-coral-600 font-bold">→</span>
+                    <span>Audible: https://www.audible.com/pd/title/ASIN</span>
+                  </div>
                 </div>
               </div>
             </div>
-
-            <div>
-              <p className="text-sm font-medium text-gray-900 mb-2">Or paste a link if you found one:</p>
-              <div className="space-y-1 text-sm text-gray-600 ml-4">
-                <div className="flex items-start gap-2">
-                  <span className="text-coral-600 font-bold">→</span>
-                  <span>Amazon: https://www.amazon.com/dp/ASIN</span>
-                </div>
-                <div className="flex items-start gap-2">
-                  <span className="text-coral-600 font-bold">→</span>
-                  <span>Audible: https://www.audible.com/pd/title/ASIN</span>
-                </div>
-              </div>
-            </div>
           </div>
-        </div>
+        )}
       </div>
 
       <div className="bg-white rounded-xl border border-gray-200 shadow-sm">
@@ -541,55 +555,71 @@ I'll help you find the perfect books for your 12 Foundations × 3 Vibes learning
           <div ref={messagesEndRef} />
         </div>
 
-        {/* Quick Prompts */}
-        <div className="border-t border-gray-200 p-4 space-y-3">
-          {/* Search Prompts */}
-          <div>
-            <p className="text-xs font-medium text-gray-600 mb-2">Search Library</p>
-            <div className="flex flex-wrap gap-2">
-              {searchPrompts.map((prompt, idx) => (
-                <button
-                  key={idx}
-                  onClick={() => handleQuickPrompt(prompt.prompt)}
-                  className="px-3 py-1.5 text-xs bg-blue-50 text-blue-700 rounded-lg hover:bg-blue-100 transition-colors"
-                >
-                  {prompt.label}
-                </button>
-              ))}
+        {/* Prompt Starters - Collapsible */}
+        <div className="border-t border-gray-200">
+          <button
+            onClick={() => setPromptsExpanded(!promptsExpanded)}
+            className="w-full p-4 flex items-center justify-between hover:bg-gray-50 transition-colors"
+          >
+            <div className="flex items-center gap-3">
+              <h4 className="text-sm font-semibold text-gray-900">Prompt Starters</h4>
+              <span className="text-xs text-gray-500">(click to {promptsExpanded ? 'collapse' : 'expand'})</span>
             </div>
-          </div>
+            {promptsExpanded ? (
+              <ChevronDown className="w-4 h-4 text-gray-600" />
+            ) : (
+              <ChevronRight className="w-4 h-4 text-gray-600" />
+            )}
+          </button>
 
-          {/* Analyze Prompts */}
-          <div>
-            <p className="text-xs font-medium text-gray-600 mb-2">Analyze Link</p>
-            <div className="flex flex-wrap gap-2">
-              {analyzePrompts.map((prompt, idx) => (
-                <button
-                  key={idx}
-                  onClick={() => handleQuickPrompt(prompt.prompt)}
-                  className="px-3 py-1.5 text-xs bg-purple-50 text-purple-700 rounded-lg hover:bg-purple-100 transition-colors"
-                >
-                  {prompt.label}
-                </button>
-              ))}
-            </div>
-          </div>
+          {promptsExpanded && (
+            <div className="px-4 pb-4 space-y-3">
+              <div>
+                <p className="text-xs font-medium text-gray-600 mb-2">Search Library</p>
+                <div className="flex flex-wrap gap-2">
+                  {searchPrompts.map((prompt, idx) => (
+                    <button
+                      key={idx}
+                      onClick={() => handleQuickPrompt(prompt.prompt)}
+                      className="px-3 py-1.5 text-xs bg-blue-50 text-blue-700 rounded-lg hover:bg-blue-100 transition-colors"
+                    >
+                      {prompt.label}
+                    </button>
+                  ))}
+                </div>
+              </div>
 
-          {/* Database Prompts */}
-          <div>
-            <p className="text-xs font-medium text-gray-600 mb-2">Database Actions</p>
-            <div className="flex flex-wrap gap-2">
-              {databasePrompts.map((prompt, idx) => (
-                <button
-                  key={idx}
-                  onClick={() => handleQuickPrompt(prompt.prompt)}
-                  className="px-3 py-1.5 text-xs bg-coral-50 text-coral-700 rounded-lg hover:bg-coral-100 transition-colors"
-                >
-                  {prompt.label}
-                </button>
-              ))}
+              <div>
+                <p className="text-xs font-medium text-gray-600 mb-2">Analyze Link</p>
+                <div className="flex flex-wrap gap-2">
+                  {analyzePrompts.map((prompt, idx) => (
+                    <button
+                      key={idx}
+                      onClick={() => handleQuickPrompt(prompt.prompt)}
+                      className="px-3 py-1.5 text-xs bg-purple-50 text-purple-700 rounded-lg hover:bg-purple-100 transition-colors"
+                    >
+                      {prompt.label}
+                    </button>
+                  ))}
+                </div>
+              </div>
+
+              <div>
+                <p className="text-xs font-medium text-gray-600 mb-2">Database Actions</p>
+                <div className="flex flex-wrap gap-2">
+                  {databasePrompts.map((prompt, idx) => (
+                    <button
+                      key={idx}
+                      onClick={() => handleQuickPrompt(prompt.prompt)}
+                      className="px-3 py-1.5 text-xs bg-coral-50 text-coral-700 rounded-lg hover:bg-coral-100 transition-colors"
+                    >
+                      {prompt.label}
+                    </button>
+                  ))}
+                </div>
+              </div>
             </div>
-          </div>
+          )}
         </div>
 
         {/* Input Form */}
