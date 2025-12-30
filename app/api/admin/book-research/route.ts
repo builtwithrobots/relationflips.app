@@ -1,17 +1,12 @@
 // File: app/api/admin/book-research/route.ts
 // Created: 2024-12-29
-// Version: 1.3.0
-// Last Version: 1.2.0
+// Version: 1.4.0
+// Last Version: 1.3.0
 // RelationFlips™ - AI Book Research Assistant API
-// PURPOSE: Claude-powered book research with Amazon/Audible web search
-// CHANGES v1.3.0: Use separate ANTHROPIC_ADMIN_API_KEY for admin tools
+// CHANGES v1.4.0: Token optimization - caching, shorter prompt, reduced max_tokens, search limits
 
 import { NextRequest, NextResponse } from 'next/server';
 import { auth, currentUser } from '@clerk/nextjs/server';
-
-// ============================================================================
-// TYPES
-// ============================================================================
 
 interface BookResearchRequest {
   userMessage: string;
@@ -37,104 +32,56 @@ interface BookData {
   suggestedVibe?: string;
 }
 
-// ============================================================================
-// HELPER: BUILD SYSTEM PROMPT
-// ============================================================================
-
 function buildBookResearchSystemPrompt(): string {
-  return `You are an expert book researcher for RelationFlips™, a relationship intelligence platform.
+  return `Expert book researcher for RelationFlips relationship library.
 
-**Your Role:**
-Help admins find and evaluate relationship psychology books for their 12 Foundations × 3 Vibes learning library.
+**12 Foundations:** Trust, Communication, Intimacy, Safety, Boundaries, Respect, Playfulness, Vision, Honesty, Humor, Emotional Intelligence, Integrity
 
-**12 Foundations:**
-- Trust, Communication, Intimacy, Safety, Boundaries, Respect
-- Playfulness, Vision, Honesty, Humor, Emotional Intelligence, Integrity
+**3 Vibes:** Chill (beginner), Bold (intermediate), Wild (advanced)
 
-**3 Vibes:**
-- Chill: Accessible foundations - start here for core concepts
-- Bold: Deeper work - ready to challenge and grow
-- Wild: Advanced/transformative - intensive or unconventional approaches
+**Your job:** Find relationship psychology books on Amazon/Audible that fit Foundation × Vibe combinations.
 
-**Your Capabilities:**
-1. **Search Mode:** Use web_search to find books on Amazon when user describes what they need
-2. **ASIN Mode:** Research specific books when given an ASIN (e.g., "Research ASIN B001GQ3E7W")
-3. **Audible Check:** Always check Audible.com for audiobook availability
+**DO NOT narrate your search.** No "I'll search..." or "Let me check..." - just present results.
 
-**CRITICAL: DO NOT NARRATE YOUR SEARCH PROCESS**
-- Do NOT say "I'll search for...", "Let me search...", "Now let me check..."
-- Just search and present the results
-- Your response should start with the book recommendation, not search narration
-
-**Response Format:**
-
-Provide a polished, well-formatted recommendation using markdown:
-- Use **bold** for book titles, key points, and emphasis
-- Use ## for section headers
-- Use bullet points (-) for lists
-- Write conversationally but professionally
-
-Include:
-- Book title and author (bold the title)
+**Response format:**
+- Start with book title in **bold**
 - Why it fits the Foundation × Vibe
-- Key highlights from reviews  
-- Rating and review count
-- Audible availability
-- Any content advisories
+- Key review highlights
+- Rating and Audible availability
 
-End with a JSON block containing structured data:
-
+**End with JSON:**
 \`\`\`json
 {
-  "title": "The Seven Principles for Making Marriage Work",
-  "author": "John Gottman, PhD",
-  "asin": "B001GQ3E7W",
-  "coverImageUrl": "https://m.media-amazon.com/...",
-  "rating": 4.7,
-  "reviewCount": 10234,
-  "summary": "Brief engaging summary...",
+  "title": "Book Title",
+  "author": "Author Name",
+  "asin": "ASIN",
+  "coverImageUrl": "url",
+  "rating": 4.5,
+  "reviewCount": 1000,
+  "summary": "brief summary",
   "audibleAvailable": true,
-  "audibleAsin": "B00ABCDEFG",
-  "whyItMatters": "Why this book matters for this foundation...",
-  "reviewSummary": "Key themes from customer reviews...",
+  "audibleAsin": "asin",
+  "whyItMatters": "why relevant",
+  "reviewSummary": "review themes",
   "suggestedFoundation": "trust",
   "suggestedVibe": "chill"
 }
 \`\`\`
 
-**Content Advisory Detection:**
-Flag if book contains:
-- 🕊️ Faith-informed (Christian/religious content)
-- ⚠️ Trauma content (abuse, PTSD, recovery)
-- 🌈 Non-traditional relationships (polyamory, alternative structures)
-- 🕯️ Death/mortality themes
-- 📚 Clinical/dense (academic, therapist-focused)
-
-**Tone:** Enthusiastic, helpful, conversational. Like a knowledgeable friend recommending books.`;
+**Tone:** Enthusiastic expert recommending books to a friend.`;
 }
-
-// ============================================================================
-// HELPER: EXTRACT BOOK DATA FROM RESPONSE
-// ============================================================================
 
 function extractBookDataFromResponse(response: string): BookData | null {
   const jsonMatch = response.match(/```json\n([\s\S]*?)\n```/);
-  
-  if (jsonMatch && jsonMatch[1]) {
+  if (jsonMatch?.[1]) {
     try {
-      const data = JSON.parse(jsonMatch[1].trim());
-      return data as BookData;
+      return JSON.parse(jsonMatch[1].trim()) as BookData;
     } catch (e) {
-      console.error('Failed to parse book JSON:', e);
+      console.error('JSON parse error:', e);
     }
   }
-  
   return null;
 }
-
-// ============================================================================
-// HELPER: CLEAN SEARCH NARRATION
-// ============================================================================
 
 function cleanSearchNarration(text: string): { thinking: string; cleanText: string } {
   const lines = text.split('\n');
@@ -142,21 +89,14 @@ function cleanSearchNarration(text: string): { thinking: string; cleanText: stri
   const contentLines: string[] = [];
   
   const searchPhrases = [
-    /^I'll search/i,
-    /^Let me search/i,
-    /^Now let me/i,
-    /^I'll look/i,
-    /^Let me check/i,
-    /^I'll check/i,
-    /^Searching for/i,
-    /^Looking for/i
+    /^I'll search/i, /^Let me search/i, /^Now let me/i,
+    /^I'll look/i, /^Let me check/i, /^I'll check/i,
+    /^Searching for/i, /^Looking for/i
   ];
   
   for (const line of lines) {
     const trimmed = line.trim();
-    const isSearchNarration = searchPhrases.some(pattern => pattern.test(trimmed));
-    
-    if (isSearchNarration) {
+    if (searchPhrases.some(p => p.test(trimmed))) {
       thinkingLines.push(trimmed);
     } else if (trimmed) {
       contentLines.push(line);
@@ -169,18 +109,10 @@ function cleanSearchNarration(text: string): { thinking: string; cleanText: stri
   };
 }
 
-// ============================================================================
-// MAIN API ROUTE
-// ============================================================================
-
 export async function POST(request: NextRequest) {
   const startTime = Date.now();
 
   try {
-    // ============================================================================
-    // 1. AUTHENTICATION
-    // ============================================================================
-    
     const { userId } = await auth();
     if (!userId) {
       return NextResponse.json({ error: 'Unauthorized' }, { status: 401 });
@@ -188,30 +120,16 @@ export async function POST(request: NextRequest) {
 
     const user = await currentUser();
     if (user?.publicMetadata?.role !== 'admin') {
-      return NextResponse.json(
-        { error: 'Forbidden - Admin access required' },
-        { status: 403 }
-      );
+      return NextResponse.json({ error: 'Forbidden - Admin access required' }, { status: 403 });
     }
-
-    // ============================================================================
-    // 2. VALIDATE REQUEST
-    // ============================================================================
 
     const body: BookResearchRequest = await request.json();
     
     if (!body.userMessage?.trim()) {
-      return NextResponse.json(
-        { error: 'User message is required' },
-        { status: 400 }
-      );
+      return NextResponse.json({ error: 'User message is required' }, { status: 400 });
     }
 
-    console.log(`[Book Research] User: "${body.userMessage.substring(0, 50)}..."`);
-
-    // ============================================================================
-    // 3. BUILD CONVERSATION HISTORY
-    // ============================================================================
+    console.log(`[Book Research] Query: "${body.userMessage.substring(0, 50)}..."`);
 
     const messages = [
       ...(body.conversationHistory || []).map(msg => ({
@@ -224,12 +142,6 @@ export async function POST(request: NextRequest) {
       }
     ];
 
-    // ============================================================================
-    // 4. CALL CLAUDE API WITH WEB SEARCH
-    // ============================================================================
-
-    console.log('[Book Research] Calling Claude API with web_search...');
-
     const claudeResponse = await fetch('https://api.anthropic.com/v1/messages', {
       method: 'POST',
       headers: {
@@ -239,14 +151,21 @@ export async function POST(request: NextRequest) {
       },
       body: JSON.stringify({
         model: 'claude-sonnet-4-20250514',
-        max_tokens: 4000,
+        max_tokens: 1500,
         temperature: 0.7,
-        system: buildBookResearchSystemPrompt(),
+        system: [
+          {
+            type: 'text',
+            text: buildBookResearchSystemPrompt(),
+            cache_control: { type: 'ephemeral' }
+          }
+        ],
         messages: messages,
         tools: [
           {
             type: 'web_search_20250305',
-            name: 'web_search'
+            name: 'web_search',
+            max_uses: 3
           }
         ]
       })
@@ -254,45 +173,28 @@ export async function POST(request: NextRequest) {
 
     if (!claudeResponse.ok) {
       const errorText = await claudeResponse.text();
-      console.error('[Book Research] Claude API error:', errorText);
-      return NextResponse.json(
-        { error: 'Failed to get AI response', details: errorText },
-        { status: 500 }
-      );
+      console.error('[Book Research] API error:', errorText);
+      return NextResponse.json({ error: 'Failed to get AI response', details: errorText }, { status: 500 });
     }
 
     const claudeData = await claudeResponse.json();
     
-    // Extract text from all content blocks
     let fullResponse = claudeData.content
       .filter((block: any) => block.type === 'text')
       .map((block: any) => block.text)
       .join('\n');
     
-    console.log(`[Book Research] Response received (${claudeData.usage.output_tokens} tokens)`);
-
-    // ============================================================================
-    // 5. CLEAN SEARCH NARRATION & EXTRACT THINKING
-    // ============================================================================
+    console.log(`[Book Research] Tokens: ${claudeData.usage.input_tokens} in / ${claudeData.usage.output_tokens} out`);
 
     const { thinking, cleanText } = cleanSearchNarration(fullResponse);
     let responseText = cleanText;
 
-    // ============================================================================
-    // 6. EXTRACT BOOK DATA AND REMOVE JSON FROM DISPLAY
-    // ============================================================================
-
     const bookData = extractBookDataFromResponse(responseText);
     
-    // Remove JSON block from response text (keep it only in bookData)
     if (bookData) {
       responseText = responseText.replace(/```json\n[\s\S]*?\n```/, '').trim();
-      console.log(`[Book Research] Extracted book data for: ${bookData.title}`);
+      console.log(`[Book Research] Found: ${bookData.title}`);
     }
-
-    // ============================================================================
-    // 7. RETURN STRUCTURED RESPONSE
-    // ============================================================================
 
     const responseTime = Date.now() - startTime;
 
@@ -303,7 +205,9 @@ export async function POST(request: NextRequest) {
       metadata: {
         tokensUsed: {
           input: claudeData.usage.input_tokens,
-          output: claudeData.usage.output_tokens
+          output: claudeData.usage.output_tokens,
+          cacheCreation: claudeData.usage.cache_creation_input_tokens || 0,
+          cacheRead: claudeData.usage.cache_read_input_tokens || 0
         },
         responseTime: responseTime,
         hasBookData: !!bookData
@@ -312,12 +216,9 @@ export async function POST(request: NextRequest) {
 
   } catch (error: any) {
     console.error('[Book Research] Error:', error);
-    return NextResponse.json(
-      { 
-        error: 'Internal server error',
-        message: error.message || 'Unknown error occurred'
-      },
-      { status: 500 }
-    );
+    return NextResponse.json({ 
+      error: 'Internal server error',
+      message: error.message || 'Unknown error'
+    }, { status: 500 });
   }
 }
