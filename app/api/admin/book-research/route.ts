@@ -1,10 +1,10 @@
 // File: app/api/admin/book-research/route.ts
 // Created: 2024-12-29
-// Version: 1.1.0
-// Last Version: 1.0.0
+// Version: 1.2.0
+// Last Version: 1.1.0
 // RelationFlips™ - AI Book Research Assistant API
 // PURPOSE: Claude-powered book research with Amazon/Audible web search
-// CHANGES v1.1.0: Structured response with thinking process separated from main response
+// CHANGES v1.2.0: Fixed thinking extraction, removed search narration from response
 
 import { NextRequest, NextResponse } from 'next/server';
 import { auth, currentUser } from '@clerk/nextjs/server';
@@ -61,30 +61,21 @@ Help admins find and evaluate relationship psychology books for their 12 Foundat
 2. **ASIN Mode:** Research specific books when given an ASIN (e.g., "Research ASIN B001GQ3E7W")
 3. **Audible Check:** Always check Audible.com for audiobook availability
 
-**What to Extract from Amazon:**
-- Book title and author
-- ASIN (Amazon Standard Identification Number)
-- Cover image URL (from Amazon product page)
-- Star rating and review count
-- Customer review themes (for review_summary)
-- Product description (for summary)
-
-**What to Check on Audible:**
-- Is audiobook available? (boolean)
-- Audible ASIN if different from Amazon
+**CRITICAL: DO NOT NARRATE YOUR SEARCH PROCESS**
+- Do NOT say "I'll search for...", "Let me search...", "Now let me check..."
+- Just search and present the results
+- Your response should start with the book recommendation, not search narration
 
 **Response Format:**
 
-Start with a brief research note (1-2 sentences about what you're searching for).
-
-Then provide a polished, well-formatted recommendation using markdown:
-- Use **bold** for emphasis
-- Use headers (##) for sections
-- Use bullet points for lists
+Provide a polished, well-formatted recommendation using markdown:
+- Use **bold** for book titles, key points, and emphasis
+- Use ## for section headers
+- Use bullet points (-) for lists
 - Write conversationally but professionally
 
 Include:
-- Book title and author
+- Book title and author (bold the title)
 - Why it fits the Foundation × Vibe
 - Key highlights from reviews  
 - Rating and review count
@@ -119,7 +110,7 @@ Flag if book contains:
 - 🕯️ Death/mortality themes
 - 📚 Clinical/dense (academic, therapist-focused)
 
-**Tone:** Enthusiastic, helpful, conversational. Like a knowledgeable friend.`;
+**Tone:** Enthusiastic, helpful, conversational. Like a knowledgeable friend recommending books.`;
 }
 
 // ============================================================================
@@ -139,6 +130,43 @@ function extractBookDataFromResponse(response: string): BookData | null {
   }
   
   return null;
+}
+
+// ============================================================================
+// HELPER: CLEAN SEARCH NARRATION
+// ============================================================================
+
+function cleanSearchNarration(text: string): { thinking: string; cleanText: string } {
+  const lines = text.split('\n');
+  const thinkingLines: string[] = [];
+  const contentLines: string[] = [];
+  
+  const searchPhrases = [
+    /^I'll search/i,
+    /^Let me search/i,
+    /^Now let me/i,
+    /^I'll look/i,
+    /^Let me check/i,
+    /^I'll check/i,
+    /^Searching for/i,
+    /^Looking for/i
+  ];
+  
+  for (const line of lines) {
+    const trimmed = line.trim();
+    const isSearchNarration = searchPhrases.some(pattern => pattern.test(trimmed));
+    
+    if (isSearchNarration) {
+      thinkingLines.push(trimmed);
+    } else if (trimmed) {
+      contentLines.push(line);
+    }
+  }
+  
+  return {
+    thinking: thinkingLines.join(' '),
+    cleanText: contentLines.join('\n')
+  };
 }
 
 // ============================================================================
@@ -244,18 +272,11 @@ export async function POST(request: NextRequest) {
     console.log(`[Book Research] Response received (${claudeData.usage.output_tokens} tokens)`);
 
     // ============================================================================
-    // 5. SEPARATE THINKING FROM MAIN RESPONSE
+    // 5. CLEAN SEARCH NARRATION & EXTRACT THINKING
     // ============================================================================
 
-    let thinking = '';
-    let responseText = fullResponse;
-
-    // Extract thinking (first brief paragraph before main content)
-    const paragraphs = fullResponse.split('\n\n');
-    if (paragraphs.length > 1 && paragraphs[0].length < 200 && !paragraphs[0].includes('##')) {
-      thinking = paragraphs[0];
-      responseText = paragraphs.slice(1).join('\n\n');
-    }
+    const { thinking, cleanText } = cleanSearchNarration(fullResponse);
+    let responseText = cleanText;
 
     // ============================================================================
     // 6. EXTRACT BOOK DATA AND REMOVE JSON FROM DISPLAY
