@@ -1,9 +1,9 @@
 // File: app/rfadmin/books/components/book-editor-modal.tsx
 // Created: 2024-12-29
-// Version: 1.0.4
-// Last Version: 1.0.3
+// Version: 1.0.6
+// Last Version: 1.0.5
 // RelationFlips™ - Book Editor Modal
-// CHANGES v1.0.4: Reduce Save button icon size
+// CHANGES v1.0.6: Remove icon from Save button
 
 'use client';
 
@@ -43,7 +43,7 @@ function formatFoundationLabel(foundation: string): string {
 export function BookEditorModal({ initialData, onClose, onSave, mode = 'create' }: BookEditorModalProps) {
   const [formData, setFormData] = useState({
     foundation: initialData?.foundation || initialData?.suggestedFoundation || '',
-    vibe_level: initialData?.vibe_level || initialData?.suggestedVibe || 'chill',
+    vibe_level: (initialData?.vibe_level || initialData?.suggestedVibe || 'chill').toLowerCase(),
     priority_level: initialData?.priority_level || 'primary',
     title: initialData?.title || '',
     author: initialData?.author || '',
@@ -434,10 +434,7 @@ export function BookEditorModal({ initialData, onClose, onSave, mode = 'create' 
                 Saving...
               </>
             ) : (
-              <>
-                <Save className="w-3.5 h-3.5 mr-2" />
-                Save Book
-              </>
+              'Save Book'
             )}
           </Button>
         </div>
