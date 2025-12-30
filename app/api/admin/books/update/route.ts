@@ -1,9 +1,9 @@
 // File: app/api/admin/books/update/route.ts
 // Created: 2024-12-30
-// Version: 1.0.0
-// Last Version: N/A
+// Version: 1.0.1
+// Last Version: 1.0.0
 // RelationFlips™ - Update Book API
-// CHANGES: Initial creation - update existing books
+// CHANGES v1.0.1: Added micro_journey_tags support
 
 import { NextRequest, NextResponse } from 'next/server';
 import { auth, currentUser } from '@clerk/nextjs/server';
@@ -53,6 +53,7 @@ export async function PUT(request: NextRequest) {
     if (updates.review_summary !== undefined) updateData.review_summary = updates.review_summary;
     if (updates.positioning_notes !== undefined) updateData.positioning_notes = updates.positioning_notes;
     if (updates.availability_status !== undefined) updateData.availability_status = updates.availability_status;
+    if (updates.micro_journey_tags !== undefined) updateData.micro_journey_tags = updates.micro_journey_tags;
 
     updateData.updated_at = new Date().toISOString();
 
