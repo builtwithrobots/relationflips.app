@@ -1,14 +1,14 @@
 // File: app/rfadmin/books/components/browse-tab.tsx
 // Created: 2024-12-29
-// Version: 1.0.0
-// Last Version: N/A
+// Version: 1.1.0
+// Last Version: 1.0.0
 // RelationFlips™ - Book Library Browser
-// CHANGES: Initial creation - view, edit, delete books
+// CHANGES v1.1.0: Hide cover art by default, add reveal button
 
 'use client';
 
 import { useState, useEffect, useMemo } from 'react';
-import { Search, Edit2, Trash2, RefreshCw, ExternalLink, Star, Headphones } from 'lucide-react';
+import { Search, Edit2, Trash2, RefreshCw, ExternalLink, Star, Headphones, Eye, EyeOff } from 'lucide-react';
 import { Button } from '@/components/ui/Button';
 import { BookEditorModal } from './book-editor-modal';
 
@@ -38,6 +38,7 @@ export function BrowseTab({ onBookCountChange }: BrowseTabProps) {
   const [books, setBooks] = useState<Book[]>([]);
   const [isLoading, setIsLoading] = useState(true);
   const [editingBook, setEditingBook] = useState<Book | null>(null);
+  const [visibleCovers, setVisibleCovers] = useState<Set<string>>(new Set());
   
   // Filters
   const [searchTerm, setSearchTerm] = useState('');
@@ -91,6 +92,18 @@ export function BrowseTab({ onBookCountChange }: BrowseTabProps) {
   const foundations = useMemo(() => {
     return Array.from(new Set(books.map(b => b.foundation))).sort();
   }, [books]);
+
+  const toggleCoverVisibility = (bookId: string) => {
+    setVisibleCovers(prev => {
+      const newSet = new Set(prev);
+      if (newSet.has(bookId)) {
+        newSet.delete(bookId);
+      } else {
+        newSet.add(bookId);
+      }
+      return newSet;
+    });
+  };
 
   const handleEdit = (book: Book) => {
     setEditingBook(book);
@@ -225,94 +238,112 @@ export function BrowseTab({ onBookCountChange }: BrowseTabProps) {
         </div>
       ) : (
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
-          {filteredBooks.map((book) => (
-            <div
-              key={book.id}
-              className="bg-white rounded-lg border border-gray-200 shadow-sm hover:shadow-md transition-shadow overflow-hidden"
-            >
-              {/* Book Cover */}
-              {book.cover_image_url && (
-                <div className="aspect-[3/4] bg-gray-100 relative">
-                  <img
-                    src={book.cover_image_url}
-                    alt={book.title}
-                    className="w-full h-full object-cover"
-                  />
-                </div>
-              )}
-
-              {/* Book Details */}
-              <div className="p-4">
-                {/* Tags */}
-                <div className="flex flex-wrap gap-1 mb-3">
-                  <span className="px-2 py-0.5 text-xs font-medium bg-blue-100 text-blue-700 rounded">
-                    {book.foundation}
-                  </span>
-                  <span className="px-2 py-0.5 text-xs font-medium bg-purple-100 text-purple-700 rounded">
-                    {book.vibe_level}
-                  </span>
-                  <span className="px-2 py-0.5 text-xs font-medium bg-gray-100 text-gray-700 rounded">
-                    {book.priority_level}
-                  </span>
-                  {book.audible_available && (
-                    <span className="px-2 py-0.5 text-xs font-medium bg-green-100 text-green-700 rounded flex items-center gap-1">
-                      <Headphones className="w-3 h-3" />
-                      Audible
-                    </span>
-                  )}
-                </div>
-
-                {/* Title & Author */}
-                <h3 className="font-semibold text-gray-900 mb-1 line-clamp-2">
-                  {book.title}
-                </h3>
-                <p className="text-sm text-gray-600 mb-2">by {book.author}</p>
-
-                {/* Rating */}
-                {book.rating && (
-                  <div className="flex items-center gap-2 mb-3">
-                    <div className="flex items-center gap-1">
-                      <Star className="w-4 h-4 fill-amber-400 text-amber-400" />
-                      <span className="text-sm font-medium">{book.rating}</span>
-                    </div>
-                    {book.review_count && (
-                      <span className="text-xs text-gray-500">
-                        ({book.review_count.toLocaleString()})
-                      </span>
-                    )}
+          {filteredBooks.map((book) => {
+            const isCoverVisible = visibleCovers.has(book.id);
+            
+            return (
+              <div
+                key={book.id}
+                className="bg-white rounded-lg border border-gray-200 shadow-sm hover:shadow-md transition-shadow overflow-hidden"
+              >
+                {/* Book Cover - Conditional Display */}
+                {book.cover_image_url && isCoverVisible && (
+                  <div className="aspect-[3/4] bg-gray-100 relative">
+                    <img
+                      src={book.cover_image_url}
+                      alt={book.title}
+                      className="w-full h-full object-cover"
+                    />
                   </div>
                 )}
 
-                {/* Actions */}
-                <div className="flex gap-2">
-                  <Button
-                    size="sm"
-                    variant="outline"
-                    onClick={() => handleEdit(book)}
-                    className="flex-1"
-                  >
-                    <Edit2 className="w-4 h-4 mr-1" />
-                    Edit
-                  </Button>
-                  <Button
-                    size="sm"
-                    variant="outline"
-                    onClick={() => window.open(`https://www.amazon.com/dp/${book.asin}`, '_blank')}
-                  >
-                    <ExternalLink className="w-4 h-4" />
-                  </Button>
-                  <Button
-                    size="sm"
-                    variant="outline"
-                    onClick={() => handleDelete(book.id, book.title)}
-                    className="text-red-600 hover:bg-red-50"
-                  >
-                    <Trash2 className="w-4 h-4" />
-                  </Button>
+                {/* Book Details */}
+                <div className="p-4">
+                  {/* Tags */}
+                  <div className="flex flex-wrap gap-1 mb-3">
+                    <span className="px-2 py-0.5 text-xs font-medium bg-blue-100 text-blue-700 rounded">
+                      {book.foundation}
+                    </span>
+                    <span className="px-2 py-0.5 text-xs font-medium bg-purple-100 text-purple-700 rounded">
+                      {book.vibe_level}
+                    </span>
+                    <span className="px-2 py-0.5 text-xs font-medium bg-gray-100 text-gray-700 rounded">
+                      {book.priority_level}
+                    </span>
+                    {book.audible_available && (
+                      <span className="px-2 py-0.5 text-xs font-medium bg-green-100 text-green-700 rounded flex items-center gap-1">
+                        <Headphones className="w-3 h-3" />
+                        Audible
+                      </span>
+                    )}
+                  </div>
+
+                  {/* Title & Author */}
+                  <h3 className="font-semibold text-gray-900 mb-1 line-clamp-2">
+                    {book.title}
+                  </h3>
+                  <p className="text-sm text-gray-600 mb-2">by {book.author}</p>
+
+                  {/* Rating */}
+                  {book.rating && (
+                    <div className="flex items-center gap-2 mb-3">
+                      <div className="flex items-center gap-1">
+                        <Star className="w-4 h-4 fill-amber-400 text-amber-400" />
+                        <span className="text-sm font-medium">{book.rating}</span>
+                      </div>
+                      {book.review_count && (
+                        <span className="text-xs text-gray-500">
+                          ({book.review_count.toLocaleString()})
+                        </span>
+                      )}
+                    </div>
+                  )}
+
+                  {/* Actions */}
+                  <div className="flex gap-2">
+                    {book.cover_image_url && (
+                      <Button
+                        size="sm"
+                        variant="outline"
+                        onClick={() => toggleCoverVisibility(book.id)}
+                        title={isCoverVisible ? 'Hide Cover' : 'Show Cover'}
+                      >
+                        {isCoverVisible ? (
+                          <EyeOff className="w-3.5 h-3.5" />
+                        ) : (
+                          <Eye className="w-3.5 h-3.5" />
+                        )}
+                      </Button>
+                    )}
+                    <Button
+                      size="sm"
+                      variant="outline"
+                      onClick={() => handleEdit(book)}
+                      className="flex-1"
+                    >
+                      <Edit2 className="w-3.5 h-3.5 mr-1" />
+                      Edit
+                    </Button>
+                    <Button
+                      size="sm"
+                      variant="outline"
+                      onClick={() => window.open(`https://www.amazon.com/dp/${book.asin}`, '_blank')}
+                    >
+                      <ExternalLink className="w-3.5 h-3.5" />
+                    </Button>
+                    <Button
+                      size="sm"
+                      variant="outline"
+                      onClick={() => handleDelete(book.id, book.title)}
+                      className="text-red-600 hover:bg-red-50"
+                    >
+                      <Trash2 className="w-3.5 h-3.5" />
+                    </Button>
+                  </div>
                 </div>
               </div>
-            </div>
-          ))}
+            );
+          })}
         </div>
       )}
 
