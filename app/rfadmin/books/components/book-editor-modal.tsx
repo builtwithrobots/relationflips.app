@@ -1,13 +1,13 @@
 // File: app/rfadmin/books/components/book-editor-modal.tsx
 // Created: 2024-12-29
-// Version: 1.0.6
-// Last Version: 1.0.5
+// Version: 1.0.7
+// Last Version: 1.0.6
 // RelationFlips™ - Book Editor Modal
-// CHANGES v1.0.6: Remove icon from Save button
+// CHANGES v1.0.7: Added micro-journey tag chip input with 2-word validation
 
 'use client';
 
-import { useState, useEffect } from 'react';
+import { useState, useEffect, useRef } from 'react';
 import { X, Save, Loader2, Upload, ExternalLink, Church, AlertTriangle, Heart, Flame, BookOpen } from 'lucide-react';
 import { Button } from '@/components/ui/Button';
 
@@ -32,11 +32,41 @@ const CONTENT_BADGES = [
   { value: 'clinical_dense', label: 'Clinical/Dense', icon: BookOpen, color: 'bg-blue-100 text-blue-700' },
 ];
 
+const MICRO_JOURNEY_TAGS: Record<string, string[]> = {
+  trust: ['Self-Trust', 'Vulnerability Basics', 'Trust Repair', 'After Betrayal', 'Trusting Others', 'Earned Security'],
+  communication: ['Active Listening', 'Conflict Basics', 'Expressing Needs', 'Difficult Conversations', 'Listening Skills', 'Speaking Authentically'],
+  intimacy: ['Emotional Intimacy', 'Physical Connection', 'Overcoming Fear', 'Deepening Closeness', 'Sexual Intimacy', 'Reconnecting'],
+  safety: ['Emotional Safety', 'Creating Security', 'Trauma-Informed', 'System Regulation', 'Safe Attachment', 'Safety Building'],
+  boundaries: ['Setting Boundaries', 'Boundary Basics', 'Saying No', 'Respecting Limits', 'Healthy Boundaries', 'Boundary Repair', 'Assertiveness'],
+  respect: ['Mutual Respect', 'Showing Appreciation', 'Respectful Conflict', 'Honoring Differences', 'Respect Foundations'],
+  playfulness: ['Rekindling Fun', 'Playful Connection', 'Adventure Together', 'Lightness Joy', 'Breaking Routines'],
+  vision: ['Shared Dreams', 'Shared Vision', 'Future Planning', 'Goals Alignment', 'Purpose Meaning', 'Values Clarification'],
+  honesty: ['Radical Honesty', 'Truth-Telling', 'Difficult Truths', 'Honesty Foundations', 'Transparency Building', 'Authentic Expression'],
+  humor: ['Laughter Together', 'Comic Relief', 'Crisis Humor', 'Playful Teasing', 'Finding Lightness'],
+  emotional_intelligence: ['Self-Awareness', 'Emotion Regulation', 'Empathy Building', 'Reading Emotions', 'Emotional Literacy', 'Processing Feelings'],
+  integrity: ['Living Values', 'Keeping Promises', 'Moral Alignment', 'Character Building', 'Living Integrity', 'Authentic Living']
+};
+
 // Helper to format foundation labels
 function formatFoundationLabel(foundation: string): string {
   return foundation
     .split('_')
     .map(word => word.charAt(0).toUpperCase() + word.slice(1))
+    .join(' ');
+}
+
+// Helper to validate tag (2 words max)
+function isValidTag(tag: string): boolean {
+  const words = tag.trim().split(/\s+/);
+  return words.length <= 2 && words.length > 0;
+}
+
+// Helper to capitalize tag
+function capitalizeTag(tag: string): string {
+  return tag
+    .trim()
+    .split(/\s+/)
+    .map(word => word.charAt(0).toUpperCase() + word.slice(1).toLowerCase())
     .join(' ');
 }
 
@@ -59,10 +89,14 @@ export function BookEditorModal({ initialData, onClose, onSave, mode = 'create' 
     review_summary: initialData?.review_summary || initialData?.reviewSummary || '',
     positioning_notes: initialData?.positioning_notes || '',
     availability_status: initialData?.availability_status || 'available',
+    micro_journey_tags: initialData?.micro_journey_tags || initialData?.microJourneyTags || [],
   });
 
   const [isSaving, setIsSaving] = useState(false);
   const [imagePreview, setImagePreview] = useState(formData.cover_image_url);
+  const [tagInput, setTagInput] = useState('');
+  const [showTagSuggestions, setShowTagSuggestions] = useState(false);
+  const tagInputRef = useRef<HTMLInputElement>(null);
 
   const handleChange = (field: string, value: any) => {
     setFormData(prev => ({ ...prev, [field]: value }));
@@ -77,6 +111,42 @@ export function BookEditorModal({ initialData, onClose, onSave, mode = 'create' 
       handleChange('content_badges', current.filter((b: string) => b !== badge));
     } else {
       handleChange('content_badges', [...current, badge]);
+    }
+  };
+
+  // Get relevant tag suggestions based on selected foundation
+  const relevantTags = formData.foundation ? MICRO_JOURNEY_TAGS[formData.foundation] || [] : [];
+  
+  // Filter suggestions based on input
+  const filteredSuggestions = relevantTags.filter(tag => 
+    tag.toLowerCase().includes(tagInput.toLowerCase()) &&
+    !formData.micro_journey_tags.includes(tag)
+  );
+
+  const addTag = (tag: string) => {
+    const capitalizedTag = capitalizeTag(tag);
+    
+    if (!isValidTag(capitalizedTag)) {
+      alert('Tags must be 2 words or less');
+      return;
+    }
+    
+    if (!formData.micro_journey_tags.includes(capitalizedTag)) {
+      handleChange('micro_journey_tags', [...formData.micro_journey_tags, capitalizedTag]);
+    }
+    
+    setTagInput('');
+    setShowTagSuggestions(false);
+  };
+
+  const removeTag = (tagToRemove: string) => {
+    handleChange('micro_journey_tags', formData.micro_journey_tags.filter((t: string) => t !== tagToRemove));
+  };
+
+  const handleTagInputKeyDown = (e: React.KeyboardEvent<HTMLInputElement>) => {
+    if (e.key === 'Enter' && tagInput.trim()) {
+      e.preventDefault();
+      addTag(tagInput);
     }
   };
 
@@ -312,6 +382,70 @@ export function BookEditorModal({ initialData, onClose, onSave, mode = 'create' 
                 />
               </div>
             )}
+          </div>
+
+          {/* Micro-Journey Tags */}
+          <div>
+            <label className="block text-sm font-medium text-gray-700 mb-2">
+              Micro-Journey Tags (2 words max)
+            </label>
+            
+            {/* Selected Tags */}
+            <div className="flex flex-wrap gap-2 mb-2">
+              {formData.micro_journey_tags.map((tag: string) => (
+                <span
+                  key={tag}
+                  className="inline-flex items-center gap-1 px-3 py-1 bg-coral-100 text-coral-700 rounded-full text-sm font-medium"
+                >
+                  {tag}
+                  <button
+                    type="button"
+                    onClick={() => removeTag(tag)}
+                    className="hover:bg-coral-200 rounded-full p-0.5"
+                  >
+                    <X className="w-3 h-3" />
+                  </button>
+                </span>
+              ))}
+            </div>
+
+            {/* Tag Input */}
+            <div className="relative">
+              <input
+                ref={tagInputRef}
+                type="text"
+                value={tagInput}
+                onChange={(e) => {
+                  setTagInput(e.target.value);
+                  setShowTagSuggestions(true);
+                }}
+                onKeyDown={handleTagInputKeyDown}
+                onFocus={() => setShowTagSuggestions(true)}
+                placeholder={formData.foundation ? "Type tag or select below..." : "Select foundation first..."}
+                disabled={!formData.foundation}
+                className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-coral-500 focus:border-transparent disabled:bg-gray-50 disabled:text-gray-500"
+              />
+              
+              {/* Tag Suggestions Dropdown */}
+              {showTagSuggestions && filteredSuggestions.length > 0 && (
+                <div className="absolute z-10 mt-1 w-full bg-white border border-gray-300 rounded-lg shadow-lg max-h-48 overflow-y-auto">
+                  {filteredSuggestions.map((tag) => (
+                    <button
+                      key={tag}
+                      type="button"
+                      onClick={() => addTag(tag)}
+                      className="w-full px-3 py-2 text-left text-sm hover:bg-gray-100 transition-colors"
+                    >
+                      {tag}
+                    </button>
+                  ))}
+                </div>
+              )}
+            </div>
+            
+            <p className="text-xs text-gray-500 mt-1">
+              Press Enter to add custom tag, or click suggestions
+            </p>
           </div>
 
           {/* Content Badges */}
