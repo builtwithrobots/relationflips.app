@@ -1,9 +1,9 @@
 // File: app/rfadmin/books/components/browse-tab.tsx
 // Created: 2024-12-29
-// Version: 1.2.2
-// Last Version: 1.2.1
+// Version: 1.2.3
+// Last Version: 1.2.2
 // RelationFlips™ - Book Library Browser
-// CHANGES v1.2.2: Rating and affiliate links on same line (rating left, links right)
+// CHANGES v1.2.3: Affiliate links always visible, fallback to basic URLs if config not loaded
 
 'use client';
 
@@ -313,7 +313,7 @@ export function BrowseTab({ onBookCountChange }: BrowseTabProps) {
                   {/* Rating & Affiliate Links - Same Line */}
                   <div className="flex items-center justify-between mb-3">
                     {/* Rating - Left */}
-                    {book.rating && (
+                    {book.rating ? (
                       <div className="flex items-center gap-2">
                         <div className="flex items-center gap-1">
                           <Star className="w-4 h-4 fill-amber-400 text-amber-400" />
@@ -325,33 +325,33 @@ export function BrowseTab({ onBookCountChange }: BrowseTabProps) {
                           </span>
                         )}
                       </div>
+                    ) : (
+                      <div></div>
                     )}
 
                     {/* Affiliate Links - Right */}
-                    {affiliateConfig && (
-                      <div className="flex items-center gap-2">
+                    <div className="flex items-center gap-2">
+                      <a
+                        href={affiliateConfig ? generateAffiliateLink('amazon', book.asin) : `https://www.amazon.com/dp/${book.asin}`}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        className="text-xs text-blue-600 hover:text-blue-800 hover:underline flex items-center gap-1"
+                      >
+                        <ExternalLink className="w-3 h-3" />
+                        Amazon
+                      </a>
+                      {book.audible_available && book.audible_asin && (
                         <a
-                          href={generateAffiliateLink('amazon', book.asin)}
+                          href={affiliateConfig ? generateAffiliateLink('audible', book.audible_asin) : `https://www.audible.com/dp/${book.audible_asin}`}
                           target="_blank"
                           rel="noopener noreferrer"
                           className="text-xs text-blue-600 hover:text-blue-800 hover:underline flex items-center gap-1"
                         >
-                          <ExternalLink className="w-3 h-3" />
-                          Amazon
+                          <Headphones className="w-3 h-3" />
+                          Audible
                         </a>
-                        {book.audible_available && book.audible_asin && (
-                          <a
-                            href={generateAffiliateLink('audible', book.audible_asin)}
-                            target="_blank"
-                            rel="noopener noreferrer"
-                            className="text-xs text-blue-600 hover:text-blue-800 hover:underline flex items-center gap-1"
-                          >
-                            <Headphones className="w-3 h-3" />
-                            Audible
-                          </a>
-                        )}
-                      </div>
-                    )}
+                      )}
+                    </div>
                   </div>
 
                   {/* Actions */}
