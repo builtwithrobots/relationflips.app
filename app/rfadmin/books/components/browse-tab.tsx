@@ -1,14 +1,14 @@
 // File: app/rfadmin/books/components/browse-tab.tsx
 // Created: 2024-12-29
-// Version: 1.2.4
-// Last Version: 1.2.3
+// Version: 1.2.5
+// Last Version: 1.2.4
 // RelationFlips™ - Book Library Browser
-// CHANGES v1.2.4: Fixed Audible URLs - use /pd/ instead of /dp/
+// CHANGES v1.2.5: Added micro-journey tag display and filter
 
 'use client';
 
 import { useState, useEffect, useMemo } from 'react';
-import { Search, Edit2, Trash2, RefreshCw, ExternalLink, Star, Headphones, Eye, EyeOff } from 'lucide-react';
+import { Search, Edit2, Trash2, RefreshCw, ExternalLink, Star, Headphones, Eye, EyeOff, Tag } from 'lucide-react';
 import { Button } from '@/components/ui/Button';
 import { BookEditorModal } from './book-editor-modal';
 
@@ -28,6 +28,7 @@ interface Book {
   audible_asin?: string;
   content_badges: string[];
   availability_status: string;
+  micro_journey_tags: string[];
   created_at: string;
 }
 
@@ -52,6 +53,7 @@ export function BrowseTab({ onBookCountChange }: BrowseTabProps) {
   const [foundationFilter, setFoundationFilter] = useState('all');
   const [vibeFilter, setVibeFilter] = useState('all');
   const [priorityFilter, setPriorityFilter] = useState('all');
+  const [tagFilter, setTagFilter] = useState('all');
 
   useEffect(() => {
     loadBooks();
@@ -98,6 +100,15 @@ export function BrowseTab({ onBookCountChange }: BrowseTabProps) {
     }
   };
 
+  // Get all unique tags across all books
+  const allTags = useMemo(() => {
+    const tagSet = new Set<string>();
+    books.forEach(book => {
+      (book.micro_journey_tags || []).forEach(tag => tagSet.add(tag));
+    });
+    return Array.from(tagSet).sort();
+  }, [books]);
+
   // Filter books
   const filteredBooks = useMemo(() => {
     return books.filter(book => {
@@ -114,9 +125,12 @@ export function BrowseTab({ onBookCountChange }: BrowseTabProps) {
       if (priorityFilter !== 'all' && book.priority_level !== priorityFilter) {
         return false;
       }
+      if (tagFilter !== 'all' && !(book.micro_journey_tags || []).includes(tagFilter)) {
+        return false;
+      }
       return true;
     });
-  }, [books, searchTerm, foundationFilter, vibeFilter, priorityFilter]);
+  }, [books, searchTerm, foundationFilter, vibeFilter, priorityFilter, tagFilter]);
 
   // Get unique filter options
   const foundations = useMemo(() => {
@@ -205,7 +219,7 @@ export function BrowseTab({ onBookCountChange }: BrowseTabProps) {
 
       {/* Filters */}
       <div className="bg-white rounded-lg border border-gray-200 p-4">
-        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-4">
           {/* Search */}
           <div className="relative">
             <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-gray-400" />
@@ -252,6 +266,18 @@ export function BrowseTab({ onBookCountChange }: BrowseTabProps) {
             <option value="primary">Primary</option>
             <option value="secondary">Secondary</option>
             <option value="tertiary">Tertiary</option>
+          </select>
+
+          {/* Tag Filter */}
+          <select
+            value={tagFilter}
+            onChange={(e) => setTagFilter(e.target.value)}
+            className="px-3 py-2 border border-gray-300 rounded-lg text-sm focus:ring-2 focus:ring-coral-500 focus:border-transparent"
+          >
+            <option value="all">All Micro-Journeys</option>
+            {allTags.map(tag => (
+              <option key={tag} value={tag}>{tag}</option>
+            ))}
           </select>
         </div>
       </div>
@@ -314,6 +340,21 @@ export function BrowseTab({ onBookCountChange }: BrowseTabProps) {
                   </h3>
                   <p className="text-sm text-gray-600 mb-3">by {book.author}</p>
 
+                  {/* Micro-Journey Tags */}
+                  {book.micro_journey_tags && book.micro_journey_tags.length > 0 && (
+                    <div className="flex flex-wrap gap-1 mb-3">
+                      {book.micro_journey_tags.map((tag) => (
+                        <span
+                          key={tag}
+                          className="inline-flex items-center gap-1 px-2 py-0.5 bg-coral-50 text-coral-700 rounded text-xs font-medium"
+                        >
+                          <Tag className="w-2.5 h-2.5" />
+                          {tag}
+                        </span>
+                      ))}
+                    </div>
+                  )}
+
                   {/* Rating & Affiliate Links - Same Line */}
                   <div className="flex items-center justify-between mb-3">
                     {/* Rating - Left */}
@@ -335,7 +376,7 @@ export function BrowseTab({ onBookCountChange }: BrowseTabProps) {
 
                     {/* Affiliate Links - Right */}
                     <div className="flex items-center gap-2">
-                      <a
+                      
                         href={affiliateConfig ? generateAffiliateLink('amazon', book.asin) : `https://www.amazon.com/dp/${book.asin}`}
                         target="_blank"
                         rel="noopener noreferrer"
@@ -345,7 +386,7 @@ export function BrowseTab({ onBookCountChange }: BrowseTabProps) {
                         Amazon
                       </a>
                       {book.audible_available && book.audible_asin && (
-                        <a
+                        
                           href={affiliateConfig ? generateAffiliateLink('audible', book.audible_asin) : `https://www.audible.com/pd/${book.audible_asin}`}
                           target="_blank"
                           rel="noopener noreferrer"
