@@ -1,14 +1,14 @@
 // File: app/rfadmin/books/components/build-ai-tab.tsx
 // Created: 2025-12-29
-// Version: 1.1.6
-// Last Version: 1.1.5
+// Version: 1.1.7
+// Last Version: 1.1.6
 // RelationFlips™ - AI Book Research Assistant
-// CHANGES v1.1.6: Removed icon from info box, reorganized instructions (search vs paste), fixed button icon centering
+// CHANGES v1.1.7: Added duplicate detection by ASIN, update existing book functionality, tag merging capability
 
 'use client';
 
 import React, { useState, useRef, useEffect } from 'react';
-import { Send, Loader2, BookOpen, Star, Headphones, ExternalLink, Plus, Sparkles, ChevronDown, ChevronRight } from 'lucide-react';
+import { Send, Loader2, BookOpen, Star, Headphones, ExternalLink, Plus, Sparkles, ChevronDown, ChevronRight, RefreshCw, Tag } from 'lucide-react';
 import { Button } from '@/components/ui/Button';
 import { BookEditorModal } from './book-editor-modal';
 
@@ -33,6 +33,14 @@ interface BookResearchResult {
   reviewSummary?: string;
   suggestedFoundation?: string;
   suggestedVibe?: string;
+  suggestedTags?: string[];
+  existingBook?: {
+    id: string;
+    foundation: string;
+    vibe_level: string;
+    priority_level: string;
+    micro_journey_tags: string[];
+  };
 }
 
 function formatMarkdown(text: string): React.ReactElement {
@@ -115,6 +123,8 @@ I'll help you find the perfect books for your 12 Foundations × 3 Vibes learning
 - Verify Audible availability
 - Suggest which Foundation × Vibe combination fits best
 - Extract all the metadata you need
+- **Check if books already exist in your library**
+- **Suggest micro-journey tags for categorization**
 
 **Try asking:**
 - "Find a trust-building book for beginners"
@@ -150,6 +160,18 @@ Ready when you are! 🚀`
     );
   };
 
+  const checkIfBookExists = async (asin: string) => {
+    try {
+      const response = await fetch('/api/admin/books/list');
+      const data = await response.json();
+      const existingBook = data.books?.find((book: any) => book.asin === asin);
+      return existingBook || null;
+    } catch (error) {
+      console.error('Error checking for existing book:', error);
+      return null;
+    }
+  };
+
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     if (!inputValue.trim() || isLoading) return;
@@ -176,11 +198,29 @@ Ready when you are! 🚀`
 
       const data = await response.json();
       
+      // Check if book exists in library
+      let bookDataWithExisting = data.bookData;
+      if (data.bookData?.asin) {
+        const existingBook = await checkIfBookExists(data.bookData.asin);
+        if (existingBook) {
+          bookDataWithExisting = {
+            ...data.bookData,
+            existingBook: {
+              id: existingBook.id,
+              foundation: existingBook.foundation,
+              vibe_level: existingBook.vibe_level,
+              priority_level: existingBook.priority_level,
+              micro_journey_tags: existingBook.micro_journey_tags || []
+            }
+          };
+        }
+      }
+
       setMessages(prev => [...prev, {
         role: 'assistant',
         content: data.response,
         thinking: data.thinking,
-        bookData: data.bookData
+        bookData: bookDataWithExisting
       }]);
 
     } catch (error) {
@@ -198,19 +238,43 @@ Ready when you are! 🚀`
     setEditingBook(bookData);
   };
 
+  const handleUpdateExisting = (bookData: BookResearchResult) => {
+    // Pre-populate with existing data but allow updates
+    setEditingBook({
+      ...bookData,
+      suggestedFoundation: bookData.existingBook?.foundation,
+      suggestedVibe: bookData.existingBook?.vibe_level,
+      suggestedTags: [
+        ...(bookData.existingBook?.micro_journey_tags || []),
+        ...(bookData.suggestedTags || [])
+      ].filter((tag, index, arr) => arr.indexOf(tag) === index) // Remove duplicates
+    });
+  };
+
   const handleSaveBook = async (bookData: any) => {
     try {
-      const response = await fetch('/api/admin/books/create', {
-        method: 'POST',
+      // Determine if this is an update or create
+      const isUpdate = editingBook?.existingBook?.id;
+      const endpoint = isUpdate ? '/api/admin/books/update' : '/api/admin/books/create';
+      const method = isUpdate ? 'PUT' : 'POST';
+
+      const payload = isUpdate 
+        ? { id: editingBook!.existingBook!.id, ...bookData }
+        : bookData;
+
+      const response = await fetch(endpoint, {
+        method,
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify(bookData)
+        body: JSON.stringify(payload)
       });
 
       if (response.ok) {
         setEditingBook(null);
         setMessages(prev => [...prev, {
           role: 'assistant',
-          content: `✅ **Successfully added "${bookData.title}" to the library!**\n\nReady to research another book?`
+          content: isUpdate 
+            ? `✅ **Successfully updated "${bookData.title}" in the library!**\n\nReady to research another book?`
+            : `✅ **Successfully added "${bookData.title}" to the library!**\n\nReady to research another book?`
         }]);
       } else {
         throw new Error('Failed to save book');
@@ -228,7 +292,7 @@ Ready when you are! 🚀`
           <div>
             <h3 className="font-semibold text-gray-900 mb-2">AI Book Research Assistant</h3>
             <p className="text-sm text-gray-700">
-              I'll research books on Amazon and Audible, check ratings, verify audiobook availability, and help you build your Foundation × Vibe learning library.
+              I'll research books on Amazon and Audible, check ratings, verify audiobook availability, detect duplicates, suggest tags, and help you build your Foundation × Vibe learning library.
             </p>
           </div>
 
@@ -300,6 +364,37 @@ Ready when you are! 🚀`
 
                 {message.bookData && (
                   <div className="mt-3 bg-white border border-gray-200 rounded-lg p-4 shadow-sm">
+                    {/* Existing Book Alert */}
+                    {message.bookData.existingBook && (
+                      <div className="mb-4 p-3 bg-blue-50 border border-blue-200 rounded-lg">
+                        <div className="flex items-start gap-2">
+                          <BookOpen className="w-4 h-4 text-blue-600 mt-0.5 flex-shrink-0" />
+                          <div className="flex-1">
+                            <p className="text-sm font-medium text-blue-900 mb-1">
+                              This book already exists in your library
+                            </p>
+                            <div className="text-xs text-blue-700 space-y-1">
+                              <p><strong>Foundation:</strong> {message.bookData.existingBook.foundation}</p>
+                              <p><strong>Vibe:</strong> {message.bookData.existingBook.vibe_level}</p>
+                              <p><strong>Priority:</strong> {message.bookData.existingBook.priority_level}</p>
+                              {message.bookData.existingBook.micro_journey_tags.length > 0 && (
+                                <div className="flex items-start gap-1 mt-2">
+                                  <Tag className="w-3 h-3 mt-0.5" />
+                                  <div className="flex flex-wrap gap-1">
+                                    {message.bookData.existingBook.micro_journey_tags.map((tag) => (
+                                      <span key={tag} className="px-1.5 py-0.5 bg-blue-100 text-blue-700 rounded text-xs">
+                                        {tag}
+                                      </span>
+                                    ))}
+                                  </div>
+                                </div>
+                              )}
+                            </div>
+                          </div>
+                        </div>
+                      </div>
+                    )}
+
                     <div className="flex gap-4">
                       {message.bookData.coverImageUrl && (
                         <img src={message.bookData.coverImageUrl} alt={message.bookData.title} className="w-24 h-32 object-cover rounded shadow-sm" />
@@ -327,15 +422,35 @@ Ready when you are! 🚀`
                           </div>
                         )}
 
+                        {message.bookData.suggestedTags && message.bookData.suggestedTags.length > 0 && (
+                          <div className="mb-3">
+                            <p className="text-xs font-medium text-gray-700 mb-1">Suggested Tags:</p>
+                            <div className="flex flex-wrap gap-1">
+                              {message.bookData.suggestedTags.map((tag) => (
+                                <span key={tag} className="px-2 py-0.5 bg-coral-50 text-coral-700 rounded text-xs font-medium">
+                                  {tag}
+                                </span>
+                              ))}
+                            </div>
+                          </div>
+                        )}
+
                         {message.bookData.summary && (
                           <p className="text-sm text-gray-700 mb-3 line-clamp-3">{message.bookData.summary}</p>
                         )}
 
-                        <div className="flex gap-2">
-                          <Button size="sm" onClick={() => handleAddToLibrary(message.bookData!)}>
-                            <Plus className="w-4 h-4 mr-1" />
-                            Add to Library
-                          </Button>
+                        <div className="flex gap-2 flex-wrap">
+                          {message.bookData.existingBook ? (
+                            <Button size="sm" onClick={() => handleUpdateExisting(message.bookData!)}>
+                              <RefreshCw className="w-4 h-4 mr-1" />
+                              Update Existing
+                            </Button>
+                          ) : (
+                            <Button size="sm" onClick={() => handleAddToLibrary(message.bookData!)}>
+                              <Plus className="w-4 h-4 mr-1" />
+                              Add to Library
+                            </Button>
+                          )}
                           <Button size="sm" variant="outline" onClick={() => window.open(`https://www.amazon.com/dp/${message.bookData!.asin}`, '_blank')}>
                             <ExternalLink className="w-4 h-4 mr-1" />
                             View on Amazon
@@ -391,6 +506,7 @@ Ready when you are! 🚀`
           initialData={editingBook}
           onClose={() => setEditingBook(null)}
           onSave={handleSaveBook}
+          mode={editingBook.existingBook ? 'edit' : 'create'}
         />
       )}
     </div>
