@@ -1,9 +1,9 @@
 // File: app/rfadmin/books/components/build-ai-tab.tsx
 // Created: 2025-12-29
-// Version: 1.1.5
-// Last Version: 1.1.4
+// Version: 1.1.6
+// Last Version: 1.1.5
 // RelationFlips™ - AI Book Research Assistant
-// CHANGES v1.1.5: Added URL paste example to UI (supports cost-optimized web_fetch)
+// CHANGES v1.1.6: Removed icon from info box, reorganized instructions (search vs paste), fixed button icon centering
 
 'use client';
 
@@ -224,31 +224,40 @@ Ready when you are! 🚀`
   return (
     <div className="space-y-6">
       <div className="bg-gradient-to-r from-coral-50 to-peach-50 rounded-xl border border-coral-200 p-6">
-        <div className="flex items-start gap-4">
-          <div className="p-3 bg-white rounded-lg">
-            <Sparkles className="w-6 h-6 text-coral-600" />
-          </div>
-          <div className="flex-1">
+        <div className="space-y-4">
+          <div>
             <h3 className="font-semibold text-gray-900 mb-2">AI Book Research Assistant</h3>
-            <p className="text-sm text-gray-700 mb-4">
+            <p className="text-sm text-gray-700">
               I'll research books on Amazon and Audible, check ratings, verify audiobook availability, and help you build your Foundation × Vibe learning library.
             </p>
-            <div className="grid grid-cols-1 sm:grid-cols-2 gap-2 text-sm text-gray-600">
-              <div className="flex items-start gap-2">
-                <span className="text-coral-600 font-bold">→</span>
-                <span>"Find a trust-building book for beginners"</span>
+          </div>
+
+          <div className="space-y-3">
+            <div>
+              <p className="text-sm font-medium text-gray-900 mb-2">Give AI instructions to search:</p>
+              <div className="space-y-1 text-sm text-gray-600 ml-4">
+                <div className="flex items-start gap-2">
+                  <span className="text-coral-600 font-bold">→</span>
+                  <span>"Find a trust-building book for beginners"</span>
+                </div>
+                <div className="flex items-start gap-2">
+                  <span className="text-coral-600 font-bold">→</span>
+                  <span>"Books about attachment theory with 4.5+ stars"</span>
+                </div>
               </div>
-              <div className="flex items-start gap-2">
-                <span className="text-coral-600 font-bold">→</span>
-                <span>"Paste Amazon URL to analyze book"</span>
-              </div>
-              <div className="flex items-start gap-2">
-                <span className="text-coral-600 font-bold">→</span>
-                <span>"Books about attachment theory with 4.5+ stars"</span>
-              </div>
-              <div className="flex items-start gap-2">
-                <span className="text-coral-600 font-bold">→</span>
-                <span>"Is 'Hold Me Tight' available on Audible?"</span>
+            </div>
+
+            <div>
+              <p className="text-sm font-medium text-gray-900 mb-2">Or paste a link if you found one:</p>
+              <div className="space-y-1 text-sm text-gray-600 ml-4">
+                <div className="flex items-start gap-2">
+                  <span className="text-coral-600 font-bold">→</span>
+                  <span>Amazon: https://www.amazon.com/dp/ASIN</span>
+                </div>
+                <div className="flex items-start gap-2">
+                  <span className="text-coral-600 font-bold">→</span>
+                  <span>Audible: https://www.audible.com/pd/title/ASIN</span>
+                </div>
               </div>
             </div>
           </div>
@@ -370,7 +379,7 @@ Ready when you are! 🚀`
               disabled={isLoading}
               className="flex-1 px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-coral-500 focus:border-transparent disabled:opacity-50 disabled:cursor-not-allowed"
             />
-            <Button type="submit" disabled={isLoading || !inputValue.trim()}>
+            <Button type="submit" disabled={isLoading || !inputValue.trim()} className="flex items-center justify-center">
               {isLoading ? <Loader2 className="w-4 h-4 animate-spin" /> : <Send className="w-4 h-4" />}
             </Button>
           </form>
