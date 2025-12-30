@@ -1,9 +1,9 @@
 // File: app/api/admin/book-research/route.ts
 // Created: 2024-12-29
-// Version: 1.6.0
-// Last Version: 1.5.0
+// Version: 1.6.1
+// Last Version: 1.6.0
 // RelationFlips™ - AI Book Research Assistant API
-// CHANGES v1.6.0: Added URL detection - uses web_fetch instead of web_search when user pastes Amazon/Audible links (70% cost savings)
+// CHANGES v1.6.1: Fixed web_fetch tool type (removed version suffix)
 
 import { NextRequest, NextResponse } from 'next/server';
 import { auth, currentUser } from '@clerk/nextjs/server';
@@ -185,7 +185,7 @@ export async function POST(request: NextRequest) {
     // Choose tools based on whether URL was provided
     const tools: any[] = hasUrl ? [
       {
-        type: 'web_fetch_20250118',
+        type: 'web_fetch',
         name: 'web_fetch'
       }
     ] : [
