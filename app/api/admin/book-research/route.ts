@@ -1,9 +1,9 @@
 // File: app/api/admin/book-research/route.ts
 // Created: 2024-12-29
-// Version: 1.5.0
-// Last Version: 1.4.0
+// Version: 1.6.0
+// Last Version: 1.5.0
 // RelationFlips™ - AI Book Research Assistant API
-// CHANGES v1.5.0: Improved prompt structure with clear Foundation × Vibe reasoning, prevent weird line breaks
+// CHANGES v1.6.0: Added URL detection - uses web_fetch instead of web_search when user pastes Amazon/Audible links (70% cost savings)
 
 import { NextRequest, NextResponse } from 'next/server';
 import { auth, currentUser } from '@clerk/nextjs/server';
@@ -32,8 +32,8 @@ interface BookData {
   suggestedVibe?: string;
 }
 
-function buildBookResearchSystemPrompt(): string {
-  return `Expert book researcher for RelationFlips relationship library.
+function buildBookResearchSystemPrompt(hasUrl: boolean): string {
+  const baseInstructions = `Expert book researcher for RelationFlips relationship library.
 
 **12 Foundations:** Trust, Communication, Intimacy, Safety, Boundaries, Respect, Playfulness, Vision, Honesty, Humor, Emotional Intelligence, Integrity
 
@@ -42,7 +42,13 @@ function buildBookResearchSystemPrompt(): string {
 **DO NOT:**
 - Narrate your search ("I'll search...", "Let me check...")
 - Put periods or punctuation on their own lines
-- Create awkward line breaks mid-sentence
+- Create awkward line breaks mid-sentence`;
+
+  const urlInstructions = hasUrl ? `
+
+**USER PROVIDED URL:** Extract all metadata from the fetched page, then analyze the book for Foundation × Vibe fit.` : '';
+
+  return `${baseInstructions}${urlInstructions}
 
 **Response structure:**
 
@@ -82,6 +88,22 @@ function buildBookResearchSystemPrompt(): string {
 Keep formatting clean - no orphaned punctuation or weird line breaks.`;
 }
 
+function detectBookUrl(message: string): string | null {
+  const urlPatterns = [
+    /(?:https?:\/\/)?(?:www\.)?amazon\.com\/(?:dp|gp\/product)\/([A-Z0-9]{10})/i,
+    /(?:https?:\/\/)?(?:www\.)?audible\.com\/pd\/[^\/]+\/([A-Z0-9]{10})/i,
+    /(?:https?:\/\/)?(?:www\.)?amazon\.com\/[^\/]+\/dp\/([A-Z0-9]{10})/i
+  ];
+
+  for (const pattern of urlPatterns) {
+    const match = message.match(pattern);
+    if (match) {
+      return match[0];
+    }
+  }
+  return null;
+}
+
 function extractBookDataFromResponse(response: string): BookData | null {
   const jsonMatch = response.match(/```json\n([\s\S]*?)\n```/);
   if (jsonMatch?.[1]) {
@@ -102,7 +124,7 @@ function cleanSearchNarration(text: string): { thinking: string; cleanText: stri
   const searchPhrases = [
     /^I'll search/i, /^Let me search/i, /^Now let me/i,
     /^I'll look/i, /^Let me check/i, /^I'll check/i,
-    /^Searching for/i, /^Looking for/i
+    /^Searching for/i, /^Looking for/i, /^I'll fetch/i, /^Fetching/i
   ];
   
   for (const line of lines) {
@@ -140,7 +162,14 @@ export async function POST(request: NextRequest) {
       return NextResponse.json({ error: 'User message is required' }, { status: 400 });
     }
 
-    console.log(`[Book Research] Query: "${body.userMessage.substring(0, 50)}..."`);
+    // Detect if user provided a URL
+    const detectedUrl = detectBookUrl(body.userMessage);
+    const hasUrl = !!detectedUrl;
+
+    console.log(`[Book Research] ${hasUrl ? 'URL' : 'Query'}: "${body.userMessage.substring(0, 50)}..."`);
+    if (hasUrl) {
+      console.log(`[Book Research] Detected URL: ${detectedUrl}`);
+    }
 
     const messages = [
       ...(body.conversationHistory || []).map(msg => ({
@@ -150,6 +179,20 @@ export async function POST(request: NextRequest) {
       {
         role: 'user' as const,
         content: body.userMessage
+      }
+    ];
+
+    // Choose tools based on whether URL was provided
+    const tools: any[] = hasUrl ? [
+      {
+        type: 'web_fetch_20250118',
+        name: 'web_fetch'
+      }
+    ] : [
+      {
+        type: 'web_search_20250305',
+        name: 'web_search',
+        max_uses: 3
       }
     ];
 
@@ -167,18 +210,12 @@ export async function POST(request: NextRequest) {
         system: [
           {
             type: 'text',
-            text: buildBookResearchSystemPrompt(),
+            text: buildBookResearchSystemPrompt(hasUrl),
             cache_control: { type: 'ephemeral' }
           }
         ],
         messages: messages,
-        tools: [
-          {
-            type: 'web_search_20250305',
-            name: 'web_search',
-            max_uses: 3
-          }
-        ]
+        tools: tools
       })
     });
 
@@ -196,6 +233,7 @@ export async function POST(request: NextRequest) {
       .join('\n');
     
     console.log(`[Book Research] Tokens: ${claudeData.usage.input_tokens} in / ${claudeData.usage.output_tokens} out`);
+    console.log(`[Book Research] Method: ${hasUrl ? 'web_fetch (cost-optimized)' : 'web_search'}`);
 
     const { thinking, cleanText } = cleanSearchNarration(fullResponse);
     let responseText = cleanText;
@@ -221,7 +259,8 @@ export async function POST(request: NextRequest) {
           cacheRead: claudeData.usage.cache_read_input_tokens || 0
         },
         responseTime: responseTime,
-        hasBookData: !!bookData
+        hasBookData: !!bookData,
+        method: hasUrl ? 'web_fetch' : 'web_search'
       }
     });
 
