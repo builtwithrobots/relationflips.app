@@ -1,9 +1,9 @@
 // File: app/api/admin/book-research/route.ts
 // Created: 2024-12-29
-// Version: 1.6.2
-// Last Version: 1.6.1
+// Version: 1.6.3
+// Last Version: 1.6.2
 // RelationFlips™ - AI Book Research Assistant API
-// CHANGES v1.6.2: Simplified to single web_search path - Claude auto-optimizes URLs vs queries
+// CHANGES v1.6.3: Added microJourneyTags with comprehensive tag library
 
 import { NextRequest, NextResponse } from 'next/server';
 import { auth, currentUser } from '@clerk/nextjs/server';
@@ -30,6 +30,7 @@ interface BookData {
   reviewSummary?: string;
   suggestedFoundation?: string;
   suggestedVibe?: string;
+  microJourneyTags?: string[];
 }
 
 function buildBookResearchSystemPrompt(): string {
@@ -38,6 +39,32 @@ function buildBookResearchSystemPrompt(): string {
 **12 Foundations:** Trust, Communication, Intimacy, Safety, Boundaries, Respect, Playfulness, Vision, Honesty, Humor, Emotional Intelligence, Integrity
 
 **3 Vibes:** Chill (beginner), Bold (intermediate), Wild (advanced)
+
+**Micro-Journey Tags (2 words max, select 1-3 most relevant):**
+
+Trust: Self-Trust, Vulnerability Basics, Trust Repair, After Betrayal, Trusting Others, Earned Security
+
+Communication: Active Listening, Conflict Basics, Expressing Needs, Difficult Conversations, Listening Skills, Speaking Authentically
+
+Intimacy: Emotional Intimacy, Physical Connection, Overcoming Fear, Deepening Closeness, Sexual Intimacy, Reconnecting
+
+Safety: Emotional Safety, Creating Security, Trauma-Informed, System Regulation, Safe Attachment, Safety Building
+
+Boundaries: Setting Boundaries, Boundary Basics, Saying No, Respecting Limits, Healthy Boundaries, Boundary Repair, Assertiveness
+
+Respect: Mutual Respect, Showing Appreciation, Respectful Conflict, Honoring Differences, Respect Foundations
+
+Playfulness: Rekindling Fun, Playful Connection, Adventure Together, Lightness Joy, Breaking Routines
+
+Vision: Shared Dreams, Shared Vision, Future Planning, Goals Alignment, Purpose Meaning, Values Clarification
+
+Honesty: Radical Honesty, Truth-Telling, Difficult Truths, Honesty Foundations, Transparency Building, Authentic Expression
+
+Humor: Laughter Together, Comic Relief, Crisis Humor, Playful Teasing, Finding Lightness
+
+Emotional Intelligence: Self-Awareness, Emotion Regulation, Empathy Building, Reading Emotions, Emotional Literacy, Processing Feelings
+
+Integrity: Living Values, Keeping Promises, Moral Alignment, Character Building, Living Integrity, Authentic Living
 
 **When user provides URL:** Fetch the page directly for complete metadata extraction.
 **When user provides query:** Search Amazon/Audible for best match.
@@ -55,6 +82,9 @@ function buildBookResearchSystemPrompt(): string {
 - **Foundation Match:** Explain how it addresses the foundation
 - **Vibe Match:** Why it fits the vibe level
 - **Key Strength:** What makes it the best choice
+
+## Micro-Journey Focus
+- Tag 1, Tag 2 (explain why these specific learning paths)
 
 ## What You'll Get
 - Main features and content (3-4 bullets max)
@@ -78,7 +108,8 @@ function buildBookResearchSystemPrompt(): string {
   "whyItMatters": "why relevant to this foundation/vibe",
   "reviewSummary": "review themes",
   "suggestedFoundation": "foundation",
-  "suggestedVibe": "vibe"
+  "suggestedVibe": "vibe",
+  "microJourneyTags": ["Self-Trust", "Vulnerability Basics"]
 }
 \`\`\`
 
@@ -208,6 +239,9 @@ export async function POST(request: NextRequest) {
     if (bookData) {
       responseText = responseText.replace(/```json\n[\s\S]*?\n```/, '').trim();
       console.log(`[Book Research] Found: ${bookData.title}`);
+      if (bookData.microJourneyTags) {
+        console.log(`[Book Research] Tags: ${bookData.microJourneyTags.join(', ')}`);
+      }
     }
 
     const responseTime = Date.now() - startTime;
