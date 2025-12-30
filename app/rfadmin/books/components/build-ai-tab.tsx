@@ -1,14 +1,14 @@
 // File: app/rfadmin/books/components/build-ai-tab.tsx
 // Created: 2025-12-29
-// Version: 1.1.9
-// Last Version: 1.1.8
+// Version: 1.2.0
+// Last Version: 1.1.9
 // RelationFlips™ - AI Book Research Assistant
-// CHANGES v1.1.9: Made info box and prompt starters collapsible with dropdown controls
+// CHANGES v1.2.0: Dynamic prompts from DB, add/delete prompts, both sections collapsed by default
 
 'use client';
 
 import React, { useState, useRef, useEffect } from 'react';
-import { Send, Loader2, BookOpen, Star, Headphones, ExternalLink, Plus, Sparkles, ChevronDown, ChevronRight, RefreshCw, Tag } from 'lucide-react';
+import { Send, Loader2, BookOpen, Star, Headphones, ExternalLink, Plus, Sparkles, ChevronDown, ChevronRight, RefreshCw, Tag, X, Save } from 'lucide-react';
 import { Button } from '@/components/ui/Button';
 import { BookEditorModal } from './book-editor-modal';
 
@@ -43,47 +43,13 @@ interface BookResearchResult {
   };
 }
 
-interface QuickPrompt {
+interface PromptStarter {
+  id: string;
   category: 'Search' | 'Analyze' | 'Database';
   label: string;
   prompt: string;
+  sort_order: number;
 }
-
-const QUICK_PROMPTS: QuickPrompt[] = [
-  // Search
-  { category: "Search", label: "Trust for beginners", 
-    prompt: "Find a highly-rated trust-building book for couples starting out" },
-  { category: "Search", label: "Communication books", 
-    prompt: "Find communication books with 4.5+ stars covering conflict resolution" },
-  { category: "Search", label: "Attachment theory", 
-    prompt: "Find top attachment theory books for relationships" },
-  { category: "Search", label: "Boundaries books", 
-    prompt: "Find accessible boundaries books with Audible available" },
-  { category: "Search", label: "Bold content", 
-    prompt: "Find provocative relationship books for adventurous couples" },
-  
-  // Analyze
-  { category: "Analyze", label: "Full analysis + tags", 
-    prompt: "Analyze this book - suggest Foundation, Vibe, Priority, and micro-journey tags: " },
-  { category: "Analyze", label: "Check duplicate", 
-    prompt: "Is this book already in my library: " },
-  { category: "Analyze", label: "Suggest tags only", 
-    prompt: "What micro-journey tags fit this book: " },
-  { category: "Analyze", label: "Foundation match", 
-    prompt: "Which of the 12 Foundations fits this book: " },
-  { category: "Analyze", label: "Vibe level", 
-    prompt: "Is this book Chill, Bold, or Wild: " },
-  { category: "Analyze", label: "Audible check", 
-    prompt: "Is this available on Audible: " },
-  
-  // Database
-  { category: "Database", label: "Add to library", 
-    prompt: "Research this book and add it to the library: " },
-  { category: "Database", label: "Update existing", 
-    prompt: "Update tags and info for this book: " },
-  { category: "Database", label: "Find & delete", 
-    prompt: "Find this book in library and confirm delete: " }
-];
 
 function formatMarkdown(text: string): React.ReactElement {
   const cleaned = text
@@ -174,8 +140,11 @@ I'll help you find the perfect books for your 12 Foundations × 3 Vibes learning
   const [isLoading, setIsLoading] = useState(false);
   const [editingBook, setEditingBook] = useState<BookResearchResult | null>(null);
   const [expandedThinking, setExpandedThinking] = useState<number[]>([]);
-  const [infoExpanded, setInfoExpanded] = useState(true);
-  const [promptsExpanded, setPromptsExpanded] = useState(true);
+  const [infoExpanded, setInfoExpanded] = useState(false);
+  const [promptsExpanded, setPromptsExpanded] = useState(false);
+  const [prompts, setPrompts] = useState<PromptStarter[]>([]);
+  const [showAddPrompt, setShowAddPrompt] = useState(false);
+  const [newPrompt, setNewPrompt] = useState({ category: 'Search' as const, label: '', prompt: '' });
   const messagesEndRef = useRef<HTMLDivElement>(null);
   const textareaRef = useRef<HTMLTextAreaElement>(null);
 
@@ -195,6 +164,61 @@ I'll help you find the perfect books for your 12 Foundations × 3 Vibes learning
       textareaRef.current.style.height = textareaRef.current.scrollHeight + 'px';
     }
   }, [inputValue]);
+
+  useEffect(() => {
+    loadPrompts();
+  }, []);
+
+  const loadPrompts = async () => {
+    try {
+      const response = await fetch('/api/admin/prompts/list');
+      const data = await response.json();
+      setPrompts(data.prompts || []);
+    } catch (error) {
+      console.error('Failed to load prompts:', error);
+    }
+  };
+
+  const handleAddPrompt = async () => {
+    if (!newPrompt.label.trim() || !newPrompt.prompt.trim()) {
+      alert('Please fill in both label and prompt');
+      return;
+    }
+
+    try {
+      const response = await fetch('/api/admin/prompts/create', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(newPrompt)
+      });
+
+      if (response.ok) {
+        await loadPrompts();
+        setNewPrompt({ category: 'Search', label: '', prompt: '' });
+        setShowAddPrompt(false);
+      }
+    } catch (error) {
+      console.error('Failed to add prompt:', error);
+      alert('Failed to add prompt');
+    }
+  };
+
+  const handleDeletePrompt = async (id: string, label: string) => {
+    if (!confirm(`Delete prompt "${label}"?`)) return;
+
+    try {
+      const response = await fetch(`/api/admin/prompts/delete?id=${id}`, {
+        method: 'DELETE'
+      });
+
+      if (response.ok) {
+        await loadPrompts();
+      }
+    } catch (error) {
+      console.error('Failed to delete prompt:', error);
+      alert('Failed to delete prompt');
+    }
+  };
 
   const toggleThinking = (index: number) => {
     setExpandedThinking(prev => 
@@ -338,9 +362,9 @@ I'll help you find the perfect books for your 12 Foundations × 3 Vibes learning
     }
   };
 
-  const searchPrompts = QUICK_PROMPTS.filter(p => p.category === 'Search');
-  const analyzePrompts = QUICK_PROMPTS.filter(p => p.category === 'Analyze');
-  const databasePrompts = QUICK_PROMPTS.filter(p => p.category === 'Database');
+  const searchPrompts = prompts.filter(p => p.category === 'Search');
+  const analyzePrompts = prompts.filter(p => p.category === 'Analyze');
+  const databasePrompts = prompts.filter(p => p.category === 'Database');
 
   return (
     <div className="space-y-6">
@@ -563,7 +587,7 @@ I'll help you find the perfect books for your 12 Foundations × 3 Vibes learning
           >
             <div className="flex items-center gap-3">
               <h4 className="text-sm font-semibold text-gray-900">Prompt Starters</h4>
-              <span className="text-xs text-gray-500">(click to {promptsExpanded ? 'collapse' : 'expand'})</span>
+              <span className="text-xs text-gray-500">({prompts.length} prompts • click to {promptsExpanded ? 'collapse' : 'expand'})</span>
             </div>
             {promptsExpanded ? (
               <ChevronDown className="w-4 h-4 text-gray-600" />
@@ -574,47 +598,119 @@ I'll help you find the perfect books for your 12 Foundations × 3 Vibes learning
 
           {promptsExpanded && (
             <div className="px-4 pb-4 space-y-3">
+              {/* Add New Prompt */}
+              <div className="border-b border-gray-200 pb-3">
+                {showAddPrompt ? (
+                  <div className="space-y-2">
+                    <select
+                      value={newPrompt.category}
+                      onChange={(e) => setNewPrompt({ ...newPrompt, category: e.target.value as any })}
+                      className="w-full px-3 py-2 text-xs border border-gray-300 rounded-lg"
+                    >
+                      <option value="Search">Search Library</option>
+                      <option value="Analyze">Analyze Link</option>
+                      <option value="Database">Database Actions</option>
+                    </select>
+                    <input
+                      type="text"
+                      placeholder="Label (e.g., 'Trust for beginners')"
+                      value={newPrompt.label}
+                      onChange={(e) => setNewPrompt({ ...newPrompt, label: e.target.value })}
+                      className="w-full px-3 py-2 text-xs border border-gray-300 rounded-lg"
+                    />
+                    <input
+                      type="text"
+                      placeholder="Prompt text"
+                      value={newPrompt.prompt}
+                      onChange={(e) => setNewPrompt({ ...newPrompt, prompt: e.target.value })}
+                      className="w-full px-3 py-2 text-xs border border-gray-300 rounded-lg"
+                    />
+                    <div className="flex gap-2">
+                      <Button size="sm" onClick={handleAddPrompt}>
+                        <Save className="w-3 h-3 mr-1" />
+                        Save
+                      </Button>
+                      <Button size="sm" variant="outline" onClick={() => {
+                        setShowAddPrompt(false);
+                        setNewPrompt({ category: 'Search', label: '', prompt: '' });
+                      }}>
+                        Cancel
+                      </Button>
+                    </div>
+                  </div>
+                ) : (
+                  <Button size="sm" onClick={() => setShowAddPrompt(true)}>
+                    <Plus className="w-3 h-3 mr-1" />
+                    Add New Prompt
+                  </Button>
+                )}
+              </div>
+
+              {/* Search */}
               <div>
                 <p className="text-xs font-medium text-gray-600 mb-2">Search Library</p>
                 <div className="flex flex-wrap gap-2">
-                  {searchPrompts.map((prompt, idx) => (
-                    <button
-                      key={idx}
-                      onClick={() => handleQuickPrompt(prompt.prompt)}
-                      className="px-3 py-1.5 text-xs bg-blue-50 text-blue-700 rounded-lg hover:bg-blue-100 transition-colors"
-                    >
-                      {prompt.label}
-                    </button>
+                  {searchPrompts.map((prompt) => (
+                    <div key={prompt.id} className="group relative">
+                      <button
+                        onClick={() => handleQuickPrompt(prompt.prompt)}
+                        className="px-3 py-1.5 text-xs bg-blue-50 text-blue-700 rounded-lg hover:bg-blue-100 transition-colors"
+                      >
+                        {prompt.label}
+                      </button>
+                      <button
+                        onClick={() => handleDeletePrompt(prompt.id, prompt.label)}
+                        className="absolute -top-1 -right-1 w-4 h-4 bg-red-500 text-white rounded-full opacity-0 group-hover:opacity-100 transition-opacity flex items-center justify-center"
+                      >
+                        <X className="w-2.5 h-2.5" />
+                      </button>
+                    </div>
                   ))}
                 </div>
               </div>
 
+              {/* Analyze */}
               <div>
                 <p className="text-xs font-medium text-gray-600 mb-2">Analyze Link</p>
                 <div className="flex flex-wrap gap-2">
-                  {analyzePrompts.map((prompt, idx) => (
-                    <button
-                      key={idx}
-                      onClick={() => handleQuickPrompt(prompt.prompt)}
-                      className="px-3 py-1.5 text-xs bg-purple-50 text-purple-700 rounded-lg hover:bg-purple-100 transition-colors"
-                    >
-                      {prompt.label}
-                    </button>
+                  {analyzePrompts.map((prompt) => (
+                    <div key={prompt.id} className="group relative">
+                      <button
+                        onClick={() => handleQuickPrompt(prompt.prompt)}
+                        className="px-3 py-1.5 text-xs bg-purple-50 text-purple-700 rounded-lg hover:bg-purple-100 transition-colors"
+                      >
+                        {prompt.label}
+                      </button>
+                      <button
+                        onClick={() => handleDeletePrompt(prompt.id, prompt.label)}
+                        className="absolute -top-1 -right-1 w-4 h-4 bg-red-500 text-white rounded-full opacity-0 group-hover:opacity-100 transition-opacity flex items-center justify-center"
+                      >
+                        <X className="w-2.5 h-2.5" />
+                      </button>
+                    </div>
                   ))}
                 </div>
               </div>
 
+              {/* Database */}
               <div>
                 <p className="text-xs font-medium text-gray-600 mb-2">Database Actions</p>
                 <div className="flex flex-wrap gap-2">
-                  {databasePrompts.map((prompt, idx) => (
-                    <button
-                      key={idx}
-                      onClick={() => handleQuickPrompt(prompt.prompt)}
-                      className="px-3 py-1.5 text-xs bg-coral-50 text-coral-700 rounded-lg hover:bg-coral-100 transition-colors"
-                    >
-                      {prompt.label}
-                    </button>
+                  {databasePrompts.map((prompt) => (
+                    <div key={prompt.id} className="group relative">
+                      <button
+                        onClick={() => handleQuickPrompt(prompt.prompt)}
+                        className="px-3 py-1.5 text-xs bg-coral-50 text-coral-700 rounded-lg hover:bg-coral-100 transition-colors"
+                      >
+                        {prompt.label}
+                      </button>
+                      <button
+                        onClick={() => handleDeletePrompt(prompt.id, prompt.label)}
+                        className="absolute -top-1 -right-1 w-4 h-4 bg-red-500 text-white rounded-full opacity-0 group-hover:opacity-100 transition-opacity flex items-center justify-center"
+                      >
+                        <X className="w-2.5 h-2.5" />
+                      </button>
+                    </div>
                   ))}
                 </div>
               </div>
