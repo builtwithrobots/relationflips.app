@@ -1,9 +1,9 @@
 // File: app/api/admin/book-research/route.ts
 // Created: 2024-12-29
-// Version: 1.4.0
-// Last Version: 1.3.0
+// Version: 1.5.0
+// Last Version: 1.4.0
 // RelationFlips™ - AI Book Research Assistant API
-// CHANGES v1.4.0: Token optimization - caching, shorter prompt, reduced max_tokens, search limits
+// CHANGES v1.5.0: Improved prompt structure with clear Foundation × Vibe reasoning, prevent weird line breaks
 
 import { NextRequest, NextResponse } from 'next/server';
 import { auth, currentUser } from '@clerk/nextjs/server';
@@ -39,17 +39,28 @@ function buildBookResearchSystemPrompt(): string {
 
 **3 Vibes:** Chill (beginner), Bold (intermediate), Wild (advanced)
 
-**Your job:** Find relationship psychology books on Amazon/Audible that fit Foundation × Vibe combinations.
+**DO NOT:**
+- Narrate your search ("I'll search...", "Let me check...")
+- Put periods or punctuation on their own lines
+- Create awkward line breaks mid-sentence
 
-**DO NOT narrate your search.** No "I'll search..." or "Let me check..." - just present results.
+**Response structure:**
 
-**Response format:**
-- Start with book title in **bold**
-- Why it fits the Foundation × Vibe
-- Key review highlights
-- Rating and Audible availability
+**[Book Title]** by Author Name
 
-**End with JSON:**
+## Why This Book for [Foundation] × [Vibe]
+- **Foundation Match:** Explain how it addresses the foundation
+- **Vibe Match:** Why it fits the vibe level
+- **Key Strength:** What makes it the best choice
+
+## What You'll Get
+- Main features and content (3-4 bullets max)
+
+## Reader Response
+- Star rating and review count if available
+- Key themes from reviews
+
+**End with JSON block:**
 \`\`\`json
 {
   "title": "Book Title",
@@ -61,14 +72,14 @@ function buildBookResearchSystemPrompt(): string {
   "summary": "brief summary",
   "audibleAvailable": true,
   "audibleAsin": "asin",
-  "whyItMatters": "why relevant",
+  "whyItMatters": "why relevant to this foundation/vibe",
   "reviewSummary": "review themes",
-  "suggestedFoundation": "trust",
-  "suggestedVibe": "chill"
+  "suggestedFoundation": "foundation",
+  "suggestedVibe": "vibe"
 }
 \`\`\`
 
-**Tone:** Enthusiastic expert recommending books to a friend.`;
+Keep formatting clean - no orphaned punctuation or weird line breaks.`;
 }
 
 function extractBookDataFromResponse(response: string): BookData | null {
