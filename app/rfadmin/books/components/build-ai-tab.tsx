@@ -1,9 +1,9 @@
 // File: app/rfadmin/books/components/build-ai-tab.tsx
 // Created: 2025-12-29
-// Version: 1.1.4
-// Last Version: 1.1.3
+// Version: 1.1.5
+// Last Version: 1.1.4
 // RelationFlips™ - AI Book Research Assistant
-// CHANGES v1.1.4: Fixed auto-scroll on tab mount, removed Sparkles icon from avatar
+// CHANGES v1.1.5: Added URL paste example to UI (supports cost-optimized web_fetch)
 
 'use client';
 
@@ -240,7 +240,7 @@ Ready when you are! 🚀`
               </div>
               <div className="flex items-start gap-2">
                 <span className="text-coral-600 font-bold">→</span>
-                <span>"Research ASIN B001GQ3E7W"</span>
+                <span>"Paste Amazon URL to analyze book"</span>
               </div>
               <div className="flex items-start gap-2">
                 <span className="text-coral-600 font-bold">→</span>
