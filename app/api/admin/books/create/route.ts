@@ -1,13 +1,17 @@
 // File: app/api/admin/books/create/route.ts
 // Created: 2024-12-29
-// Version: 1.0.2
-// Last Version: 1.0.1
+// Version: 1.0.3
+// Last Version: 1.0.2
 // RelationFlips™ - Create Book API
-// CHANGES v1.0.2: Use why_it_matters (requires DB column rename)
+// CHANGES v1.0.3: Use shared bookFieldMapper utility, fixes micro_journey_tags persistence bug
 
 import { NextRequest, NextResponse } from 'next/server';
 import { auth, currentUser } from '@clerk/nextjs/server';
 import { createClient } from '@supabase/supabase-js';
+import { 
+  mapBookFieldsForInsert, 
+  validateRequiredBookFields 
+} from './utils/bookFieldMapper';
 
 const supabase = createClient(
   process.env.NEXT_PUBLIC_SUPABASE_URL!,
@@ -30,36 +34,19 @@ export async function POST(request: NextRequest) {
     // Parse request
     const body = await request.json();
 
-    // Validate required fields
-    if (!body.foundation || !body.vibe_level || !body.title || !body.author || !body.asin) {
-      return NextResponse.json(
-        { error: 'Missing required fields: foundation, vibe_level, title, author, asin' },
-        { status: 400 }
-      );
+    // Validate required fields using shared utility
+    const validationError = validateRequiredBookFields(body);
+    if (validationError) {
+      return NextResponse.json({ error: validationError }, { status: 400 });
     }
+
+    // Map fields using shared utility (includes micro_journey_tags)
+    const bookData = mapBookFieldsForInsert(body);
 
     // Insert book
     const { data, error } = await supabase
       .from('foundation_books')
-      .insert({
-        foundation: body.foundation,
-        vibe_level: body.vibe_level,
-        priority_level: body.priority_level || 'primary',
-        title: body.title,
-        author: body.author,
-        asin: body.asin,
-        cover_image_url: body.cover_image_url || null,
-        rating: body.rating || null,
-        review_count: body.review_count || null,
-        summary: body.summary || null,
-        audible_available: body.audible_available || false,
-        audible_asin: body.audible_asin || null,
-        content_badges: body.content_badges || [],
-        why_it_matters: body.why_it_matters || null,
-        review_summary: body.review_summary || null,
-        positioning_notes: body.positioning_notes || null,
-        availability_status: body.availability_status || 'available'
-      })
+      .insert(bookData)
       .select()
       .single();
 
