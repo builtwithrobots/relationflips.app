@@ -1,14 +1,15 @@
 // File: app/rfadmin/components/admin-mobile-sidebar.tsx
 // Created: 2024-12-22
-// Version: 1.3.0
-// Last Version: 1.2.0
+// Version: 1.4.0
+// Last Version: 1.3.0
 // RelationFlips™ - Admin Mobile Sidebar Overlay
-// CHANGES v1.3.0: Added Books management link
+// CHANGES v1.4.0: Admin Portal header, user avatar bottom, Sign Out in Quick Links
 
 'use client';
 
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
+import { useUser } from '@clerk/nextjs';
 import { 
   LayoutDashboard, 
   DollarSign, 
@@ -40,6 +41,7 @@ const navigation = [
 const quickLinks = [
   { name: 'User Dashboard', href: '/dashboard', icon: User },
   { name: 'Home', href: '/', icon: Home },
+  { name: 'Sign Out', href: '#', icon: LogOut, action: 'signout' },
 ];
 
 interface AdminMobileSidebarProps {
@@ -49,6 +51,7 @@ interface AdminMobileSidebarProps {
 
 export function AdminMobileSidebar({ isOpen, onClose }: AdminMobileSidebarProps) {
   const pathname = usePathname();
+  const { user } = useUser();
 
   if (!isOpen) return null;
 
@@ -61,17 +64,14 @@ export function AdminMobileSidebar({ isOpen, onClose }: AdminMobileSidebarProps)
       />
 
       {/* Sidebar */}
-      <div className="fixed inset-y-0 left-0 w-64 bg-white z-50 lg:hidden shadow-xl">
+      <div className="fixed inset-y-0 left-0 w-64 bg-white z-50 lg:hidden shadow-xl flex flex-col">
         {/* Header */}
         <div className="flex h-16 items-center justify-between px-6 border-b border-gray-200">
           <div className="flex items-center space-x-3">
             <div className="w-8 h-8 bg-coral-500 rounded-lg flex items-center justify-center">
               <span className="text-white font-bold text-sm">RF</span>
             </div>
-            <div>
-              <h1 className="text-lg font-bold text-gray-900">rfadmin</h1>
-              <p className="text-xs text-gray-500">Admin Portal</p>
-            </div>
+            <h1 className="text-lg font-bold text-gray-900">Admin Portal</h1>
           </div>
           <button
             onClick={onClose}
@@ -112,6 +112,18 @@ export function AdminMobileSidebar({ isOpen, onClose }: AdminMobileSidebarProps)
             </p>
             {quickLinks.map((item) => {
               const Icon = item.icon;
+              
+              if (item.action === 'signout') {
+                return (
+                  <SignOutButton key={item.name}>
+                    <button className="flex w-full items-center px-3 py-2 text-sm font-medium text-gray-700 rounded-md hover:bg-gray-50 hover:text-gray-900 transition-colors">
+                      <Icon className="mr-3 h-5 w-5 text-gray-400" />
+                      {item.name}
+                    </button>
+                  </SignOutButton>
+                );
+              }
+
               return (
                 <Link
                   key={item.name}
@@ -127,14 +139,25 @@ export function AdminMobileSidebar({ isOpen, onClose }: AdminMobileSidebarProps)
           </div>
         </nav>
 
-        {/* Sign Out */}
+        {/* User Info */}
         <div className="border-t border-gray-200 p-4">
-          <SignOutButton>
-            <button className="flex w-full items-center px-3 py-2 text-sm font-medium text-gray-700 rounded-md hover:bg-gray-50 transition-colors">
-              <LogOut className="mr-3 h-5 w-5 text-gray-400" />
-              Sign Out
-            </button>
-          </SignOutButton>
+          <div className="flex items-center gap-3">
+            <div className="w-10 h-10 rounded-full bg-coral-100 flex items-center justify-center overflow-hidden">
+              {user?.imageUrl ? (
+                <img src={user.imageUrl} alt={user.firstName || 'User'} className="w-full h-full object-cover" />
+              ) : (
+                <User className="w-5 h-5 text-coral-600" />
+              )}
+            </div>
+            <div className="flex-1 min-w-0">
+              <p className="text-sm font-medium text-gray-900 truncate">
+                {user?.firstName} {user?.lastName}
+              </p>
+              <p className="text-xs text-gray-500 truncate">
+                {user?.primaryEmailAddress?.emailAddress}
+              </p>
+            </div>
+          </div>
         </div>
       </div>
     </>
