@@ -1,13 +1,14 @@
 // File: app/api/admin/books/update/route.ts
 // Created: 2024-12-30
-// Version: 1.0.1
-// Last Version: 1.0.0
+// Version: 1.0.2
+// Last Version: 1.0.1
 // RelationFlips™ - Update Book API
-// CHANGES v1.0.1: Added micro_journey_tags support
+// CHANGES v1.0.2: Use shared bookFieldMapper utility, eliminates field duplication
 
 import { NextRequest, NextResponse } from 'next/server';
 import { auth, currentUser } from '@clerk/nextjs/server';
 import { createClient } from '@supabase/supabase-js';
+import { mapBookFieldsForUpdate } from './utils/bookFieldMapper';
 
 export async function PUT(request: NextRequest) {
   try {
@@ -33,29 +34,8 @@ export async function PUT(request: NextRequest) {
       return NextResponse.json({ error: 'Book ID required' }, { status: 400 });
     }
 
-    // Build update object with only provided fields
-    const updateData: any = {};
-    
-    if (updates.foundation !== undefined) updateData.foundation = updates.foundation;
-    if (updates.vibe_level !== undefined) updateData.vibe_level = updates.vibe_level;
-    if (updates.priority_level !== undefined) updateData.priority_level = updates.priority_level;
-    if (updates.title !== undefined) updateData.title = updates.title;
-    if (updates.author !== undefined) updateData.author = updates.author;
-    if (updates.asin !== undefined) updateData.asin = updates.asin;
-    if (updates.cover_image_url !== undefined) updateData.cover_image_url = updates.cover_image_url;
-    if (updates.rating !== undefined) updateData.rating = updates.rating;
-    if (updates.review_count !== undefined) updateData.review_count = updates.review_count;
-    if (updates.summary !== undefined) updateData.summary = updates.summary;
-    if (updates.audible_available !== undefined) updateData.audible_available = updates.audible_available;
-    if (updates.audible_asin !== undefined) updateData.audible_asin = updates.audible_asin;
-    if (updates.content_badges !== undefined) updateData.content_badges = updates.content_badges;
-    if (updates.why_it_matters !== undefined) updateData.why_it_matters = updates.why_it_matters;
-    if (updates.review_summary !== undefined) updateData.review_summary = updates.review_summary;
-    if (updates.positioning_notes !== undefined) updateData.positioning_notes = updates.positioning_notes;
-    if (updates.availability_status !== undefined) updateData.availability_status = updates.availability_status;
-    if (updates.micro_journey_tags !== undefined) updateData.micro_journey_tags = updates.micro_journey_tags;
-
-    updateData.updated_at = new Date().toISOString();
+    // Map fields using shared utility
+    const updateData = mapBookFieldsForUpdate(updates);
 
     const { data, error } = await supabase
       .from('foundation_books')
