@@ -1,9 +1,9 @@
 // File: app/api/admin/books/trigger-link-check/route.ts
 // Created: 2026-01-02
-// Version: 1.1.0
-// Last Version: 1.0.0
+// Version: 1.2.0
+// Last Version: 1.1.0
 // RelationFlips™ - Trigger link check from admin UI
-// CHANGES v1.1.0: Track Amazon and Audible link status separately
+// CHANGES v1.2.0: Use GET requests, accept redirects, improve reliability
 
 import { NextRequest, NextResponse } from 'next/server';
 import { auth, currentUser } from '@clerk/nextjs/server';
@@ -16,15 +16,33 @@ const supabase = createClient(
 
 async function checkLink(url: string): Promise<'active' | 'broken' | 'unavailable'> {
   try {
+    const controller = new AbortController();
+    const timeout = setTimeout(() => controller.abort(), 10000); // 10s timeout
+
     const response = await fetch(url, {
-      method: 'HEAD',
-      headers: { 'User-Agent': 'Mozilla/5.0' }
+      method: 'GET',
+      headers: { 
+        'User-Agent': 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120.0.0.0 Safari/537.36'
+      },
+      redirect: 'follow',
+      signal: controller.signal
     });
+
+    clearTimeout(timeout);
     
-    if (response.status === 200) return 'active';
-    if (response.status === 404) return 'unavailable';
+    // Accept 200, 301, 302 as active (redirects are normal for Amazon)
+    if (response.status === 200 || response.status === 301 || response.status === 302) {
+      return 'active';
+    }
+    if (response.status === 404 || response.status === 410) {
+      return 'unavailable';
+    }
     return 'broken';
-  } catch {
+  } catch (error: any) {
+    // Network errors, timeouts, CORS issues = broken
+    if (error.name === 'AbortError') {
+      return 'broken'; // Timeout
+    }
     return 'broken';
   }
 }
@@ -52,13 +70,17 @@ export async function POST(request: NextRequest) {
     const results = { active: 0, broken: 0, unavailable: 0 };
 
     for (const book of books) {
+      console.log(`[Link Check] Checking: ${book.title}`);
+      
       // Check Amazon link
       const amazonStatus = await checkLink(`https://www.amazon.com/dp/${book.asin}`);
+      console.log(`[Link Check] Amazon: ${amazonStatus}`);
       
       // Check Audible link if available
       let audibleStatus: 'active' | 'broken' | 'unavailable' | 'not_applicable' = 'not_applicable';
       if (book.audible_available && book.audible_asin) {
         audibleStatus = await checkLink(`https://www.audible.com/pd/${book.audible_asin}`);
+        console.log(`[Link Check] Audible: ${audibleStatus}`);
       }
 
       // Overall status: worst of both
@@ -83,8 +105,8 @@ export async function POST(request: NextRequest) {
         })
         .eq('id', book.id);
       
-      // Rate limit: wait 100ms between requests
-      await new Promise(resolve => setTimeout(resolve, 100));
+      // Rate limit: wait 500ms between requests to avoid blocking
+      await new Promise(resolve => setTimeout(resolve, 500));
     }
 
     return NextResponse.json({ 
