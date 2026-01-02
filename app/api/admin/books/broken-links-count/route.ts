@@ -1,9 +1,9 @@
 // File: app/api/admin/books/broken-links-count/route.ts
 // Created: 2026-01-02
-// Version: 1.0.0
-// Last Version: N/A
+// Version: 1.0.1
+// Last Version: 1.0.0
 // RelationFlips™ - Get broken links count for sidebar badge
-// CHANGES v1.0.0: Initial creation
+// CHANGES v1.0.1: Only count 'broken' status, not 'unavailable'
 
 import { NextRequest, NextResponse } from 'next/server';
 import { auth, currentUser } from '@clerk/nextjs/server';
@@ -29,7 +29,7 @@ export async function GET(request: NextRequest) {
     const { count } = await supabase
       .from('foundation_books')
       .select('*', { count: 'exact', head: true })
-      .in('link_status', ['broken', 'unavailable']);
+      .eq('link_status', 'broken');
 
     return NextResponse.json({ count: count || 0 });
 
