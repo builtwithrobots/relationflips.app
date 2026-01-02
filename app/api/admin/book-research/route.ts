@@ -1,9 +1,9 @@
 // File: app/api/admin/book-research/route.ts
 // Created: 2024-12-29
-// Version: 1.7.2
-// Last Version: 1.7.1
+// Version: 1.7.3
+// Last Version: 1.7.2
 // RelationFlips™ - AI Book Research Assistant API
-// CHANGES v1.7.2: Added ASIN duplicate check before AI call for token optimization
+// CHANGES v1.7.3: Enhanced response formatting with strict rules and post-processing cleanup
 
 import { NextRequest, NextResponse } from 'next/server';
 import { auth, currentUser } from '@clerk/nextjs/server';
@@ -96,6 +96,14 @@ Integrity: Living Values, Keeping Promises, Moral Alignment, Character Building,
 - **death_mortality:** Addresses grief, loss, death, or end-of-life topics
 - **clinical_dense:** Academic/clinical tone, research-heavy, requires advanced reading
 
+**CRITICAL FORMATTING RULES:**
+1. Use ONE blank line between sections (never 2+)
+2. NO blank lines within bullet lists
+3. NO trailing spaces on any line
+4. NO orphaned punctuation on separate lines
+5. Keep paragraphs tight - no random line breaks mid-paragraph
+6. Bullet lists start immediately after header (no blank line)
+
 **When user provides URL:** Fetch the page directly for complete metadata extraction.
 **When user provides query:** Search Amazon/Audible for best match.
 
@@ -103,6 +111,7 @@ Integrity: Living Values, Keeping Promises, Moral Alignment, Character Building,
 - Narrate your search ("I'll search...", "Let me check...")
 - Put periods or punctuation on their own lines
 - Create awkward line breaks mid-sentence
+- Add extra blank lines anywhere
 
 **Response structure:**
 
@@ -147,7 +156,28 @@ Integrity: Living Values, Keeping Promises, Moral Alignment, Character Building,
 }
 \`\`\`
 
-Keep formatting clean - no orphaned punctuation or weird line breaks.`;
+Remember: Clean, tight formatting. One blank line between sections. No extra spaces.`;
+}
+
+function cleanResponseFormatting(text: string): string {
+  return text
+    // Remove excessive blank lines (max 2 newlines = 1 blank line)
+    .replace(/\n{3,}/g, '\n\n')
+    // Remove whitespace-only lines
+    .replace(/\n\s+\n/g, '\n\n')
+    // Remove trailing spaces
+    .replace(/[ \t]+$/gm, '')
+    // Normalize bullet points
+    .replace(/^[•]\s+/gm, '- ')
+    // Ensure consistent spacing after headers
+    .replace(/(^##\s+.+)\n{2,}/gm, '$1\n')
+    // Remove blank lines between list items
+    .replace(/^(-\s+.+)\n\n(?=-\s+)/gm, '$1\n')
+    // Ensure single blank line before headers
+    .replace(/\n{2,}(##\s+)/g, '\n\n$1')
+    // Clean up paragraph spacing (single blank line between paragraphs)
+    .replace(/([.!?])\n{2,}(?=[A-Z-])/g, '$1\n\n')
+    .trim();
 }
 
 function extractBookDataFromResponse(response: string): BookData | null {
@@ -342,6 +372,9 @@ export async function POST(request: NextRequest) {
         console.log(`[Book Research] Advisories: ${bookData.contentBadges.join(', ')}`);
       }
     }
+
+    // Apply formatting cleanup
+    responseText = cleanResponseFormatting(responseText);
 
     const responseTime = Date.now() - startTime;
 
