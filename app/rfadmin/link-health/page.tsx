@@ -1,9 +1,9 @@
 // File: app/rfadmin/link-health/page.tsx
 // Created: 2026-01-02
-// Version: 1.2.0
-// Last Version: 1.1.0
+// Version: 2.0.0
+// Last Version: 1.2.0
 // RelationFlips™ - Link Health Monitoring Dashboard
-// CHANGES v1.2.0: Display separate Amazon/Audible link status
+// CHANGES v2.0.0: Manual verification UI, removed automated check button
 
 'use client';
 
@@ -54,8 +54,8 @@ export default function LinkHealthPage() {
   });
   const [allBooks, setAllBooks] = useState<Book[]>([]);
   const [isLoading, setIsLoading] = useState(true);
-  const [isChecking, setIsChecking] = useState(false);
   const [activeFilter, setActiveFilter] = useState<FilterTab>('all');
+  const [updatingBook, setUpdatingBook] = useState<string | null>(null);
 
   useEffect(() => {
     fetchLinkHealth();
@@ -75,25 +75,25 @@ export default function LinkHealthPage() {
     }
   };
 
-  const runLinkCheck = async () => {
-    setIsChecking(true);
+  const updateLinkStatus = async (bookId: string, linkType: 'amazon' | 'audible', status: string) => {
+    setUpdatingBook(bookId);
     try {
-      const response = await fetch('/api/admin/books/trigger-link-check', {
-        method: 'POST'
+      const response = await fetch('/api/admin/books/update-link-status', {
+        method: 'PUT',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ bookId, linkType, status })
       });
-      
+
       if (response.ok) {
         await fetchLinkHealth();
-        alert('Link check completed successfully!');
       } else {
-        const error = await response.json();
-        alert(`Failed to run link check: ${error.message || 'Unknown error'}`);
+        alert('Failed to update status');
       }
     } catch (error) {
-      console.error('Failed to run link check:', error);
-      alert('Failed to run link check. Please try again.');
+      console.error('Failed to update status:', error);
+      alert('Failed to update status');
     } finally {
-      setIsChecking(false);
+      setUpdatingBook(null);
     }
   };
 
@@ -124,13 +124,6 @@ export default function LinkHealthPage() {
     return styles[status as keyof typeof styles] || 'bg-gray-100 text-gray-700';
   };
 
-  const getStatusIcon = (status: string) => {
-    if (status === 'active') return <CheckCircle className="w-4 h-4 text-green-600" />;
-    if (status === 'broken') return <XCircle className="w-4 h-4 text-red-600" />;
-    if (status === 'unavailable') return <AlertCircle className="w-4 h-4 text-orange-600" />;
-    return null;
-  };
-
   if (isLoading) {
     return (
       <div className="flex items-center justify-center h-96">
@@ -146,16 +139,16 @@ export default function LinkHealthPage() {
         <div>
           <h1 className="text-2xl font-bold text-gray-900">Link Health Monitor</h1>
           <p className="text-sm text-gray-600 mt-1">
-            Track Amazon and Audible link status for all books
+            Manually verify Amazon and Audible link status
           </p>
         </div>
         <Button
-          onClick={runLinkCheck}
-          disabled={isChecking}
+          onClick={fetchLinkHealth}
+          variant="outline"
           className="flex items-center gap-2"
         >
-          <RefreshCw className={`w-4 h-4 ${isChecking ? 'animate-spin' : ''}`} />
-          {isChecking ? 'Checking Links...' : 'Run Link Check'}
+          <RefreshCw className="w-4 h-4" />
+          Refresh
         </Button>
       </div>
 
@@ -204,7 +197,7 @@ export default function LinkHealthPage() {
         <div className="bg-white rounded-lg border border-gray-200 p-6">
           <div className="flex items-center justify-between">
             <div>
-              <p className="text-sm text-gray-600">Last Checked</p>
+              <p className="text-sm text-gray-600">Last Updated</p>
               <p className="text-xs font-medium text-gray-900 mt-1">
                 {stats.lastCheckDate ? new Date(stats.lastCheckDate).toLocaleDateString() : 'Never'}
               </p>
@@ -273,8 +266,8 @@ export default function LinkHealthPage() {
           ) : (
             filteredBooks.map((book) => (
               <div key={book.id} className="p-6 hover:bg-gray-50">
-                <div className="flex items-start justify-between">
-                  <div className="flex-1">
+                <div className="flex items-start justify-between gap-4">
+                  <div className="flex-1 min-w-0">
                     <div className="flex items-center gap-3 mb-2">
                       <h3 className="font-semibold text-gray-900">{book.title}</h3>
                       <span className={`px-2 py-0.5 text-xs font-medium rounded ${getStatusBadge(book.link_status)}`}>
@@ -283,34 +276,60 @@ export default function LinkHealthPage() {
                     </div>
                     <p className="text-sm text-gray-600 mb-3">by {book.author}</p>
                     
-                    {/* Link Status Indicators */}
-                    <div className="flex items-center gap-4 mb-3">
-                      <div className="flex items-center gap-2">
-                        {getStatusIcon(book.amazon_link_status)}
-                        <span className="text-sm text-gray-700">
-                          Amazon: <span className={`font-medium ${
-                            book.amazon_link_status === 'active' ? 'text-green-700' :
-                            book.amazon_link_status === 'broken' ? 'text-red-700' :
-                            'text-orange-700'
-                          }`}>{book.amazon_link_status}</span>
-                        </span>
+                    {/* Manual Status Controls */}
+                    <div className="space-y-2">
+                      {/* Amazon */}
+                      <div className="flex items-center gap-3">
+                        <span className="text-sm font-medium text-gray-700 w-20">Amazon:</span>
+                        <a
+                          href={`https://www.amazon.com/dp/${book.asin}`}
+                          target="_blank"
+                          rel="noopener noreferrer"
+                          className="flex items-center gap-1 px-3 py-1 text-sm text-blue-600 hover:bg-blue-50 rounded transition-colors"
+                        >
+                          <ExternalLink className="w-3.5 h-3.5" />
+                          Test Link
+                        </a>
+                        <select
+                          value={book.amazon_link_status}
+                          onChange={(e) => updateLinkStatus(book.id, 'amazon', e.target.value)}
+                          disabled={updatingBook === book.id}
+                          className="px-3 py-1 text-sm border border-gray-300 rounded focus:ring-2 focus:ring-coral-500 disabled:opacity-50"
+                        >
+                          <option value="active">Active</option>
+                          <option value="broken">Broken</option>
+                          <option value="unavailable">Unavailable</option>
+                        </select>
                       </div>
+
+                      {/* Audible */}
                       {book.audible_available && book.audible_asin && (
-                        <div className="flex items-center gap-2">
-                          {getStatusIcon(book.audible_link_status)}
-                          <span className="text-sm text-gray-700">
-                            Audible: <span className={`font-medium ${
-                              book.audible_link_status === 'active' ? 'text-green-700' :
-                              book.audible_link_status === 'broken' ? 'text-red-700' :
-                              book.audible_link_status === 'unavailable' ? 'text-orange-700' :
-                              'text-gray-500'
-                            }`}>{book.audible_link_status}</span>
-                          </span>
+                        <div className="flex items-center gap-3">
+                          <span className="text-sm font-medium text-gray-700 w-20">Audible:</span>
+                          <a
+                            href={`https://www.audible.com/pd/${book.audible_asin}`}
+                            target="_blank"
+                            rel="noopener noreferrer"
+                            className="flex items-center gap-1 px-3 py-1 text-sm text-blue-600 hover:bg-blue-50 rounded transition-colors"
+                          >
+                            <ExternalLink className="w-3.5 h-3.5" />
+                            Test Link
+                          </a>
+                          <select
+                            value={book.audible_link_status}
+                            onChange={(e) => updateLinkStatus(book.id, 'audible', e.target.value)}
+                            disabled={updatingBook === book.id}
+                            className="px-3 py-1 text-sm border border-gray-300 rounded focus:ring-2 focus:ring-coral-500 disabled:opacity-50"
+                          >
+                            <option value="active">Active</option>
+                            <option value="broken">Broken</option>
+                            <option value="unavailable">Unavailable</option>
+                          </select>
                         </div>
                       )}
                     </div>
 
-                    <div className="flex flex-wrap gap-2 text-xs text-gray-500">
+                    <div className="flex flex-wrap gap-2 text-xs text-gray-500 mt-3">
                       <span className="px-2 py-1 bg-gray-100 rounded">
                         {capitalizeFoundation(book.foundation)}
                       </span>
@@ -321,31 +340,9 @@ export default function LinkHealthPage() {
                         ASIN: {book.asin}
                       </span>
                       <span className="px-2 py-1 bg-gray-100 rounded">
-                        Last checked: {formatDate(book.last_checked)}
+                        Last updated: {formatDate(book.last_checked)}
                       </span>
                     </div>
-                  </div>
-                  <div className="flex items-center gap-2 ml-4">
-                    <a
-                      href={`https://www.amazon.com/dp/${book.asin}`}
-                      target="_blank"
-                      rel="noopener noreferrer"
-                      className="flex items-center gap-1 px-3 py-2 text-sm text-gray-700 hover:bg-gray-100 rounded-md transition-colors"
-                    >
-                      <ExternalLink className="w-4 h-4" />
-                      Amazon
-                    </a>
-                    {book.audible_available && book.audible_asin && (
-                      <a
-                        href={`https://www.audible.com/pd/${book.audible_asin}`}
-                        target="_blank"
-                        rel="noopener noreferrer"
-                        className="flex items-center gap-1 px-3 py-2 text-sm text-gray-700 hover:bg-gray-100 rounded-md transition-colors"
-                      >
-                        <ExternalLink className="w-4 h-4" />
-                        Audible
-                      </a>
-                    )}
                   </div>
                 </div>
               </div>
