@@ -1,9 +1,9 @@
 // File: app/api/admin/books/update/route.ts
 // Created: 2024-12-30
-// Version: 1.0.3
-// Last Version: 1.0.2
-// RelationFlips™ - Update Book API with Field Mapper
-// CHANGES v1.0.3: Fixed import path from './utils' to '../utils'
+// Version: 1.0.4
+// Last Version: 1.0.3
+// RelationFlips™ - Update Book API with Tag Usage Tracking
+// CHANGES v1.0.4: Recalculate usage_count when tags change
 
 import { NextRequest, NextResponse } from 'next/server';
 import { auth, currentUser } from '@clerk/nextjs/server';
@@ -24,7 +24,7 @@ export async function PUT(request: NextRequest) {
 
     const user = await currentUser();
     if (user?.publicMetadata?.role !== 'admin') {
-      return NextResponse.json({ error: 'Forbidden - Admin access required' }, { status: 403 });
+      return NextResponse.json({ error: 'Forbidden' }, { status: 403 });
     }
 
     const body = await request.json();
@@ -32,6 +32,13 @@ export async function PUT(request: NextRequest) {
     if (!body.id) {
       return NextResponse.json({ error: 'Book ID required' }, { status: 400 });
     }
+
+    // Get current book data to compare tags
+    const { data: currentBook } = await supabase
+      .from('foundation_books')
+      .select('micro_journey_tags')
+      .eq('id', body.id)
+      .single();
 
     // Map only provided fields for update
     const updateData = mapBookFieldsForUpdate(body);
@@ -54,6 +61,24 @@ export async function PUT(request: NextRequest) {
 
     if (!data) {
       return NextResponse.json({ error: 'Book not found' }, { status: 404 });
+    }
+
+    // Update tag usage counts if tags changed
+    if (body.micro_journey_tags && currentBook) {
+      const oldTags = currentBook.micro_journey_tags || [];
+      const newTags = body.micro_journey_tags || [];
+
+      // Decrement removed tags
+      const removedTags = oldTags.filter((tag: string) => !newTags.includes(tag));
+      for (const tagName of removedTags) {
+        await supabase.rpc('decrement_tag_usage', { tag_name_param: tagName });
+      }
+
+      // Increment added tags
+      const addedTags = newTags.filter((tag: string) => !oldTags.includes(tag));
+      for (const tagName of addedTags) {
+        await supabase.rpc('increment_tag_usage', { tag_name_param: tagName });
+      }
     }
 
     console.log(`[Update Book] Updated: ${data.title} (ID: ${data.id})`);
