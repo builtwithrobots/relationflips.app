@@ -1,9 +1,9 @@
 // File: app/rfadmin/link-health/page.tsx
 // Created: 2026-01-02
-// Version: 1.1.0
-// Last Version: 1.0.1
+// Version: 1.2.0
+// Last Version: 1.1.0
 // RelationFlips™ - Link Health Monitoring Dashboard
-// CHANGES v1.1.0: Added filter tabs and all books list
+// CHANGES v1.2.0: Display separate Amazon/Audible link status
 
 'use client';
 
@@ -29,6 +29,8 @@ interface Book {
   foundation: string;
   vibe_level: string;
   link_status: 'active' | 'broken' | 'unavailable';
+  amazon_link_status: 'active' | 'broken' | 'unavailable';
+  audible_link_status: 'active' | 'broken' | 'unavailable' | 'not_applicable';
   last_checked: string;
 }
 
@@ -116,9 +118,17 @@ export default function LinkHealthPage() {
     const styles = {
       active: 'bg-green-100 text-green-700',
       broken: 'bg-red-100 text-red-700',
-      unavailable: 'bg-orange-100 text-orange-700'
+      unavailable: 'bg-orange-100 text-orange-700',
+      not_applicable: 'bg-gray-100 text-gray-500'
     };
     return styles[status as keyof typeof styles] || 'bg-gray-100 text-gray-700';
+  };
+
+  const getStatusIcon = (status: string) => {
+    if (status === 'active') return <CheckCircle className="w-4 h-4 text-green-600" />;
+    if (status === 'broken') return <XCircle className="w-4 h-4 text-red-600" />;
+    if (status === 'unavailable') return <AlertCircle className="w-4 h-4 text-orange-600" />;
+    return null;
   };
 
   if (isLoading) {
@@ -271,7 +281,35 @@ export default function LinkHealthPage() {
                         {book.link_status}
                       </span>
                     </div>
-                    <p className="text-sm text-gray-600 mb-2">by {book.author}</p>
+                    <p className="text-sm text-gray-600 mb-3">by {book.author}</p>
+                    
+                    {/* Link Status Indicators */}
+                    <div className="flex items-center gap-4 mb-3">
+                      <div className="flex items-center gap-2">
+                        {getStatusIcon(book.amazon_link_status)}
+                        <span className="text-sm text-gray-700">
+                          Amazon: <span className={`font-medium ${
+                            book.amazon_link_status === 'active' ? 'text-green-700' :
+                            book.amazon_link_status === 'broken' ? 'text-red-700' :
+                            'text-orange-700'
+                          }`}>{book.amazon_link_status}</span>
+                        </span>
+                      </div>
+                      {book.audible_available && book.audible_asin && (
+                        <div className="flex items-center gap-2">
+                          {getStatusIcon(book.audible_link_status)}
+                          <span className="text-sm text-gray-700">
+                            Audible: <span className={`font-medium ${
+                              book.audible_link_status === 'active' ? 'text-green-700' :
+                              book.audible_link_status === 'broken' ? 'text-red-700' :
+                              book.audible_link_status === 'unavailable' ? 'text-orange-700' :
+                              'text-gray-500'
+                            }`}>{book.audible_link_status}</span>
+                          </span>
+                        </div>
+                      )}
+                    </div>
+
                     <div className="flex flex-wrap gap-2 text-xs text-gray-500">
                       <span className="px-2 py-1 bg-gray-100 rounded">
                         {capitalizeFoundation(book.foundation)}
