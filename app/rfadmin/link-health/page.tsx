@@ -1,9 +1,9 @@
 // File: app/rfadmin/link-health/page.tsx
 // Created: 2026-01-02
-// Version: 1.0.1
-// Last Version: 1.0.0
+// Version: 1.1.0
+// Last Version: 1.0.1
 // RelationFlips™ - Link Health Monitoring Dashboard
-// CHANGES v1.0.1: Updated to use trigger-link-check proxy endpoint
+// CHANGES v1.1.0: Added filter tabs and all books list
 
 'use client';
 
@@ -40,6 +40,8 @@ interface Stats {
   lastCheckDate: string | null;
 }
 
+type FilterTab = 'all' | 'active' | 'broken' | 'unavailable';
+
 export default function LinkHealthPage() {
   const [stats, setStats] = useState<Stats>({
     total: 0,
@@ -48,9 +50,10 @@ export default function LinkHealthPage() {
     unavailable: 0,
     lastCheckDate: null
   });
-  const [brokenBooks, setBrokenBooks] = useState<Book[]>([]);
+  const [allBooks, setAllBooks] = useState<Book[]>([]);
   const [isLoading, setIsLoading] = useState(true);
   const [isChecking, setIsChecking] = useState(false);
+  const [activeFilter, setActiveFilter] = useState<FilterTab>('all');
 
   useEffect(() => {
     fetchLinkHealth();
@@ -62,7 +65,7 @@ export default function LinkHealthPage() {
       const response = await fetch('/api/admin/books/link-health');
       const data = await response.json();
       setStats(data.stats);
-      setBrokenBooks(data.brokenBooks || []);
+      setAllBooks(data.allBooks || []);
     } catch (error) {
       console.error('Failed to fetch link health:', error);
     } finally {
@@ -92,6 +95,11 @@ export default function LinkHealthPage() {
     }
   };
 
+  const filteredBooks = allBooks.filter(book => {
+    if (activeFilter === 'all') return true;
+    return book.link_status === activeFilter;
+  });
+
   const formatDate = (dateString: string | null) => {
     if (!dateString) return 'Never';
     return new Date(dateString).toLocaleString();
@@ -102,6 +110,15 @@ export default function LinkHealthPage() {
       .split('_')
       .map(word => word.charAt(0).toUpperCase() + word.slice(1))
       .join(' ');
+  };
+
+  const getStatusBadge = (status: string) => {
+    const styles = {
+      active: 'bg-green-100 text-green-700',
+      broken: 'bg-red-100 text-red-700',
+      unavailable: 'bg-orange-100 text-orange-700'
+    };
+    return styles[status as keyof typeof styles] || 'bg-gray-100 text-gray-700';
   };
 
   if (isLoading) {
@@ -190,26 +207,67 @@ export default function LinkHealthPage() {
         </div>
       </div>
 
-      {/* Broken Links List */}
-      {brokenBooks.length > 0 && (
-        <div className="bg-white rounded-lg border border-gray-200">
-          <div className="px-6 py-4 border-b border-gray-200">
-            <h2 className="text-lg font-semibold text-gray-900">
-              Broken & Unavailable Links ({brokenBooks.length})
-            </h2>
+      {/* Filter Tabs */}
+      <div className="bg-white rounded-lg border border-gray-200">
+        <div className="border-b border-gray-200">
+          <div className="flex gap-1 p-2">
+            <button
+              onClick={() => setActiveFilter('all')}
+              className={`px-4 py-2 text-sm font-medium rounded-md transition-colors ${
+                activeFilter === 'all'
+                  ? 'bg-coral-50 text-coral-700'
+                  : 'text-gray-600 hover:bg-gray-50'
+              }`}
+            >
+              All ({stats.total})
+            </button>
+            <button
+              onClick={() => setActiveFilter('active')}
+              className={`px-4 py-2 text-sm font-medium rounded-md transition-colors ${
+                activeFilter === 'active'
+                  ? 'bg-green-50 text-green-700'
+                  : 'text-gray-600 hover:bg-gray-50'
+              }`}
+            >
+              Active ({stats.active})
+            </button>
+            <button
+              onClick={() => setActiveFilter('broken')}
+              className={`px-4 py-2 text-sm font-medium rounded-md transition-colors ${
+                activeFilter === 'broken'
+                  ? 'bg-red-50 text-red-700'
+                  : 'text-gray-600 hover:bg-gray-50'
+              }`}
+            >
+              Broken ({stats.broken})
+            </button>
+            <button
+              onClick={() => setActiveFilter('unavailable')}
+              className={`px-4 py-2 text-sm font-medium rounded-md transition-colors ${
+                activeFilter === 'unavailable'
+                  ? 'bg-orange-50 text-orange-700'
+                  : 'text-gray-600 hover:bg-gray-50'
+              }`}
+            >
+              Unavailable ({stats.unavailable})
+            </button>
           </div>
-          <div className="divide-y divide-gray-200">
-            {brokenBooks.map((book) => (
+        </div>
+
+        {/* Books List */}
+        <div className="divide-y divide-gray-200 max-h-[600px] overflow-y-auto">
+          {filteredBooks.length === 0 ? (
+            <div className="p-12 text-center text-gray-500">
+              <p>No books found for this filter.</p>
+            </div>
+          ) : (
+            filteredBooks.map((book) => (
               <div key={book.id} className="p-6 hover:bg-gray-50">
                 <div className="flex items-start justify-between">
                   <div className="flex-1">
                     <div className="flex items-center gap-3 mb-2">
                       <h3 className="font-semibold text-gray-900">{book.title}</h3>
-                      <span className={`px-2 py-0.5 text-xs font-medium rounded ${
-                        book.link_status === 'broken' 
-                          ? 'bg-red-100 text-red-700'
-                          : 'bg-orange-100 text-orange-700'
-                      }`}>
+                      <span className={`px-2 py-0.5 text-xs font-medium rounded ${getStatusBadge(book.link_status)}`}>
                         {book.link_status}
                       </span>
                     </div>
@@ -220,6 +278,9 @@ export default function LinkHealthPage() {
                       </span>
                       <span className="px-2 py-1 bg-gray-100 rounded capitalize">
                         {book.vibe_level}
+                      </span>
+                      <span className="px-2 py-1 bg-gray-100 rounded">
+                        ASIN: {book.asin}
                       </span>
                       <span className="px-2 py-1 bg-gray-100 rounded">
                         Last checked: {formatDate(book.last_checked)}
@@ -250,23 +311,10 @@ export default function LinkHealthPage() {
                   </div>
                 </div>
               </div>
-            ))}
-          </div>
+            ))
+          )}
         </div>
-      )}
-
-      {/* No Broken Links */}
-      {brokenBooks.length === 0 && (
-        <div className="bg-white rounded-lg border border-gray-200 p-12 text-center">
-          <CheckCircle className="w-16 h-16 text-green-500 mx-auto mb-4" />
-          <h3 className="text-xl font-semibold text-gray-900 mb-2">
-            All Links Are Healthy!
-          </h3>
-          <p className="text-gray-600">
-            No broken or unavailable links detected in your book library.
-          </p>
-        </div>
-      )}
+      </div>
     </div>
   );
 }
