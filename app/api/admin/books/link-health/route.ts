@@ -1,9 +1,9 @@
 // File: app/api/admin/books/link-health/route.ts
 // Created: 2026-01-02
-// Version: 1.0.1
-// Last Version: 1.0.0
+// Version: 1.1.0
+// Last Version: 1.0.1
 // RelationFlips™ - Get link health stats and all books list
-// CHANGES v1.0.1: Added all books to response, not just broken
+// CHANGES v1.1.0: Return separate Amazon/Audible link statuses
 
 import { NextRequest, NextResponse } from 'next/server';
 import { auth, currentUser } from '@clerk/nextjs/server';
@@ -29,7 +29,7 @@ export async function GET(request: NextRequest) {
     // Get all books with link status
     const { data: allBooks } = await supabase
       .from('foundation_books')
-      .select('id, title, author, asin, audible_asin, audible_available, foundation, vibe_level, link_status, last_checked')
+      .select('id, title, author, asin, audible_asin, audible_available, foundation, vibe_level, link_status, amazon_link_status, audible_link_status, last_checked')
       .order('title', { ascending: true });
 
     const total = allBooks?.length || 0;
