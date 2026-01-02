@@ -1,9 +1,9 @@
 // File: app/api/admin/books/create/route.ts
 // Created: 2024-12-29
-// Version: 1.0.6
-// Last Version: 1.0.5
-// RelationFlips™ - Create Book API with Field Mapper
-// CHANGES v1.0.6: Removed validateRequiredBookFields, using inline validation
+// Version: 1.0.7
+// Last Version: 1.0.6
+// RelationFlips™ - Create Book API with Tag Usage Tracking
+// CHANGES v1.0.7: Increment usage_count for selected tags
 
 import { NextRequest, NextResponse } from 'next/server';
 import { auth, currentUser } from '@clerk/nextjs/server';
@@ -17,7 +17,6 @@ const supabase = createClient(
 
 export async function POST(request: NextRequest) {
   try {
-    // Auth check
     const { userId } = await auth();
     if (!userId) {
       return NextResponse.json({ error: 'Unauthorized' }, { status: 401 });
@@ -25,10 +24,9 @@ export async function POST(request: NextRequest) {
 
     const user = await currentUser();
     if (user?.publicMetadata?.role !== 'admin') {
-      return NextResponse.json({ error: 'Forbidden - Admin access required' }, { status: 403 });
+      return NextResponse.json({ error: 'Forbidden' }, { status: 403 });
     }
 
-    // Parse request
     const body = await request.json();
 
     // Validate required fields
@@ -55,6 +53,13 @@ export async function POST(request: NextRequest) {
         { error: 'Failed to create book', details: error.message }, 
         { status: 500 }
       );
+    }
+
+    // Increment usage_count for selected tags
+    if (data.micro_journey_tags && data.micro_journey_tags.length > 0) {
+      for (const tagName of data.micro_journey_tags) {
+        await supabase.rpc('increment_tag_usage', { tag_name_param: tagName });
+      }
     }
 
     console.log(`[Create Book] Created: ${data.title} (${data.foundation} × ${data.vibe_level})`);
