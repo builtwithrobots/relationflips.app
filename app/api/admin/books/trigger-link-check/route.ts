@@ -1,9 +1,9 @@
 // File: app/api/admin/books/trigger-link-check/route.ts
 // Created: 2026-01-02
-// Version: 1.0.0
-// Last Version: N/A
+// Version: 1.1.0
+// Last Version: 1.0.0
 // RelationFlips™ - Trigger link check from admin UI
-// CHANGES v1.0.0: Initial creation - admin proxy for cron job
+// CHANGES v1.1.0: Track Amazon and Audible link status separately
 
 import { NextRequest, NextResponse } from 'next/server';
 import { auth, currentUser } from '@clerk/nextjs/server';
@@ -56,24 +56,29 @@ export async function POST(request: NextRequest) {
       const amazonStatus = await checkLink(`https://www.amazon.com/dp/${book.asin}`);
       
       // Check Audible link if available
-      let audibleStatus: string | null = null;
+      let audibleStatus: 'active' | 'broken' | 'unavailable' | 'not_applicable' = 'not_applicable';
       if (book.audible_available && book.audible_asin) {
         audibleStatus = await checkLink(`https://www.audible.com/pd/${book.audible_asin}`);
       }
 
-      // Overall status: broken if either link is broken
-      const overallStatus = (amazonStatus === 'broken' || audibleStatus === 'broken') 
-        ? 'broken' 
-        : (amazonStatus === 'unavailable' || audibleStatus === 'unavailable')
-        ? 'unavailable'
-        : 'active';
+      // Overall status: worst of both
+      let overallStatus: 'active' | 'broken' | 'unavailable';
+      if (amazonStatus === 'broken' || audibleStatus === 'broken') {
+        overallStatus = 'broken';
+      } else if (amazonStatus === 'unavailable' || audibleStatus === 'unavailable') {
+        overallStatus = 'unavailable';
+      } else {
+        overallStatus = 'active';
+      }
 
       results[overallStatus]++;
 
       await supabase
         .from('foundation_books')
         .update({ 
-          link_status: overallStatus, 
+          link_status: overallStatus,
+          amazon_link_status: amazonStatus,
+          audible_link_status: audibleStatus,
           last_checked: new Date().toISOString() 
         })
         .eq('id', book.id);
