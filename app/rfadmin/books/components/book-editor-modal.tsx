@@ -1,9 +1,9 @@
 // File: app/rfadmin/books/components/book-editor-modal.tsx
 // Created: 2024-12-29
-// Version: 1.0.8
-// Last Version: 1.0.7
+// Version: 1.0.9
+// Last Version: 1.0.8
 // RelationFlips™ - Book Editor Modal
-// CHANGES v1.0.8: Inline alphabetical chip suggestions, custom tag add/delete, persistent alphabetical sorting
+// CHANGES v1.0.9: Centered plus icon button with explicit square sizing
 
 'use client';
 
@@ -489,10 +489,8 @@ export function BookEditorModal({ initialData, onClose, onSave, mode = 'create' 
                   disabled={!formData.foundation}
                   className="flex-1 px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-coral-500 focus:border-transparent disabled:bg-gray-50 disabled:text-gray-500 text-sm"
                 />
-                <Button
+                <button
                   type="button"
-                  variant="outline"
-                  size="sm"
                   onClick={() => {
                     if (customTagInput.trim()) {
                       addTag(customTagInput);
@@ -500,9 +498,10 @@ export function BookEditorModal({ initialData, onClose, onSave, mode = 'create' 
                     }
                   }}
                   disabled={!formData.foundation || !customTagInput.trim()}
+                  className="w-10 h-10 flex items-center justify-center border border-gray-300 rounded-lg hover:bg-gray-50 disabled:opacity-50 disabled:cursor-not-allowed transition-colors"
                 >
-                  <Plus className="w-4 h-4" />
-                </Button>
+                  <Plus className="w-4 h-4 text-gray-600" />
+                </button>
               </div>
               <p className="text-xs text-gray-500 mt-1">
                 Press Enter or click + to add • Custom tags show in purple
