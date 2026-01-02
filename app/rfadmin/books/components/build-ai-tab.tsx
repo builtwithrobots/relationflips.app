@@ -1,14 +1,14 @@
 // File: app/rfadmin/books/components/build-ai-tab.tsx
 // Created: 2025-12-29
-// Version: 2.0.0
-// Last Version: 1.2.3
-// RelationFlips™ - AI Book Research Assistant (REFACTORED)
-// CHANGES v2.0.0: Complete refactor - extracted 6 components, added Prompts tab for Foundation × Vibe template builder
+// Version: 2.1.0
+// Last Version: 2.0.0
+// RelationFlips™ - AI Book Research Assistant (SESSION PERSISTENCE)
+// CHANGES v2.1.0: Added session management - persist conversations, switch sessions, token optimization
 
 'use client';
 
 import React, { useState, useRef, useEffect } from 'react';
-import { Send, Loader2, ChevronDown, ChevronRight } from 'lucide-react';
+import { Send, Loader2, ChevronDown, ChevronRight, Plus, History } from 'lucide-react';
 import { Button } from '@/components/ui/Button';
 import { BookEditorModal } from './book-editor-modal';
 import { ChatInterface } from './book-research/chat-interface';
@@ -19,12 +19,33 @@ import { Message, BookResearchResult } from '../types';
 
 type ActiveTab = 'research' | 'prompts';
 
+interface Session {
+  id: string;
+  session_name: string;
+  messages: Message[];
+  metadata: {
+    foundations_researched: string[];
+    vibes_targeted: string[];
+    books_found: any[];
+    books_added_asins: string[];
+    message_count: number;
+    total_tokens_used: number;
+  };
+  last_message_at: string;
+  created_at: string;
+}
+
 export function BuildAITab() {
   const { user } = useUser();
   const userName = user?.firstName || user?.username || 'there';
 
   // Tab state
   const [activeTab, setActiveTab] = useState<ActiveTab>('research');
+
+  // Session state
+  const [currentSession, setCurrentSession] = useState<Session | null>(null);
+  const [sessions, setSessions] = useState<Session[]>([]);
+  const [isLoadingSessions, setIsLoadingSessions] = useState(true);
 
   // Book Research state
   const [messages, setMessages] = useState<Message[]>([
@@ -52,12 +73,142 @@ I'll help you find the perfect books for your 12 Foundations × 3 Vibes learning
   const textareaRef = useRef<HTMLTextAreaElement>(null);
   const messagesEndRef = useRef<HTMLDivElement>(null);
 
+  // Load sessions on mount
+  useEffect(() => {
+    loadSessions();
+  }, []);
+
+  // Auto-save messages when they change (after session is loaded)
+  useEffect(() => {
+    if (currentSession && messages.length > 1) {
+      saveSessionMessages();
+    }
+  }, [messages]);
+
   useEffect(() => {
     if (textareaRef.current) {
       textareaRef.current.style.height = 'auto';
       textareaRef.current.style.height = textareaRef.current.scrollHeight + 'px';
     }
   }, [inputValue]);
+
+  const loadSessions = async () => {
+    setIsLoadingSessions(true);
+    try {
+      const response = await fetch('/api/admin/book-research/sessions/list?limit=10');
+      const data = await response.json();
+      
+      if (data.sessions && data.sessions.length > 0) {
+        setSessions(data.sessions);
+        // Load most recent active session
+        const activeSession = data.sessions[0];
+        setCurrentSession(activeSession);
+        setMessages(activeSession.messages || []);
+      } else {
+        // Create first session
+        await createNewSession();
+      }
+    } catch (error) {
+      console.error('Failed to load sessions:', error);
+      await createNewSession();
+    } finally {
+      setIsLoadingSessions(false);
+    }
+  };
+
+  const createNewSession = async () => {
+    try {
+      const response = await fetch('/api/admin/book-research/sessions/create', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          sessionName: `Research ${new Date().toLocaleDateString()}`,
+          initialMessage: {
+            role: 'assistant',
+            content: `**Hey, ${userName}! I'm your AI Book Research Assistant.**
+
+I'll help you find the perfect books for your 12 Foundations × 3 Vibes learning library. Just tell me what you're looking for and I'll search Amazon and Audible for you.
+
+**Try the quick prompts below or type your own request!**`
+          }
+        })
+      });
+
+      const data = await response.json();
+      setCurrentSession(data.session);
+      setMessages(data.session.messages);
+      setSessions(prev => [data.session, ...prev]);
+    } catch (error) {
+      console.error('Failed to create session:', error);
+    }
+  };
+
+  const saveSessionMessages = async () => {
+    if (!currentSession) return;
+
+    try {
+      // Extract metadata from messages
+      const foundations = new Set<string>();
+      const vibes = new Set<string>();
+      const asins = new Set<string>();
+
+      messages.forEach(msg => {
+        if (msg.bookData) {
+          if (msg.bookData.suggestedFoundation) {
+            foundations.add(msg.bookData.suggestedFoundation);
+          }
+          if (msg.bookData.suggestedVibe) {
+            vibes.add(msg.bookData.suggestedVibe);
+          }
+          if (msg.bookData.asin) {
+            asins.add(msg.bookData.asin);
+          }
+        }
+      });
+
+      await fetch('/api/admin/book-research/sessions/update', {
+        method: 'PUT',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          sessionId: currentSession.id,
+          messages: messages,
+          metadata: {
+            foundations_researched: Array.from(foundations),
+            vibes_targeted: Array.from(vibes),
+            books_added_asins: Array.from(asins),
+            message_count: messages.length,
+            total_tokens_used: currentSession.metadata?.total_tokens_used || 0
+          }
+        })
+      });
+    } catch (error) {
+      console.error('Failed to save session:', error);
+    }
+  };
+
+  const switchSession = async (sessionId: string) => {
+    const session = sessions.find(s => s.id === sessionId);
+    if (session) {
+      setCurrentSession(session);
+      setMessages(session.messages || []);
+    }
+  };
+
+  const handleNewConversation = async () => {
+    // Mark current session as inactive
+    if (currentSession) {
+      await fetch('/api/admin/book-research/sessions/update', {
+        method: 'PUT',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          sessionId: currentSession.id,
+          isActive: false
+        })
+      });
+    }
+
+    await createNewSession();
+  };
 
   const checkIfBookExists = async (asin: string) => {
     try {
@@ -109,7 +260,8 @@ I'll help you find the perfect books for your 12 Foundations × 3 Vibes learning
           userMessage,
           conversationHistory: messages
             .filter(m => m.role !== 'assistant' || !m.content.includes('Hey,'))
-            .map(m => ({ role: m.role, content: m.content }))
+            .map(m => ({ role: m.role, content: m.content })),
+          sessionId: currentSession?.id
         })
       });
 
@@ -202,7 +354,6 @@ I'll help you find the perfect books for your 12 Foundations × 3 Vibes learning
   };
 
   const handlePromptComplete = (prompt: string) => {
-    // Use the generated prompt in research chat
     setActiveTab('research');
     setInputValue(prompt);
     setIsPromptBuilderActive(false);
@@ -217,28 +368,56 @@ I'll help you find the perfect books for your 12 Foundations × 3 Vibes learning
 
   return (
     <div className="space-y-6">
-      {/* Tab Selector */}
-      <div className="flex gap-2 border-b border-gray-200">
-        <button
-          onClick={() => setActiveTab('research')}
-          className={`px-6 py-3 text-sm font-medium border-b-2 transition-colors ${
-            activeTab === 'research'
-              ? 'border-coral-500 text-coral-600'
-              : 'border-transparent text-gray-600 hover:text-gray-900'
-          }`}
-        >
-          Book Research
-        </button>
-        <button
-          onClick={() => setActiveTab('prompts')}
-          className={`px-6 py-3 text-sm font-medium border-b-2 transition-colors ${
-            activeTab === 'prompts'
-              ? 'border-coral-500 text-coral-600'
-              : 'border-transparent text-gray-600 hover:text-gray-900'
-          }`}
-        >
-          Build Search Prompts
-        </button>
+      {/* Tab Selector + Session Controls */}
+      <div className="flex items-center justify-between border-b border-gray-200">
+        <div className="flex gap-2">
+          <button
+            onClick={() => setActiveTab('research')}
+            className={`px-6 py-3 text-sm font-medium border-b-2 transition-colors ${
+              activeTab === 'research'
+                ? 'border-coral-500 text-coral-600'
+                : 'border-transparent text-gray-600 hover:text-gray-900'
+            }`}
+          >
+            Book Research
+          </button>
+          <button
+            onClick={() => setActiveTab('prompts')}
+            className={`px-6 py-3 text-sm font-medium border-b-2 transition-colors ${
+              activeTab === 'prompts'
+                ? 'border-coral-500 text-coral-600'
+                : 'border-transparent text-gray-600 hover:text-gray-900'
+            }`}
+          >
+            Build Search Prompts
+          </button>
+        </div>
+
+        {/* Session Controls */}
+        {activeTab === 'research' && !isLoadingSessions && (
+          <div className="flex items-center gap-2 pb-2">
+            <select
+              value={currentSession?.id || ''}
+              onChange={(e) => switchSession(e.target.value)}
+              className="px-3 py-1.5 text-sm border border-gray-300 rounded-lg focus:ring-2 focus:ring-coral-500"
+            >
+              {sessions.map(session => (
+                <option key={session.id} value={session.id}>
+                  {session.session_name} ({session.metadata?.message_count || 0} msgs)
+                </option>
+              ))}
+            </select>
+            <Button
+              variant="outline"
+              size="sm"
+              onClick={handleNewConversation}
+              className="flex items-center gap-1"
+            >
+              <Plus className="w-4 h-4" />
+              New
+            </Button>
+          </div>
+        )}
       </div>
 
       {/* RESEARCH TAB */}
@@ -370,7 +549,6 @@ I'll help you find the perfect books for your 12 Foundations × 3 Vibes learning
       {/* PROMPTS TAB */}
       {activeTab === 'prompts' && (
         <>
-          {/* Foundation × Vibe Selector */}
           {!isPromptBuilderActive && (
             <div className="bg-white rounded-xl border border-gray-200 p-6">
               <h3 className="text-lg font-semibold text-gray-900 mb-4">
@@ -424,7 +602,6 @@ I'll help you find the perfect books for your 12 Foundations × 3 Vibes learning
             </div>
           )}
 
-          {/* Template Editor */}
           {isPromptBuilderActive && (
             <div className="space-y-4">
               <Button
