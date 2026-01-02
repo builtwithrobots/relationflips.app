@@ -1,9 +1,9 @@
 // File: app/api/admin/book-research/route.ts
 // Created: 2024-12-29
-// Version: 1.7.3
-// Last Version: 1.7.2
+// Version: 1.7.4
+// Last Version: 1.7.3
 // RelationFlips™ - AI Book Research Assistant API
-// CHANGES v1.7.3: Enhanced response formatting with strict rules and post-processing cleanup
+// CHANGES v1.7.4: Added duplicate check AFTER AI response to catch all duplicates, not just URL-based
 
 import { NextRequest, NextResponse } from 'next/server';
 import { auth, currentUser } from '@clerk/nextjs/server';
@@ -240,7 +240,7 @@ export async function POST(request: NextRequest) {
 
     console.log(`[Book Research] Request: "${body.userMessage.substring(0, 50)}..."`);
 
-    // Check for ASIN in user message and verify if book already exists
+    // Check for ASIN in user message and verify if book already exists (early exit optimization)
     const asinMatch = body.userMessage.match(/(?:amazon\.com\/dp\/|\/dp\/|asin[:\s]+)([A-Z0-9]{10})/i);
     
     if (asinMatch) {
@@ -254,7 +254,7 @@ export async function POST(request: NextRequest) {
         .single();
       
       if (existing) {
-        console.log(`[Book Research] Duplicate found: ${existing.title}`);
+        console.log(`[Book Research] Duplicate found (URL check): ${existing.title}`);
         const tags = existing.micro_journey_tags || [];
         const badges = existing.content_badges || [];
         
@@ -275,7 +275,7 @@ export async function POST(request: NextRequest) {
             tokensUsed: { input: 0, output: 0, cacheCreation: 0, cacheRead: 0 },
             responseTime: Date.now() - startTime,
             hasBookData: true,
-            method: 'duplicate_check',
+            method: 'duplicate_check_url',
             contextOptimized: true,
             duplicateFound: true
           }
@@ -361,6 +361,51 @@ export async function POST(request: NextRequest) {
     let responseText = cleanText;
 
     const bookData = extractBookDataFromResponse(responseText);
+    
+    // CRITICAL: Check if AI found a book that already exists in library
+    if (bookData?.asin) {
+      console.log(`[Book Research] Checking ASIN ${bookData.asin} after AI response...`);
+      
+      const { data: existing } = await supabase
+        .from('foundation_books')
+        .select('*')
+        .eq('asin', bookData.asin)
+        .single();
+      
+      if (existing) {
+        console.log(`[Book Research] Duplicate found (post-AI check): ${existing.title}`);
+        const tags = existing.micro_journey_tags || [];
+        const badges = existing.content_badges || [];
+        
+        return NextResponse.json({
+          thinking: thinking || null,
+          response: `📚 **This book is already in your library!**\n\n**${existing.title}** by ${existing.author}\n\n**Current Assignment:**\n- Foundation: ${existing.foundation}\n- Vibe: ${existing.vibe_level}\n- Priority: ${existing.priority_level}\n${tags.length > 0 ? `- Tags: ${tags.join(', ')}` : ''}\n${badges.length > 0 ? `- Advisories: ${badges.join(', ')}` : ''}\n\nWould you like to update this book's details or search for a different one?`,
+          bookData: {
+            ...bookData,
+            existingBook: {
+              id: existing.id,
+              foundation: existing.foundation,
+              vibe_level: existing.vibe_level,
+              priority_level: existing.priority_level,
+              micro_journey_tags: tags
+            }
+          },
+          metadata: {
+            tokensUsed: {
+              input: claudeData.usage.input_tokens,
+              output: claudeData.usage.output_tokens,
+              cacheCreation: claudeData.usage.cache_creation_input_tokens || 0,
+              cacheRead: claudeData.usage.cache_read_input_tokens || 0
+            },
+            responseTime: Date.now() - startTime,
+            hasBookData: true,
+            method: 'duplicate_check_post_ai',
+            contextOptimized: !!recentContext,
+            duplicateFound: true
+          }
+        });
+      }
+    }
     
     if (bookData) {
       responseText = responseText.replace(/```json\n[\s\S]*?\n```/, '').trim();
