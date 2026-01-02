@@ -1,19 +1,20 @@
 // File: app/rfadmin/books/components/build-ai-tab.tsx
 // Created: 2025-12-29
-// Version: 2.1.1
-// Last Version: 2.1.0
-// RelationFlips™ - AI Book Research Assistant (SESSION MANAGEMENT)
-// CHANGES v2.1.1: Added delete button for sessions in dropdown
+// Version: 2.1.2
+// Last Version: 2.1.1
+// RelationFlips™ - AI Book Research Assistant (HISTORY MODAL)
+// CHANGES v2.1.2: Replaced dropdown with History button + modal for better session management
 
 'use client';
 
 import React, { useState, useRef, useEffect } from 'react';
-import { Send, Loader2, ChevronDown, ChevronRight, Plus, Trash2 } from 'lucide-react';
+import { Send, Loader2, ChevronDown, ChevronRight, Plus, History } from 'lucide-react';
 import { Button } from '@/components/ui/Button';
 import { BookEditorModal } from './book-editor-modal';
 import { ChatInterface } from './book-research/chat-interface';
 import { PromptStartersManager } from './shared/prompt-starters-manager';
 import { TemplateEditor } from './prompt-templates/template-editor';
+import { SessionHistoryModal } from './book-research/session-history-modal';
 import { useUser } from '@clerk/nextjs';
 import { Message, BookResearchResult } from '../types';
 
@@ -46,7 +47,7 @@ export function BuildAITab() {
   const [currentSession, setCurrentSession] = useState<Session | null>(null);
   const [sessions, setSessions] = useState<Session[]>([]);
   const [isLoadingSessions, setIsLoadingSessions] = useState(true);
-  const [deletingSessionId, setDeletingSessionId] = useState<string | null>(null);
+  const [showHistoryModal, setShowHistoryModal] = useState(false);
 
   // Book Research state
   const [messages, setMessages] = useState<Message[]>([
@@ -96,7 +97,7 @@ I'll help you find the perfect books for your 12 Foundations × 3 Vibes learning
   const loadSessions = async () => {
     setIsLoadingSessions(true);
     try {
-      const response = await fetch('/api/admin/book-research/sessions/list?limit=10');
+      const response = await fetch('/api/admin/book-research/sessions/list?limit=20');
       const data = await response.json();
       
       if (data.sessions && data.sessions.length > 0) {
@@ -195,13 +196,7 @@ I'll help you find the perfect books for your 12 Foundations × 3 Vibes learning
     }
   };
 
-  const handleDeleteSession = async (sessionId: string, e: React.MouseEvent) => {
-    e.stopPropagation();
-    
-    if (!confirm('Delete this conversation? This cannot be undone.')) return;
-    
-    setDeletingSessionId(sessionId);
-    
+  const handleDeleteSession = async (sessionId: string) => {
     try {
       const response = await fetch(`/api/admin/book-research/sessions/delete?id=${sessionId}`, {
         method: 'DELETE'
@@ -224,8 +219,6 @@ I'll help you find the perfect books for your 12 Foundations × 3 Vibes learning
     } catch (error) {
       console.error('Failed to delete session:', error);
       alert('Failed to delete session');
-    } finally {
-      setDeletingSessionId(null);
     }
   };
 
@@ -431,29 +424,15 @@ I'll help you find the perfect books for your 12 Foundations × 3 Vibes learning
         {/* Session Controls */}
         {activeTab === 'research' && !isLoadingSessions && (
           <div className="flex items-center gap-2 pb-2">
-            <div className="relative">
-              <select
-                value={currentSession?.id || ''}
-                onChange={(e) => switchSession(e.target.value)}
-                className="pl-3 pr-10 py-1.5 text-sm border border-gray-300 rounded-lg focus:ring-2 focus:ring-coral-500 appearance-none"
-              >
-                {sessions.map(session => (
-                  <option key={session.id} value={session.id}>
-                    {session.session_name} ({session.metadata?.message_count || 0} msgs)
-                  </option>
-                ))}
-              </select>
-              {currentSession && sessions.length > 1 && (
-                <button
-                  onClick={(e) => handleDeleteSession(currentSession.id, e)}
-                  disabled={deletingSessionId === currentSession.id}
-                  className="absolute right-8 top-1/2 -translate-y-1/2 p-1 text-red-600 hover:text-red-800 disabled:opacity-50"
-                  title="Delete conversation"
-                >
-                  <Trash2 className="w-3.5 h-3.5" />
-                </button>
-              )}
-            </div>
+            <Button
+              variant="outline"
+              size="sm"
+              onClick={() => setShowHistoryModal(true)}
+              className="flex items-center gap-1"
+            >
+              <History className="w-4 h-4" />
+              History
+            </Button>
             <Button
               variant="outline"
               size="sm"
@@ -667,6 +646,17 @@ I'll help you find the perfect books for your 12 Foundations × 3 Vibes learning
             </div>
           )}
         </>
+      )}
+
+      {/* Session History Modal */}
+      {showHistoryModal && (
+        <SessionHistoryModal
+          sessions={sessions}
+          currentSessionId={currentSession?.id || null}
+          onSelectSession={switchSession}
+          onDeleteSession={handleDeleteSession}
+          onClose={() => setShowHistoryModal(false)}
+        />
       )}
 
       {/* Book Editor Modal */}
