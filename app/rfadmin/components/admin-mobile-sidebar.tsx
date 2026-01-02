@@ -1,9 +1,9 @@
 // File: app/rfadmin/components/admin-mobile-sidebar.tsx
 // Created: 2024-12-22
-// Version: 1.6.0
-// Last Version: 1.5.0
+// Version: 1.6.1
+// Last Version: 1.6.0
 // RelationFlips™ - Admin Mobile Sidebar Overlay
-// CHANGES v1.6.0: Added Link Health nav item with broken link badge
+// CHANGES v1.6.1: Badge only counts 'broken' status (not unavailable)
 
 'use client';
 
@@ -77,15 +77,12 @@ export function AdminMobileSidebar({ isOpen, onClose }: AdminMobileSidebarProps)
 
   return (
     <>
-      {/* Backdrop */}
       <div 
         className="fixed inset-0 bg-black/50 z-40 lg:hidden"
         onClick={onClose}
       />
 
-      {/* Sidebar */}
       <div className="fixed inset-y-0 left-0 w-64 bg-white z-50 lg:hidden shadow-xl flex flex-col">
-        {/* Header */}
         <div className="flex h-16 items-center justify-between px-6 border-b border-gray-200">
           <div className="flex items-center space-x-3">
             <div className="w-8 h-8 bg-coral-500 rounded-lg flex items-center justify-center">
@@ -101,7 +98,6 @@ export function AdminMobileSidebar({ isOpen, onClose }: AdminMobileSidebarProps)
           </button>
         </div>
 
-        {/* Main Navigation */}
         <nav className="flex-1 space-y-1 px-3 py-4 overflow-y-auto">
           {navigation.map((item) => {
             const isActive = pathname === item.href;
@@ -131,7 +127,6 @@ export function AdminMobileSidebar({ isOpen, onClose }: AdminMobileSidebarProps)
             );
           })}
 
-          {/* Quick Links Section */}
           <div className="pt-4 border-t border-gray-200 mt-4">
             <p className="px-3 text-xs font-semibold text-gray-400 uppercase tracking-wider mb-2">
               Quick Links
@@ -165,7 +160,6 @@ export function AdminMobileSidebar({ isOpen, onClose }: AdminMobileSidebarProps)
           </div>
         </nav>
 
-        {/* User Info */}
         <div className="border-t border-gray-200 p-4">
           <div className="flex items-center gap-3">
             <div className="w-10 h-10 rounded-full bg-coral-100 flex items-center justify-center overflow-hidden">
