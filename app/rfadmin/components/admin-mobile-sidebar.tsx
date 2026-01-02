@@ -1,15 +1,16 @@
 // File: app/rfadmin/components/admin-mobile-sidebar.tsx
 // Created: 2024-12-22
-// Version: 1.4.0
-// Last Version: 1.3.0
+// Version: 1.6.0
+// Last Version: 1.5.0
 // RelationFlips™ - Admin Mobile Sidebar Overlay
-// CHANGES v1.4.0: Admin Portal header, user avatar bottom, Sign Out in Quick Links
+// CHANGES v1.6.0: Added Link Health nav item with broken link badge
 
 'use client';
 
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
 import { useUser } from '@clerk/nextjs';
+import { useState, useEffect } from 'react';
 import { 
   LayoutDashboard, 
   DollarSign, 
@@ -22,7 +23,8 @@ import {
   X,
   LogOut,
   Home,
-  User
+  User,
+  Link as LinkIcon
 } from 'lucide-react';
 import { SignOutButton } from '@clerk/nextjs';
 import { cn } from '@/lib/utils';
@@ -34,6 +36,7 @@ const navigation = [
   { name: 'Content', href: '/rfadmin/content', icon: FileText },
   { name: 'Questions', href: '/rfadmin/question-mgmt', icon: MessageSquare },
   { name: 'Books', href: '/rfadmin/books', icon: BookOpen },
+  { name: 'Link Health', href: '/rfadmin/link-health', icon: LinkIcon },
   { name: 'InsightEngine', href: '/rfadmin/insightengine-tester', icon: Sparkles },
   { name: 'System', href: '/rfadmin/system', icon: Settings },
 ];
@@ -52,6 +55,23 @@ interface AdminMobileSidebarProps {
 export function AdminMobileSidebar({ isOpen, onClose }: AdminMobileSidebarProps) {
   const pathname = usePathname();
   const { user } = useUser();
+  const [brokenLinksCount, setBrokenLinksCount] = useState(0);
+
+  useEffect(() => {
+    if (isOpen) {
+      fetchBrokenLinksCount();
+    }
+  }, [isOpen]);
+
+  const fetchBrokenLinksCount = async () => {
+    try {
+      const response = await fetch('/api/admin/books/broken-links-count');
+      const data = await response.json();
+      setBrokenLinksCount(data.count || 0);
+    } catch (error) {
+      console.error('Failed to fetch broken links count:', error);
+    }
+  };
 
   if (!isOpen) return null;
 
@@ -86,6 +106,7 @@ export function AdminMobileSidebar({ isOpen, onClose }: AdminMobileSidebarProps)
           {navigation.map((item) => {
             const isActive = pathname === item.href;
             const Icon = item.icon;
+            const showBadge = item.name === 'Link Health' && brokenLinksCount > 0;
 
             return (
               <Link
@@ -93,7 +114,7 @@ export function AdminMobileSidebar({ isOpen, onClose }: AdminMobileSidebarProps)
                 href={item.href}
                 onClick={onClose}
                 className={cn(
-                  'flex items-center px-3 py-2 text-sm font-medium rounded-md transition-colors',
+                  'flex items-center px-3 py-2 text-sm font-medium rounded-md transition-colors relative',
                   isActive
                     ? 'bg-coral-50 text-coral-700'
                     : 'text-gray-700 hover:bg-gray-50 hover:text-gray-900'
@@ -101,6 +122,11 @@ export function AdminMobileSidebar({ isOpen, onClose }: AdminMobileSidebarProps)
               >
                 <Icon className={cn('mr-3 h-5 w-5', isActive ? 'text-coral-600' : 'text-gray-400')} />
                 {item.name}
+                {showBadge && (
+                  <span className="ml-auto flex h-5 w-5 items-center justify-center rounded-full bg-red-500 text-white text-xs font-semibold">
+                    {brokenLinksCount}
+                  </span>
+                )}
               </Link>
             );
           })}
