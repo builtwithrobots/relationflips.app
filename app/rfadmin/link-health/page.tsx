@@ -1,13 +1,14 @@
 // File: app/rfadmin/link-health/page.tsx
 // Created: 2026-01-02
-// Version: 2.0.0
-// Last Version: 1.2.0
+// Version: 2.1.0
+// Last Version: 2.0.0
 // RelationFlips™ - Link Health Monitoring Dashboard
-// CHANGES v2.0.0: Manual verification UI, removed automated check button
+// CHANGES v2.1.0: Book titles link to Books browse tab with highlight
 
 'use client';
 
 import { useState, useEffect } from 'react';
+import Link from 'next/link';
 import { Button } from '@/components/ui/Button';
 import { 
   RefreshCw, 
@@ -269,7 +270,12 @@ export default function LinkHealthPage() {
                 <div className="flex items-start justify-between gap-4">
                   <div className="flex-1 min-w-0">
                     <div className="flex items-center gap-3 mb-2">
-                      <h3 className="font-semibold text-gray-900">{book.title}</h3>
+                      <Link
+                        href={`/rfadmin/books?bookId=${book.id}&tab=browse`}
+                        className="font-semibold text-gray-900 hover:text-coral-600 transition-colors"
+                      >
+                        {book.title}
+                      </Link>
                       <span className={`px-2 py-0.5 text-xs font-medium rounded ${getStatusBadge(book.link_status)}`}>
                         {book.link_status}
                       </span>
