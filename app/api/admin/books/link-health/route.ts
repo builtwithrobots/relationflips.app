@@ -1,9 +1,9 @@
 // File: app/api/admin/books/link-health/route.ts
 // Created: 2026-01-02
-// Version: 1.0.0
-// Last Version: N/A
-// RelationFlips™ - Get link health stats and broken books list
-// CHANGES v1.0.0: Initial creation
+// Version: 1.0.1
+// Last Version: 1.0.0
+// RelationFlips™ - Get link health stats and all books list
+// CHANGES v1.0.1: Added all books to response, not just broken
 
 import { NextRequest, NextResponse } from 'next/server';
 import { auth, currentUser } from '@clerk/nextjs/server';
@@ -26,10 +26,11 @@ export async function GET(request: NextRequest) {
       return NextResponse.json({ error: 'Forbidden' }, { status: 403 });
     }
 
-    // Get all books
+    // Get all books with link status
     const { data: allBooks } = await supabase
       .from('foundation_books')
-      .select('id, link_status, last_checked');
+      .select('id, title, author, asin, audible_asin, audible_available, foundation, vibe_level, link_status, last_checked')
+      .order('title', { ascending: true });
 
     const total = allBooks?.length || 0;
     const active = allBooks?.filter(b => b.link_status === 'active').length || 0;
@@ -44,11 +45,9 @@ export async function GET(request: NextRequest) {
       .reverse()[0] || null;
 
     // Get broken/unavailable books
-    const { data: brokenBooks } = await supabase
-      .from('foundation_books')
-      .select('id, title, author, asin, audible_asin, audible_available, foundation, vibe_level, link_status, last_checked')
-      .in('link_status', ['broken', 'unavailable'])
-      .order('last_checked', { ascending: false });
+    const brokenBooks = allBooks?.filter(b => 
+      b.link_status === 'broken' || b.link_status === 'unavailable'
+    ) || [];
 
     return NextResponse.json({
       stats: {
@@ -58,7 +57,8 @@ export async function GET(request: NextRequest) {
         unavailable,
         lastCheckDate: lastChecked
       },
-      brokenBooks: brokenBooks || []
+      brokenBooks,
+      allBooks: allBooks || []
     });
 
   } catch (error) {
