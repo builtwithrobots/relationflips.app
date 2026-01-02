@@ -1,9 +1,9 @@
 // File: app/api/admin/books/create/route.ts
 // Created: 2024-12-29
-// Version: 1.0.3
-// Last Version: 1.0.2
-// RelationFlips™ - Create Book API
-// CHANGES v1.0.3: Use shared bookFieldMapper utility, fixes micro_journey_tags persistence bug
+// Version: 1.0.4
+// Last Version: 1.0.3
+// RelationFlips™ - Create Book API with Field Mapper
+// CHANGES v1.0.4: Fixed import path from './utils' to '../utils'
 
 import { NextRequest, NextResponse } from 'next/server';
 import { auth, currentUser } from '@clerk/nextjs/server';
@@ -11,7 +11,7 @@ import { createClient } from '@supabase/supabase-js';
 import { 
   mapBookFieldsForInsert, 
   validateRequiredBookFields 
-} from './utils/bookFieldMapper';
+} from '../utils/bookFieldMapper';
 
 const supabase = createClient(
   process.env.NEXT_PUBLIC_SUPABASE_URL!,
@@ -34,25 +34,31 @@ export async function POST(request: NextRequest) {
     // Parse request
     const body = await request.json();
 
-    // Validate required fields using shared utility
-    const validationError = validateRequiredBookFields(body);
-    if (validationError) {
-      return NextResponse.json({ error: validationError }, { status: 400 });
+    // Validate required fields
+    const validation = validateRequiredBookFields(body);
+    if (!validation.isValid) {
+      return NextResponse.json(
+        { error: 'Validation failed', details: validation.errors },
+        { status: 400 }
+      );
     }
 
-    // Map fields using shared utility (includes micro_journey_tags)
-    const bookData = mapBookFieldsForInsert(body);
+    // Map fields for insert
+    const insertData = mapBookFieldsForInsert(body);
 
     // Insert book
     const { data, error } = await supabase
       .from('foundation_books')
-      .insert(bookData)
+      .insert(insertData)
       .select()
       .single();
 
     if (error) {
       console.error('[Create Book] Database error:', error);
-      return NextResponse.json({ error: 'Failed to create book', details: error.message }, { status: 500 });
+      return NextResponse.json(
+        { error: 'Failed to create book', details: error.message }, 
+        { status: 500 }
+      );
     }
 
     console.log(`[Create Book] Created: ${data.title} (${data.foundation} × ${data.vibe_level})`);
