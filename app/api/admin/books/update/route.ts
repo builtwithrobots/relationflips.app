@@ -1,14 +1,19 @@
 // File: app/api/admin/books/update/route.ts
 // Created: 2024-12-30
-// Version: 1.0.2
-// Last Version: 1.0.1
-// RelationFlips™ - Update Book API
-// CHANGES v1.0.2: Use shared bookFieldMapper utility, eliminates field duplication
+// Version: 1.0.3
+// Last Version: 1.0.2
+// RelationFlips™ - Update Book API with Field Mapper
+// CHANGES v1.0.3: Fixed import path from './utils' to '../utils'
 
 import { NextRequest, NextResponse } from 'next/server';
 import { auth, currentUser } from '@clerk/nextjs/server';
 import { createClient } from '@supabase/supabase-js';
-import { mapBookFieldsForUpdate } from './utils/bookFieldMapper';
+import { mapBookFieldsForUpdate } from '../utils/bookFieldMapper';
+
+const supabase = createClient(
+  process.env.NEXT_PUBLIC_SUPABASE_URL!,
+  process.env.SUPABASE_SERVICE_ROLE_KEY!
+);
 
 export async function PUT(request: NextRequest) {
   try {
@@ -22,42 +27,44 @@ export async function PUT(request: NextRequest) {
       return NextResponse.json({ error: 'Forbidden - Admin access required' }, { status: 403 });
     }
 
-    const supabase = createClient(
-      process.env.NEXT_PUBLIC_SUPABASE_URL!,
-      process.env.SUPABASE_SERVICE_ROLE_KEY!
-    );
-
     const body = await request.json();
-    const { id, ...updates } = body;
-
-    if (!id) {
+    
+    if (!body.id) {
       return NextResponse.json({ error: 'Book ID required' }, { status: 400 });
     }
 
-    // Map fields using shared utility
-    const updateData = mapBookFieldsForUpdate(updates);
+    // Map only provided fields for update
+    const updateData = mapBookFieldsForUpdate(body);
 
+    // Update book
     const { data, error } = await supabase
       .from('foundation_books')
       .update(updateData)
-      .eq('id', id)
+      .eq('id', body.id)
       .select()
       .single();
 
     if (error) {
-      console.error('Database error:', error);
-      return NextResponse.json({ error: 'Failed to update book' }, { status: 500 });
+      console.error('[Update Book] Database error:', error);
+      return NextResponse.json(
+        { error: 'Failed to update book', details: error.message },
+        { status: 500 }
+      );
     }
 
-    console.log(`[Books] Updated book: ${data.title} (${id})`);
+    if (!data) {
+      return NextResponse.json({ error: 'Book not found' }, { status: 404 });
+    }
 
-    return NextResponse.json({ success: true, book: data });
+    console.log(`[Update Book] Updated: ${data.title} (ID: ${data.id})`);
+
+    return NextResponse.json({ success: true, book: data }, { status: 200 });
 
   } catch (error: any) {
-    console.error('Server error:', error);
-    return NextResponse.json({ 
+    console.error('[Update Book] Error:', error);
+    return NextResponse.json({
       error: 'Internal server error',
-      message: error.message 
+      message: error.message || 'Unknown error'
     }, { status: 500 });
   }
 }
