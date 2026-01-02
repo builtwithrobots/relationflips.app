@@ -1,9 +1,9 @@
 // File: app/api/admin/book-research/route.ts
 // Created: 2024-12-29
-// Version: 1.7.4
-// Last Version: 1.7.3
+// Version: 1.7.5
+// Last Version: 1.7.4
 // RelationFlips™ - AI Book Research Assistant API
-// CHANGES v1.7.4: Added duplicate check AFTER AI response to catch all duplicates, not just URL-based
+// CHANGES v1.7.5: Add existing ASINs to system prompt to prevent AI from researching duplicates (major token optimization)
 
 import { NextRequest, NextResponse } from 'next/server';
 import { auth, currentUser } from '@clerk/nextjs/server';
@@ -41,7 +41,7 @@ interface BookData {
   contentBadges?: string[];
 }
 
-function buildBookResearchSystemPrompt(recentContext?: any): string {
+function buildBookResearchSystemPrompt(recentContext?: any, existingASINs: string[] = []): string {
   let contextSection = '';
   
   if (recentContext && recentContext.length > 0) {
@@ -58,7 +58,15 @@ function buildBookResearchSystemPrompt(recentContext?: any): string {
     }
   }
 
-  return `Expert book researcher for RelationFlips relationship library.${contextSection}
+  let existingBooksSection = '';
+  if (existingASINs.length > 0) {
+    existingBooksSection = `\n**CRITICAL - Books Already in Library (DO NOT recommend these):**
+ASINs to AVOID: ${existingASINs.join(', ')}
+
+If your search finds any of these ASINs, immediately search for alternative books instead. Never recommend books already in the library.\n\n`;
+  }
+
+  return `Expert book researcher for RelationFlips relationship library.${contextSection}${existingBooksSection}
 **12 Foundations:** Trust, Communication, Intimacy, Safety, Boundaries, Respect, Playfulness, Vision, Honesty, Humor, Emotional Intelligence, Integrity
 
 **3 Vibes:** Chill (beginner), Bold (intermediate), Wild (advanced)
@@ -112,6 +120,7 @@ Integrity: Living Values, Keeping Promises, Moral Alignment, Character Building,
 - Put periods or punctuation on their own lines
 - Create awkward line breaks mid-sentence
 - Add extra blank lines anywhere
+- Recommend books from the AVOID list above
 
 **Response structure:**
 
@@ -156,26 +165,18 @@ Integrity: Living Values, Keeping Promises, Moral Alignment, Character Building,
 }
 \`\`\`
 
-Remember: Clean, tight formatting. One blank line between sections. No extra spaces.`;
+Remember: Clean, tight formatting. One blank line between sections. No extra spaces. NEVER recommend books from AVOID list.`;
 }
 
 function cleanResponseFormatting(text: string): string {
   return text
-    // Remove excessive blank lines (max 2 newlines = 1 blank line)
     .replace(/\n{3,}/g, '\n\n')
-    // Remove whitespace-only lines
     .replace(/\n\s+\n/g, '\n\n')
-    // Remove trailing spaces
     .replace(/[ \t]+$/gm, '')
-    // Normalize bullet points
     .replace(/^[•]\s+/gm, '- ')
-    // Ensure consistent spacing after headers
     .replace(/(^##\s+.+)\n{2,}/gm, '$1\n')
-    // Remove blank lines between list items
     .replace(/^(-\s+.+)\n\n(?=-\s+)/gm, '$1\n')
-    // Ensure single blank line before headers
     .replace(/\n{2,}(##\s+)/g, '\n\n$1')
-    // Clean up paragraph spacing (single blank line between paragraphs)
     .replace(/([.!?])\n{2,}(?=[A-Z-])/g, '$1\n\n')
     .trim();
 }
@@ -283,6 +284,20 @@ export async function POST(request: NextRequest) {
       }
     }
 
+    // Get existing ASINs to avoid researching duplicates
+    let existingASINs: string[] = [];
+    try {
+      const { data: existingBooks } = await supabase
+        .from('foundation_books')
+        .select('asin')
+        .limit(150);
+      
+      existingASINs = existingBooks?.map(b => b.asin) || [];
+      console.log(`[Book Research] Loaded ${existingASINs.length} existing ASINs to avoid`);
+    } catch (error) {
+      console.log('[Book Research] Failed to load existing ASINs');
+    }
+
     // Get recent context for token optimization
     let recentContext = null;
     try {
@@ -327,7 +342,7 @@ export async function POST(request: NextRequest) {
         system: [
           {
             type: 'text',
-            text: buildBookResearchSystemPrompt(recentContext),
+            text: buildBookResearchSystemPrompt(recentContext, existingASINs),
             cache_control: { type: 'ephemeral' }
           }
         ],
@@ -362,9 +377,9 @@ export async function POST(request: NextRequest) {
 
     const bookData = extractBookDataFromResponse(responseText);
     
-    // CRITICAL: Check if AI found a book that already exists in library
-    if (bookData?.asin) {
-      console.log(`[Book Research] Checking ASIN ${bookData.asin} after AI response...`);
+    // Fallback check: if AI still found a duplicate despite instructions
+    if (bookData?.asin && existingASINs.includes(bookData.asin)) {
+      console.log(`[Book Research] AI returned duplicate despite instructions: ${bookData.asin}`);
       
       const { data: existing } = await supabase
         .from('foundation_books')
@@ -373,7 +388,6 @@ export async function POST(request: NextRequest) {
         .single();
       
       if (existing) {
-        console.log(`[Book Research] Duplicate found (post-AI check): ${existing.title}`);
         const tags = existing.micro_journey_tags || [];
         const badges = existing.content_badges || [];
         
@@ -399,7 +413,7 @@ export async function POST(request: NextRequest) {
             },
             responseTime: Date.now() - startTime,
             hasBookData: true,
-            method: 'duplicate_check_post_ai',
+            method: 'duplicate_check_fallback',
             contextOptimized: !!recentContext,
             duplicateFound: true
           }
