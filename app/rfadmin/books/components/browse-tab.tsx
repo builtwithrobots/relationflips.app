@@ -1,13 +1,14 @@
 // File: app/rfadmin/books/components/browse-tab.tsx
 // Created: 2024-12-29
-// Version: 1.2.8
-// Last Version: 1.2.7
+// Version: 1.3.0
+// Last Version: 1.2.8
 // RelationFlips™ - Book Library Browser
-// CHANGES v1.2.8: Capitalized foundation names in dropdown display
+// CHANGES v1.3.0: Added URL param bookId handling with scroll and highlight
 
 'use client';
 
-import { useState, useEffect, useMemo } from 'react';
+import { useState, useEffect, useMemo, useRef } from 'react';
+import { useSearchParams } from 'next/navigation';
 import { Search, Edit2, Trash2, RefreshCw, ExternalLink, Star, Headphones, Eye, EyeOff, Tag, Church, AlertTriangle, Heart, Flame, BookOpen } from 'lucide-react';
 import { Button } from '@/components/ui/Button';
 import { BookEditorModal } from './book-editor-modal';
@@ -49,7 +50,6 @@ interface AffiliateConfig {
   audible: { tag: string };
 }
 
-// Helper to capitalize foundation names
 const capitalizeFoundation = (foundation: string): string => {
   return foundation
     .split(' ')
@@ -58,11 +58,14 @@ const capitalizeFoundation = (foundation: string): string => {
 };
 
 export function BrowseTab({ onBookCountChange }: BrowseTabProps) {
+  const searchParams = useSearchParams();
   const [books, setBooks] = useState<Book[]>([]);
   const [isLoading, setIsLoading] = useState(true);
   const [editingBook, setEditingBook] = useState<Book | null>(null);
   const [visibleCovers, setVisibleCovers] = useState<Set<string>>(new Set());
   const [affiliateConfig, setAffiliateConfig] = useState<AffiliateConfig | null>(null);
+  const [highlightedBookId, setHighlightedBookId] = useState<string | null>(null);
+  const bookRefs = useRef<{ [key: string]: HTMLDivElement | null }>({});
   
   // Filters
   const [searchTerm, setSearchTerm] = useState('');
@@ -79,6 +82,28 @@ export function BrowseTab({ onBookCountChange }: BrowseTabProps) {
   useEffect(() => {
     onBookCountChange(books.length);
   }, [books.length, onBookCountChange]);
+
+  // Handle URL param highlighting
+  useEffect(() => {
+    const bookId = searchParams?.get('bookId');
+    if (bookId && books.length > 0 && bookRefs.current[bookId]) {
+      // Scroll to book
+      setTimeout(() => {
+        bookRefs.current[bookId]?.scrollIntoView({ 
+          behavior: 'smooth', 
+          block: 'center' 
+        });
+        
+        // Add highlight
+        setHighlightedBookId(bookId);
+        
+        // Remove highlight after 3 seconds
+        setTimeout(() => {
+          setHighlightedBookId(null);
+        }, 3000);
+      }, 300);
+    }
+  }, [searchParams, books]);
 
   const loadBooks = async () => {
     setIsLoading(true);
@@ -104,7 +129,6 @@ export function BrowseTab({ onBookCountChange }: BrowseTabProps) {
     }
   };
 
-  // Generate affiliate link
   const generateAffiliateLink = (provider: 'amazon' | 'audible', asin: string): string => {
     if (!affiliateConfig) return '#';
     const tag = provider === 'amazon' ? affiliateConfig.amazon.tag : affiliateConfig.audible.tag;
@@ -116,7 +140,6 @@ export function BrowseTab({ onBookCountChange }: BrowseTabProps) {
     }
   };
 
-  // Get all unique tags across all books
   const allTags = useMemo(() => {
     const tagSet = new Set<string>();
     books.forEach(book => {
@@ -125,7 +148,6 @@ export function BrowseTab({ onBookCountChange }: BrowseTabProps) {
     return Array.from(tagSet).sort();
   }, [books]);
 
-  // Filter books
   const filteredBooks = useMemo(() => {
     return books.filter(book => {
       if (searchTerm && !book.title.toLowerCase().includes(searchTerm.toLowerCase()) &&
@@ -148,7 +170,6 @@ export function BrowseTab({ onBookCountChange }: BrowseTabProps) {
     });
   }, [books, searchTerm, foundationFilter, vibeFilter, priorityFilter, tagFilter]);
 
-  // Get unique filter options
   const foundations = useMemo(() => {
     return Array.from(new Set(books.map(b => b.foundation))).sort();
   }, [books]);
@@ -236,7 +257,6 @@ export function BrowseTab({ onBookCountChange }: BrowseTabProps) {
       {/* Filters */}
       <div className="bg-white rounded-lg border border-gray-200 p-4">
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-4">
-          {/* Search */}
           <div className="relative">
             <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-gray-400" />
             <input
@@ -248,7 +268,6 @@ export function BrowseTab({ onBookCountChange }: BrowseTabProps) {
             />
           </div>
 
-          {/* Foundation Filter */}
           <select
             value={foundationFilter}
             onChange={(e) => setFoundationFilter(e.target.value)}
@@ -260,7 +279,6 @@ export function BrowseTab({ onBookCountChange }: BrowseTabProps) {
             ))}
           </select>
 
-          {/* Vibe Filter */}
           <select
             value={vibeFilter}
             onChange={(e) => setVibeFilter(e.target.value)}
@@ -272,7 +290,6 @@ export function BrowseTab({ onBookCountChange }: BrowseTabProps) {
             <option value="wild">Wild</option>
           </select>
 
-          {/* Priority Filter */}
           <select
             value={priorityFilter}
             onChange={(e) => setPriorityFilter(e.target.value)}
@@ -284,7 +301,6 @@ export function BrowseTab({ onBookCountChange }: BrowseTabProps) {
             <option value="tertiary">Tertiary</option>
           </select>
 
-          {/* Tag Filter */}
           <select
             value={tagFilter}
             onChange={(e) => setTagFilter(e.target.value)}
@@ -312,13 +328,18 @@ export function BrowseTab({ onBookCountChange }: BrowseTabProps) {
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
           {filteredBooks.map((book) => {
             const isCoverVisible = visibleCovers.has(book.id);
+            const isHighlighted = highlightedBookId === book.id;
             
             return (
               <div
                 key={book.id}
-                className="bg-white rounded-lg border border-gray-200 shadow-sm hover:shadow-md transition-shadow overflow-hidden"
+                ref={(el) => { bookRefs.current[book.id] = el; }}
+                className={`bg-white rounded-lg border shadow-sm hover:shadow-md transition-all overflow-hidden ${
+                  isHighlighted 
+                    ? 'border-coral-500 ring-4 ring-coral-100' 
+                    : 'border-gray-200'
+                }`}
               >
-                {/* Book Cover - Conditional Display */}
                 {book.cover_image_url && isCoverVisible && (
                   <div className="aspect-[3/4] bg-gray-100 relative">
                     <img
@@ -329,9 +350,7 @@ export function BrowseTab({ onBookCountChange }: BrowseTabProps) {
                   </div>
                 )}
 
-                {/* Book Details */}
                 <div className="p-4">
-                  {/* Tags */}
                   <div className="flex flex-wrap gap-1 mb-3">
                     <span className="px-2 py-0.5 text-xs font-medium bg-blue-100 text-blue-700 rounded capitalize">
                       {book.foundation}
@@ -350,13 +369,11 @@ export function BrowseTab({ onBookCountChange }: BrowseTabProps) {
                     )}
                   </div>
 
-                  {/* Title & Author */}
                   <h3 className="font-semibold text-gray-900 mb-1 line-clamp-2">
                     {book.title}
                   </h3>
                   <p className="text-sm text-gray-600 mb-3">by {book.author}</p>
 
-                  {/* Content Badges */}
                   {book.content_badges && book.content_badges.length > 0 && (
                     <div className="flex flex-wrap gap-1 mb-3">
                       {book.content_badges.map((badgeValue) => {
@@ -376,7 +393,6 @@ export function BrowseTab({ onBookCountChange }: BrowseTabProps) {
                     </div>
                   )}
 
-                  {/* Micro-Journey Tags */}
                   {book.micro_journey_tags && book.micro_journey_tags.length > 0 && (
                     <div className="flex flex-wrap gap-1 mb-3">
                       {book.micro_journey_tags.map((tag) => (
@@ -391,9 +407,7 @@ export function BrowseTab({ onBookCountChange }: BrowseTabProps) {
                     </div>
                   )}
 
-                  {/* Rating & Affiliate Links - Same Line */}
                   <div className="flex items-center justify-between mb-3">
-                    {/* Rating - Left */}
                     {book.rating ? (
                       <div className="flex items-center gap-2">
                         <div className="flex items-center gap-1">
@@ -410,7 +424,6 @@ export function BrowseTab({ onBookCountChange }: BrowseTabProps) {
                       <div></div>
                     )}
 
-                    {/* Affiliate Links - Right */}
                     <div className="flex items-center gap-2">
                       <a
                         href={affiliateConfig ? generateAffiliateLink('amazon', book.asin) : `https://www.amazon.com/dp/${book.asin}`}
@@ -435,7 +448,6 @@ export function BrowseTab({ onBookCountChange }: BrowseTabProps) {
                     </div>
                   </div>
 
-                  {/* Actions */}
                   <div className="flex gap-2">
                     {book.cover_image_url && (
                       <Button
@@ -477,7 +489,6 @@ export function BrowseTab({ onBookCountChange }: BrowseTabProps) {
         </div>
       )}
 
-      {/* Book Editor Modal */}
       {editingBook && (
         <BookEditorModal
           initialData={editingBook}
