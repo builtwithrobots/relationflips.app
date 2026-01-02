@@ -1,9 +1,9 @@
 // File: app/rfadmin/link-health/page.tsx
 // Created: 2026-01-02
-// Version: 1.0.0
-// Last Version: N/A
+// Version: 1.0.1
+// Last Version: 1.0.0
 // RelationFlips™ - Link Health Monitoring Dashboard
-// CHANGES v1.0.0: Initial creation - monitor Amazon/Audible link status
+// CHANGES v1.0.1: Updated to use trigger-link-check proxy endpoint
 
 'use client';
 
@@ -73,18 +73,16 @@ export default function LinkHealthPage() {
   const runLinkCheck = async () => {
     setIsChecking(true);
     try {
-      const response = await fetch('/api/cron/check-book-links', {
-        method: 'GET',
-        headers: {
-          'Authorization': `Bearer ${process.env.NEXT_PUBLIC_CRON_SECRET}`
-        }
+      const response = await fetch('/api/admin/books/trigger-link-check', {
+        method: 'POST'
       });
       
       if (response.ok) {
         await fetchLinkHealth();
         alert('Link check completed successfully!');
       } else {
-        alert('Failed to run link check. Please try again.');
+        const error = await response.json();
+        alert(`Failed to run link check: ${error.message || 'Unknown error'}`);
       }
     } catch (error) {
       console.error('Failed to run link check:', error);
