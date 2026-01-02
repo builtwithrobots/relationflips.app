@@ -1,9 +1,9 @@
 // File: app/api/admin/books/create/route.ts
 // Created: 2024-12-29
-// Version: 1.0.4
-// Last Version: 1.0.3
+// Version: 1.0.5
+// Last Version: 1.0.4
 // RelationFlips™ - Create Book API with Field Mapper
-// CHANGES v1.0.4: Fixed import path from './utils' to '../utils'
+// CHANGES v1.0.5: Added null safety check for validation result
 
 import { NextRequest, NextResponse } from 'next/server';
 import { auth, currentUser } from '@clerk/nextjs/server';
@@ -36,9 +36,9 @@ export async function POST(request: NextRequest) {
 
     // Validate required fields
     const validation = validateRequiredBookFields(body);
-    if (!validation.isValid) {
+    if (!validation || !validation.isValid) {
       return NextResponse.json(
-        { error: 'Validation failed', details: validation.errors },
+        { error: 'Validation failed', details: validation?.errors || [] },
         { status: 400 }
       );
     }
