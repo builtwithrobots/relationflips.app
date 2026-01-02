@@ -1,9 +1,9 @@
 // File: app/rfadmin/components/admin-sidebar-nav.tsx
 // Created: 2024-12-22
-// Version: 1.6.0
-// Last Version: 1.5.0
+// Version: 1.6.1
+// Last Version: 1.6.0
 // RelationFlips™ - Admin Desktop Sidebar Navigation
-// CHANGES v1.6.0: Added Link Health nav item with broken link badge
+// CHANGES v1.6.1: Badge only counts 'broken' status (not unavailable)
 
 'use client';
 
@@ -67,7 +67,6 @@ export function AdminSidebarNav() {
 
   return (
     <div className="flex h-full w-64 flex-col fixed inset-y-0 bg-white border-r border-gray-200">
-      {/* Logo */}
       <div className="flex h-16 items-center px-6 border-b border-gray-200">
         <div className="flex items-center space-x-3">
           <div className="w-8 h-8 bg-coral-500 rounded-lg flex items-center justify-center">
@@ -77,7 +76,6 @@ export function AdminSidebarNav() {
         </div>
       </div>
 
-      {/* Main Navigation */}
       <nav className="flex-1 space-y-1 px-3 py-4 overflow-y-auto">
         {navigation.map((item) => {
           const isActive = pathname === item.href;
@@ -106,7 +104,6 @@ export function AdminSidebarNav() {
           );
         })}
 
-        {/* Quick Links Section */}
         <div className="pt-4 border-t border-gray-200 mt-4">
           <p className="px-3 text-xs font-semibold text-gray-400 uppercase tracking-wider mb-2">
             Quick Links
@@ -139,7 +136,6 @@ export function AdminSidebarNav() {
         </div>
       </nav>
 
-      {/* User Info */}
       <div className="border-t border-gray-200 p-4">
         <div className="flex items-center gap-3">
           <div className="w-10 h-10 rounded-full bg-coral-100 flex items-center justify-center overflow-hidden">
