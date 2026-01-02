@@ -1,16 +1,24 @@
 // File: app/rfadmin/books/components/browse-tab.tsx
 // Created: 2024-12-29
-// Version: 1.2.6
-// Last Version: 1.2.5
+// Version: 1.2.7
+// Last Version: 1.2.6
 // RelationFlips™ - Book Library Browser
-// CHANGES v1.2.6: Fixed missing <a> opening tags for affiliate links (Amazon & Audible)
+// CHANGES v1.2.7: Added content badge rendering with icons on book cards
 
 'use client';
 
 import { useState, useEffect, useMemo } from 'react';
-import { Search, Edit2, Trash2, RefreshCw, ExternalLink, Star, Headphones, Eye, EyeOff, Tag } from 'lucide-react';
+import { Search, Edit2, Trash2, RefreshCw, ExternalLink, Star, Headphones, Eye, EyeOff, Tag, Church, AlertTriangle, Heart, Flame, BookOpen } from 'lucide-react';
 import { Button } from '@/components/ui/Button';
 import { BookEditorModal } from './book-editor-modal';
+
+const CONTENT_BADGES = [
+  { value: 'faith_informed', label: 'Faith-Informed', icon: Church, color: 'bg-purple-100 text-purple-700' },
+  { value: 'trauma_content', label: 'Trauma Content', icon: AlertTriangle, color: 'bg-red-100 text-red-700' },
+  { value: 'non_traditional', label: 'Non-Traditional', icon: Heart, color: 'bg-pink-100 text-pink-700' },
+  { value: 'death_mortality', label: 'Death/Mortality', icon: Flame, color: 'bg-gray-100 text-gray-700' },
+  { value: 'clinical_dense', label: 'Clinical/Dense', icon: BookOpen, color: 'bg-blue-100 text-blue-700' },
+];
 
 interface Book {
   id: string;
@@ -339,6 +347,26 @@ export function BrowseTab({ onBookCountChange }: BrowseTabProps) {
                     {book.title}
                   </h3>
                   <p className="text-sm text-gray-600 mb-3">by {book.author}</p>
+
+                  {/* Content Badges */}
+                  {book.content_badges && book.content_badges.length > 0 && (
+                    <div className="flex flex-wrap gap-1 mb-3">
+                      {book.content_badges.map((badgeValue) => {
+                        const badge = CONTENT_BADGES.find(b => b.value === badgeValue);
+                        if (!badge) return null;
+                        const Icon = badge.icon;
+                        return (
+                          <span
+                            key={badgeValue}
+                            className={`inline-flex items-center gap-1 px-2 py-0.5 rounded text-xs font-medium ${badge.color}`}
+                          >
+                            <Icon className="w-3 h-3" />
+                            {badge.label}
+                          </span>
+                        );
+                      })}
+                    </div>
+                  )}
 
                   {/* Micro-Journey Tags */}
                   {book.micro_journey_tags && book.micro_journey_tags.length > 0 && (
