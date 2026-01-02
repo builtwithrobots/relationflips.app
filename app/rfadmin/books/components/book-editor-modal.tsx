@@ -1,14 +1,14 @@
 // File: app/rfadmin/books/components/book-editor-modal.tsx
 // Created: 2024-12-29
-// Version: 1.0.7
-// Last Version: 1.0.6
+// Version: 1.0.8
+// Last Version: 1.0.7
 // RelationFlips™ - Book Editor Modal
-// CHANGES v1.0.7: Added micro-journey tag chip input with 2-word validation
+// CHANGES v1.0.8: Inline alphabetical chip suggestions, custom tag add/delete, persistent alphabetical sorting
 
 'use client';
 
 import { useState, useEffect, useRef } from 'react';
-import { X, Save, Loader2, Upload, ExternalLink, Church, AlertTriangle, Heart, Flame, BookOpen } from 'lucide-react';
+import { X, Save, Loader2, Upload, ExternalLink, Church, AlertTriangle, Heart, Flame, BookOpen, Plus } from 'lucide-react';
 import { Button } from '@/components/ui/Button';
 
 interface BookEditorModalProps {
@@ -19,10 +19,10 @@ interface BookEditorModalProps {
 }
 
 const FOUNDATIONS = [
-  'trust', 'communication', 'intimacy', 'safety', 'boundaries',
-  'respect', 'playfulness', 'vision', 'honesty', 'humor',
-  'emotional_intelligence', 'integrity'
-];
+  'boundaries', 'communication', 'emotional_intelligence', 'honesty', 
+  'humor', 'integrity', 'intimacy', 'playfulness', 'respect', 
+  'safety', 'trust', 'vision'
+].sort();
 
 const CONTENT_BADGES = [
   { value: 'faith_informed', label: 'Faith-Informed', icon: Church, color: 'bg-purple-100 text-purple-700' },
@@ -32,19 +32,20 @@ const CONTENT_BADGES = [
   { value: 'clinical_dense', label: 'Clinical/Dense', icon: BookOpen, color: 'bg-blue-100 text-blue-700' },
 ];
 
+// All tags sorted alphabetically within each foundation
 const MICRO_JOURNEY_TAGS: Record<string, string[]> = {
-  trust: ['Self-Trust', 'Vulnerability Basics', 'Trust Repair', 'After Betrayal', 'Trusting Others', 'Earned Security'],
-  communication: ['Active Listening', 'Conflict Basics', 'Expressing Needs', 'Difficult Conversations', 'Listening Skills', 'Speaking Authentically'],
-  intimacy: ['Emotional Intimacy', 'Physical Connection', 'Overcoming Fear', 'Deepening Closeness', 'Sexual Intimacy', 'Reconnecting'],
-  safety: ['Emotional Safety', 'Creating Security', 'Trauma-Informed', 'System Regulation', 'Safe Attachment', 'Safety Building'],
-  boundaries: ['Setting Boundaries', 'Boundary Basics', 'Saying No', 'Respecting Limits', 'Healthy Boundaries', 'Boundary Repair', 'Assertiveness'],
-  respect: ['Mutual Respect', 'Showing Appreciation', 'Respectful Conflict', 'Honoring Differences', 'Respect Foundations'],
-  playfulness: ['Rekindling Fun', 'Playful Connection', 'Adventure Together', 'Lightness Joy', 'Breaking Routines'],
-  vision: ['Shared Dreams', 'Shared Vision', 'Future Planning', 'Goals Alignment', 'Purpose Meaning', 'Values Clarification'],
-  honesty: ['Radical Honesty', 'Truth-Telling', 'Difficult Truths', 'Honesty Foundations', 'Transparency Building', 'Authentic Expression'],
-  humor: ['Laughter Together', 'Comic Relief', 'Crisis Humor', 'Playful Teasing', 'Finding Lightness'],
-  emotional_intelligence: ['Self-Awareness', 'Emotion Regulation', 'Empathy Building', 'Reading Emotions', 'Emotional Literacy', 'Processing Feelings'],
-  integrity: ['Living Values', 'Keeping Promises', 'Moral Alignment', 'Character Building', 'Living Integrity', 'Authentic Living']
+  trust: ['After Betrayal', 'Earned Security', 'Self-Trust', 'Trust Repair', 'Trusting Others', 'Vulnerability Basics'],
+  communication: ['Active Listening', 'Conflict Basics', 'Difficult Conversations', 'Expressing Needs', 'Listening Skills', 'Speaking Authentically'],
+  intimacy: ['Deepening Closeness', 'Emotional Intimacy', 'Overcoming Fear', 'Physical Connection', 'Reconnecting', 'Sexual Intimacy'],
+  safety: ['Creating Security', 'Emotional Safety', 'Safe Attachment', 'Safety Building', 'System Regulation', 'Trauma-Informed'],
+  boundaries: ['Assertiveness', 'Boundary Basics', 'Boundary Repair', 'Healthy Boundaries', 'Respecting Limits', 'Saying No', 'Setting Boundaries'],
+  respect: ['Honoring Differences', 'Mutual Respect', 'Respect Foundations', 'Respectful Conflict', 'Showing Appreciation'],
+  playfulness: ['Adventure Together', 'Breaking Routines', 'Lightness Joy', 'Playful Connection', 'Rekindling Fun'],
+  vision: ['Future Planning', 'Goals Alignment', 'Purpose Meaning', 'Shared Dreams', 'Shared Vision', 'Values Clarification'],
+  honesty: ['Authentic Expression', 'Difficult Truths', 'Honesty Foundations', 'Radical Honesty', 'Transparency Building', 'Truth-Telling'],
+  humor: ['Comic Relief', 'Crisis Humor', 'Finding Lightness', 'Laughter Together', 'Playful Teasing'],
+  emotional_intelligence: ['Emotion Regulation', 'Emotional Literacy', 'Empathy Building', 'Processing Feelings', 'Reading Emotions', 'Self-Awareness'],
+  integrity: ['Authentic Living', 'Character Building', 'Keeping Promises', 'Living Integrity', 'Living Values', 'Moral Alignment']
 };
 
 // Helper to format foundation labels
@@ -89,14 +90,21 @@ export function BookEditorModal({ initialData, onClose, onSave, mode = 'create' 
     review_summary: initialData?.review_summary || initialData?.reviewSummary || '',
     positioning_notes: initialData?.positioning_notes || '',
     availability_status: initialData?.availability_status || 'available',
-    micro_journey_tags: initialData?.micro_journey_tags || initialData?.microJourneyTags || [],
+    micro_journey_tags: (initialData?.micro_journey_tags || initialData?.microJourneyTags || []).sort(),
   });
 
   const [isSaving, setIsSaving] = useState(false);
   const [imagePreview, setImagePreview] = useState(formData.cover_image_url);
-  const [tagInput, setTagInput] = useState('');
-  const [showTagSuggestions, setShowTagSuggestions] = useState(false);
-  const tagInputRef = useRef<HTMLInputElement>(null);
+  const [customTagInput, setCustomTagInput] = useState('');
+  const [customTags, setCustomTags] = useState<string[]>([]);
+
+  // Sort selected tags alphabetically whenever they change
+  useEffect(() => {
+    const sorted = [...formData.micro_journey_tags].sort();
+    if (JSON.stringify(sorted) !== JSON.stringify(formData.micro_journey_tags)) {
+      setFormData(prev => ({ ...prev, micro_journey_tags: sorted }));
+    }
+  }, [formData.micro_journey_tags]);
 
   const handleChange = (field: string, value: any) => {
     setFormData(prev => ({ ...prev, [field]: value }));
@@ -114,14 +122,13 @@ export function BookEditorModal({ initialData, onClose, onSave, mode = 'create' 
     }
   };
 
-  // Get relevant tag suggestions based on selected foundation
-  const relevantTags = formData.foundation ? MICRO_JOURNEY_TAGS[formData.foundation] || [] : [];
+  // Get relevant tag suggestions based on selected foundation (alphabetically sorted)
+  const foundationTags = formData.foundation ? (MICRO_JOURNEY_TAGS[formData.foundation] || []) : [];
   
-  // Filter suggestions based on input
-  const filteredSuggestions = relevantTags.filter(tag => 
-    tag.toLowerCase().includes(tagInput.toLowerCase()) &&
-    !formData.micro_journey_tags.includes(tag)
-  );
+  // Combine foundation tags + custom tags, filter out already selected, sort alphabetically
+  const availableSuggestions = [...foundationTags, ...customTags]
+    .filter(tag => !formData.micro_journey_tags.includes(tag))
+    .sort();
 
   const addTag = (tag: string) => {
     const capitalizedTag = capitalizeTag(tag);
@@ -132,21 +139,32 @@ export function BookEditorModal({ initialData, onClose, onSave, mode = 'create' 
     }
     
     if (!formData.micro_journey_tags.includes(capitalizedTag)) {
+      // Add to selected tags (will be auto-sorted by useEffect)
       handleChange('micro_journey_tags', [...formData.micro_journey_tags, capitalizedTag]);
+      
+      // Add to custom tags if not in foundation tags
+      if (!foundationTags.includes(capitalizedTag) && !customTags.includes(capitalizedTag)) {
+        setCustomTags(prev => [...prev, capitalizedTag].sort());
+      }
     }
-    
-    setTagInput('');
-    setShowTagSuggestions(false);
   };
 
   const removeTag = (tagToRemove: string) => {
     handleChange('micro_journey_tags', formData.micro_journey_tags.filter((t: string) => t !== tagToRemove));
   };
 
-  const handleTagInputKeyDown = (e: React.KeyboardEvent<HTMLInputElement>) => {
-    if (e.key === 'Enter' && tagInput.trim()) {
+  const deleteCustomTag = (tagToDelete: string) => {
+    // Remove from custom tags list
+    setCustomTags(prev => prev.filter(t => t !== tagToDelete));
+    // Also remove from selected if present
+    removeTag(tagToDelete);
+  };
+
+  const handleCustomTagKeyDown = (e: React.KeyboardEvent<HTMLInputElement>) => {
+    if (e.key === 'Enter' && customTagInput.trim()) {
       e.preventDefault();
-      addTag(tagInput);
+      addTag(customTagInput);
+      setCustomTagInput('');
     }
   };
 
@@ -384,68 +402,112 @@ export function BookEditorModal({ initialData, onClose, onSave, mode = 'create' 
             )}
           </div>
 
-          {/* Micro-Journey Tags */}
+          {/* Micro-Journey Tags - INLINE ALPHABETICAL CHIPS */}
           <div>
             <label className="block text-sm font-medium text-gray-700 mb-2">
               Micro-Journey Tags (2 words max)
             </label>
             
-            {/* Selected Tags */}
-            <div className="flex flex-wrap gap-2 mb-2">
-              {formData.micro_journey_tags.map((tag: string) => (
-                <span
-                  key={tag}
-                  className="inline-flex items-center gap-1 px-3 py-1 bg-coral-100 text-coral-700 rounded-full text-sm font-medium"
-                >
-                  {tag}
-                  <button
-                    type="button"
-                    onClick={() => removeTag(tag)}
-                    className="hover:bg-coral-200 rounded-full p-0.5"
-                  >
-                    <X className="w-3 h-3" />
-                  </button>
-                </span>
-              ))}
-            </div>
-
-            {/* Tag Input */}
-            <div className="relative">
-              <input
-                ref={tagInputRef}
-                type="text"
-                value={tagInput}
-                onChange={(e) => {
-                  setTagInput(e.target.value);
-                  setShowTagSuggestions(true);
-                }}
-                onKeyDown={handleTagInputKeyDown}
-                onFocus={() => setShowTagSuggestions(true)}
-                placeholder={formData.foundation ? "Type tag or select below..." : "Select foundation first..."}
-                disabled={!formData.foundation}
-                className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-coral-500 focus:border-transparent disabled:bg-gray-50 disabled:text-gray-500"
-              />
-              
-              {/* Tag Suggestions Dropdown */}
-              {showTagSuggestions && filteredSuggestions.length > 0 && (
-                <div className="absolute z-10 mt-1 w-full bg-white border border-gray-300 rounded-lg shadow-lg max-h-48 overflow-y-auto">
-                  {filteredSuggestions.map((tag) => (
-                    <button
+            {/* Selected Tags - Alphabetically Sorted */}
+            <div className="mb-3">
+              <div className="text-xs font-medium text-gray-500 mb-2">Selected ({formData.micro_journey_tags.length})</div>
+              {formData.micro_journey_tags.length > 0 ? (
+                <div className="flex flex-wrap gap-2">
+                  {formData.micro_journey_tags.map((tag: string) => (
+                    <span
                       key={tag}
-                      type="button"
-                      onClick={() => addTag(tag)}
-                      className="w-full px-3 py-2 text-left text-sm hover:bg-gray-100 transition-colors"
+                      className="inline-flex items-center gap-1 px-3 py-1.5 bg-coral-500 text-white rounded-lg text-sm font-medium"
                     >
                       {tag}
-                    </button>
+                      <button
+                        type="button"
+                        onClick={() => removeTag(tag)}
+                        className="hover:bg-coral-600 rounded-full p-0.5 transition-colors"
+                      >
+                        <X className="w-3.5 h-3.5" />
+                      </button>
+                    </span>
                   ))}
                 </div>
+              ) : (
+                <div className="text-sm text-gray-400 italic">No tags selected</div>
               )}
             </div>
-            
-            <p className="text-xs text-gray-500 mt-1">
-              Press Enter to add custom tag, or click suggestions
-            </p>
+
+            {/* Available Suggestions - Alphabetically Sorted */}
+            {formData.foundation && availableSuggestions.length > 0 && (
+              <div className="mb-3">
+                <div className="text-xs font-medium text-gray-500 mb-2">
+                  Available for {formatFoundationLabel(formData.foundation)}
+                </div>
+                <div className="flex flex-wrap gap-2">
+                  {availableSuggestions.map((tag) => {
+                    const isCustom = customTags.includes(tag);
+                    return (
+                      <button
+                        key={tag}
+                        type="button"
+                        onClick={() => addTag(tag)}
+                        className={`inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-sm font-medium transition-all ${
+                          isCustom
+                            ? 'bg-purple-100 text-purple-700 hover:bg-purple-200'
+                            : 'bg-gray-100 text-gray-700 hover:bg-gray-200'
+                        }`}
+                      >
+                        <Plus className="w-3.5 h-3.5" />
+                        {tag}
+                        {isCustom && (
+                          <button
+                            type="button"
+                            onClick={(e) => {
+                              e.stopPropagation();
+                              deleteCustomTag(tag);
+                            }}
+                            className="ml-1 hover:bg-purple-300 rounded-full p-0.5"
+                            title="Delete custom tag"
+                          >
+                            <X className="w-3 h-3" />
+                          </button>
+                        )}
+                      </button>
+                    );
+                  })}
+                </div>
+              </div>
+            )}
+
+            {/* Add Custom Tag Input */}
+            <div>
+              <div className="text-xs font-medium text-gray-500 mb-2">Add Custom Tag</div>
+              <div className="flex gap-2">
+                <input
+                  type="text"
+                  value={customTagInput}
+                  onChange={(e) => setCustomTagInput(e.target.value)}
+                  onKeyDown={handleCustomTagKeyDown}
+                  placeholder={formData.foundation ? "Type custom tag (2 words max)..." : "Select foundation first..."}
+                  disabled={!formData.foundation}
+                  className="flex-1 px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-coral-500 focus:border-transparent disabled:bg-gray-50 disabled:text-gray-500 text-sm"
+                />
+                <Button
+                  type="button"
+                  variant="outline"
+                  size="sm"
+                  onClick={() => {
+                    if (customTagInput.trim()) {
+                      addTag(customTagInput);
+                      setCustomTagInput('');
+                    }
+                  }}
+                  disabled={!formData.foundation || !customTagInput.trim()}
+                >
+                  <Plus className="w-4 h-4" />
+                </Button>
+              </div>
+              <p className="text-xs text-gray-500 mt-1">
+                Press Enter or click + to add • Custom tags show in purple
+              </p>
+            </div>
           </div>
 
           {/* Content Badges */}
