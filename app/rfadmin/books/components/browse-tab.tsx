@@ -1,9 +1,9 @@
 // File: app/rfadmin/books/components/browse-tab.tsx
 // Created: 2024-12-29
-// Version: 1.2.7
-// Last Version: 1.2.6
+// Version: 1.2.8
+// Last Version: 1.2.7
 // RelationFlips™ - Book Library Browser
-// CHANGES v1.2.7: Added content badge rendering with icons on book cards
+// CHANGES v1.2.8: Capitalized foundation names in dropdown display
 
 'use client';
 
@@ -48,6 +48,14 @@ interface AffiliateConfig {
   amazon: { tag: string };
   audible: { tag: string };
 }
+
+// Helper to capitalize foundation names
+const capitalizeFoundation = (foundation: string): string => {
+  return foundation
+    .split(' ')
+    .map(word => word.charAt(0).toUpperCase() + word.slice(1))
+    .join(' ');
+};
 
 export function BrowseTab({ onBookCountChange }: BrowseTabProps) {
   const [books, setBooks] = useState<Book[]>([]);
@@ -248,7 +256,7 @@ export function BrowseTab({ onBookCountChange }: BrowseTabProps) {
           >
             <option value="all">All Foundations</option>
             {foundations.map(f => (
-              <option key={f} value={f}>{f}</option>
+              <option key={f} value={f}>{capitalizeFoundation(f)}</option>
             ))}
           </select>
 
