@@ -1,14 +1,14 @@
 // File: app/rfadmin/books/components/book-editor-modal.tsx
 // Created: 2024-12-29
-// Version: 1.0.9
-// Last Version: 1.0.8
+// Version: 1.1.0
+// Last Version: 1.0.9
 // RelationFlips™ - Book Editor Modal
-// CHANGES v1.0.9: Centered plus icon button with explicit square sizing
+// CHANGES v1.1.0: Database-backed tag system with real-time API integration
 
 'use client';
 
-import { useState, useEffect, useRef } from 'react';
-import { X, Save, Loader2, Upload, ExternalLink, Church, AlertTriangle, Heart, Flame, BookOpen, Plus } from 'lucide-react';
+import { useState, useEffect, useRef, useCallback } from 'react';
+import { X, Loader2, ExternalLink, Church, AlertTriangle, Heart, Flame, BookOpen } from 'lucide-react';
 import { Button } from '@/components/ui/Button';
 
 interface BookEditorModalProps {
@@ -16,6 +16,14 @@ interface BookEditorModalProps {
   onClose: () => void;
   onSave: (data: any) => Promise<void>;
   mode?: 'create' | 'edit';
+}
+
+interface Tag {
+  id: string;
+  tag_name: string;
+  foundation: string;
+  usage_count: number;
+  is_custom: boolean;
 }
 
 const FOUNDATIONS = [
@@ -32,23 +40,6 @@ const CONTENT_BADGES = [
   { value: 'clinical_dense', label: 'Clinical/Dense', icon: BookOpen, color: 'bg-blue-100 text-blue-700' },
 ];
 
-// All tags sorted alphabetically within each foundation
-const MICRO_JOURNEY_TAGS: Record<string, string[]> = {
-  trust: ['After Betrayal', 'Earned Security', 'Self-Trust', 'Trust Repair', 'Trusting Others', 'Vulnerability Basics'],
-  communication: ['Active Listening', 'Conflict Basics', 'Difficult Conversations', 'Expressing Needs', 'Listening Skills', 'Speaking Authentically'],
-  intimacy: ['Deepening Closeness', 'Emotional Intimacy', 'Overcoming Fear', 'Physical Connection', 'Reconnecting', 'Sexual Intimacy'],
-  safety: ['Creating Security', 'Emotional Safety', 'Safe Attachment', 'Safety Building', 'System Regulation', 'Trauma-Informed'],
-  boundaries: ['Assertiveness', 'Boundary Basics', 'Boundary Repair', 'Healthy Boundaries', 'Respecting Limits', 'Saying No', 'Setting Boundaries'],
-  respect: ['Honoring Differences', 'Mutual Respect', 'Respect Foundations', 'Respectful Conflict', 'Showing Appreciation'],
-  playfulness: ['Adventure Together', 'Breaking Routines', 'Lightness Joy', 'Playful Connection', 'Rekindling Fun'],
-  vision: ['Future Planning', 'Goals Alignment', 'Purpose Meaning', 'Shared Dreams', 'Shared Vision', 'Values Clarification'],
-  honesty: ['Authentic Expression', 'Difficult Truths', 'Honesty Foundations', 'Radical Honesty', 'Transparency Building', 'Truth-Telling'],
-  humor: ['Comic Relief', 'Crisis Humor', 'Finding Lightness', 'Laughter Together', 'Playful Teasing'],
-  emotional_intelligence: ['Emotion Regulation', 'Emotional Literacy', 'Empathy Building', 'Processing Feelings', 'Reading Emotions', 'Self-Awareness'],
-  integrity: ['Authentic Living', 'Character Building', 'Keeping Promises', 'Living Integrity', 'Living Values', 'Moral Alignment']
-};
-
-// Helper to format foundation labels
 function formatFoundationLabel(foundation: string): string {
   return foundation
     .split('_')
@@ -56,13 +47,11 @@ function formatFoundationLabel(foundation: string): string {
     .join(' ');
 }
 
-// Helper to validate tag (2 words max)
 function isValidTag(tag: string): boolean {
   const words = tag.trim().split(/\s+/);
   return words.length <= 2 && words.length > 0;
 }
 
-// Helper to capitalize tag
 function capitalizeTag(tag: string): string {
   return tag
     .trim()
@@ -96,9 +85,37 @@ export function BookEditorModal({ initialData, onClose, onSave, mode = 'create' 
   const [isSaving, setIsSaving] = useState(false);
   const [imagePreview, setImagePreview] = useState(formData.cover_image_url);
   const [customTagInput, setCustomTagInput] = useState('');
-  const [customTags, setCustomTags] = useState<string[]>([]);
+  const [availableTags, setAvailableTags] = useState<Tag[]>([]);
+  const [isLoadingTags, setIsLoadingTags] = useState(false);
 
-  // Sort selected tags alphabetically whenever they change
+  // Fetch tags from database when foundation changes
+  const loadTags = useCallback(async (foundation: string) => {
+    if (!foundation) {
+      setAvailableTags([]);
+      return;
+    }
+
+    setIsLoadingTags(true);
+    try {
+      const response = await fetch(`/api/admin/tags/list?foundation=${foundation}`);
+      if (response.ok) {
+        const { tags } = await response.json();
+        setAvailableTags(tags || []);
+      }
+    } catch (error) {
+      console.error('Failed to load tags:', error);
+    } finally {
+      setIsLoadingTags(false);
+    }
+  }, []);
+
+  useEffect(() => {
+    if (formData.foundation) {
+      loadTags(formData.foundation);
+    }
+  }, [formData.foundation, loadTags]);
+
+  // Sort selected tags alphabetically
   useEffect(() => {
     const sorted = [...formData.micro_journey_tags].sort();
     if (JSON.stringify(sorted) !== JSON.stringify(formData.micro_journey_tags)) {
@@ -122,42 +139,87 @@ export function BookEditorModal({ initialData, onClose, onSave, mode = 'create' 
     }
   };
 
-  // Get relevant tag suggestions based on selected foundation (alphabetically sorted)
-  const foundationTags = formData.foundation ? (MICRO_JOURNEY_TAGS[formData.foundation] || []) : [];
-  
-  // Combine foundation tags + custom tags, filter out already selected, sort alphabetically
-  const availableSuggestions = [...foundationTags, ...customTags]
-    .filter(tag => !formData.micro_journey_tags.includes(tag))
-    .sort();
-
-  const addTag = (tag: string) => {
-    const capitalizedTag = capitalizeTag(tag);
+  const addTag = async (tagName: string) => {
+    const capitalizedTag = capitalizeTag(tagName);
     
     if (!isValidTag(capitalizedTag)) {
       alert('Tags must be 2 words or less');
       return;
     }
     
-    if (!formData.micro_journey_tags.includes(capitalizedTag)) {
-      // Add to selected tags (will be auto-sorted by useEffect)
-      handleChange('micro_journey_tags', [...formData.micro_journey_tags, capitalizedTag]);
-      
-      // Add to custom tags if not in foundation tags
-      if (!foundationTags.includes(capitalizedTag) && !customTags.includes(capitalizedTag)) {
-        setCustomTags(prev => [...prev, capitalizedTag].sort());
+    if (formData.micro_journey_tags.includes(capitalizedTag)) {
+      return; // Already selected
+    }
+
+    // Check if tag exists in available tags
+    const existingTag = availableTags.find(t => t.tag_name === capitalizedTag);
+    
+    if (!existingTag) {
+      // Create custom tag in database
+      try {
+        const response = await fetch('/api/admin/tags/create', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            tag_name: capitalizedTag,
+            foundation: formData.foundation
+          })
+        });
+
+        if (response.ok) {
+          // Reload tags to include new custom tag
+          await loadTags(formData.foundation);
+        } else {
+          const error = await response.json();
+          alert(error.error || 'Failed to create tag');
+          return;
+        }
+      } catch (error) {
+        console.error('Failed to create tag:', error);
+        alert('Failed to create tag');
+        return;
       }
     }
+
+    // Add to selected tags
+    handleChange('micro_journey_tags', [...formData.micro_journey_tags, capitalizedTag]);
   };
 
   const removeTag = (tagToRemove: string) => {
     handleChange('micro_journey_tags', formData.micro_journey_tags.filter((t: string) => t !== tagToRemove));
   };
 
-  const deleteCustomTag = (tagToDelete: string) => {
-    // Remove from custom tags list
-    setCustomTags(prev => prev.filter(t => t !== tagToDelete));
-    // Also remove from selected if present
-    removeTag(tagToDelete);
+  const deleteCustomTag = async (tag: Tag) => {
+    if (!tag.is_custom) {
+      alert('Cannot delete predefined tags');
+      return;
+    }
+
+    if (tag.usage_count > 0) {
+      alert(`Cannot delete tag in use by ${tag.usage_count} book(s)`);
+      return;
+    }
+
+    if (!confirm(`Delete custom tag "${tag.tag_name}"?`)) {
+      return;
+    }
+
+    try {
+      const response = await fetch(`/api/admin/tags/delete?tag_name=${encodeURIComponent(tag.tag_name)}`, {
+        method: 'DELETE'
+      });
+
+      if (response.ok) {
+        // Reload tags
+        await loadTags(formData.foundation);
+      } else {
+        const error = await response.json();
+        alert(error.error || 'Failed to delete tag');
+      }
+    } catch (error) {
+      console.error('Failed to delete tag:', error);
+      alert('Failed to delete tag');
+    }
   };
 
   const handleCustomTagKeyDown = (e: React.KeyboardEvent<HTMLInputElement>) => {
@@ -173,7 +235,6 @@ export function BookEditorModal({ initialData, onClose, onSave, mode = 'create' 
     setIsSaving(true);
 
     try {
-      // Convert string numbers to proper types
       const submitData = {
         ...formData,
         rating: formData.rating ? parseFloat(formData.rating as string) : null,
@@ -188,6 +249,11 @@ export function BookEditorModal({ initialData, onClose, onSave, mode = 'create' 
       setIsSaving(false);
     }
   };
+
+  // Filter available tags (not already selected)
+  const unselectedTags = availableTags.filter(tag => 
+    !formData.micro_journey_tags.includes(tag.tag_name)
+  );
 
   return (
     <div className="fixed inset-0 bg-black/50 flex items-center justify-center z-50 p-4">
@@ -402,13 +468,13 @@ export function BookEditorModal({ initialData, onClose, onSave, mode = 'create' 
             )}
           </div>
 
-          {/* Micro-Journey Tags - INLINE ALPHABETICAL CHIPS */}
+          {/* Micro-Journey Tags - DATABASE BACKED */}
           <div>
             <label className="block text-sm font-medium text-gray-700 mb-2">
               Micro-Journey Tags (2 words max)
             </label>
             
-            {/* Selected Tags - Alphabetically Sorted */}
+            {/* Selected Tags */}
             <div className="mb-3">
               <div className="text-xs font-medium text-gray-500 mb-2">Selected ({formData.micro_journey_tags.length})</div>
               {formData.micro_journey_tags.length > 0 ? (
@@ -434,29 +500,28 @@ export function BookEditorModal({ initialData, onClose, onSave, mode = 'create' 
               )}
             </div>
 
-            {/* Available Suggestions - Alphabetically Sorted */}
-            {formData.foundation && availableSuggestions.length > 0 && (
+            {/* Available Tags from Database */}
+            {formData.foundation && (
               <div className="mb-3">
                 <div className="text-xs font-medium text-gray-500 mb-2">
                   Available for {formatFoundationLabel(formData.foundation)}
+                  {isLoadingTags && <span className="ml-2 text-gray-400">(loading...)</span>}
                 </div>
-                <div className="flex flex-wrap gap-2">
-                  {availableSuggestions.map((tag) => {
-                    const isCustom = customTags.includes(tag);
-                    return (
+                {unselectedTags.length > 0 ? (
+                  <div className="flex flex-wrap gap-2">
+                    {unselectedTags.map((tag) => (
                       <button
-                        key={tag}
+                        key={tag.id}
                         type="button"
-                        onClick={() => addTag(tag)}
+                        onClick={() => addTag(tag.tag_name)}
                         className={`inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-sm font-medium transition-all ${
-                          isCustom
+                          tag.is_custom
                             ? 'bg-purple-100 text-purple-700 hover:bg-purple-200'
                             : 'bg-gray-100 text-gray-700 hover:bg-gray-200'
                         }`}
                       >
-                        <Plus className="w-3.5 h-3.5" />
-                        {tag}
-                        {isCustom && (
+                        + {tag.tag_name}
+                        {tag.is_custom && tag.usage_count === 0 && (
                           <button
                             type="button"
                             onClick={(e) => {
@@ -464,19 +529,21 @@ export function BookEditorModal({ initialData, onClose, onSave, mode = 'create' 
                               deleteCustomTag(tag);
                             }}
                             className="ml-1 hover:bg-purple-300 rounded-full p-0.5"
-                            title="Delete custom tag"
+                            title="Delete unused custom tag"
                           >
                             <X className="w-3 h-3" />
                           </button>
                         )}
                       </button>
-                    );
-                  })}
-                </div>
+                    ))}
+                  </div>
+                ) : (
+                  !isLoadingTags && <div className="text-sm text-gray-400 italic">All tags selected</div>
+                )}
               </div>
             )}
 
-            {/* Add Custom Tag Input */}
+            {/* Add Custom Tag */}
             <div>
               <div className="text-xs font-medium text-gray-500 mb-2">Add Custom Tag</div>
               <div className="flex gap-2">
@@ -500,11 +567,13 @@ export function BookEditorModal({ initialData, onClose, onSave, mode = 'create' 
                   disabled={!formData.foundation || !customTagInput.trim()}
                   className="w-10 h-10 flex items-center justify-center border border-gray-300 rounded-lg hover:bg-gray-50 disabled:opacity-50 disabled:cursor-not-allowed transition-colors"
                 >
-                  <Plus className="w-4 h-4 text-gray-600" />
+                  <svg className="w-4 h-4 text-gray-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 4v16m8-8H4" />
+                  </svg>
                 </button>
               </div>
               <p className="text-xs text-gray-500 mt-1">
-                Press Enter or click + to add • Custom tags show in purple
+                Press Enter or click + to create • Custom tags show in purple
               </p>
             </div>
           </div>
