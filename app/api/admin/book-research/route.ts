@@ -1,12 +1,18 @@
 // File: app/api/admin/book-research/route.ts
 // Created: 2024-12-29
-// Version: 1.6.3
-// Last Version: 1.6.2
+// Version: 1.7.0
+// Last Version: 1.6.3
 // RelationFlips™ - AI Book Research Assistant API
-// CHANGES v1.6.3: Added microJourneyTags with comprehensive tag library
+// CHANGES v1.7.0: Added session_id handling for conversation persistence
 
 import { NextRequest, NextResponse } from 'next/server';
 import { auth, currentUser } from '@clerk/nextjs/server';
+import { createClient } from '@supabase/supabase-js';
+
+const supabase = createClient(
+  process.env.NEXT_PUBLIC_SUPABASE_URL!,
+  process.env.SUPABASE_SERVICE_ROLE_KEY!
+);
 
 interface BookResearchRequest {
   userMessage: string;
@@ -14,6 +20,7 @@ interface BookResearchRequest {
     role: 'user' | 'assistant';
     content: string;
   }>;
+  sessionId?: string;
 }
 
 interface BookData {
@@ -33,9 +40,24 @@ interface BookData {
   microJourneyTags?: string[];
 }
 
-function buildBookResearchSystemPrompt(): string {
-  return `Expert book researcher for RelationFlips relationship library.
+function buildBookResearchSystemPrompt(recentContext?: any): string {
+  let contextSection = '';
+  
+  if (recentContext && recentContext.length > 0) {
+    const allFoundations = [...new Set(recentContext.flatMap((c: any) => c.foundations))];
+    const allVibes = [...new Set(recentContext.flatMap((c: any) => c.vibes))];
+    const totalBooks = recentContext.reduce((sum: number, c: any) => sum + c.booksAdded, 0);
+    
+    if (allFoundations.length > 0 || allVibes.length > 0) {
+      contextSection = `\n**Recent Research Context (last 3 sessions):**
+- Foundations researched: ${allFoundations.join(', ') || 'none'}
+- Vibes targeted: ${allVibes.join(', ') || 'none'}
+- Books added: ${totalBooks}
+(Use this to avoid duplicates and maintain consistency)\n\n`;
+    }
+  }
 
+  return `Expert book researcher for RelationFlips relationship library.${contextSection}
 **12 Foundations:** Trust, Communication, Intimacy, Safety, Boundaries, Respect, Playfulness, Vision, Honesty, Humor, Emotional Intelligence, Integrity
 
 **3 Vibes:** Chill (beginner), Bold (intermediate), Wild (advanced)
@@ -176,6 +198,25 @@ export async function POST(request: NextRequest) {
 
     console.log(`[Book Research] Request: "${body.userMessage.substring(0, 50)}..."`);
 
+    // Get recent context for token optimization
+    let recentContext = null;
+    try {
+      const { data } = await supabase
+        .from('book_research_sessions')
+        .select('metadata')
+        .eq('admin_user_id', userId)
+        .order('last_message_at', { ascending: false })
+        .limit(3);
+      
+      recentContext = data?.map(s => ({
+        foundations: s.metadata?.foundations_researched || [],
+        vibes: s.metadata?.vibes_targeted || [],
+        booksAdded: (s.metadata?.books_added_asins || []).length
+      }));
+    } catch (error) {
+      console.log('[Book Research] Context fetch skipped');
+    }
+
     const messages = [
       ...(body.conversationHistory || []).map(msg => ({
         role: msg.role,
@@ -201,7 +242,7 @@ export async function POST(request: NextRequest) {
         system: [
           {
             type: 'text',
-            text: buildBookResearchSystemPrompt(),
+            text: buildBookResearchSystemPrompt(recentContext),
             cache_control: { type: 'ephemeral' }
           }
         ],
@@ -259,7 +300,8 @@ export async function POST(request: NextRequest) {
         },
         responseTime: responseTime,
         hasBookData: !!bookData,
-        method: 'web_search (auto-optimized)'
+        method: 'web_search (auto-optimized)',
+        contextOptimized: !!recentContext
       }
     });
 
