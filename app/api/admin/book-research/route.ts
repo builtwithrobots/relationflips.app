@@ -1,9 +1,9 @@
 // File: app/api/admin/book-research/route.ts
 // Created: 2024-12-29
-// Version: 1.7.0
-// Last Version: 1.6.3
+// Version: 1.7.1
+// Last Version: 1.7.0
 // RelationFlips™ - AI Book Research Assistant API
-// CHANGES v1.7.0: Added session_id handling for conversation persistence
+// CHANGES v1.7.1: Added content advisory detection (faith_informed, trauma_content, etc.)
 
 import { NextRequest, NextResponse } from 'next/server';
 import { auth, currentUser } from '@clerk/nextjs/server';
@@ -38,6 +38,7 @@ interface BookData {
   suggestedFoundation?: string;
   suggestedVibe?: string;
   microJourneyTags?: string[];
+  contentBadges?: string[];
 }
 
 function buildBookResearchSystemPrompt(recentContext?: any): string {
@@ -88,6 +89,13 @@ Emotional Intelligence: Self-Awareness, Emotion Regulation, Empathy Building, Re
 
 Integrity: Living Values, Keeping Promises, Moral Alignment, Character Building, Living Integrity, Authentic Living
 
+**Content Advisories (select all that apply):**
+- **faith_informed:** Book explicitly incorporates religious/spiritual perspectives
+- **trauma_content:** Discusses trauma, abuse, or heavy emotional content
+- **non_traditional:** Covers polyamory, non-monogamy, or alternative relationship structures
+- **death_mortality:** Addresses grief, loss, death, or end-of-life topics
+- **clinical_dense:** Academic/clinical tone, research-heavy, requires advanced reading
+
 **When user provides URL:** Fetch the page directly for complete metadata extraction.
 **When user provides query:** Search Amazon/Audible for best match.
 
@@ -107,6 +115,9 @@ Integrity: Living Values, Keeping Promises, Moral Alignment, Character Building,
 
 ## Micro-Journey Focus
 - Tag 1, Tag 2 (explain why these specific learning paths)
+
+## Content Advisory (if applicable)
+- Note any advisories with brief explanation
 
 ## What You'll Get
 - Main features and content (3-4 bullets max)
@@ -131,7 +142,8 @@ Integrity: Living Values, Keeping Promises, Moral Alignment, Character Building,
   "reviewSummary": "review themes",
   "suggestedFoundation": "foundation",
   "suggestedVibe": "vibe",
-  "microJourneyTags": ["Self-Trust", "Vulnerability Basics"]
+  "microJourneyTags": ["Self-Trust", "Vulnerability Basics"],
+  "contentBadges": ["trauma_content", "clinical_dense"]
 }
 \`\`\`
 
@@ -282,6 +294,9 @@ export async function POST(request: NextRequest) {
       console.log(`[Book Research] Found: ${bookData.title}`);
       if (bookData.microJourneyTags) {
         console.log(`[Book Research] Tags: ${bookData.microJourneyTags.join(', ')}`);
+      }
+      if (bookData.contentBadges) {
+        console.log(`[Book Research] Advisories: ${bookData.contentBadges.join(', ')}`);
       }
     }
 
