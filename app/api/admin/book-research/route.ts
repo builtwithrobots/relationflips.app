@@ -1,9 +1,9 @@
 // File: app/api/admin/book-research/route.ts
 // Created: 2024-12-29
-// Version: 1.7.1
-// Last Version: 1.7.0
+// Version: 1.7.2
+// Last Version: 1.7.1
 // RelationFlips™ - AI Book Research Assistant API
-// CHANGES v1.7.1: Added content advisory detection (faith_informed, trauma_content, etc.)
+// CHANGES v1.7.2: Added ASIN duplicate check before AI call for token optimization
 
 import { NextRequest, NextResponse } from 'next/server';
 import { auth, currentUser } from '@clerk/nextjs/server';
@@ -210,6 +210,49 @@ export async function POST(request: NextRequest) {
 
     console.log(`[Book Research] Request: "${body.userMessage.substring(0, 50)}..."`);
 
+    // Check for ASIN in user message and verify if book already exists
+    const asinMatch = body.userMessage.match(/(?:amazon\.com\/dp\/|\/dp\/|asin[:\s]+)([A-Z0-9]{10})/i);
+    
+    if (asinMatch) {
+      const asin = asinMatch[1];
+      console.log(`[Book Research] ASIN detected: ${asin}, checking for duplicates...`);
+      
+      const { data: existing } = await supabase
+        .from('foundation_books')
+        .select('*')
+        .eq('asin', asin)
+        .single();
+      
+      if (existing) {
+        console.log(`[Book Research] Duplicate found: ${existing.title}`);
+        const tags = existing.micro_journey_tags || [];
+        const badges = existing.content_badges || [];
+        
+        return NextResponse.json({
+          thinking: null,
+          response: `📚 **This book is already in your library!**\n\n**${existing.title}** by ${existing.author}\n\n**Current Assignment:**\n- Foundation: ${existing.foundation}\n- Vibe: ${existing.vibe_level}\n- Priority: ${existing.priority_level}\n${tags.length > 0 ? `- Tags: ${tags.join(', ')}` : ''}\n${badges.length > 0 ? `- Advisories: ${badges.join(', ')}` : ''}\n\nWould you like to update this book's details or search for a different one?`,
+          bookData: {
+            ...existing,
+            existingBook: {
+              id: existing.id,
+              foundation: existing.foundation,
+              vibe_level: existing.vibe_level,
+              priority_level: existing.priority_level,
+              micro_journey_tags: tags
+            }
+          },
+          metadata: {
+            tokensUsed: { input: 0, output: 0, cacheCreation: 0, cacheRead: 0 },
+            responseTime: Date.now() - startTime,
+            hasBookData: true,
+            method: 'duplicate_check',
+            contextOptimized: true,
+            duplicateFound: true
+          }
+        });
+      }
+    }
+
     // Get recent context for token optimization
     let recentContext = null;
     try {
@@ -316,7 +359,8 @@ export async function POST(request: NextRequest) {
         responseTime: responseTime,
         hasBookData: !!bookData,
         method: 'web_search (auto-optimized)',
-        contextOptimized: !!recentContext
+        contextOptimized: !!recentContext,
+        duplicateFound: false
       }
     });
 
