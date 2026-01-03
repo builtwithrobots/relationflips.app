@@ -1,16 +1,35 @@
 // File: app/api/admin/relationship-stages/route.ts
 // Created: 2026-01-03
-// Version: 1.0.1
-// Last Version: 1.0.0
+// Version: 1.0.2
+// Last Version: 1.0.1
 // RelationFlips™ - Relationship Stages CRUD API
-// CHANGES v1.0.1: Fixed Supabase import to use createServerSupabaseClient
+// CHANGES v1.0.2: Added Clerk admin authentication to all handlers (GET, POST, PUT, DELETE)
 
 import { NextRequest, NextResponse } from 'next/server';
+import { auth, currentUser } from '@clerk/nextjs/server';
 import { createServerSupabaseClient } from '@/lib/supabase/server';
 
 // GET - List all relationship stages
 export async function GET(request: NextRequest) {
   try {
+    // ============================================================================
+    // 1. AUTHENTICATION
+    // ============================================================================
+    
+    const { userId } = await auth();
+    if (!userId) {
+      return NextResponse.json({ error: 'Unauthorized' }, { status: 401 });
+    }
+
+    const user = await currentUser();
+    if (user?.publicMetadata?.role !== 'admin') {
+      return NextResponse.json({ error: 'Forbidden - Admin access required' }, { status: 403 });
+    }
+
+    // ============================================================================
+    // 2. FETCH RELATIONSHIP STAGES
+    // ============================================================================
+    
     const supabase = await createServerSupabaseClient();
     const { searchParams } = new URL(request.url);
     const includeInactive = searchParams.get('include_inactive') === 'true';
@@ -41,6 +60,24 @@ export async function GET(request: NextRequest) {
 // POST - Create new relationship stage
 export async function POST(request: NextRequest) {
   try {
+    // ============================================================================
+    // 1. AUTHENTICATION
+    // ============================================================================
+    
+    const { userId } = await auth();
+    if (!userId) {
+      return NextResponse.json({ error: 'Unauthorized' }, { status: 401 });
+    }
+
+    const user = await currentUser();
+    if (user?.publicMetadata?.role !== 'admin') {
+      return NextResponse.json({ error: 'Forbidden - Admin access required' }, { status: 403 });
+    }
+
+    // ============================================================================
+    // 2. CREATE RELATIONSHIP STAGE
+    // ============================================================================
+    
     const supabase = await createServerSupabaseClient();
     const body = await request.json();
 
@@ -73,6 +110,24 @@ export async function POST(request: NextRequest) {
 // PUT - Update existing relationship stage
 export async function PUT(request: NextRequest) {
   try {
+    // ============================================================================
+    // 1. AUTHENTICATION
+    // ============================================================================
+    
+    const { userId } = await auth();
+    if (!userId) {
+      return NextResponse.json({ error: 'Unauthorized' }, { status: 401 });
+    }
+
+    const user = await currentUser();
+    if (user?.publicMetadata?.role !== 'admin') {
+      return NextResponse.json({ error: 'Forbidden - Admin access required' }, { status: 403 });
+    }
+
+    // ============================================================================
+    // 2. UPDATE RELATIONSHIP STAGE
+    // ============================================================================
+    
     const supabase = await createServerSupabaseClient();
     const body = await request.json();
 
@@ -106,6 +161,24 @@ export async function PUT(request: NextRequest) {
 // DELETE - Remove relationship stage (only if not in use)
 export async function DELETE(request: NextRequest) {
   try {
+    // ============================================================================
+    // 1. AUTHENTICATION
+    // ============================================================================
+    
+    const { userId } = await auth();
+    if (!userId) {
+      return NextResponse.json({ error: 'Unauthorized' }, { status: 401 });
+    }
+
+    const user = await currentUser();
+    if (user?.publicMetadata?.role !== 'admin') {
+      return NextResponse.json({ error: 'Forbidden - Admin access required' }, { status: 403 });
+    }
+
+    // ============================================================================
+    // 2. DELETE RELATIONSHIP STAGE
+    // ============================================================================
+    
     const supabase = await createServerSupabaseClient();
     const { searchParams } = new URL(request.url);
     const stageId = searchParams.get('stage_id');
