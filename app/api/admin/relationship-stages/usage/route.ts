@@ -1,13 +1,18 @@
 // File: app/api/admin/relationship-stages/usage/route.ts
 // Created: 2026-01-03
-// Version: 1.0.4
-// Last Version: 1.0.3
+// Version: 1.0.5
+// Last Version: 1.0.4
 // RelationFlips™ - Relationship Stage Usage Tracking API
-// CHANGES v1.0.4: Fixed sessionClaims check from user_role to role (matches JWT template)
+// CHANGES v1.0.5: Use direct Supabase client with SERVICE_ROLE_KEY (matches working admin routes pattern)
 
 import { NextRequest, NextResponse } from 'next/server';
-import { auth } from '@clerk/nextjs/server';
-import { createServerSupabaseClient } from '@/lib/supabase/server';
+import { auth, currentUser } from '@clerk/nextjs/server';
+import { createClient } from '@supabase/supabase-js';
+
+const supabase = createClient(
+  process.env.NEXT_PUBLIC_SUPABASE_URL!,
+  process.env.SUPABASE_SERVICE_ROLE_KEY!
+);
 
 // GET - Check usage of a specific relationship stage
 export async function GET(request: NextRequest) {
@@ -16,12 +21,13 @@ export async function GET(request: NextRequest) {
     // 1. AUTHENTICATION
     // ============================================================================
     
-    const { userId, sessionClaims } = await auth();
+    const { userId } = await auth();
     if (!userId) {
       return NextResponse.json({ error: 'Unauthorized' }, { status: 401 });
     }
 
-    if (sessionClaims?.role !== 'admin') {
+    const user = await currentUser();
+    if (user?.publicMetadata?.role !== 'admin') {
       return NextResponse.json({ error: 'Forbidden - Admin access required' }, { status: 403 });
     }
 
@@ -29,7 +35,6 @@ export async function GET(request: NextRequest) {
     // 2. CHECK USAGE
     // ============================================================================
     
-    const supabase = await createServerSupabaseClient();
     const { searchParams } = new URL(request.url);
     const stageId = searchParams.get('stage_id');
 
