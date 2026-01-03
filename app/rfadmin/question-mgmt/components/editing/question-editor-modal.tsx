@@ -1,15 +1,17 @@
 // File: app/rfadmin/question-mgmt/components/editing/question-editor-modal.tsx
 // Created: 2024-12-25
-// Version: 1.0.0
-// Last Version: N/A (new file)
+// Version: 1.1.0
+// Last Version: 1.0.0
 // RelationFlips™ - Question Editor Modal with AI Chat Assistant
+// CHANGES v1.1.0: Added RelationshipStageSelector component (database-backed, shared with books)
 
 'use client';
 
 import { useState, useRef, useEffect } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
-import { X, Sparkles, Save, RotateCcw, Send, CheckCircle, AlertTriangle } from 'lucide-react';
+import { X, Sparkles, Save, RotateCcw, Send } from 'lucide-react';
 import { CharacterCountIndicator } from './character-count-indicator';
+import { RelationshipStageSelector } from '@/lib/components/relationship-stage-selector';
 
 interface Question {
   id: string;
@@ -17,6 +19,7 @@ interface Question {
   foundation: string;
   vibe: string;
   life_stage: string | null;
+  relationship_stage?: string[];
   character_count: number;
   directed: string | null;
   template_if_directed: string | null;
@@ -45,7 +48,6 @@ const FOUNDATIONS = [
 ];
 
 const VIBE_OPTIONS = ['chill', 'bold', 'wild'];
-const LIFE_STAGES = ['universal', 'early_dating', 'dating', 'committed', 'married', 'parents'];
 
 export function QuestionEditorModal({ question, onClose, onSave }: QuestionEditorModalProps) {
   // Question type toggle
@@ -56,7 +58,9 @@ export function QuestionEditorModal({ question, onClose, onSave }: QuestionEdito
   const [editedTemplate, setEditedTemplate] = useState(question.template_if_directed || '');
   const [editedFoundation, setEditedFoundation] = useState(question.foundation);
   const [editedVibe, setEditedVibe] = useState(question.vibe);
-  const [editedLifeStage, setEditedLifeStage] = useState(question.life_stage || 'universal');
+  const [editedRelationshipStages, setEditedRelationshipStages] = useState<string[]>(
+    question.relationship_stage || (question.life_stage ? [question.life_stage] : ['universal'])
+  );
   
   // Chat state
   const [userInput, setUserInput] = useState('');
@@ -77,7 +81,7 @@ export function QuestionEditorModal({ question, onClose, onSave }: QuestionEdito
     (!isDirected && editedQuestionText !== question.question_text) ||
     editedFoundation !== question.foundation ||
     editedVibe !== question.vibe ||
-    editedLifeStage !== question.life_stage ||
+    JSON.stringify(editedRelationshipStages) !== JSON.stringify(question.relationship_stage || [question.life_stage] || ['universal']) ||
     isDirected !== (question.directed === 'true');
 
   // Get current question text for display
@@ -105,7 +109,7 @@ export function QuestionEditorModal({ question, onClose, onSave }: QuestionEdito
           isDirected,
           foundation: editedFoundation,
           vibe: editedVibe,
-          lifeStage: editedLifeStage,
+          relationshipStages: editedRelationshipStages,
           conversationHistory: chatHistory,
           userMessage: userInput.trim()
         })
@@ -154,19 +158,25 @@ export function QuestionEditorModal({ question, onClose, onSave }: QuestionEdito
     setEditedTemplate(question.template_if_directed || '');
     setEditedFoundation(question.foundation);
     setEditedVibe(question.vibe);
-    setEditedLifeStage(question.life_stage || 'universal');
+    setEditedRelationshipStages(question.relationship_stage || (question.life_stage ? [question.life_stage] : ['universal']));
     setIsDirected(question.directed === 'true');
     setChatHistory([]);
     setUserInput('');
   };
 
   const handleSave = async () => {
+    // Validation
+    if (editedRelationshipStages.length === 0) {
+      alert('Please select at least one relationship stage');
+      return;
+    }
+
     setIsSaving(true);
     try {
       const updates: Partial<Question> = {
         foundation: editedFoundation,
         vibe: editedVibe,
-        life_stage: editedLifeStage,
+        relationship_stage: editedRelationshipStages,
         directed: isDirected ? 'true' : null,
       };
 
@@ -243,6 +253,7 @@ export function QuestionEditorModal({ question, onClose, onSave }: QuestionEdito
                   <div className="flex gap-2">
                     <button
                       onClick={handleToggleType}
+                      type="button"
                       className={`flex-1 px-4 py-3 rounded-lg font-medium transition-all ${
                         !isDirected
                           ? 'bg-blue-500 text-white shadow-md'
@@ -253,6 +264,7 @@ export function QuestionEditorModal({ question, onClose, onSave }: QuestionEdito
                     </button>
                     <button
                       onClick={handleToggleType}
+                      type="button"
                       className={`flex-1 px-4 py-3 rounded-lg font-medium transition-all ${
                         isDirected
                           ? 'bg-purple-500 text-white shadow-md'
@@ -323,23 +335,13 @@ export function QuestionEditorModal({ question, onClose, onSave }: QuestionEdito
                   </div>
                 </div>
 
-                {/* Life Stage */}
-                <div>
-                  <label className="block text-sm font-medium text-gray-700 mb-2">
-                    Life Stage
-                  </label>
-                  <select
-                    value={editedLifeStage}
-                    onChange={(e) => setEditedLifeStage(e.target.value)}
-                    className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-coral-500 capitalize"
-                  >
-                    {LIFE_STAGES.map(ls => (
-                      <option key={ls} value={ls}>
-                        {ls.replace('_', ' ')}
-                      </option>
-                    ))}
-                  </select>
-                </div>
+                {/* RELATIONSHIP STAGES - NEW COMPONENT */}
+                <RelationshipStageSelector
+                  selectedStages={editedRelationshipStages}
+                  onChange={setEditedRelationshipStages}
+                  label="Relationship Stages *"
+                  helpText="Select all life stages where this question is relevant"
+                />
               </div>
             </div>
 
