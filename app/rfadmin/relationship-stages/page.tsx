@@ -1,13 +1,18 @@
 // File: app/rfadmin/relationship-stages/page.tsx
 // Created: 2026-01-03
-// Version: 1.0.0
-// Last Version: N/A (new file)
+// Version: 1.1.0
+// Last Version: 1.0.0
 // RelationFlips™ - Relationship Stages Management Interface
+// CHANGES v1.1.0: Replaced emoji icons with Lucide React icons
 
 'use client';
 
 import { useState, useEffect } from 'react';
-import { Plus, Edit2, Trash2, AlertTriangle, Check, X, Loader2 } from 'lucide-react';
+import { 
+  Plus, Edit2, Trash2, AlertTriangle, Check, X, Loader2,
+  Heart, Users, Gem, Gift, Home, TreePine, Baby, Bird, Wrench, Sparkles,
+  LucideIcon
+} from 'lucide-react';
 import { Button } from '@/components/ui/Button';
 
 interface RelationshipStage {
@@ -28,6 +33,33 @@ interface UsageStats {
   total_usage: number;
   can_delete: boolean;
 }
+
+// Icon mapping
+const ICON_MAP: Record<string, LucideIcon> = {
+  'Heart': Heart,
+  'Users': Users,
+  'Gem': Gem,
+  'Gift': Gift,
+  'Home': Home,
+  'TreePine': TreePine,
+  'Baby': Baby,
+  'Bird': Bird,
+  'Wrench': Wrench,
+  'Sparkles': Sparkles,
+};
+
+const ICON_OPTIONS = [
+  { value: 'Heart', label: 'Heart', icon: Heart },
+  { value: 'Users', label: 'Users', icon: Users },
+  { value: 'Gem', label: 'Gem (Ring)', icon: Gem },
+  { value: 'Gift', label: 'Gift', icon: Gift },
+  { value: 'Home', label: 'Home', icon: Home },
+  { value: 'TreePine', label: 'Tree', icon: TreePine },
+  { value: 'Baby', label: 'Baby', icon: Baby },
+  { value: 'Bird', label: 'Bird (Nest)', icon: Bird },
+  { value: 'Wrench', label: 'Wrench (Fix)', icon: Wrench },
+  { value: 'Sparkles', label: 'Sparkles (All)', icon: Sparkles },
+];
 
 export default function RelationshipStagesPage() {
   const [stages, setStages] = useState<RelationshipStage[]>([]);
@@ -69,7 +101,7 @@ export default function RelationshipStagesPage() {
       display_name: '',
       description: '',
       sort_order: (Math.max(...stages.map(s => s.sort_order), 0) + 1),
-      icon: '📋',
+      icon: 'Heart',
       color: '#ff6f61',
       is_active: true,
       created_at: new Date().toISOString(),
@@ -95,10 +127,8 @@ export default function RelationshipStagesPage() {
     }
 
     try {
-      const response = await fetch('/api/admin/relationship-stages', {
+      const response = await fetch(`/api/admin/relationship-stages?stage_id=${stage.id}`, {
         method: 'DELETE',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ stage_id: stage.id })
       });
 
       if (response.ok) {
@@ -214,12 +244,13 @@ export default function RelationshipStagesPage() {
             <tbody className="bg-white divide-y divide-gray-200">
               {stages.map((stage) => {
                 const usage = usageStats[stage.id] || { in_questions: 0, in_books: 0, total_usage: 0, can_delete: true };
+                const IconComponent = ICON_MAP[stage.icon] || Heart;
                 
                 return (
                   <tr key={stage.id} className={!stage.is_active ? 'bg-gray-50 opacity-60' : ''}>
                     <td className="px-6 py-4 whitespace-nowrap">
-                      <div className="flex items-center gap-2">
-                        <span className="text-2xl">{stage.icon}</span>
+                      <div className="flex items-center gap-3">
+                        <IconComponent className="w-5 h-5" style={{ color: stage.color }} />
                         <span className="font-medium text-gray-900">{stage.display_name}</span>
                       </div>
                     </td>
@@ -344,16 +375,29 @@ export default function RelationshipStagesPage() {
               <div className="grid grid-cols-2 gap-4">
                 <div>
                   <label className="block text-sm font-medium text-gray-700 mb-1">
-                    Icon (emoji)
+                    Icon
                   </label>
-                  <input
-                    type="text"
+                  <select
                     value={editingStage.icon}
                     onChange={(e) => setEditingStage({ ...editingStage, icon: e.target.value })}
                     className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-coral-500"
-                    placeholder="💍"
-                    maxLength={2}
-                  />
+                  >
+                    {ICON_OPTIONS.map((option) => {
+                      const Icon = option.icon;
+                      return (
+                        <option key={option.value} value={option.value}>
+                          {option.label}
+                        </option>
+                      );
+                    })}
+                  </select>
+                  <div className="mt-2 flex items-center gap-2 text-sm text-gray-600">
+                    Preview: 
+                    {(() => {
+                      const PreviewIcon = ICON_MAP[editingStage.icon] || Heart;
+                      return <PreviewIcon className="w-5 h-5" style={{ color: editingStage.color }} />;
+                    })()}
+                  </div>
                 </div>
 
                 <div>
