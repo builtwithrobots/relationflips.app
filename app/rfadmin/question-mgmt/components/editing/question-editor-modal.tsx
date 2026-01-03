@@ -1,9 +1,9 @@
 // File: app/rfadmin/question-mgmt/components/editing/question-editor-modal.tsx
 // Created: 2024-12-25
-// Version: 1.1.0
-// Last Version: 1.0.0
+// Version: 1.2.0
+// Last Version: 1.1.0
 // RelationFlips™ - Question Editor Modal with AI Chat Assistant
-// CHANGES v1.1.0: Added RelationshipStageSelector component (database-backed, shared with books)
+// CHANGES v1.2.0: Removed life_stage, now uses only relationship_stage array (database migration)
 
 'use client';
 
@@ -18,8 +18,7 @@ interface Question {
   question_text: string;
   foundation: string;
   vibe: string;
-  life_stage: string | null;
-  relationship_stage?: string[];
+  relationship_stage: string[] | null;
   character_count: number;
   directed: string | null;
   template_if_directed: string | null;
@@ -59,7 +58,7 @@ export function QuestionEditorModal({ question, onClose, onSave }: QuestionEdito
   const [editedFoundation, setEditedFoundation] = useState(question.foundation);
   const [editedVibe, setEditedVibe] = useState(question.vibe);
   const [editedRelationshipStages, setEditedRelationshipStages] = useState<string[]>(
-    question.relationship_stage || (question.life_stage ? [question.life_stage] : ['universal'])
+    question.relationship_stage || ['universal']
   );
   
   // Chat state
@@ -81,7 +80,7 @@ export function QuestionEditorModal({ question, onClose, onSave }: QuestionEdito
     (!isDirected && editedQuestionText !== question.question_text) ||
     editedFoundation !== question.foundation ||
     editedVibe !== question.vibe ||
-    JSON.stringify(editedRelationshipStages) !== JSON.stringify(question.relationship_stage || [question.life_stage] || ['universal']) ||
+    JSON.stringify(editedRelationshipStages) !== JSON.stringify(question.relationship_stage || ['universal']) ||
     isDirected !== (question.directed === 'true');
 
   // Get current question text for display
@@ -158,7 +157,7 @@ export function QuestionEditorModal({ question, onClose, onSave }: QuestionEdito
     setEditedTemplate(question.template_if_directed || '');
     setEditedFoundation(question.foundation);
     setEditedVibe(question.vibe);
-    setEditedRelationshipStages(question.relationship_stage || (question.life_stage ? [question.life_stage] : ['universal']));
+    setEditedRelationshipStages(question.relationship_stage || ['universal']);
     setIsDirected(question.directed === 'true');
     setChatHistory([]);
     setUserInput('');
