@@ -1,12 +1,12 @@
 // File: app/api/admin/relationship-stages/route.ts
 // Created: 2026-01-03
-// Version: 1.0.2
-// Last Version: 1.0.1
+// Version: 1.0.3
+// Last Version: 1.0.2
 // RelationFlips™ - Relationship Stages CRUD API
-// CHANGES v1.0.2: Added Clerk admin authentication to all handlers (GET, POST, PUT, DELETE)
+// CHANGES v1.0.3: Use sessionClaims.user_role instead of currentUser() to avoid external API call
 
 import { NextRequest, NextResponse } from 'next/server';
-import { auth, currentUser } from '@clerk/nextjs/server';
+import { auth } from '@clerk/nextjs/server';
 import { createServerSupabaseClient } from '@/lib/supabase/server';
 
 // GET - List all relationship stages
@@ -16,13 +16,12 @@ export async function GET(request: NextRequest) {
     // 1. AUTHENTICATION
     // ============================================================================
     
-    const { userId } = await auth();
+    const { userId, sessionClaims } = await auth();
     if (!userId) {
       return NextResponse.json({ error: 'Unauthorized' }, { status: 401 });
     }
 
-    const user = await currentUser();
-    if (user?.publicMetadata?.role !== 'admin') {
+    if (sessionClaims?.user_role !== 'admin') {
       return NextResponse.json({ error: 'Forbidden - Admin access required' }, { status: 403 });
     }
 
@@ -64,13 +63,12 @@ export async function POST(request: NextRequest) {
     // 1. AUTHENTICATION
     // ============================================================================
     
-    const { userId } = await auth();
+    const { userId, sessionClaims } = await auth();
     if (!userId) {
       return NextResponse.json({ error: 'Unauthorized' }, { status: 401 });
     }
 
-    const user = await currentUser();
-    if (user?.publicMetadata?.role !== 'admin') {
+    if (sessionClaims?.user_role !== 'admin') {
       return NextResponse.json({ error: 'Forbidden - Admin access required' }, { status: 403 });
     }
 
@@ -114,13 +112,12 @@ export async function PUT(request: NextRequest) {
     // 1. AUTHENTICATION
     // ============================================================================
     
-    const { userId } = await auth();
+    const { userId, sessionClaims } = await auth();
     if (!userId) {
       return NextResponse.json({ error: 'Unauthorized' }, { status: 401 });
     }
 
-    const user = await currentUser();
-    if (user?.publicMetadata?.role !== 'admin') {
+    if (sessionClaims?.user_role !== 'admin') {
       return NextResponse.json({ error: 'Forbidden - Admin access required' }, { status: 403 });
     }
 
@@ -165,13 +162,12 @@ export async function DELETE(request: NextRequest) {
     // 1. AUTHENTICATION
     // ============================================================================
     
-    const { userId } = await auth();
+    const { userId, sessionClaims } = await auth();
     if (!userId) {
       return NextResponse.json({ error: 'Unauthorized' }, { status: 401 });
     }
 
-    const user = await currentUser();
-    if (user?.publicMetadata?.role !== 'admin') {
+    if (sessionClaims?.user_role !== 'admin') {
       return NextResponse.json({ error: 'Forbidden - Admin access required' }, { status: 403 });
     }
 
