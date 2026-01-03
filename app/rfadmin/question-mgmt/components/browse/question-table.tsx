@@ -1,9 +1,9 @@
 // File: app/rfadmin/question-mgmt/components/browse/question-table.tsx
 // Created: 2024-12-23
-// Version: 1.0.1
-// Last Version: 1.0.0
+// Version: 1.1.0
+// Last Version: 1.0.1
 // RelationFlips™ - Question Table Component
-// CHANGES v1.0.1: Added template_if_directed to Question interface for editor modal compatibility
+// CHANGES v1.1.0: Changed life_stage (string) to relationship_stage (array) to match database migration
 
 'use client';
 
@@ -17,10 +17,10 @@ interface Question {
   directed: string | null;
   character_count: number;
   combo_key: string | null;
-  life_stage: string | null;
+  relationship_stage: string[] | null;
   question_type: string;
   created_at: string;
-  template_if_directed: string | null;  // Added for modal compatibility
+  template_if_directed: string | null;
 }
 
 interface QuestionTableProps {
@@ -42,6 +42,16 @@ export function QuestionTable({
 }: QuestionTableProps) {
   const allSelected = questions.length > 0 && questions.every(q => selectedIds.has(q.id));
   const someSelected = questions.some(q => selectedIds.has(q.id)) && !allSelected;
+
+  const formatStages = (stages: string[] | null): string => {
+    if (!stages || stages.length === 0) return 'universal';
+    if (stages.includes('universal')) return 'universal';
+    // Show first stage, or "Multiple" if more than one
+    if (stages.length === 1) {
+      return stages[0].charAt(0).toUpperCase() + stages[0].slice(1).replace('-', ' ');
+    }
+    return `${stages[0]} +${stages.length - 1}`;
+  };
 
   if (questions.length === 0) {
     return (
@@ -95,9 +105,9 @@ export function QuestionTable({
                 Chars
               </th>
 
-              {/* Life Stage */}
+              {/* Relationship Stages */}
               <th scope="col" className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
-                Life Stage
+                Stages
               </th>
 
               {/* Created Date */}
@@ -173,9 +183,9 @@ export function QuestionTable({
                   </span>
                 </td>
 
-                {/* Life Stage */}
-                <td className="px-6 py-4 text-sm text-gray-600 capitalize">
-                  {question.life_stage || 'universal'}
+                {/* Relationship Stages */}
+                <td className="px-6 py-4 text-sm text-gray-600">
+                  {formatStages(question.relationship_stage)}
                 </td>
 
                 {/* Created Date */}
