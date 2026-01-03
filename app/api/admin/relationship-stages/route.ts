@@ -1,9 +1,9 @@
 // File: app/api/admin/relationship-stages/route.ts
 // Created: 2026-01-03
-// Version: 1.0.3
-// Last Version: 1.0.2
+// Version: 1.0.4
+// Last Version: 1.0.3
 // RelationFlips™ - Relationship Stages CRUD API
-// CHANGES v1.0.3: Use sessionClaims.user_role instead of currentUser() to avoid external API call
+// CHANGES v1.0.4: Fixed sessionClaims check from user_role to role (matches JWT template)
 
 import { NextRequest, NextResponse } from 'next/server';
 import { auth } from '@clerk/nextjs/server';
@@ -21,7 +21,7 @@ export async function GET(request: NextRequest) {
       return NextResponse.json({ error: 'Unauthorized' }, { status: 401 });
     }
 
-    if (sessionClaims?.user_role !== 'admin') {
+    if (sessionClaims?.role !== 'admin') {
       return NextResponse.json({ error: 'Forbidden - Admin access required' }, { status: 403 });
     }
 
@@ -68,7 +68,7 @@ export async function POST(request: NextRequest) {
       return NextResponse.json({ error: 'Unauthorized' }, { status: 401 });
     }
 
-    if (sessionClaims?.user_role !== 'admin') {
+    if (sessionClaims?.role !== 'admin') {
       return NextResponse.json({ error: 'Forbidden - Admin access required' }, { status: 403 });
     }
 
@@ -117,7 +117,7 @@ export async function PUT(request: NextRequest) {
       return NextResponse.json({ error: 'Unauthorized' }, { status: 401 });
     }
 
-    if (sessionClaims?.user_role !== 'admin') {
+    if (sessionClaims?.role !== 'admin') {
       return NextResponse.json({ error: 'Forbidden - Admin access required' }, { status: 403 });
     }
 
@@ -167,7 +167,7 @@ export async function DELETE(request: NextRequest) {
       return NextResponse.json({ error: 'Unauthorized' }, { status: 401 });
     }
 
-    if (sessionClaims?.user_role !== 'admin') {
+    if (sessionClaims?.role !== 'admin') {
       return NextResponse.json({ error: 'Forbidden - Admin access required' }, { status: 403 });
     }
 
