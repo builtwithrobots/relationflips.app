@@ -1,9 +1,9 @@
 // File: app/rfadmin/components/admin-mobile-sidebar.tsx
 // Created: 2024-12-22
-// Version: 1.6.1
-// Last Version: 1.6.0
+// Version: 1.7.0
+// Last Version: 1.6.1
 // RelationFlips™ - Admin Mobile Sidebar Overlay
-// CHANGES v1.6.1: Badge only counts 'broken' status (not unavailable)
+// CHANGES v1.7.0: Added Relationship Stages link
 
 'use client';
 
@@ -24,7 +24,8 @@ import {
   LogOut,
   Home,
   User,
-  Link as LinkIcon
+  Link as LinkIcon,
+  Heart // NEW ICON for Relationship Stages
 } from 'lucide-react';
 import { SignOutButton } from '@clerk/nextjs';
 import { cn } from '@/lib/utils';
@@ -36,6 +37,7 @@ const navigation = [
   { name: 'Content', href: '/rfadmin/content', icon: FileText },
   { name: 'Questions', href: '/rfadmin/question-mgmt', icon: MessageSquare },
   { name: 'Books', href: '/rfadmin/books', icon: BookOpen },
+  { name: 'Stages', href: '/rfadmin/relationship-stages', icon: Heart }, // NEW
   { name: 'Link Health', href: '/rfadmin/link-health', icon: LinkIcon },
   { name: 'InsightEngine', href: '/rfadmin/insightengine-tester', icon: Sparkles },
   { name: 'System', href: '/rfadmin/system', icon: Settings },
