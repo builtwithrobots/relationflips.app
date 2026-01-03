@@ -1,9 +1,10 @@
 // File: lib/supabase/server.ts
 // Created: 2024-12-09
-// Version: 1.1.0
-// Last Version: 1.0.0
+// Version: 1.2.0
+// Last Version: 1.1.0
 // RelationFlips™ - Server-Side Supabase Client with Clerk JWT Integration
 // This client automatically uses Clerk's JWT token for Supabase authentication in server contexts
+// CHANGES v1.2.0: Fixed JWT template name from 'supabase' to 'rf-defaultv2' (matches middleware)
 
 import { createServerClient } from '@supabase/ssr';
 import { auth } from '@clerk/nextjs/server';
@@ -40,21 +41,21 @@ import { cookies } from 'next/headers';
 export async function createServerSupabaseClient() {
   const supabaseUrl = process.env.NEXT_PUBLIC_SUPABASE_URL!;
   const supabaseAnonKey = process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY!;
-
+  
   if (!supabaseUrl || !supabaseAnonKey) {
     throw new Error(
       'Missing Supabase environment variables. Please add NEXT_PUBLIC_SUPABASE_URL and NEXT_PUBLIC_SUPABASE_ANON_KEY to your environment variables.'
     );
   }
-
+  
   // Get Clerk's session
   const { getToken } = await auth();
   
-  // Get Clerk JWT token with Supabase template
-  const clerkToken = await getToken({ template: 'supabase' });
-
+  // Get Clerk JWT token with rf-defaultv2 template (matches middleware)
+  const clerkToken = await getToken({ template: 'rf-defaultv2' });
+  
   const cookieStore = await cookies();
-
+  
   return createServerClient(supabaseUrl, supabaseAnonKey, {
     cookies: {
       getAll() {
