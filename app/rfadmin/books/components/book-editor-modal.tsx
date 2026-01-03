@@ -1,15 +1,16 @@
 // File: app/rfadmin/books/components/book-editor-modal.tsx
 // Created: 2024-12-29
-// Version: 1.2.0
-// Last Version: 1.1.0
+// Version: 1.3.0
+// Last Version: 1.2.0
 // RelationFlips™ - Book Editor Modal
-// CHANGES v1.2.0: Added "Progression Note" field (conditional for SECONDARY/TERTIARY), repurposed positioning_notes for micro-journeys
+// CHANGES v1.3.0: Added RelationshipStageSelector component (database-backed, shared with questions)
 
 'use client';
 
 import { useState, useEffect, useRef, useCallback } from 'react';
 import { X, Loader2, ExternalLink, Church, AlertTriangle, Heart, Flame, BookOpen } from 'lucide-react';
 import { Button } from '@/components/ui/Button';
+import { RelationshipStageSelector } from '@/lib/components/relationship-stage-selector';
 
 interface BookEditorModalProps {
   initialData?: any;
@@ -80,6 +81,7 @@ export function BookEditorModal({ initialData, onClose, onSave, mode = 'create' 
     positioning_notes: initialData?.positioning_notes || '',
     availability_status: initialData?.availability_status || 'available',
     micro_journey_tags: (initialData?.micro_journey_tags || initialData?.microJourneyTags || []).sort(),
+    relationship_stage: initialData?.relationship_stage || ['universal'],
   });
 
   const [isSaving, setIsSaving] = useState(false);
@@ -232,6 +234,13 @@ export function BookEditorModal({ initialData, onClose, onSave, mode = 'create' 
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
+    
+    // Validation
+    if (formData.relationship_stage.length === 0) {
+      alert('Please select at least one relationship stage');
+      return;
+    }
+
     setIsSaving(true);
 
     try {
@@ -470,6 +479,14 @@ export function BookEditorModal({ initialData, onClose, onSave, mode = 'create' 
               </div>
             )}
           </div>
+
+          {/* RELATIONSHIP STAGES - NEW COMPONENT */}
+          <RelationshipStageSelector
+            selectedStages={formData.relationship_stage}
+            onChange={(stages) => handleChange('relationship_stage', stages)}
+            label="Relationship Stages *"
+            helpText="Select all life stages where this book is relevant"
+          />
 
           {/* Micro-Journey Tags - DATABASE BACKED */}
           <div>
