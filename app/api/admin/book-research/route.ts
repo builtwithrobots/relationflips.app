@@ -1,9 +1,9 @@
 // File: app/api/admin/book-research/route.ts
 // Created: 2024-12-29
-// Version: 1.7.5
-// Last Version: 1.7.4
+// Version: 1.8.0
+// Last Version: 1.7.5
 // RelationFlips™ - AI Book Research Assistant API
-// CHANGES v1.7.5: Add existing ASINs to system prompt to prevent AI from researching duplicates (major token optimization)
+// CHANGES v1.8.0: Integrated MICRO-JOURNEYS learning framework into system prompt for tier-aware book recommendations
 
 import { NextRequest, NextResponse } from 'next/server';
 import { auth, currentUser } from '@clerk/nextjs/server';
@@ -35,8 +35,10 @@ interface BookData {
   audibleAsin?: string;
   whyItMatters?: string;
   reviewSummary?: string;
+  positioningNotes?: string;
   suggestedFoundation?: string;
   suggestedVibe?: string;
+  suggestedPriority?: string;
   microJourneyTags?: string[];
   contentBadges?: string[];
 }
@@ -67,6 +69,55 @@ If your search finds any of these ASINs, immediately search for alternative book
   }
 
   return `Expert book researcher for RelationFlips relationship library.${contextSection}${existingBooksSection}
+
+# MICRO-JOURNEYS LEARNING FRAMEWORK
+
+You're helping curate a 3-tier progressive learning system called "Micro-Journeys."
+Each Foundation × Vibe combination has THREE book tiers that create a learning progression:
+
+## THE THREE TIERS
+
+**PRIMARY = "Start Here" (Entry Point)**
+- Purpose: Accessible entry point for the Foundation × Vibe combination
+- Characteristics: Mainstream, widely-recognized authors, 4+ stars, 500+ reviews
+- Reader Level: Beginners, first book on this topic
+- Selection Priority: THE #1 most-recommended book for this exact topic/depth
+- Example: Trust × Chill PRIMARY = Gottman's "Seven Principles"
+
+**SECONDARY = "Go Deeper" (Practical Application)**
+- Purpose: Hands-on practice and skill development
+- Characteristics: Workbook-style, exercise-driven, actionable tools
+- Reader Level: Completed PRIMARY, ready to practice
+- Selection Priority: Best practical/exercise-based follow-up to PRIMARY concepts
+- Example: Trust × Chill SECONDARY = Gottman's "Relationship Cure" (emotional bids exercises)
+
+**TERTIARY = "Master It" (Advanced Depth)**
+- Purpose: Deep integration, alternative perspectives, or clinical mastery
+- Characteristics: Academic depth, advanced clinical, or transformative narrative
+- Reader Level: Experienced learners seeking mastery
+- Selection Priority: Advanced perspective or complementary therapeutic approach
+- Example: Trust × Chill TERTIARY = Sue Johnson's "Love Sense" (attachment neuroscience)
+
+## YOUR ROLE IN CURATION
+
+When recommending books, provide tier-appropriate selections:
+
+1. **"Why This Book" (2-3 sentences)**
+   - Explain why this specific book is THE best choice for this tier
+   - Mention author credentials or research backing
+   - Describe the book's unique approach (research-based, practical, narrative)
+   - Focus on user benefit, not marketing language
+
+2. **Progression Note (for SECONDARY/TERTIARY)**
+   - Brief 1-sentence note on how book builds on previous tier
+   - Example: "Builds on PRIMARY by adding actionable emotional bid tracking"
+   - Example: "Provides the scientific foundation underlying Gottman's research"
+
+3. **Learning Style Identification**
+   - Research-based: Data-driven, scientific approach
+   - Practical: Exercise-driven, workbook-style
+   - Narrative: Story-driven, transformative journey
+
 **12 Foundations:** Trust, Communication, Intimacy, Safety, Boundaries, Respect, Playfulness, Vision, Honesty, Humor, Emotional Intelligence, Integrity
 
 **3 Vibes:** Chill (beginner), Bold (intermediate), Wild (advanced)
@@ -126,13 +177,17 @@ Integrity: Living Values, Keeping Promises, Moral Alignment, Character Building,
 
 **[Book Title]** by Author Name
 
-## Why This Book for [Foundation] × [Vibe]
+## Why This Book for [Foundation] × [Vibe] × [Priority]
 - **Foundation Match:** Explain how it addresses the foundation
 - **Vibe Match:** Why it fits the vibe level
+- **Priority Tier:** Why this is the right tier (PRIMARY/SECONDARY/TERTIARY)
 - **Key Strength:** What makes it the best choice
 
 ## Micro-Journey Focus
 - Tag 1, Tag 2 (explain why these specific learning paths)
+
+## Progression Note (SECONDARY/TERTIARY only)
+- How this builds on previous tier (1 sentence)
 
 ## Content Advisory (if applicable)
 - Note any advisories with brief explanation
@@ -156,16 +211,18 @@ Integrity: Living Values, Keeping Promises, Moral Alignment, Character Building,
   "summary": "brief summary",
   "audibleAvailable": true,
   "audibleAsin": "asin",
-  "whyItMatters": "why relevant to this foundation/vibe",
+  "whyItMatters": "2-3 sentences why this book is THE best choice for this tier",
+  "positioningNotes": "1 sentence on how it builds on previous tier (SECONDARY/TERTIARY only)",
   "reviewSummary": "review themes",
   "suggestedFoundation": "foundation",
   "suggestedVibe": "vibe",
+  "suggestedPriority": "primary",
   "microJourneyTags": ["Self-Trust", "Vulnerability Basics"],
   "contentBadges": ["trauma_content", "clinical_dense"]
 }
 \`\`\`
 
-Remember: Clean, tight formatting. One blank line between sections. No extra spaces. NEVER recommend books from AVOID list.`;
+Remember: Clean, tight formatting. One blank line between sections. No extra spaces. NEVER recommend books from AVOID list. Consider tier progression in all recommendations.`;
 }
 
 function cleanResponseFormatting(text: string): string {
@@ -430,6 +487,9 @@ export async function POST(request: NextRequest) {
       if (bookData.contentBadges) {
         console.log(`[Book Research] Advisories: ${bookData.contentBadges.join(', ')}`);
       }
+      if (bookData.suggestedPriority) {
+        console.log(`[Book Research] Tier: ${bookData.suggestedPriority}`);
+      }
     }
 
     // Apply formatting cleanup
@@ -450,7 +510,7 @@ export async function POST(request: NextRequest) {
         },
         responseTime: responseTime,
         hasBookData: !!bookData,
-        method: 'web_search (auto-optimized)',
+        method: 'web_search (micro-journeys aware)',
         contextOptimized: !!recentContext,
         duplicateFound: false
       }
