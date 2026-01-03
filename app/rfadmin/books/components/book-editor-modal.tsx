@@ -1,9 +1,9 @@
 // File: app/rfadmin/books/components/book-editor-modal.tsx
 // Created: 2024-12-29
-// Version: 1.1.0
-// Last Version: 1.0.9
+// Version: 1.2.0
+// Last Version: 1.1.0
 // RelationFlips™ - Book Editor Modal
-// CHANGES v1.1.0: Database-backed tag system with real-time API integration
+// CHANGES v1.2.0: Added "Progression Note" field (conditional for SECONDARY/TERTIARY), repurposed positioning_notes for micro-journeys
 
 'use client';
 
@@ -254,6 +254,9 @@ export function BookEditorModal({ initialData, onClose, onSave, mode = 'create' 
   const unselectedTags = availableTags.filter(tag => 
     !formData.micro_journey_tags.includes(tag.tag_name)
   );
+
+  // Check if should show progression note field
+  const showProgressionNote = formData.priority_level === 'secondary' || formData.priority_level === 'tertiary';
 
   return (
     <div className="fixed inset-0 bg-black/50 flex items-center justify-center z-50 p-4">
@@ -622,16 +625,42 @@ export function BookEditorModal({ initialData, onClose, onSave, mode = 'create' 
           {/* Why It Matters */}
           <div>
             <label className="block text-sm font-medium text-gray-700 mb-1">
-              Why This Matters
+              Why This Book
+              <span className="text-xs text-gray-500 font-normal ml-2">
+                2-3 sentences explaining why this book was selected
+              </span>
             </label>
             <textarea
               value={formData.why_it_matters}
               onChange={(e) => handleChange('why_it_matters', e.target.value)}
               rows={2}
               className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-coral-500 focus:border-transparent"
-              placeholder="Why this book matters for this foundation/vibe..."
+              placeholder="Explain why this book is the best choice for this Foundation × Vibe × Priority tier..."
             />
           </div>
+
+          {/* Progression Note - CONDITIONAL for SECONDARY/TERTIARY */}
+          {showProgressionNote && (
+            <div>
+              <label className="block text-sm font-medium text-gray-700 mb-1">
+                Progression Note (Optional)
+                <span className="text-xs text-gray-500 font-normal ml-2">
+                  How this book builds on the previous tier
+                </span>
+              </label>
+              <input
+                type="text"
+                value={formData.positioning_notes}
+                onChange={(e) => handleChange('positioning_notes', e.target.value)}
+                maxLength={200}
+                className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-coral-500 focus:border-transparent"
+                placeholder="Builds on PRIMARY by adding..."
+              />
+              <p className="text-xs text-gray-500 mt-1">
+                {formData.positioning_notes?.length || 0}/200 characters
+              </p>
+            </div>
+          )}
 
           {/* Review Summary */}
           <div>
@@ -644,20 +673,6 @@ export function BookEditorModal({ initialData, onClose, onSave, mode = 'create' 
               rows={2}
               className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-coral-500 focus:border-transparent"
               placeholder="Key themes from customer reviews..."
-            />
-          </div>
-
-          {/* Positioning Notes */}
-          <div>
-            <label className="block text-sm font-medium text-gray-700 mb-1">
-              Positioning Notes (Internal)
-            </label>
-            <textarea
-              value={formData.positioning_notes}
-              onChange={(e) => handleChange('positioning_notes', e.target.value)}
-              rows={2}
-              className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-coral-500 focus:border-transparent"
-              placeholder="Internal notes about book positioning..."
             />
           </div>
 
