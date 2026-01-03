@@ -1,8 +1,9 @@
 // File: app/rfadmin/question-mgmt/components/browse/question-filters.tsx
 // Created: 2024-12-23
-// Version: 1.0.0
-// Last Version: N/A
+// Version: 1.1.0
+// Last Version: 1.0.0
 // RelationFlips™ - Question Filters Component
+// CHANGES v1.1.0: Changed lifeStageFilter to relationshipStageFilter to match database migration
 
 'use client';
 
@@ -13,20 +14,20 @@ interface QuestionFiltersProps {
   foundationFilter: string;
   vibeFilter: string;
   directedFilter: string;
-  lifeStageFilter: string;
+  relationshipStageFilter: string;
   dateFromFilter: string;
   dateToFilter: string;
   onSearchChange: (value: string) => void;
   onFoundationChange: (value: string) => void;
   onVibeChange: (value: string) => void;
   onDirectedChange: (value: string) => void;
-  onLifeStageChange: (value: string) => void;
+  onRelationshipStageChange: (value: string) => void;
   onDateFromChange: (value: string) => void;
   onDateToChange: (value: string) => void;
   onClearDates: () => void;
   availableFoundations: string[];
   availableVibes: string[];
-  availableLifeStages: string[];
+  availableRelationshipStages: string[];
 }
 
 export function QuestionFilters({
@@ -34,27 +35,27 @@ export function QuestionFilters({
   foundationFilter,
   vibeFilter,
   directedFilter,
-  lifeStageFilter,
+  relationshipStageFilter,
   dateFromFilter,
   dateToFilter,
   onSearchChange,
   onFoundationChange,
   onVibeChange,
   onDirectedChange,
-  onLifeStageChange,
+  onRelationshipStageChange,
   onDateFromChange,
   onDateToChange,
   onClearDates,
   availableFoundations,
   availableVibes,
-  availableLifeStages
+  availableRelationshipStages
 }: QuestionFiltersProps) {
   const activeFilterCount = [
     searchTerm,
     foundationFilter !== 'all',
     vibeFilter !== 'all',
     directedFilter !== 'all',
-    lifeStageFilter !== 'all',
+    relationshipStageFilter !== 'all',
     dateFromFilter,
     dateToFilter
   ].filter(Boolean).length;
@@ -64,7 +65,7 @@ export function QuestionFilters({
     onFoundationChange('all');
     onVibeChange('all');
     onDirectedChange('all');
-    onLifeStageChange('all');
+    onRelationshipStageChange('all');
     onClearDates();
   };
 
@@ -115,7 +116,7 @@ export function QuestionFilters({
             <option value="all">All Foundations</option>
             {availableFoundations.map(foundation => (
               <option key={foundation} value={foundation}>
-                {foundation.charAt(0).toUpperCase() + foundation.slice(1).replace('_', ' ')}
+                {foundation ? foundation.charAt(0).toUpperCase() + foundation.slice(1).replace('_', ' ') : ''}
               </option>
             ))}
           </select>
@@ -134,7 +135,7 @@ export function QuestionFilters({
             <option value="all">All Vibes</option>
             {availableVibes.map(vibe => (
               <option key={vibe} value={vibe}>
-                {vibe.charAt(0).toUpperCase() + vibe.slice(1)}
+                {vibe ? vibe.charAt(0).toUpperCase() + vibe.slice(1) : ''}
               </option>
             ))}
           </select>
@@ -156,20 +157,20 @@ export function QuestionFilters({
           </select>
         </div>
 
-        {/* Life Stage Filter */}
+        {/* Relationship Stage Filter */}
         <div>
           <label className="block text-sm font-medium text-gray-700 mb-2">
-            Life Stage
+            Relationship Stage
           </label>
           <select
-            value={lifeStageFilter}
-            onChange={(e) => onLifeStageChange(e.target.value)}
+            value={relationshipStageFilter}
+            onChange={(e) => onRelationshipStageChange(e.target.value)}
             className="block w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-coral-500 focus:border-coral-500"
           >
             <option value="all">All Stages</option>
-            {availableLifeStages.map(stage => (
+            {availableRelationshipStages.map(stage => (
               <option key={stage} value={stage}>
-                {stage.charAt(0).toUpperCase() + stage.slice(1).replace('_', ' ')}
+                {stage ? stage.charAt(0).toUpperCase() + stage.slice(1).replace('-', ' ') : ''}
               </option>
             ))}
           </select>
