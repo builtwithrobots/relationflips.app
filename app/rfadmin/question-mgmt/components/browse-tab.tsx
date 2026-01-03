@@ -1,9 +1,9 @@
 // File: app/rfadmin/question-mgmt/components/browse-tab.tsx
 // Created: 2024-12-23
-// Version: 1.0.4
-// Last Version: 1.0.3
+// Version: 1.1.0
+// Last Version: 1.0.4
 // RelationFlips™ - Question Browser Orchestrator
-// CHANGES v1.0.4: Changed from server actions to API route fetch calls
+// CHANGES v1.1.0: Changed life_stage (string) to relationship_stage (array) to match database migration
 
 'use client';
 
@@ -23,7 +23,7 @@ interface Question {
   directed: string | null;
   character_count: number;
   combo_key: string | null;
-  life_stage: string | null;
+  relationship_stage: string[] | null;
   question_type: string;
   created_at: string;
   template_if_directed: string | null;
@@ -41,7 +41,7 @@ export function BrowseTab() {
   const [foundationFilter, setFoundationFilter] = useState('all');
   const [vibeFilter, setVibeFilter] = useState('all');
   const [directedFilter, setDirectedFilter] = useState('all');
-  const [lifeStageFilter, setLifeStageFilter] = useState('all');
+  const [relationshipStageFilter, setRelationshipStageFilter] = useState('all');
   const [dateFromFilter, setDateFromFilter] = useState('');
   const [dateToFilter, setDateToFilter] = useState('');
   
@@ -93,9 +93,11 @@ export function BrowseTab() {
         return false;
       }
       
-      // Life stage filter
-      if (lifeStageFilter !== 'all' && q.life_stage !== lifeStageFilter) {
-        return false;
+      // Relationship stage filter (array contains check)
+      if (relationshipStageFilter !== 'all') {
+        if (!q.relationship_stage || !q.relationship_stage.includes(relationshipStageFilter)) {
+          return false;
+        }
       }
       
       // Date filters
@@ -108,7 +110,7 @@ export function BrowseTab() {
       
       return true;
     });
-  }, [questions, searchTerm, foundationFilter, vibeFilter, directedFilter, lifeStageFilter, dateFromFilter, dateToFilter]);
+  }, [questions, searchTerm, foundationFilter, vibeFilter, directedFilter, relationshipStageFilter, dateFromFilter, dateToFilter]);
 
   // Reset to page 1 when filters change
   useEffect(() => {
@@ -159,12 +161,13 @@ export function BrowseTab() {
     return Array.from(vibes).sort();
   }, [questions]);
 
-  const availableLifeStages = useMemo(() => {
-    const stages = new Set(
-      questions
-        .map(q => q.life_stage)
-        .filter((stage): stage is string => stage !== null)
-    );
+  const availableRelationshipStages = useMemo(() => {
+    const stages = new Set<string>();
+    questions.forEach(q => {
+      if (q.relationship_stage && Array.isArray(q.relationship_stage)) {
+        q.relationship_stage.forEach(stage => stages.add(stage));
+      }
+    });
     return Array.from(stages).sort();
   }, [questions]);
 
@@ -257,20 +260,20 @@ export function BrowseTab() {
         foundationFilter={foundationFilter}
         vibeFilter={vibeFilter}
         directedFilter={directedFilter}
-        lifeStageFilter={lifeStageFilter}
+        relationshipStageFilter={relationshipStageFilter}
         dateFromFilter={dateFromFilter}
         dateToFilter={dateToFilter}
         onSearchChange={setSearchTerm}
         onFoundationChange={setFoundationFilter}
         onVibeChange={setVibeFilter}
         onDirectedChange={setDirectedFilter}
-        onLifeStageChange={setLifeStageFilter}
+        onRelationshipStageChange={setRelationshipStageFilter}
         onDateFromChange={setDateFromFilter}
         onDateToChange={setDateToFilter}
         onClearDates={clearDateFilters}
         availableFoundations={availableFoundations}
         availableVibes={availableVibes}
-        availableLifeStages={availableLifeStages}
+        availableRelationshipStages={availableRelationshipStages}
       />
 
       <BulkActionsBar
