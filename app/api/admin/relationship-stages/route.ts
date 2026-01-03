@@ -1,16 +1,17 @@
 // File: app/api/admin/relationship-stages/route.ts
 // Created: 2026-01-03
-// Version: 1.0.0
-// Last Version: N/A (new file)
+// Version: 1.0.1
+// Last Version: 1.0.0
 // RelationFlips™ - Relationship Stages CRUD API
+// CHANGES v1.0.1: Fixed Supabase import to use createServerSupabaseClient
 
 import { NextRequest, NextResponse } from 'next/server';
-import { createClient } from '@/lib/supabase/server';
+import { createServerSupabaseClient } from '@/lib/supabase/server';
 
 // GET - List all relationship stages
 export async function GET(request: NextRequest) {
   try {
-    const supabase = await createClient();
+    const supabase = await createServerSupabaseClient();
     const { searchParams } = new URL(request.url);
     const includeInactive = searchParams.get('include_inactive') === 'true';
 
@@ -40,7 +41,7 @@ export async function GET(request: NextRequest) {
 // POST - Create new relationship stage
 export async function POST(request: NextRequest) {
   try {
-    const supabase = await createClient();
+    const supabase = await createServerSupabaseClient();
     const body = await request.json();
 
     const { data, error } = await supabase
@@ -72,7 +73,7 @@ export async function POST(request: NextRequest) {
 // PUT - Update existing relationship stage
 export async function PUT(request: NextRequest) {
   try {
-    const supabase = await createClient();
+    const supabase = await createServerSupabaseClient();
     const body = await request.json();
 
     const { data, error } = await supabase
@@ -105,7 +106,7 @@ export async function PUT(request: NextRequest) {
 // DELETE - Remove relationship stage (only if not in use)
 export async function DELETE(request: NextRequest) {
   try {
-    const supabase = await createClient();
+    const supabase = await createServerSupabaseClient();
     const { searchParams } = new URL(request.url);
     const stageId = searchParams.get('stage_id');
 
