@@ -1,13 +1,14 @@
 // File: app/rfadmin/question-mgmt/components/browse/question-table.tsx
 // Created: 2024-12-23
-// Version: 1.1.0
-// Last Version: 1.0.1
+// Version: 1.2.0
+// Last Version: 1.1.0
 // RelationFlips™ - Question Table Component
-// CHANGES v1.1.0: Changed life_stage (string) to relationship_stage (array) to match database migration
+// CHANGES v1.2.0: Added resizable columns with drag handles
 
 'use client';
 
-import { Edit2, Trash2 } from 'lucide-react';
+import { useState, useRef } from 'react';
+import { Edit2, Trash2, GripVertical } from 'lucide-react';
 
 interface Question {
   id: string;
@@ -26,31 +27,68 @@ interface Question {
 interface QuestionTableProps {
   questions: Question[];
   selectedIds: Set<string>;
+  columnWidths: {
+    checkbox: number;
+    question: number;
+    type: number;
+    foundation: number;
+    vibe: number;
+    chars: number;
+    stages: number;
+    created: number;
+    actions: number;
+  };
   onToggleSelect: (id: string) => void;
   onToggleSelectAll: () => void;
   onEdit: (question: Question) => void;
   onDelete: (questionId: string) => void;
+  onColumnResize: (column: keyof QuestionTableProps['columnWidths'], delta: number) => void;
 }
 
 export function QuestionTable({
   questions,
   selectedIds,
+  columnWidths,
   onToggleSelect,
   onToggleSelectAll,
   onEdit,
-  onDelete
+  onDelete,
+  onColumnResize
 }: QuestionTableProps) {
   const allSelected = questions.length > 0 && questions.every(q => selectedIds.has(q.id));
   const someSelected = questions.some(q => selectedIds.has(q.id)) && !allSelected;
+  
+  const [resizing, setResizing] = useState<string | null>(null);
+  const startXRef = useRef(0);
 
   const formatStages = (stages: string[] | null): string => {
     if (!stages || stages.length === 0) return 'universal';
     if (stages.includes('universal')) return 'universal';
-    // Show first stage, or "Multiple" if more than one
     if (stages.length === 1) {
       return stages[0].charAt(0).toUpperCase() + stages[0].slice(1).replace('-', ' ');
     }
     return `${stages[0]} +${stages.length - 1}`;
+  };
+
+  const handleMouseDown = (column: string, e: React.MouseEvent) => {
+    e.preventDefault();
+    setResizing(column);
+    startXRef.current = e.clientX;
+
+    const handleMouseMove = (moveEvent: MouseEvent) => {
+      const delta = moveEvent.clientX - startXRef.current;
+      startXRef.current = moveEvent.clientX;
+      onColumnResize(column as keyof QuestionTableProps['columnWidths'], delta);
+    };
+
+    const handleMouseUp = () => {
+      setResizing(null);
+      document.removeEventListener('mousemove', handleMouseMove);
+      document.removeEventListener('mouseup', handleMouseUp);
+    };
+
+    document.addEventListener('mousemove', handleMouseMove);
+    document.addEventListener('mouseup', handleMouseUp);
   };
 
   if (questions.length === 0) {
@@ -68,7 +106,11 @@ export function QuestionTable({
           <thead className="bg-gray-50">
             <tr>
               {/* Checkbox */}
-              <th scope="col" className="w-12 px-6 py-3">
+              <th 
+                scope="col" 
+                className="relative px-6 py-3"
+                style={{ width: `${columnWidths.checkbox}px` }}
+              >
                 <input
                   type="checkbox"
                   checked={allSelected}
@@ -78,45 +120,125 @@ export function QuestionTable({
                   onChange={onToggleSelectAll}
                   className="h-4 w-4 rounded border-gray-300 text-coral-600 focus:ring-coral-500"
                 />
+                <div
+                  className="absolute top-0 right-0 h-full w-1 cursor-col-resize hover:bg-coral-300 group"
+                  onMouseDown={(e) => handleMouseDown('checkbox', e)}
+                >
+                  <GripVertical className="w-3 h-3 text-gray-400 group-hover:text-coral-500 absolute top-1/2 -translate-y-1/2 -translate-x-1/2" />
+                </div>
               </th>
 
               {/* Question */}
-              <th scope="col" className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
+              <th 
+                scope="col" 
+                className="relative px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider"
+                style={{ width: `${columnWidths.question}px` }}
+              >
                 Question
+                <div
+                  className="absolute top-0 right-0 h-full w-1 cursor-col-resize hover:bg-coral-300 group"
+                  onMouseDown={(e) => handleMouseDown('question', e)}
+                >
+                  <GripVertical className="w-3 h-3 text-gray-400 group-hover:text-coral-500 absolute top-1/2 -translate-y-1/2 -translate-x-1/2" />
+                </div>
               </th>
 
               {/* Type */}
-              <th scope="col" className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
+              <th 
+                scope="col" 
+                className="relative px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider"
+                style={{ width: `${columnWidths.type}px` }}
+              >
                 Type
+                <div
+                  className="absolute top-0 right-0 h-full w-1 cursor-col-resize hover:bg-coral-300 group"
+                  onMouseDown={(e) => handleMouseDown('type', e)}
+                >
+                  <GripVertical className="w-3 h-3 text-gray-400 group-hover:text-coral-500 absolute top-1/2 -translate-y-1/2 -translate-x-1/2" />
+                </div>
               </th>
 
               {/* Foundation */}
-              <th scope="col" className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
+              <th 
+                scope="col" 
+                className="relative px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider"
+                style={{ width: `${columnWidths.foundation}px` }}
+              >
                 Foundation
+                <div
+                  className="absolute top-0 right-0 h-full w-1 cursor-col-resize hover:bg-coral-300 group"
+                  onMouseDown={(e) => handleMouseDown('foundation', e)}
+                >
+                  <GripVertical className="w-3 h-3 text-gray-400 group-hover:text-coral-500 absolute top-1/2 -translate-y-1/2 -translate-x-1/2" />
+                </div>
               </th>
 
               {/* Vibe */}
-              <th scope="col" className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
+              <th 
+                scope="col" 
+                className="relative px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider"
+                style={{ width: `${columnWidths.vibe}px` }}
+              >
                 Vibe
+                <div
+                  className="absolute top-0 right-0 h-full w-1 cursor-col-resize hover:bg-coral-300 group"
+                  onMouseDown={(e) => handleMouseDown('vibe', e)}
+                >
+                  <GripVertical className="w-3 h-3 text-gray-400 group-hover:text-coral-500 absolute top-1/2 -translate-y-1/2 -translate-x-1/2" />
+                </div>
               </th>
 
               {/* Character Count */}
-              <th scope="col" className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
+              <th 
+                scope="col" 
+                className="relative px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider"
+                style={{ width: `${columnWidths.chars}px` }}
+              >
                 Chars
+                <div
+                  className="absolute top-0 right-0 h-full w-1 cursor-col-resize hover:bg-coral-300 group"
+                  onMouseDown={(e) => handleMouseDown('chars', e)}
+                >
+                  <GripVertical className="w-3 h-3 text-gray-400 group-hover:text-coral-500 absolute top-1/2 -translate-y-1/2 -translate-x-1/2" />
+                </div>
               </th>
 
               {/* Relationship Stages */}
-              <th scope="col" className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
+              <th 
+                scope="col" 
+                className="relative px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider"
+                style={{ width: `${columnWidths.stages}px` }}
+              >
                 Stages
+                <div
+                  className="absolute top-0 right-0 h-full w-1 cursor-col-resize hover:bg-coral-300 group"
+                  onMouseDown={(e) => handleMouseDown('stages', e)}
+                >
+                  <GripVertical className="w-3 h-3 text-gray-400 group-hover:text-coral-500 absolute top-1/2 -translate-y-1/2 -translate-x-1/2" />
+                </div>
               </th>
 
               {/* Created Date */}
-              <th scope="col" className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
+              <th 
+                scope="col" 
+                className="relative px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider"
+                style={{ width: `${columnWidths.created}px` }}
+              >
                 Created
+                <div
+                  className="absolute top-0 right-0 h-full w-1 cursor-col-resize hover:bg-coral-300 group"
+                  onMouseDown={(e) => handleMouseDown('created', e)}
+                >
+                  <GripVertical className="w-3 h-3 text-gray-400 group-hover:text-coral-500 absolute top-1/2 -translate-y-1/2 -translate-x-1/2" />
+                </div>
               </th>
 
               {/* Actions */}
-              <th scope="col" className="px-6 py-3 text-right text-xs font-medium text-gray-500 uppercase tracking-wider">
+              <th 
+                scope="col" 
+                className="px-6 py-3 text-right text-xs font-medium text-gray-500 uppercase tracking-wider"
+                style={{ width: `${columnWidths.actions}px` }}
+              >
                 Actions
               </th>
             </tr>
@@ -131,7 +253,7 @@ export function QuestionTable({
                 }`}
               >
                 {/* Checkbox */}
-                <td className="px-6 py-4">
+                <td className="px-6 py-4" style={{ width: `${columnWidths.checkbox}px` }}>
                   <input
                     type="checkbox"
                     checked={selectedIds.has(question.id)}
@@ -141,12 +263,22 @@ export function QuestionTable({
                 </td>
 
                 {/* Question */}
-                <td className="px-6 py-4 text-sm text-gray-900 max-w-md truncate">
+                <td 
+                  className="px-6 py-4 text-sm text-gray-900"
+                  style={{ 
+                    width: `${columnWidths.question}px`,
+                    maxWidth: `${columnWidths.question}px`,
+                    overflow: 'hidden',
+                    textOverflow: 'ellipsis',
+                    whiteSpace: 'nowrap'
+                  }}
+                  title={question.question_text}
+                >
                   {question.question_text}
                 </td>
 
                 {/* Type */}
-                <td className="px-6 py-4">
+                <td className="px-6 py-4" style={{ width: `${columnWidths.type}px` }}>
                   <span className={`px-2.5 py-0.5 rounded-full text-xs font-medium ${
                     question.directed === 'true' 
                       ? 'bg-purple-100 text-purple-700' 
@@ -157,12 +289,15 @@ export function QuestionTable({
                 </td>
 
                 {/* Foundation */}
-                <td className="px-6 py-4 text-sm text-gray-600 capitalize">
+                <td 
+                  className="px-6 py-4 text-sm text-gray-600 capitalize"
+                  style={{ width: `${columnWidths.foundation}px` }}
+                >
                   {question.foundation.replace('_', ' ')}
                 </td>
 
                 {/* Vibe */}
-                <td className="px-6 py-4">
+                <td className="px-6 py-4" style={{ width: `${columnWidths.vibe}px` }}>
                   <span className={`px-2.5 py-0.5 rounded-full text-xs font-medium capitalize ${
                     question.vibe === 'chill' ? 'bg-green-100 text-green-700' :
                     question.vibe === 'bold' ? 'bg-orange-100 text-orange-700' :
@@ -173,7 +308,7 @@ export function QuestionTable({
                 </td>
 
                 {/* Character Count */}
-                <td className="px-6 py-4">
+                <td className="px-6 py-4" style={{ width: `${columnWidths.chars}px` }}>
                   <span className={`text-sm font-medium ${
                     question.character_count <= 100 ? 'text-green-600' :
                     question.character_count <= 150 ? 'text-amber-600' :
@@ -184,17 +319,26 @@ export function QuestionTable({
                 </td>
 
                 {/* Relationship Stages */}
-                <td className="px-6 py-4 text-sm text-gray-600">
+                <td 
+                  className="px-6 py-4 text-sm text-gray-600"
+                  style={{ width: `${columnWidths.stages}px` }}
+                >
                   {formatStages(question.relationship_stage)}
                 </td>
 
                 {/* Created Date */}
-                <td className="px-6 py-4 text-sm text-gray-500">
+                <td 
+                  className="px-6 py-4 text-sm text-gray-500"
+                  style={{ width: `${columnWidths.created}px` }}
+                >
                   {new Date(question.created_at).toLocaleDateString()}
                 </td>
 
                 {/* Actions */}
-                <td className="px-6 py-4 text-right">
+                <td 
+                  className="px-6 py-4 text-right"
+                  style={{ width: `${columnWidths.actions}px` }}
+                >
                   <div className="flex justify-end gap-2">
                     <button
                       onClick={() => onEdit(question)}
