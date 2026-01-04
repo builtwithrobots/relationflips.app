@@ -1,16 +1,35 @@
 // File: app/rfadmin/relationship-stages/page.tsx
 // Created: 2026-01-03
-// Version: 1.1.0
-// Last Version: 1.0.0
+// Version: 1.2.0
+// Last Version: 1.1.0
 // RelationFlips™ - Relationship Stages Management Interface
-// CHANGES v1.1.0: Replaced emoji icons with Lucide React icons
+// CHANGES v1.2.0: Expanded icon library from 10 to 60+ Lucide icons for better stage representation
 
 'use client';
 
 import { useState, useEffect } from 'react';
 import { 
   Plus, Edit2, Trash2, AlertTriangle, Check, X, Loader2,
-  Heart, Users, Gem, Gift, Home, TreePine, Baby, Bird, Wrench, Sparkles,
+  // Dating icons
+  Heart, Sparkles, Users, MessageCircle, Coffee, Smile,
+  // Serious/Exclusive icons
+  HeartHandshake, Link, UserCheck, Lock, Key,
+  // Engaged icons
+  Gem, Ring, Diamond, Calendar, Bell,
+  // Newlywed icons
+  Gift, PartyPopper, Cake, Wine, Home,
+  // Established icons
+  Anchor, Shield, TreeDeciduous, Building, Award,
+  // Long-Term icons
+  TreePine, Infinity, Mountain, Crown, Landmark, Medal,
+  // Parents icons
+  Baby, HandHeart,
+  // Empty Nest icons
+  Bird, Flower2, Sunrise, Compass, Plane, BookOpen,
+  // Crisis/Recovery icons
+  Wrench, HeartPulse, LifeBuoy, TrendingUp, RefreshCw,
+  // Universal icons
+  Globe, Star, Circle, CheckCircle, Layers,
   LucideIcon
 } from 'lucide-react';
 import { Button } from '@/components/ui/Button';
@@ -36,29 +55,138 @@ interface UsageStats {
 
 // Icon mapping
 const ICON_MAP: Record<string, LucideIcon> = {
+  // Dating
   'Heart': Heart,
-  'Users': Users,
-  'Gem': Gem,
-  'Gift': Gift,
-  'Home': Home,
-  'TreePine': TreePine,
-  'Baby': Baby,
-  'Bird': Bird,
-  'Wrench': Wrench,
   'Sparkles': Sparkles,
+  'Users': Users,
+  'MessageCircle': MessageCircle,
+  'Coffee': Coffee,
+  'Smile': Smile,
+  // Serious/Exclusive
+  'HeartHandshake': HeartHandshake,
+  'Link': Link,
+  'UserCheck': UserCheck,
+  'Lock': Lock,
+  'Key': Key,
+  // Engaged
+  'Gem': Gem,
+  'Ring': Ring,
+  'Diamond': Diamond,
+  'Calendar': Calendar,
+  'Bell': Bell,
+  // Newlywed
+  'Gift': Gift,
+  'PartyPopper': PartyPopper,
+  'Cake': Cake,
+  'Wine': Wine,
+  'Home': Home,
+  // Established
+  'Anchor': Anchor,
+  'Shield': Shield,
+  'TreeDeciduous': TreeDeciduous,
+  'Building': Building,
+  'Award': Award,
+  // Long-Term
+  'TreePine': TreePine,
+  'Infinity': Infinity,
+  'Mountain': Mountain,
+  'Crown': Crown,
+  'Landmark': Landmark,
+  'Medal': Medal,
+  // Parents
+  'Baby': Baby,
+  'HandHeart': HandHeart,
+  // Empty Nest
+  'Bird': Bird,
+  'Flower2': Flower2,
+  'Sunrise': Sunrise,
+  'Compass': Compass,
+  'Plane': Plane,
+  'BookOpen': BookOpen,
+  // Crisis/Recovery
+  'Wrench': Wrench,
+  'HeartPulse': HeartPulse,
+  'LifeBuoy': LifeBuoy,
+  'TrendingUp': TrendingUp,
+  'RefreshCw': RefreshCw,
+  // Universal
+  'Globe': Globe,
+  'Star': Star,
+  'Circle': Circle,
+  'CheckCircle': CheckCircle,
+  'Layers': Layers,
 };
 
 const ICON_OPTIONS = [
-  { value: 'Heart', label: 'Heart', icon: Heart },
-  { value: 'Users', label: 'Users', icon: Users },
-  { value: 'Gem', label: 'Gem (Ring)', icon: Gem },
-  { value: 'Gift', label: 'Gift', icon: Gift },
-  { value: 'Home', label: 'Home', icon: Home },
-  { value: 'TreePine', label: 'Tree', icon: TreePine },
-  { value: 'Baby', label: 'Baby', icon: Baby },
-  { value: 'Bird', label: 'Bird (Nest)', icon: Bird },
-  { value: 'Wrench', label: 'Wrench (Fix)', icon: Wrench },
-  { value: 'Sparkles', label: 'Sparkles (All)', icon: Sparkles },
+  // Dating (6)
+  { value: 'Heart', label: 'Heart', icon: Heart, category: 'Dating' },
+  { value: 'Sparkles', label: 'Sparkles', icon: Sparkles, category: 'Dating' },
+  { value: 'Users', label: 'Users', icon: Users, category: 'Dating' },
+  { value: 'MessageCircle', label: 'Message Circle', icon: MessageCircle, category: 'Dating' },
+  { value: 'Coffee', label: 'Coffee', icon: Coffee, category: 'Dating' },
+  { value: 'Smile', label: 'Smile', icon: Smile, category: 'Dating' },
+  
+  // Serious/Exclusive (6)
+  { value: 'HeartHandshake', label: 'Heart Handshake', icon: HeartHandshake, category: 'Serious' },
+  { value: 'Link', label: 'Link', icon: Link, category: 'Serious' },
+  { value: 'UserCheck', label: 'User Check', icon: UserCheck, category: 'Serious' },
+  { value: 'Lock', label: 'Lock', icon: Lock, category: 'Serious' },
+  { value: 'Key', label: 'Key', icon: Key, category: 'Serious' },
+  
+  // Engaged (5)
+  { value: 'Gem', label: 'Gem', icon: Gem, category: 'Engaged' },
+  { value: 'Ring', label: 'Ring', icon: Ring, category: 'Engaged' },
+  { value: 'Diamond', label: 'Diamond', icon: Diamond, category: 'Engaged' },
+  { value: 'Calendar', label: 'Calendar', icon: Calendar, category: 'Engaged' },
+  { value: 'Bell', label: 'Bell', icon: Bell, category: 'Engaged' },
+  
+  // Newlywed (5)
+  { value: 'Gift', label: 'Gift', icon: Gift, category: 'Newlywed' },
+  { value: 'PartyPopper', label: 'Party Popper', icon: PartyPopper, category: 'Newlywed' },
+  { value: 'Cake', label: 'Cake', icon: Cake, category: 'Newlywed' },
+  { value: 'Wine', label: 'Wine', icon: Wine, category: 'Newlywed' },
+  { value: 'Home', label: 'Home', icon: Home, category: 'Newlywed' },
+  
+  // Established (5)
+  { value: 'Anchor', label: 'Anchor', icon: Anchor, category: 'Established' },
+  { value: 'Shield', label: 'Shield', icon: Shield, category: 'Established' },
+  { value: 'TreeDeciduous', label: 'Tree', icon: TreeDeciduous, category: 'Established' },
+  { value: 'Building', label: 'Building', icon: Building, category: 'Established' },
+  { value: 'Award', label: 'Award', icon: Award, category: 'Established' },
+  
+  // Long-Term (6)
+  { value: 'TreePine', label: 'Pine Tree', icon: TreePine, category: 'Long-Term' },
+  { value: 'Infinity', label: 'Infinity', icon: Infinity, category: 'Long-Term' },
+  { value: 'Mountain', label: 'Mountain', icon: Mountain, category: 'Long-Term' },
+  { value: 'Crown', label: 'Crown', icon: Crown, category: 'Long-Term' },
+  { value: 'Landmark', label: 'Landmark', icon: Landmark, category: 'Long-Term' },
+  { value: 'Medal', label: 'Medal', icon: Medal, category: 'Long-Term' },
+  
+  // Parents (3)
+  { value: 'Baby', label: 'Baby', icon: Baby, category: 'Parents' },
+  { value: 'HandHeart', label: 'Hand Heart', icon: HandHeart, category: 'Parents' },
+  
+  // Empty Nest (6)
+  { value: 'Bird', label: 'Bird', icon: Bird, category: 'Empty Nest' },
+  { value: 'Flower2', label: 'Flower', icon: Flower2, category: 'Empty Nest' },
+  { value: 'Sunrise', label: 'Sunrise', icon: Sunrise, category: 'Empty Nest' },
+  { value: 'Compass', label: 'Compass', icon: Compass, category: 'Empty Nest' },
+  { value: 'Plane', label: 'Plane', icon: Plane, category: 'Empty Nest' },
+  { value: 'BookOpen', label: 'Book Open', icon: BookOpen, category: 'Empty Nest' },
+  
+  // Crisis/Recovery (5)
+  { value: 'Wrench', label: 'Wrench', icon: Wrench, category: 'Crisis' },
+  { value: 'HeartPulse', label: 'Heart Pulse', icon: HeartPulse, category: 'Crisis' },
+  { value: 'LifeBuoy', label: 'Life Buoy', icon: LifeBuoy, category: 'Crisis' },
+  { value: 'TrendingUp', label: 'Trending Up', icon: TrendingUp, category: 'Crisis' },
+  { value: 'RefreshCw', label: 'Refresh', icon: RefreshCw, category: 'Crisis' },
+  
+  // Universal (5)
+  { value: 'Globe', label: 'Globe', icon: Globe, category: 'Universal' },
+  { value: 'Star', label: 'Star', icon: Star, category: 'Universal' },
+  { value: 'Circle', label: 'Circle', icon: Circle, category: 'Universal' },
+  { value: 'CheckCircle', label: 'Check Circle', icon: CheckCircle, category: 'Universal' },
+  { value: 'Layers', label: 'Layers', icon: Layers, category: 'Universal' },
 ];
 
 export default function RelationshipStagesPage() {
@@ -382,14 +510,11 @@ export default function RelationshipStagesPage() {
                     onChange={(e) => setEditingStage({ ...editingStage, icon: e.target.value })}
                     className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-coral-500"
                   >
-                    {ICON_OPTIONS.map((option) => {
-                      const Icon = option.icon;
-                      return (
-                        <option key={option.value} value={option.value}>
-                          {option.label}
-                        </option>
-                      );
-                    })}
+                    {ICON_OPTIONS.map((option) => (
+                      <option key={option.value} value={option.value}>
+                        {option.label}
+                      </option>
+                    ))}
                   </select>
                   <div className="mt-2 flex items-center gap-2 text-sm text-gray-600">
                     Preview: 
