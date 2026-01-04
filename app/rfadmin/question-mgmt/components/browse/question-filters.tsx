@@ -1,13 +1,18 @@
 // File: app/rfadmin/question-mgmt/components/browse/question-filters.tsx
 // Created: 2024-12-23
-// Version: 1.1.0
-// Last Version: 1.0.0
+// Version: 1.2.0
+// Last Version: 1.1.0
 // RelationFlips™ - Question Filters Component
-// CHANGES v1.1.0: Changed lifeStageFilter to relationshipStageFilter to match database migration
+// CHANGES v1.2.0: Updated to use API-fetched relationship stages with display names
 
 'use client';
 
 import { Search, X } from 'lucide-react';
+
+interface RelationshipStage {
+  id: string;
+  name: string;
+}
 
 interface QuestionFiltersProps {
   searchTerm: string;
@@ -27,7 +32,7 @@ interface QuestionFiltersProps {
   onClearDates: () => void;
   availableFoundations: string[];
   availableVibes: string[];
-  availableRelationshipStages: string[];
+  availableRelationshipStages: RelationshipStage[];
 }
 
 export function QuestionFilters({
@@ -169,8 +174,8 @@ export function QuestionFilters({
           >
             <option value="all">All Stages</option>
             {availableRelationshipStages.map(stage => (
-              <option key={stage} value={stage}>
-                {stage ? stage.charAt(0).toUpperCase() + stage.slice(1).replace('-', ' ') : ''}
+              <option key={stage.id} value={stage.id}>
+                {stage.name}
               </option>
             ))}
           </select>
