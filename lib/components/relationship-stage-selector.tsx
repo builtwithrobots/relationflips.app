@@ -1,13 +1,37 @@
 // File: lib/components/relationship-stage-selector.tsx
 // Created: 2026-01-03
-// Version: 1.0.0
-// Last Version: N/A (new file)
+// Version: 1.1.0
+// Last Version: 1.0.0
 // RelationFlips™ - Reusable Relationship Stage Multi-Select Component
+// CHANGES v1.1.0: Added Lucide icon rendering to match admin page styling
 
 'use client';
 
 import { useState, useEffect } from 'react';
-import { CheckCircle, Circle, Loader2 } from 'lucide-react';
+import { 
+  CheckCircle, Circle, Loader2,
+  // Dating icons
+  Heart, Sparkles, Users, MessageCircle, Coffee, Smile,
+  // Serious/Exclusive icons
+  HeartHandshake, Link, UserCheck, Lock, Key,
+  // Engaged icons
+  Gem, CircleDot, Calendar, Bell,
+  // Newlywed icons
+  Gift, PartyPopper, Cake, GlassWater, Home,
+  // Established icons
+  Anchor, Shield, TreeDeciduous, Building, Award,
+  // Long-Term icons
+  TreePine, Infinity, Mountain, Crown, Landmark, Medal,
+  // Parents icons
+  Baby, HandHeart,
+  // Empty Nest icons
+  Bird, Flower2, Sunrise, Compass, Plane, BookOpen,
+  // Crisis/Recovery icons
+  Wrench, HeartPulse, LifeBuoy, TrendingUp, RefreshCw,
+  // Universal icons
+  Globe, Star, Circle as CircleIcon, CheckCircle as CheckCircleIcon, Layers,
+  LucideIcon
+} from 'lucide-react';
 
 interface RelationshipStage {
   id: string;
@@ -25,6 +49,69 @@ interface RelationshipStageSelectorProps {
   label?: string;
   helpText?: string;
 }
+
+// Icon mapping (matches admin page)
+const ICON_MAP: Record<string, LucideIcon> = {
+  // Dating
+  'Heart': Heart,
+  'Sparkles': Sparkles,
+  'Users': Users,
+  'MessageCircle': MessageCircle,
+  'Coffee': Coffee,
+  'Smile': Smile,
+  // Serious/Exclusive
+  'HeartHandshake': HeartHandshake,
+  'Link': Link,
+  'UserCheck': UserCheck,
+  'Lock': Lock,
+  'Key': Key,
+  // Engaged
+  'Gem': Gem,
+  'CircleDot': CircleDot,
+  'Calendar': Calendar,
+  'Bell': Bell,
+  // Newlywed
+  'Gift': Gift,
+  'PartyPopper': PartyPopper,
+  'Cake': Cake,
+  'GlassWater': GlassWater,
+  'Home': Home,
+  // Established
+  'Anchor': Anchor,
+  'Shield': Shield,
+  'TreeDeciduous': TreeDeciduous,
+  'Building': Building,
+  'Award': Award,
+  // Long-Term
+  'TreePine': TreePine,
+  'Infinity': Infinity,
+  'Mountain': Mountain,
+  'Crown': Crown,
+  'Landmark': Landmark,
+  'Medal': Medal,
+  // Parents
+  'Baby': Baby,
+  'HandHeart': HandHeart,
+  // Empty Nest
+  'Bird': Bird,
+  'Flower2': Flower2,
+  'Sunrise': Sunrise,
+  'Compass': Compass,
+  'Plane': Plane,
+  'BookOpen': BookOpen,
+  // Crisis/Recovery
+  'Wrench': Wrench,
+  'HeartPulse': HeartPulse,
+  'LifeBuoy': LifeBuoy,
+  'TrendingUp': TrendingUp,
+  'RefreshCw': RefreshCw,
+  // Universal
+  'Globe': Globe,
+  'Star': Star,
+  'Circle': CircleIcon,
+  'CheckCircle': CheckCircleIcon,
+  'Layers': Layers,
+};
 
 export function RelationshipStageSelector({
   selectedStages,
@@ -188,7 +275,10 @@ export function RelationshipStageSelector({
             )}
             <div className="flex-1 text-left">
               <div className="flex items-center gap-2">
-                <span className="text-lg">{universalStage.icon}</span>
+                {(() => {
+                  const IconComponent = ICON_MAP[universalStage.icon] || HandHeart;
+                  return <IconComponent className="w-5 h-5" style={{ color: universalStage.color }} />;
+                })()}
                 <span className="font-medium text-gray-900">
                   {universalStage.display_name}
                 </span>
@@ -211,6 +301,7 @@ export function RelationshipStageSelector({
         {regularStages.map((stage) => {
           const isSelected = selectedStages.includes(stage.id);
           const isDisabled = disabled || selectedStages.includes('universal');
+          const IconComponent = ICON_MAP[stage.icon] || Heart;
 
           return (
             <button
@@ -231,7 +322,7 @@ export function RelationshipStageSelector({
               )}
               <div className="flex-1 min-w-0">
                 <div className="flex items-center gap-1.5">
-                  <span className="text-sm">{stage.icon}</span>
+                  <IconComponent className="w-4 h-4" style={{ color: stage.color }} />
                   <span className="text-sm font-medium text-gray-900 truncate">
                     {stage.display_name}
                   </span>
