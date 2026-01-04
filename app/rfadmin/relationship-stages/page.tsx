@@ -1,9 +1,9 @@
 // File: app/rfadmin/relationship-stages/page.tsx
 // Created: 2026-01-03
-// Version: 1.2.1
-// Last Version: 1.2.0
+// Version: 1.3.0
+// Last Version: 1.2.1
 // RelationFlips™ - Relationship Stages Management Interface
-// CHANGES v1.2.1: Fixed non-existent Lucide icons (Ring→CircleDot, Wine→GlassWater, removed Diamond)
+// CHANGES v1.3.0: Added visual color picker alongside hex input
 
 'use client';
 
@@ -525,15 +525,23 @@ export default function RelationshipStagesPage() {
 
                 <div>
                   <label className="block text-sm font-medium text-gray-700 mb-1">
-                    Color (hex)
+                    Color
                   </label>
-                  <input
-                    type="text"
-                    value={editingStage.color}
-                    onChange={(e) => setEditingStage({ ...editingStage, color: e.target.value })}
-                    className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-coral-500"
-                    placeholder="#ff6f61"
-                  />
+                  <div className="flex gap-2">
+                    <input
+                      type="color"
+                      value={editingStage.color}
+                      onChange={(e) => setEditingStage({ ...editingStage, color: e.target.value })}
+                      className="h-10 w-16 rounded-lg border border-gray-300 cursor-pointer"
+                    />
+                    <input
+                      type="text"
+                      value={editingStage.color}
+                      onChange={(e) => setEditingStage({ ...editingStage, color: e.target.value })}
+                      className="flex-1 px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-coral-500 font-mono text-sm"
+                      placeholder="#ff6f61"
+                    />
+                  </div>
                 </div>
               </div>
 
