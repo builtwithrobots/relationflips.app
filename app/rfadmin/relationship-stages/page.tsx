@@ -1,9 +1,9 @@
 // File: app/rfadmin/relationship-stages/page.tsx
 // Created: 2026-01-03
-// Version: 1.2.0
-// Last Version: 1.1.0
+// Version: 1.2.1
+// Last Version: 1.2.0
 // RelationFlips™ - Relationship Stages Management Interface
-// CHANGES v1.2.0: Expanded icon library from 10 to 60+ Lucide icons for better stage representation
+// CHANGES v1.2.1: Fixed non-existent Lucide icons (Ring→CircleDot, Wine→GlassWater, removed Diamond)
 
 'use client';
 
@@ -15,9 +15,9 @@ import {
   // Serious/Exclusive icons
   HeartHandshake, Link, UserCheck, Lock, Key,
   // Engaged icons
-  Gem, Ring, Diamond, Calendar, Bell,
+  Gem, CircleDot, Calendar, Bell,
   // Newlywed icons
-  Gift, PartyPopper, Cake, Wine, Home,
+  Gift, PartyPopper, Cake, GlassWater, Home,
   // Established icons
   Anchor, Shield, TreeDeciduous, Building, Award,
   // Long-Term icons
@@ -70,15 +70,14 @@ const ICON_MAP: Record<string, LucideIcon> = {
   'Key': Key,
   // Engaged
   'Gem': Gem,
-  'Ring': Ring,
-  'Diamond': Diamond,
+  'CircleDot': CircleDot,
   'Calendar': Calendar,
   'Bell': Bell,
   // Newlywed
   'Gift': Gift,
   'PartyPopper': PartyPopper,
   'Cake': Cake,
-  'Wine': Wine,
+  'GlassWater': GlassWater,
   'Home': Home,
   // Established
   'Anchor': Anchor,
@@ -126,17 +125,16 @@ const ICON_OPTIONS = [
   { value: 'Coffee', label: 'Coffee', icon: Coffee, category: 'Dating' },
   { value: 'Smile', label: 'Smile', icon: Smile, category: 'Dating' },
   
-  // Serious/Exclusive (6)
+  // Serious/Exclusive (5)
   { value: 'HeartHandshake', label: 'Heart Handshake', icon: HeartHandshake, category: 'Serious' },
   { value: 'Link', label: 'Link', icon: Link, category: 'Serious' },
   { value: 'UserCheck', label: 'User Check', icon: UserCheck, category: 'Serious' },
   { value: 'Lock', label: 'Lock', icon: Lock, category: 'Serious' },
   { value: 'Key', label: 'Key', icon: Key, category: 'Serious' },
   
-  // Engaged (5)
+  // Engaged (4)
   { value: 'Gem', label: 'Gem', icon: Gem, category: 'Engaged' },
-  { value: 'Ring', label: 'Ring', icon: Ring, category: 'Engaged' },
-  { value: 'Diamond', label: 'Diamond', icon: Diamond, category: 'Engaged' },
+  { value: 'CircleDot', label: 'Ring/Circle', icon: CircleDot, category: 'Engaged' },
   { value: 'Calendar', label: 'Calendar', icon: Calendar, category: 'Engaged' },
   { value: 'Bell', label: 'Bell', icon: Bell, category: 'Engaged' },
   
@@ -144,7 +142,7 @@ const ICON_OPTIONS = [
   { value: 'Gift', label: 'Gift', icon: Gift, category: 'Newlywed' },
   { value: 'PartyPopper', label: 'Party Popper', icon: PartyPopper, category: 'Newlywed' },
   { value: 'Cake', label: 'Cake', icon: Cake, category: 'Newlywed' },
-  { value: 'Wine', label: 'Wine', icon: Wine, category: 'Newlywed' },
+  { value: 'GlassWater', label: 'Toast/Glass', icon: GlassWater, category: 'Newlywed' },
   { value: 'Home', label: 'Home', icon: Home, category: 'Newlywed' },
   
   // Established (5)
@@ -162,7 +160,7 @@ const ICON_OPTIONS = [
   { value: 'Landmark', label: 'Landmark', icon: Landmark, category: 'Long-Term' },
   { value: 'Medal', label: 'Medal', icon: Medal, category: 'Long-Term' },
   
-  // Parents (3)
+  // Parents (2)
   { value: 'Baby', label: 'Baby', icon: Baby, category: 'Parents' },
   { value: 'HandHeart', label: 'Hand Heart', icon: HandHeart, category: 'Parents' },
   
