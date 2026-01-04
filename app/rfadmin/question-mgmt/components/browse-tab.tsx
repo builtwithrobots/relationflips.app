@@ -1,9 +1,9 @@
 // File: app/rfadmin/question-mgmt/components/browse-tab.tsx
 // Created: 2024-12-23
-// Version: 1.1.0
-// Last Version: 1.0.4
+// Version: 1.2.0
+// Last Version: 1.1.0
 // RelationFlips™ - Question Browser Orchestrator
-// CHANGES v1.1.0: Changed life_stage (string) to relationship_stage (array) to match database migration
+// CHANGES v1.2.0: Added API-fetched relationship stages filter + resizable columns
 
 'use client';
 
@@ -29,12 +29,33 @@ interface Question {
   template_if_directed: string | null;
 }
 
+interface RelationshipStage {
+  id: string;
+  display_name: string;
+  is_active: boolean;
+  sort_order: number;
+}
+
 export function BrowseTab() {
   const [questions, setQuestions] = useState<Question[]>([]);
+  const [allRelationshipStages, setAllRelationshipStages] = useState<RelationshipStage[]>([]);
   const [isLoading, setIsLoading] = useState(true);
   const [currentPage, setCurrentPage] = useState(1);
   const [selectedIds, setSelectedIds] = useState<Set<string>>(new Set());
   const [editingQuestion, setEditingQuestion] = useState<Question | null>(null);
+  
+  // Column widths
+  const [columnWidths, setColumnWidths] = useState({
+    checkbox: 50,
+    question: 400,
+    type: 120,
+    foundation: 150,
+    vibe: 100,
+    chars: 80,
+    stages: 150,
+    created: 120,
+    actions: 100
+  });
   
   // Filters
   const [searchTerm, setSearchTerm] = useState('');
@@ -47,9 +68,10 @@ export function BrowseTab() {
   
   const itemsPerPage = 50;
 
-  // Load questions on mount
+  // Load questions and relationship stages on mount
   useEffect(() => {
     loadQuestions();
+    loadRelationshipStages();
   }, []);
 
   const loadQuestions = async () => {
@@ -64,6 +86,16 @@ export function BrowseTab() {
       setQuestions([]);
     } finally {
       setIsLoading(false);
+    }
+  };
+
+  const loadRelationshipStages = async () => {
+    try {
+      const response = await fetch('/api/admin/relationship-stages');
+      const data = await response.json();
+      setAllRelationshipStages(data.stages || []);
+    } catch (error) {
+      console.error('Failed to load relationship stages:', error);
     }
   };
 
@@ -161,15 +193,13 @@ export function BrowseTab() {
     return Array.from(vibes).sort();
   }, [questions]);
 
+  // Use API-fetched stages for filter (active only, sorted)
   const availableRelationshipStages = useMemo(() => {
-    const stages = new Set<string>();
-    questions.forEach(q => {
-      if (q.relationship_stage && Array.isArray(q.relationship_stage)) {
-        q.relationship_stage.forEach(stage => stages.add(stage));
-      }
-    });
-    return Array.from(stages).sort();
-  }, [questions]);
+    return allRelationshipStages
+      .filter(stage => stage.is_active)
+      .sort((a, b) => a.sort_order - b.sort_order)
+      .map(stage => ({ id: stage.id, name: stage.display_name }));
+  }, [allRelationshipStages]);
 
   const handleEdit = (question: Question) => {
     setEditingQuestion(question);
@@ -245,6 +275,14 @@ export function BrowseTab() {
     setDateToFilter('');
   };
 
+  // Column resize handler
+  const handleColumnResize = (column: keyof typeof columnWidths, delta: number) => {
+    setColumnWidths(prev => ({
+      ...prev,
+      [column]: Math.max(50, prev[column] + delta)
+    }));
+  };
+
   return (
     <div className="space-y-6">
       <QuestionStatsHeader
@@ -284,10 +322,12 @@ export function BrowseTab() {
       <QuestionTable
         questions={paginatedQuestions}
         selectedIds={selectedIds}
+        columnWidths={columnWidths}
         onToggleSelect={toggleSelect}
         onToggleSelectAll={() => toggleSelectAll(paginatedQuestions.map(q => q.id))}
         onEdit={handleEdit}
         onDelete={handleDelete}
+        onColumnResize={handleColumnResize}
       />
 
       {totalPages > 1 && (
