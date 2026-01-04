@@ -1,9 +1,9 @@
 // File: app/rfadmin/question-mgmt/components/browse/question-table.tsx
 // Created: 2024-12-23
-// Version: 1.2.0
-// Last Version: 1.1.0
+// Version: 1.3.0
+// Last Version: 1.2.0
 // RelationFlips™ - Question Table Component
-// CHANGES v1.2.0: Added resizable columns with drag handles
+// CHANGES v1.3.0: Added sticky header that stays fixed during scroll
 
 'use client';
 
@@ -101,14 +101,14 @@ export function QuestionTable({
 
   return (
     <div className="bg-white rounded-lg border border-gray-200 overflow-hidden">
-      <div className="overflow-x-auto">
+      <div className="overflow-x-auto max-h-[calc(100vh-300px)] overflow-y-auto">
         <table className="min-w-full divide-y divide-gray-200">
-          <thead className="bg-gray-50">
+          <thead className="bg-gray-50 sticky top-0 z-10">
             <tr>
               {/* Checkbox */}
               <th 
                 scope="col" 
-                className="relative px-6 py-3"
+                className="relative px-6 py-3 bg-gray-50"
                 style={{ width: `${columnWidths.checkbox}px` }}
               >
                 <input
@@ -131,7 +131,7 @@ export function QuestionTable({
               {/* Question */}
               <th 
                 scope="col" 
-                className="relative px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider"
+                className="relative px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider bg-gray-50"
                 style={{ width: `${columnWidths.question}px` }}
               >
                 Question
@@ -146,7 +146,7 @@ export function QuestionTable({
               {/* Type */}
               <th 
                 scope="col" 
-                className="relative px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider"
+                className="relative px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider bg-gray-50"
                 style={{ width: `${columnWidths.type}px` }}
               >
                 Type
@@ -161,7 +161,7 @@ export function QuestionTable({
               {/* Foundation */}
               <th 
                 scope="col" 
-                className="relative px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider"
+                className="relative px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider bg-gray-50"
                 style={{ width: `${columnWidths.foundation}px` }}
               >
                 Foundation
@@ -176,7 +176,7 @@ export function QuestionTable({
               {/* Vibe */}
               <th 
                 scope="col" 
-                className="relative px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider"
+                className="relative px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider bg-gray-50"
                 style={{ width: `${columnWidths.vibe}px` }}
               >
                 Vibe
@@ -191,7 +191,7 @@ export function QuestionTable({
               {/* Character Count */}
               <th 
                 scope="col" 
-                className="relative px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider"
+                className="relative px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider bg-gray-50"
                 style={{ width: `${columnWidths.chars}px` }}
               >
                 Chars
@@ -206,7 +206,7 @@ export function QuestionTable({
               {/* Relationship Stages */}
               <th 
                 scope="col" 
-                className="relative px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider"
+                className="relative px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider bg-gray-50"
                 style={{ width: `${columnWidths.stages}px` }}
               >
                 Stages
@@ -221,7 +221,7 @@ export function QuestionTable({
               {/* Created Date */}
               <th 
                 scope="col" 
-                className="relative px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider"
+                className="relative px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider bg-gray-50"
                 style={{ width: `${columnWidths.created}px` }}
               >
                 Created
@@ -236,7 +236,7 @@ export function QuestionTable({
               {/* Actions */}
               <th 
                 scope="col" 
-                className="px-6 py-3 text-right text-xs font-medium text-gray-500 uppercase tracking-wider"
+                className="px-6 py-3 text-right text-xs font-medium text-gray-500 uppercase tracking-wider bg-gray-50"
                 style={{ width: `${columnWidths.actions}px` }}
               >
                 Actions
