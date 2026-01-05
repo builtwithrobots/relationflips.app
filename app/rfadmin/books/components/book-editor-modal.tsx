@@ -1,9 +1,9 @@
 // File: app/rfadmin/books/components/book-editor-modal.tsx
 // Created: 2024-12-29
-// Version: 1.3.0
-// Last Version: 1.2.0
+// Version: 1.4.0
+// Last Version: 1.3.0
 // RelationFlips™ - Book Editor Modal
-// CHANGES v1.3.0: Added RelationshipStageSelector component (database-backed, shared with questions)
+// CHANGES v1.4.0: Made vibe_level optional for flexible book library
 
 'use client';
 
@@ -64,7 +64,7 @@ function capitalizeTag(tag: string): string {
 export function BookEditorModal({ initialData, onClose, onSave, mode = 'create' }: BookEditorModalProps) {
   const [formData, setFormData] = useState({
     foundation: initialData?.foundation || initialData?.suggestedFoundation || '',
-    vibe_level: (initialData?.vibe_level || initialData?.suggestedVibe || 'chill').toLowerCase(),
+    vibe_level: initialData?.vibe_level || initialData?.suggestedVibe || '',
     priority_level: initialData?.priority_level || 'primary',
     title: initialData?.title || '',
     author: initialData?.author || '',
@@ -246,6 +246,7 @@ export function BookEditorModal({ initialData, onClose, onSave, mode = 'create' 
     try {
       const submitData = {
         ...formData,
+        vibe_level: formData.vibe_level || null, // Allow null vibe
         rating: formData.rating ? parseFloat(formData.rating as string) : null,
         review_count: formData.review_count ? parseInt(formData.review_count as string) : null,
       };
@@ -306,14 +307,14 @@ export function BookEditorModal({ initialData, onClose, onSave, mode = 'create' 
 
             <div>
               <label className="block text-sm font-medium text-gray-700 mb-1">
-                Vibe *
+                Vibe (Optional)
               </label>
               <select
-                required
                 value={formData.vibe_level}
                 onChange={(e) => handleChange('vibe_level', e.target.value)}
                 className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-coral-500 focus:border-transparent"
               >
+                <option value="">None</option>
                 <option value="chill">Chill</option>
                 <option value="bold">Bold</option>
                 <option value="wild">Wild</option>
