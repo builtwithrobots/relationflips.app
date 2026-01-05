@@ -1,9 +1,9 @@
 // File: app/api/admin/books/create/route.ts
 // Created: 2024-12-29
-// Version: 1.0.7
-// Last Version: 1.0.6
-// RelationFlips™ - Create Book API with Tag Usage Tracking
-// CHANGES v1.0.7: Increment usage_count for selected tags
+// Version: 1.1.0
+// Last Version: 1.0.7
+// RelationFlips™ - Create Book API
+// CHANGES v1.1.0: Allow null vibe_level for flexible book library
 
 import { NextRequest, NextResponse } from 'next/server';
 import { auth, currentUser } from '@clerk/nextjs/server';
@@ -28,11 +28,11 @@ export async function POST(request: NextRequest) {
     }
 
     const body = await request.json();
-
-    // Validate required fields
-    if (!body.foundation || !body.vibe_level || !body.title || !body.author || !body.asin) {
+    
+    // Validate required fields (vibe_level now optional)
+    if (!body.foundation || !body.title || !body.author || !body.asin) {
       return NextResponse.json(
-        { error: 'Missing required fields: foundation, vibe_level, title, author, asin' },
+        { error: 'Missing required fields: foundation, title, author, asin' },
         { status: 400 }
       );
     }
@@ -62,8 +62,8 @@ export async function POST(request: NextRequest) {
       }
     }
 
-    console.log(`[Create Book] Created: ${data.title} (${data.foundation} × ${data.vibe_level})`);
-
+    console.log(`[Create Book] Created: ${data.title} (${data.foundation}${data.vibe_level ? ' × ' + data.vibe_level : ''})`);
+    
     return NextResponse.json({ success: true, book: data }, { status: 201 });
 
   } catch (error: any) {
