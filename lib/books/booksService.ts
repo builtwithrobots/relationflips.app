@@ -1,9 +1,9 @@
 // File: lib/books/booksService.ts
 // Created: 2026-01-05
-// Version: 1.0.0
-// Last Version: N/A
+// Version: 1.0.1
+// Last Version: 1.0.0
 // RelationFlips™ - Book Library Data Service with Dynamic Queries
-// CHANGES v1.0.0: Initial implementation with fallback logic for missing books
+// CHANGES v1.0.1: Fixed nullsLast → nullsFirst for Supabase TypeScript compatibility
 
 import { createServerSupabaseClient } from '@/lib/supabase/server';
 import type { 
@@ -102,7 +102,7 @@ export async function getBooksForUnlock(
       .select('*')
       .eq('foundation', foundation)
       .eq('priority_level', priorityLevel)
-      .order('rating', { ascending: false, nullsLast: true })
+      .order('rating', { ascending: false, nullsFirst: false })
       .limit(3); // Unlock top 3 books per session
 
     if (error) {
@@ -135,7 +135,7 @@ export async function getFallbackBooks(vibeLevel: string): Promise<FoundationBoo
       .from('foundation_books')
       .select('*')
       .eq('priority_level', priorityLevel)
-      .order('rating', { ascending: false, nullsLast: true })
+      .order('rating', { ascending: false, nullsFirst: false })
       .limit(3);
 
     if (error) {
