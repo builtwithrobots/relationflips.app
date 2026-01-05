@@ -1,0 +1,159 @@
+// File: lib/books/types.ts
+// Created: 2026-01-05
+// Version: 1.0.0
+// Last Version: N/A
+// RelationFlips™ - Book Library Type Definitions
+// CHANGES v1.0.0: Initial types matching foundation_books schema
+
+/**
+ * Database book record from foundation_books table
+ * Matches existing Supabase schema exactly
+ */
+export interface FoundationBook {
+  id: string;
+  foundation: string;
+  vibe_level: 'chill' | 'spicy' | 'wild' | null;
+  priority_level: 'primary' | 'secondary' | 'tertiary';
+  title: string;
+  author: string;
+  asin: string;
+  cover_image_url: string | null;
+  rating: number | null;
+  review_count: number | null;
+  summary: string | null;
+  audible_available: boolean | null;
+  audible_asin: string | null;
+  content_badges: string[] | null;
+  why_it_matters: string | null;
+  review_summary: string | null;
+  positioning_notes: string | null;
+  availability_status: string | null;
+  research_source: string | null;
+  researched_by: string | null;
+  researched_at: string | null;
+  created_at: string;
+  updated_at: string;
+  micro_journey_tags: string[] | null;
+  link_status: string | null;
+  last_checked: string | null;
+  amazon_link_status: string | null;
+  audible_link_status: string | null;
+  relationship_stage: string[] | null;
+}
+
+/**
+ * User unlock record from user_unlocked_books table
+ */
+export interface UserUnlockedBook {
+  id: string;
+  user_id: string;
+  book_id: string;
+  unlocked_at: string;
+  unlock_source: string | null;
+  session_id: string | null;
+  has_started_reading: boolean;
+  reading_started_at: string | null;
+  has_completed: boolean;
+  completed_at: string | null;
+}
+
+/**
+ * Combined book with user unlock status
+ * Used in UI components
+ */
+export interface BookWithUnlockStatus extends FoundationBook {
+  isUnlocked: boolean;
+  unlockedAt?: string;
+  unlockSource?: string;
+  readerCount?: number; // Calculated from aggregate query
+}
+
+/**
+ * Foundation statistics for progress tracking
+ */
+export interface FoundationStats {
+  foundation: string;
+  totalBooks: number;
+  unlockedBooks: number;
+  primaryBooks: number;
+  secondaryBooks: number;
+  tertiaryBooks: number;
+  hasBooks: boolean; // True if any books exist for this foundation
+}
+
+/**
+ * Foundation metadata with UI properties
+ */
+export interface FoundationMetadata {
+  id: string;
+  name: string;
+  icon: string;
+  color: string;
+  description: string;
+  displayOrder: number;
+}
+
+/**
+ * Book unlock request payload
+ */
+export interface UnlockBookRequest {
+  userId: string;
+  bookId: string;
+  unlockSource: string; // e.g., 'flipsession_trust_chill'
+  sessionId?: string;
+}
+
+/**
+ * Book recommendation with AI reasoning
+ */
+export interface BookRecommendation {
+  book: FoundationBook;
+  reason: string;
+  confidence: number; // 0-1 score
+  foundation: string;
+  vibeLevel: 'chill' | 'spicy' | 'wild';
+}
+
+/**
+ * Library sort options
+ */
+export type BookSortOption = 
+  | 'foundation' 
+  | 'rating' 
+  | 'popularity' 
+  | 'recently_added' 
+  | 'alphabetical';
+
+/**
+ * Library filter state
+ */
+export interface LibraryFilters {
+  foundation?: string;
+  vibeLevel?: 'chill' | 'spicy' | 'wild';
+  priorityLevel?: 'primary' | 'secondary' | 'tertiary';
+  unlockedOnly?: boolean;
+  sortBy: BookSortOption;
+}
+
+/**
+ * Unlock analytics data
+ */
+export interface UnlockAnalytics {
+  totalUnlocks: number;
+  unlocksByFoundation: Record<string, number>;
+  unlocksBySource: Record<string, number>;
+  recentUnlocks: UserUnlockedBook[];
+  mostPopularBooks: Array<{
+    book: FoundationBook;
+    unlockCount: number;
+  }>;
+}
+
+/**
+ * Foundation with coming soon state
+ */
+export interface FoundationWithStatus extends FoundationMetadata {
+  stats: FoundationStats;
+  hasBooks: boolean;
+  comingSoon: boolean;
+}
