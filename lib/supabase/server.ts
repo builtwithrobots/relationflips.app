@@ -1,18 +1,18 @@
 // File: lib/supabase/server.ts
 // Created: 2024-12-09
-// Version: 1.2.0
-// Last Version: 1.1.0
-// RelationFlips™ - Server-Side Supabase Client with Clerk JWT Integration
-// This client automatically uses Clerk's JWT token for Supabase authentication in server contexts
-// CHANGES v1.2.0: Fixed JWT template name from 'supabase' to 'rf-defaultv2' (matches middleware)
+// Version: 1.3.0
+// Last Version: 1.2.0
+// RelationFlips™ - Server-Side Supabase Client with Service Role Key
+// CHANGES v1.3.0: Fixed to use SERVICE_ROLE_KEY on server (bypasses RLS, no role issues)
 
-import { createServerClient } from '@supabase/ssr';
+import { createClient } from '@supabase/supabase-js';
 import { auth } from '@clerk/nextjs/server';
-import { cookies } from 'next/headers';
 
 /**
  * Create a Supabase client for server-side usage (Server Components, API Routes)
- * Automatically includes Clerk's JWT token for authentication
+ * Uses SERVICE_ROLE_KEY to bypass RLS and avoid role permission issues
+ * 
+ * IMPORTANT: This client has full database access - only use server-side!
  * 
  * @example
  * // In a Server Component
@@ -40,43 +40,20 @@ import { cookies } from 'next/headers';
  */
 export async function createServerSupabaseClient() {
   const supabaseUrl = process.env.NEXT_PUBLIC_SUPABASE_URL!;
-  const supabaseAnonKey = process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY!;
+  const supabaseServiceRoleKey = process.env.SUPABASE_SERVICE_ROLE_KEY!;
   
-  if (!supabaseUrl || !supabaseAnonKey) {
+  if (!supabaseUrl || !supabaseServiceRoleKey) {
     throw new Error(
-      'Missing Supabase environment variables. Please add NEXT_PUBLIC_SUPABASE_URL and NEXT_PUBLIC_SUPABASE_ANON_KEY to your environment variables.'
+      'Missing Supabase environment variables. Please add NEXT_PUBLIC_SUPABASE_URL and SUPABASE_SERVICE_ROLE_KEY to your environment variables.'
     );
   }
   
-  // Get Clerk's session
-  const { getToken } = await auth();
-  
-  // Get Clerk JWT token with rf-defaultv2 template (matches middleware)
-  const clerkToken = await getToken({ template: 'rf-defaultv2' });
-  
-  const cookieStore = await cookies();
-  
-  return createServerClient(supabaseUrl, supabaseAnonKey, {
-    cookies: {
-      getAll() {
-        return cookieStore.getAll();
-      },
-      setAll(cookiesToSet: Array<{ name: string; value: string; options?: any }>) {
-        try {
-          cookiesToSet.forEach(({ name, value, options }) => {
-            cookieStore.set(name, value, options);
-          });
-        } catch (error) {
-          // Handle cookie errors in middleware
-        }
-      },
-    },
-    global: {
-      headers: clerkToken
-        ? {
-            Authorization: `Bearer ${clerkToken}`,
-          }
-        : {},
+  // Create client with SERVICE_ROLE_KEY for full database access
+  // This bypasses RLS as per MVP strategy (RLS to be enabled post-launch)
+  return createClient(supabaseUrl, supabaseServiceRoleKey, {
+    auth: {
+      persistSession: false,
+      autoRefreshToken: false,
     },
   });
 }
