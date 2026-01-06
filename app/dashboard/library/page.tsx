@@ -1,9 +1,9 @@
 // File: app/dashboard/library/page.tsx
 // Created: 2026-01-06
-// Version: 1.1.2
-// Last Version: 1.1.1
-// RelationFlips™ - Dashboard Library with Foundation-Specific Icons
-// CHANGES v1.1.2: Fixed TypeScript with explicit icon component casting
+// Version: 1.2.0
+// Last Version: 1.1.2
+// RelationFlips™ - Dashboard Library with Foundation-Specific Icons (Canonical Import)
+// CHANGES v1.2.0: Now imports from canonical foundations source for consistent Lucide icons
 
 import { auth } from '@clerk/nextjs/server';
 import { redirect } from 'next/navigation';
@@ -17,7 +17,7 @@ import {
   getMostRecentUnlock,
   getTotalBookCount 
 } from '@/lib/books/booksService';
-import { FOUNDATIONS } from '@/lib/books/constants';
+import { FOUNDATIONS_ARRAY, getFoundationById } from '@/lib/constants/foundations';
 
 export const metadata = {
   title: 'My Library | RelationFlips Dashboard',
@@ -53,8 +53,8 @@ export default async function DashboardLibraryPage() {
     foundationStats.map(s => [s.foundation, s])
   );
 
-  // Get foundations with books (for display)
-  const foundationsWithBooks = FOUNDATIONS.map(foundation => {
+  // Get foundations with books (for display) - using canonical FOUNDATIONS_ARRAY
+  const foundationsWithBooks = FOUNDATIONS_ARRAY.map(foundation => {
     const stats = statsMap.get(foundation.id) || {
       foundation: foundation.id,
       totalBooks: 0,
@@ -77,17 +77,17 @@ export default async function DashboardLibraryPage() {
     };
   });
 
-  // Get foundation icon for recent unlock - with explicit typing
+  // Get foundation icon for recent unlock - properly typed with canonical Foundation
   const recentUnlockFoundation = recentUnlock 
-    ? FOUNDATIONS.find(f => f.id === recentUnlock.foundation)
+    ? getFoundationById(recentUnlock.foundation)
     : null;
-  const RecentUnlockIcon: LucideIcon = (recentUnlockFoundation?.icon || Sparkles) as LucideIcon;
+  const RecentUnlockIcon: LucideIcon = recentUnlockFoundation?.icon || Sparkles;
 
   // Get foundation icon for first recommended book
   const firstBookFoundation = recommendedBooks.length > 0
-    ? FOUNDATIONS.find(f => f.id === recommendedBooks[0].foundation)
+    ? getFoundationById(recommendedBooks[0].foundation)
     : null;
-  const FirstBookIcon: LucideIcon = (firstBookFoundation?.icon || Book) as LucideIcon;
+  const FirstBookIcon: LucideIcon = firstBookFoundation?.icon || Book;
 
   return (
     <div className="min-h-screen bg-gradient-to-br from-peach-50 via-coral-50 to-white py-8 px-4 sm:px-6 lg:px-8">
