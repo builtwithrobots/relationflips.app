@@ -1,9 +1,9 @@
 // File: components/dashboard/desktop-sidebar.tsx
 // Created: 2025-11-16
-// Version: 1.3.0
-// Last Version: 1.2.0
+// Version: 1.4.0
+// Last Version: 1.3.0
 // RelationFlips™ - Desktop Sidebar Navigation
-// CHANGES v1.3.0: Made compatible with application-layout props while adding My Library
+// CHANGES v1.4.0: Updated My Library route from /mylibrary to /dashboard/library
 
 'use client';
 
@@ -48,7 +48,7 @@ interface DesktopSidebarProps {
 const defaultMainNavigation: NavItem[] = [
   { name: 'Dashboard', href: '/dashboard', icon: Home },
   { name: 'Growth', href: '/dashboard/growth', icon: TrendingUp },
-  { name: 'My Library', href: '/mylibrary', icon: BookOpen },
+  { name: 'My Library', href: '/dashboard/library', icon: BookOpen },
   { name: 'Insights', href: '/dashboard/insights', icon: Sparkles, badge: 'Plus', requiresPlus: true },
   { name: 'Settings', href: '/dashboard/settings', icon: Settings },
 ];
