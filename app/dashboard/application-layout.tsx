@@ -1,9 +1,9 @@
 // File: app/dashboard/application-layout.tsx
 // Created: 2024-12-10
-// Version: 2.2.0
-// Last Version: 2.1.0
+// Version: 2.3.0
+// Last Version: 2.2.0
 // RelationFlips™ - Mobile-First Dashboard Layout (Elite Refactor)
-// CHANGES v2.2.0: Added My Library navigation item
+// CHANGES v2.3.0: Updated My Library route from /mylibrary to /dashboard/library
 
 'use client';
 
@@ -32,7 +32,7 @@ export type DashboardUser = ReturnType<typeof useUser>['user'];
 const baseNavigationConfig: NavItem[] = [
   { name: 'Dashboard', href: '/dashboard', icon: Home, primary: true },
   { name: 'Growth', href: '/dashboard/growth', icon: TrendingUp, primary: true },
-  { name: 'My Library', href: '/mylibrary', icon: BookOpen },
+  { name: 'My Library', href: '/dashboard/library', icon: BookOpen },
   { name: 'Insights', href: '/dashboard/insights', icon: Sparkles, badge: 'Plus' },
   { name: 'Settings', href: '/dashboard/settings', icon: Settings, primary: true },
   { name: 'Home', href: '/', icon: Globe },
