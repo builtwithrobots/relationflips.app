@@ -1,9 +1,9 @@
 // File: app/api/webhooks/clerk/route.ts
 // Created: 2024-12-10
-// Version: 1.1.0
-// Last Version: 1.0.1
+// Version: 1.1.1
+// Last Version: 1.1.0
 // RelationFlips™ - Clerk webhook handler with auto-unlock book feature
-// CHANGES v1.1.0: Added auto-unlock of first primary book per foundation on user creation
+// CHANGES v1.1.1: Fixed column name from priority to priority_level
 
 import { headers } from 'next/headers';
 import { Webhook } from 'svix';
@@ -25,7 +25,7 @@ async function unlockStarterBooks(userId: string) {
     const { data: topBooks, error: booksError } = await supabase
       .from('foundation_books')
       .select('id, foundation, title')
-      .eq('priority', 'primary')
+      .eq('priority_level', 'primary')
       .order('foundation', { ascending: true })
       .order('rating', { ascending: false, nullsFirst: false });
 
