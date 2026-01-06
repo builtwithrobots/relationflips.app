@@ -1,9 +1,9 @@
 // File: app/dashboard/library/page.tsx
 // Created: 2026-01-06
-// Version: 1.1.0
-// Last Version: 1.0.0
+// Version: 1.1.1
+// Last Version: 1.1.0
 // RelationFlips™ - Dashboard Library with Foundation-Specific Icons
-// CHANGES v1.1.0: Moved to /dashboard/library, added foundation-specific icons for brand consistency
+// CHANGES v1.1.1: Fixed TypeScript error with Lucide icon className prop
 
 import { auth } from '@clerk/nextjs/server';
 import { redirect } from 'next/navigation';
@@ -103,7 +103,7 @@ export default async function DashboardLibraryPage() {
         {recentUnlock && RecentUnlockIcon && (
           <section className="bg-white rounded-2xl shadow-lg p-8">
             <div className="flex items-center gap-2 mb-4">
-              <RecentUnlockIcon className="w-5 h-5 text-coral-500" />
+              <RecentUnlockIcon className="w-5 h-5 text-coral-500" aria-hidden="true" />
               <h2 className="text-xl font-bold text-gray-900">
                 Just Unlocked
               </h2>
@@ -163,7 +163,7 @@ export default async function DashboardLibraryPage() {
                   );
                   const FirstBookIcon = firstBookFoundation?.icon;
                   return FirstBookIcon ? (
-                    <FirstBookIcon className="w-5 h-5 text-coral-500" />
+                    <FirstBookIcon className="w-5 h-5 text-coral-500" aria-hidden="true" />
                   ) : null;
                 })()}
                 <h2 className="text-2xl font-bold text-gray-900">
