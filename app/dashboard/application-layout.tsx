@@ -1,16 +1,16 @@
 // File: app/dashboard/application-layout.tsx
 // Created: 2024-12-10
-// Version: 2.1.0
-// Last Version: 2.0.2
+// Version: 2.2.0
+// Last Version: 2.1.0
 // RelationFlips™ - Mobile-First Dashboard Layout (Elite Refactor)
-// CHANGES v2.1.0: Added conditional Admin Portal link for admin users
+// CHANGES v2.2.0: Added My Library navigation item
 
 'use client';
 
 import { useState, useEffect } from 'react';
 import { useUser, useAuth } from '@clerk/nextjs';
 import { usePathname } from 'next/navigation';
-import { Home, TrendingUp, Sparkles, Settings, HelpCircle, Zap, Globe, Bug, Shield } from 'lucide-react';
+import { Home, TrendingUp, Sparkles, Settings, HelpCircle, Zap, Globe, Bug, Shield, BookOpen } from 'lucide-react';
 import { MobileBottomNav } from '@/components/dashboard/mobile-bottom-nav';
 import { MobileHeader } from '@/components/dashboard/mobile-header';
 import { MobileSidebar } from '@/components/dashboard/mobile-sidebar';
@@ -32,6 +32,7 @@ export type DashboardUser = ReturnType<typeof useUser>['user'];
 const baseNavigationConfig: NavItem[] = [
   { name: 'Dashboard', href: '/dashboard', icon: Home, primary: true },
   { name: 'Growth', href: '/dashboard/growth', icon: TrendingUp, primary: true },
+  { name: 'My Library', href: '/mylibrary', icon: BookOpen },
   { name: 'Insights', href: '/dashboard/insights', icon: Sparkles, badge: 'Plus' },
   { name: 'Settings', href: '/dashboard/settings', icon: Settings, primary: true },
   { name: 'Home', href: '/', icon: Globe },
