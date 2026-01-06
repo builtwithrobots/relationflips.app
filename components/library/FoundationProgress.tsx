@@ -1,9 +1,9 @@
 // File: components/library/FoundationProgress.tsx
 // Created: 2026-01-05
-// Version: 1.0.0
-// Last Version: N/A
+// Version: 1.0.1
+// Last Version: 1.0.0
 // RelationFlips™ - Foundation Progress with Coming Soon State
-// CHANGES v1.0.0: Initial collapsible component with book grid
+// CHANGES v1.0.1: Fixed to show locked books instead of "Coming Soon" when books exist
 
 'use client';
 
@@ -25,12 +25,15 @@ export function FoundationProgress({ stats, books, onUnlock }: FoundationProgres
   
   if (!foundation) return null;
 
-  const progress = stats.totalBooks > 0 
-    ? (stats.unlockedBooks / stats.totalBooks) * 100 
-    : 0;
+  // FIXED: Check if books array is actually empty (no books in DB)
+  // Not just if stats say 0 (which could be a data sync issue)
+  const hasActualBooks = books && books.length > 0;
+  const totalBooks = hasActualBooks ? books.length : 0;
+  const unlockedCount = hasActualBooks ? books.filter(b => b.isUnlocked).length : 0;
+  const progress = totalBooks > 0 ? (unlockedCount / totalBooks) * 100 : 0;
 
-  // Coming Soon state
-  if (stats.totalBooks === 0 || !stats.hasBooks) {
+  // Coming Soon state - ONLY if literally no books exist
+  if (!hasActualBooks) {
     return (
       <div className="bg-white rounded-xl shadow-sm border border-gray-200 p-6">
         <div className="flex items-center gap-4">
@@ -51,6 +54,7 @@ export function FoundationProgress({ stats, books, onUnlock }: FoundationProgres
     );
   }
 
+  // Books exist - show them (locked or unlocked)
   return (
     <div className="bg-white rounded-xl shadow-sm border border-gray-200 overflow-hidden">
       {/* Header (Collapsible) */}
@@ -68,21 +72,24 @@ export function FoundationProgress({ stats, books, onUnlock }: FoundationProgres
           <div className="flex-1">
             <h3 className="font-bold text-lg text-gray-900">{foundation.name}</h3>
             <p className="text-sm text-gray-600 mt-1">
-              {stats.unlockedBooks} of {stats.totalBooks} unlocked
+              {unlockedCount} of {totalBooks} unlocked
             </p>
           </div>
         </div>
 
         {/* Desktop: Star Progress */}
         <div className="hidden md:flex items-center gap-1 mr-4">
-          {Array.from({ length: stats.totalBooks }).map((_, i) => (
+          {Array.from({ length: Math.min(totalBooks, 6) }).map((_, i) => (
             <Star
               key={i}
               className="w-5 h-5"
-              fill={i < stats.unlockedBooks ? '#fbbf24' : 'none'}
-              color={i < stats.unlockedBooks ? '#fbbf24' : '#d1d5db'}
+              fill={i < unlockedCount ? '#fbbf24' : 'none'}
+              color={i < unlockedCount ? '#fbbf24' : '#d1d5db'}
             />
           ))}
+          {totalBooks > 6 && (
+            <span className="text-xs text-gray-500 ml-1">+{totalBooks - 6}</span>
+          )}
         </div>
 
         {/* Chevron */}
