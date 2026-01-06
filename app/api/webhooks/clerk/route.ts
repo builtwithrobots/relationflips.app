@@ -1,8 +1,9 @@
 // File: app/api/webhooks/clerk/route.ts
 // Created: 2024-12-10
-// Version: 1.0.1
-// Last Version: 1.0.0
-// RelationFlips™ - Clerk webhook handler for user sync (Next.js 16 fix)
+// Version: 1.1.0
+// Last Version: 1.0.1
+// RelationFlips™ - Clerk webhook handler with auto-unlock book feature
+// CHANGES v1.1.0: Added auto-unlock of first primary book per foundation on user creation
 
 import { headers } from 'next/headers';
 import { Webhook } from 'svix';
@@ -14,9 +15,65 @@ const supabase = createClient(
   process.env.SUPABASE_SERVICE_ROLE_KEY!
 );
 
+/**
+ * Unlocks the first (highest-rated) primary book from each foundation for a new user
+ * This gives users immediate value and creates FOMO for locked books
+ */
+async function unlockStarterBooks(userId: string) {
+  try {
+    // Get the top-rated primary book from each foundation
+    const { data: topBooks, error: booksError } = await supabase
+      .from('foundation_books')
+      .select('id, foundation, title')
+      .eq('priority', 'primary')
+      .order('foundation', { ascending: true })
+      .order('rating', { ascending: false, nullsFirst: false });
+
+    if (booksError) {
+      console.error('Error fetching starter books:', booksError);
+      return;
+    }
+
+    if (!topBooks || topBooks.length === 0) {
+      console.log('No starter books found to unlock');
+      return;
+    }
+
+    // Get one book per foundation (highest rated)
+    const uniqueFoundations = new Set<string>();
+    const booksToUnlock = topBooks.filter(book => {
+      if (uniqueFoundations.has(book.foundation)) {
+        return false;
+      }
+      uniqueFoundations.add(book.foundation);
+      return true;
+    });
+
+    // Unlock these books for the user
+    const unlockRecords = booksToUnlock.map(book => ({
+      user_id: userId,
+      book_id: book.id,
+      unlock_source: 'auto_unlock_signup',
+      unlocked_at: new Date().toISOString()
+    }));
+
+    const { error: unlockError } = await supabase
+      .from('user_unlocked_books')
+      .insert(unlockRecords);
+
+    if (unlockError) {
+      console.error('Error unlocking starter books:', unlockError);
+    } else {
+      console.log(`Successfully unlocked ${booksToUnlock.length} starter books for user ${userId}`);
+    }
+  } catch (error) {
+    console.error('Exception in unlockStarterBooks:', error);
+  }
+}
+
 export async function POST(req: Request) {
   const WEBHOOK_SECRET = process.env.CLERK_WEBHOOK_SECRET;
-
+  
   if (!WEBHOOK_SECRET) {
     return new Response('Missing webhook secret', { status: 500 });
   }
@@ -32,7 +89,6 @@ export async function POST(req: Request) {
 
   const payload = await req.json();
   const body = JSON.stringify(payload);
-
   const wh = new Webhook(WEBHOOK_SECRET);
   let evt: WebhookEvent;
 
@@ -50,8 +106,9 @@ export async function POST(req: Request) {
   const eventType = evt.type;
 
   if (eventType === 'user.created') {
-    const { id, email_addresses, first_name, last_name, image_url, unsafe_metadata } = evt.data;
-
+    const { id, email_addresses, first_name, last_name, image_url } = evt.data;
+    
+    // Create profile
     const { error } = await supabase.from('profiles').insert({
       id,
       email: email_addresses[0]?.email_address || '',
@@ -78,11 +135,14 @@ export async function POST(req: Request) {
       console.error('Failed to create profile:', error);
       return new Response('Database error', { status: 500 });
     }
+
+    // Auto-unlock starter books (first primary book from each foundation)
+    await unlockStarterBooks(id);
   }
 
   if (eventType === 'user.updated') {
     const { id, email_addresses, first_name, last_name, image_url } = evt.data;
-
+    
     const { error } = await supabase
       .from('profiles')
       .update({
@@ -102,7 +162,7 @@ export async function POST(req: Request) {
 
   if (eventType === 'user.deleted') {
     const { id } = evt.data;
-
+    
     const { error } = await supabase
       .from('profiles')
       .update({
