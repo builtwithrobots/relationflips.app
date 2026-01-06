@@ -1,9 +1,9 @@
 // File: components/library/FoundationProgress.tsx
 // Created: 2026-01-05
-// Version: 1.0.1
-// Last Version: 1.0.0
+// Version: 1.1.0
+// Last Version: 1.0.1
 // RelationFlips™ - Foundation Progress with Coming Soon State
-// CHANGES v1.0.1: Fixed to show locked books instead of "Coming Soon" when books exist
+// CHANGES v1.1.0: Updated to use canonical foundations with Lucide icon components
 
 'use client';
 
@@ -11,7 +11,7 @@ import React, { useState } from 'react';
 import { ChevronDown, ChevronUp, Star } from 'lucide-react';
 import { BookCard } from './BookCard';
 import type { FoundationStats, BookWithUnlockStatus } from '@/lib/books/types';
-import { getFoundationById } from '@/lib/books/constants';
+import { getFoundationById } from '@/lib/constants/foundations';
 
 interface FoundationProgressProps {
   stats: FoundationStats;
@@ -25,6 +25,9 @@ export function FoundationProgress({ stats, books, onUnlock }: FoundationProgres
   
   if (!foundation) return null;
 
+  // Extract icon component for rendering
+  const FoundationIcon = foundation.icon;
+
   // FIXED: Check if books array is actually empty (no books in DB)
   // Not just if stats say 0 (which could be a data sync issue)
   const hasActualBooks = books && books.length > 0;
@@ -37,7 +40,15 @@ export function FoundationProgress({ stats, books, onUnlock }: FoundationProgres
     return (
       <div className="bg-white rounded-xl shadow-sm border border-gray-200 p-6">
         <div className="flex items-center gap-4">
-          <span className="text-4xl">{foundation.icon}</span>
+          <div 
+            className="w-10 h-10 rounded-lg flex items-center justify-center"
+            style={{ backgroundColor: `${foundation.color}20` }}
+          >
+            <FoundationIcon 
+              className="w-6 h-6" 
+              style={{ color: foundation.color }}
+            />
+          </div>
           <div className="flex-1">
             <h3 className="font-bold text-lg text-gray-900">{foundation.name}</h3>
             <p className="text-sm text-gray-500 mt-1">{foundation.description}</p>
@@ -68,8 +79,16 @@ export function FoundationProgress({ stats, books, onUnlock }: FoundationProgres
         "
       >
         <div className="flex items-center gap-4 flex-1">
-          <span className="text-4xl">{foundation.icon}</span>
-          <div className="flex-1">
+          <div 
+            className="w-10 h-10 rounded-lg flex items-center justify-center flex-shrink-0"
+            style={{ backgroundColor: `${foundation.color}20` }}
+          >
+            <FoundationIcon 
+              className="w-6 h-6" 
+              style={{ color: foundation.color }}
+            />
+          </div>
+          <div className="flex-1 min-w-0">
             <h3 className="font-bold text-lg text-gray-900">{foundation.name}</h3>
             <p className="text-sm text-gray-600 mt-1">
               {unlockedCount} of {totalBooks} unlocked
