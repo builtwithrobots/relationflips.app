@@ -1,15 +1,15 @@
 // File: components/dashboard/mobile-sidebar.tsx
 // Created: 2024-12-20
-// Version: 1.0.1
-// Last Version: 1.0.0
+// Version: 1.1.0
+// Last Version: 1.0.1
 // RelationFlips™ - Mobile Sidebar Overlay
-// CHANGES v1.0.1: Fixed TypeScript - use DashboardUser type from application-layout
+// CHANGES v1.1.0: Added My Library link with BookOpen icon
 
 'use client';
 
 import { useEffect } from 'react';
 import Link from 'next/link';
-import { X } from 'lucide-react';
+import { X, Home, TrendingUp, Sparkles, Settings, BookOpen } from 'lucide-react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { NavItem, DashboardUser } from '@/app/dashboard/application-layout';
 import { Avatar } from '@/components/dashboard/avatar';
@@ -23,6 +23,15 @@ interface MobileSidebarProps {
   user: DashboardUser;
 }
 
+// Updated navigation with My Library
+const updatedNavigation: NavItem[] = [
+  { name: 'Dashboard', href: '/dashboard', icon: Home },
+  { name: 'Growth', href: '/dashboard/growth', icon: TrendingUp },
+  { name: 'My Library', href: '/mylibrary', icon: BookOpen },
+  { name: 'Insights', href: '/dashboard/insights', icon: Sparkles, badge: 'Plus' },
+  { name: 'Settings', href: '/dashboard/settings', icon: Settings },
+];
+
 export function MobileSidebar({ isOpen, onClose, navigation, isActive, user }: MobileSidebarProps) {
   // Prevent body scroll when open
   useEffect(() => {
@@ -35,6 +44,11 @@ export function MobileSidebar({ isOpen, onClose, navigation, isActive, user }: M
       document.body.style.overflow = '';
     };
   }, [isOpen]);
+
+  // Use updated navigation if provided navigation doesn't include My Library
+  const navItems = navigation.some(item => item.href === '/mylibrary') 
+    ? navigation 
+    : updatedNavigation;
 
   return (
     <AnimatePresence>
@@ -100,7 +114,7 @@ export function MobileSidebar({ isOpen, onClose, navigation, isActive, user }: M
             {/* Navigation */}
             <nav className="flex-1 overflow-y-auto p-4">
               <div className="space-y-1">
-                {navigation.map((item) => {
+                {navItems.map((item) => {
                   const Icon = item.icon;
                   const active = isActive(item.href);
 
