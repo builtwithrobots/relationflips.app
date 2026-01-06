@@ -1,14 +1,14 @@
 // File: app/dashboard/library/page.tsx
 // Created: 2026-01-06
-// Version: 1.1.1
-// Last Version: 1.1.0
+// Version: 1.1.2
+// Last Version: 1.1.1
 // RelationFlips™ - Dashboard Library with Foundation-Specific Icons
-// CHANGES v1.1.1: Fixed TypeScript error with Lucide icon className prop
+// CHANGES v1.1.2: Fixed TypeScript with explicit icon component casting
 
 import { auth } from '@clerk/nextjs/server';
 import { redirect } from 'next/navigation';
 import Link from 'next/link';
-import { TrendingUp } from 'lucide-react';
+import { TrendingUp, Sparkles, Book, type LucideIcon } from 'lucide-react';
 import { BookCard } from '@/components/library/BookCard';
 import { FoundationProgress } from '@/components/library/FoundationProgress';
 import { 
@@ -77,11 +77,17 @@ export default async function DashboardLibraryPage() {
     };
   });
 
-  // Get foundation icon for recent unlock
+  // Get foundation icon for recent unlock - with explicit typing
   const recentUnlockFoundation = recentUnlock 
     ? FOUNDATIONS.find(f => f.id === recentUnlock.foundation)
     : null;
-  const RecentUnlockIcon = recentUnlockFoundation?.icon;
+  const RecentUnlockIcon: LucideIcon = (recentUnlockFoundation?.icon || Sparkles) as LucideIcon;
+
+  // Get foundation icon for first recommended book
+  const firstBookFoundation = recommendedBooks.length > 0
+    ? FOUNDATIONS.find(f => f.id === recommendedBooks[0].foundation)
+    : null;
+  const FirstBookIcon: LucideIcon = (firstBookFoundation?.icon || Book) as LucideIcon;
 
   return (
     <div className="min-h-screen bg-gradient-to-br from-peach-50 via-coral-50 to-white py-8 px-4 sm:px-6 lg:px-8">
@@ -100,10 +106,10 @@ export default async function DashboardLibraryPage() {
         </div>
 
         {/* Hero Spotlight - Recent Unlock */}
-        {recentUnlock && RecentUnlockIcon && (
+        {recentUnlock && (
           <section className="bg-white rounded-2xl shadow-lg p-8">
             <div className="flex items-center gap-2 mb-4">
-              <RecentUnlockIcon className="w-5 h-5 text-coral-500" aria-hidden="true" />
+              <RecentUnlockIcon className="w-5 h-5 text-coral-500" />
               <h2 className="text-xl font-bold text-gray-900">
                 Just Unlocked
               </h2>
@@ -156,16 +162,7 @@ export default async function DashboardLibraryPage() {
           <section>
             <div className="flex items-center justify-between mb-4">
               <div className="flex items-center gap-2">
-                {/* Use foundation icon for first recommended book */}
-                {(() => {
-                  const firstBookFoundation = FOUNDATIONS.find(
-                    f => f.id === recommendedBooks[0].foundation
-                  );
-                  const FirstBookIcon = firstBookFoundation?.icon;
-                  return FirstBookIcon ? (
-                    <FirstBookIcon className="w-5 h-5 text-coral-500" aria-hidden="true" />
-                  ) : null;
-                })()}
+                <FirstBookIcon className="w-5 h-5 text-coral-500" />
                 <h2 className="text-2xl font-bold text-gray-900">
                   Recommended for You
                 </h2>
