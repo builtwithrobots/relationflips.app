@@ -1,9 +1,9 @@
 // File: components/marketing/Header.tsx
 // Created: 2024-11-30
-// Version: 1.19.0
-// Last Version: 1.18.0
+// Version: 1.20.0
+// Last Version: 1.19.0
 // RelationFlips™ - Marketing Header with Cart Integration
-// CHANGES v1.19.0: Enabled Admin Dashboard link to /rfadmin
+// CHANGES v1.20.0: Added My Library link for authenticated users
 
 'use client';
 
@@ -23,7 +23,7 @@ import { useCart } from '@/contexts/CartContext';
 import { CartSlideout, CartBadge } from '@/components/store/CartSlideout';
 
 function MobileNavLink(
-  props: Omit<
+  props: Omit
     React.ComponentPropsWithoutRef<typeof PopoverButton<typeof Link>>,
     'as' | 'className'
   >,
@@ -153,6 +153,16 @@ export function Header({ isAdmin = false }: HeaderProps) {
                   className="text-sm font-semibold text-gray-700 hover:text-coral-500 transition-colors duration-200"
                 >
                   FlipSession
+                </Link>
+              </SignedIn>
+              
+              {/* My Library - Only show when signed in */}
+              <SignedIn>
+                <Link 
+                  href="/mylibrary" 
+                  className="text-sm font-semibold text-gray-700 hover:text-coral-500 transition-colors duration-200"
+                >
+                  My Library
                 </Link>
               </SignedIn>
               
@@ -288,6 +298,13 @@ export function Header({ isAdmin = false }: HeaderProps) {
                               <SignedIn>
                                 <MobileNavLink href="/flip-session">
                                   FlipSession
+                                </MobileNavLink>
+                              </SignedIn>
+                              
+                              {/* Mobile My Library */}
+                              <SignedIn>
+                                <MobileNavLink href="/mylibrary">
+                                  My Library
                                 </MobileNavLink>
                               </SignedIn>
                               
