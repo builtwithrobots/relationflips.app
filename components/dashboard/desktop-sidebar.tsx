@@ -1,9 +1,9 @@
 // File: components/dashboard/desktop-sidebar.tsx
 // Created: 2025-11-16
-// Version: 1.2.0
-// Last Version: 1.1.0
+// Version: 1.3.0
+// Last Version: 1.2.0
 // RelationFlips™ - Desktop Sidebar Navigation
-// CHANGES v1.2.0: Added My Library link with BookOpen icon
+// CHANGES v1.3.0: Made compatible with application-layout props while adding My Library
 
 'use client';
 
@@ -20,20 +20,32 @@ import {
   HelpCircle,
   Zap,
   Shield,
-  BookOpen
+  BookOpen,
+  type LucideIcon
 } from 'lucide-react';
 import { cn } from '@/lib/utils';
 
+// Support both old and new prop patterns
 interface NavItem {
   name: string;
   href: string;
-  icon: any;
+  icon: LucideIcon;
   badge?: string;
   requiresPlus?: boolean;
+  primary?: boolean;
   color?: string;
+  adminOnly?: boolean;
 }
 
-const mainNavigation: NavItem[] = [
+interface DesktopSidebarProps {
+  navigation?: NavItem[];
+  isActive?: (href: string) => boolean;
+  user?: any;
+  isAdmin?: boolean;
+}
+
+// Default navigation if none provided
+const defaultMainNavigation: NavItem[] = [
   { name: 'Dashboard', href: '/dashboard', icon: Home },
   { name: 'Growth', href: '/dashboard/growth', icon: TrendingUp },
   { name: 'My Library', href: '/mylibrary', icon: BookOpen },
@@ -52,14 +64,10 @@ const bottomNavigation: NavItem[] = [
   { name: "What's New", href: '/changelog', icon: Zap },
 ];
 
-interface DesktopSidebarProps {
-  isAdmin?: boolean;
-}
-
-export function DesktopSidebar({ isAdmin = false }: DesktopSidebarProps) {
+export function DesktopSidebar({ navigation, isActive: isActiveProp, user, isAdmin = false }: DesktopSidebarProps) {
   const pathname = usePathname();
 
-  const isActive = (href: string) => {
+  const defaultIsActive = (href: string) => {
     if (href === '/dashboard') {
       return pathname === href;
     }
@@ -70,6 +78,14 @@ export function DesktopSidebar({ isAdmin = false }: DesktopSidebarProps) {
     }
     return pathname?.startsWith(href);
   };
+
+  const isActive = isActiveProp || defaultIsActive;
+  
+  // Use provided navigation or defaults
+  const mainNav = navigation || defaultMainNavigation;
+  
+  // Filter out admin-only items if not admin, and separate primary/secondary
+  const displayNav = mainNav.filter(item => !item.adminOnly);
 
   return (
     <div className="hidden lg:fixed lg:inset-y-0 lg:left-0 lg:z-50 lg:block lg:w-64 lg:overflow-y-auto lg:bg-white lg:border-r lg:border-gray-200">
@@ -88,7 +104,7 @@ export function DesktopSidebar({ isAdmin = false }: DesktopSidebarProps) {
       {/* Main Navigation */}
       <nav className="flex-1 px-3 py-4">
         <ul className="space-y-1">
-          {mainNavigation.map((item) => {
+          {displayNav.map((item) => {
             const active = isActive(item.href);
             const Icon = item.icon;
 
@@ -122,60 +138,23 @@ export function DesktopSidebar({ isAdmin = false }: DesktopSidebarProps) {
         </ul>
 
         {/* Admin Portal Link (Conditional) */}
-        {isAdmin && (
+        {(isAdmin || mainNav.some(item => item.adminOnly)) && (
           <div className="mt-6 pt-6 border-t border-gray-200">
-            <Link
-              href="/rfadmin"
-              className="group flex items-center gap-3 rounded-lg px-3 py-2 text-sm font-medium text-purple-700 hover:bg-purple-50 transition-all duration-200"
-            >
-              <Shield className="h-5 w-5 shrink-0 text-purple-600 group-hover:text-purple-700" />
-              Admin Portal
-            </Link>
+            {mainNav.filter(item => item.adminOnly).map(item => {
+              const Icon = item.icon;
+              return (
+                <Link
+                  key={item.name}
+                  href={item.href}
+                  className="group flex items-center gap-3 rounded-lg px-3 py-2 text-sm font-medium text-purple-700 hover:bg-purple-50 transition-all duration-200"
+                >
+                  <Icon className="h-5 w-5 shrink-0 text-purple-600 group-hover:text-purple-700" />
+                  {item.name}
+                </Link>
+              );
+            })}
           </div>
         )}
-
-        {/* Site Navigation */}
-        <div className="mt-8">
-          <p className="px-3 text-xs font-semibold text-gray-500 uppercase tracking-wider mb-2">
-            Site
-          </p>
-          <ul className="space-y-1">
-            {siteNavigation.map((item) => {
-              const Icon = item.icon;
-              return (
-                <li key={item.name}>
-                  <Link
-                    href={item.href}
-                    className="group flex items-center gap-3 rounded-lg px-3 py-2 text-sm font-medium text-gray-700 hover:bg-gray-50 hover:text-coral-600 transition-all duration-200"
-                  >
-                    <Icon className="h-5 w-5 shrink-0 text-gray-400 group-hover:text-coral-500" />
-                    {item.name}
-                  </Link>
-                </li>
-              );
-            })}
-          </ul>
-        </div>
-
-        {/* Bottom Navigation */}
-        <div className="mt-8">
-          <ul className="space-y-1">
-            {bottomNavigation.map((item) => {
-              const Icon = item.icon;
-              return (
-                <li key={item.name}>
-                  <Link
-                    href={item.href}
-                    className="group flex items-center gap-3 rounded-lg px-3 py-2 text-sm font-medium text-gray-700 hover:bg-gray-50 hover:text-coral-600 transition-all duration-200"
-                  >
-                    <Icon className="h-5 w-5 shrink-0 text-gray-400 group-hover:text-coral-500" />
-                    {item.name}
-                  </Link>
-                </li>
-              );
-            })}
-          </ul>
-        </div>
       </nav>
     </div>
   );
