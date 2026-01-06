@@ -1,9 +1,9 @@
 // File: lib/books/booksService.ts
 // Created: 2026-01-05
-// Version: 1.0.1
-// Last Version: 1.0.0
+// Version: 1.0.2
+// Last Version: 1.0.1
 // RelationFlips™ - Book Library Data Service with Dynamic Queries
-// CHANGES v1.0.1: Fixed nullsLast → nullsFirst for Supabase TypeScript compatibility
+// CHANGES v1.0.2: Added debug logging to diagnose library display issue
 
 import { createServerSupabaseClient } from '@/lib/supabase/server';
 import type { 
@@ -30,6 +30,7 @@ export async function getTotalBookCount(): Promise<number> {
       return 0;
     }
 
+    console.log('[DEBUG] Total book count:', count);
     return count || 0;
   } catch (error) {
     console.error('Exception in getTotalBookCount:', error);
@@ -190,6 +191,8 @@ export async function getUserUnlockedBooks(userId: string): Promise<BookWithUnlo
  */
 export async function getBooksWithUnlockStatus(userId: string): Promise<BookWithUnlockStatus[]> {
   try {
+    console.log('[DEBUG] getBooksWithUnlockStatus called with userId:', userId);
+    
     const supabase = await createServerSupabaseClient();
     
     // Get all books
@@ -198,6 +201,12 @@ export async function getBooksWithUnlockStatus(userId: string): Promise<BookWith
       .select('*')
       .order('foundation', { ascending: true })
       .order('priority_level', { ascending: true });
+
+    console.log('[DEBUG] All books query result:', {
+      count: allBooks?.length || 0,
+      error: booksError,
+      sample: allBooks?.[0]
+    });
 
     if (booksError) {
       console.error('Error fetching books:', booksError);
@@ -210,6 +219,13 @@ export async function getBooksWithUnlockStatus(userId: string): Promise<BookWith
       .select('book_id, unlocked_at, unlock_source')
       .eq('user_id', userId);
 
+    console.log('[DEBUG] User unlocks query result:', {
+      userId,
+      count: unlocks?.length || 0,
+      error: unlocksError,
+      unlocks: unlocks
+    });
+
     if (unlocksError) {
       console.error('Error fetching unlocks:', unlocksError);
     }
@@ -219,8 +235,10 @@ export async function getBooksWithUnlockStatus(userId: string): Promise<BookWith
       (unlocks || []).map(u => [u.book_id, { unlockedAt: u.unlocked_at, unlockSource: u.unlock_source }])
     );
 
+    console.log('[DEBUG] Unlock map size:', unlockMap.size);
+
     // Merge data
-    return (allBooks || []).map(book => {
+    const result = (allBooks || []).map(book => {
       const unlock = unlockMap.get(book.id);
       return {
         ...book,
@@ -229,6 +247,14 @@ export async function getBooksWithUnlockStatus(userId: string): Promise<BookWith
         unlockSource: unlock?.unlockSource
       };
     });
+
+    console.log('[DEBUG] Final merged result:', {
+      totalBooks: result.length,
+      unlockedBooks: result.filter(b => b.isUnlocked).length,
+      sampleUnlocked: result.find(b => b.isUnlocked)
+    });
+
+    return result;
   } catch (error) {
     console.error('Exception in getBooksWithUnlockStatus:', error);
     return [];
@@ -241,6 +267,8 @@ export async function getBooksWithUnlockStatus(userId: string): Promise<BookWith
  */
 export async function getFoundationStats(userId: string): Promise<FoundationStats[]> {
   try {
+    console.log('[DEBUG] getFoundationStats called with userId:', userId);
+    
     const supabase = await createServerSupabaseClient();
     
     // Get all books grouped by foundation and priority
@@ -261,6 +289,9 @@ export async function getFoundationStats(userId: string): Promise<FoundationStat
         foundation_books!inner(foundation)
       `)
       .eq('user_id', userId);
+
+    console.log('[DEBUG] Foundation stats - book stats count:', bookStats?.length);
+    console.log('[DEBUG] Foundation stats - unlocks count:', unlocks?.length);
 
     if (unlocksError) {
       console.error('Error fetching unlock stats:', unlocksError);
@@ -299,7 +330,10 @@ export async function getFoundationStats(userId: string): Promise<FoundationStat
       }
     });
 
-    return Array.from(statsMap.values());
+    const result = Array.from(statsMap.values());
+    console.log('[DEBUG] Foundation stats result:', result);
+
+    return result;
   } catch (error) {
     console.error('Exception in getFoundationStats:', error);
     return [];
@@ -378,6 +412,8 @@ export async function bulkUnlockBooks(
  */
 export async function getMostRecentUnlock(userId: string): Promise<BookWithUnlockStatus | null> {
   try {
+    console.log('[DEBUG] getMostRecentUnlock called with userId:', userId);
+    
     const supabase = await createServerSupabaseClient();
     
     const { data, error } = await supabase
@@ -390,6 +426,12 @@ export async function getMostRecentUnlock(userId: string): Promise<BookWithUnloc
       .order('unlocked_at', { ascending: false })
       .limit(1)
       .single();
+
+    console.log('[DEBUG] Most recent unlock result:', {
+      hasData: !!data,
+      error: error,
+      bookTitle: data?.foundation_books?.title
+    });
 
     if (error || !data) {
       return null;
