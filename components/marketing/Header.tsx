@@ -1,9 +1,9 @@
 // File: components/marketing/Header.tsx
 // Created: 2024-11-30
-// Version: 1.20.0
-// Last Version: 1.19.0
+// Version: 1.20.1
+// Last Version: 1.20.0
 // RelationFlips™ - Marketing Header with Cart Integration
-// CHANGES v1.20.0: Added My Library link for authenticated users
+// CHANGES v1.20.1: Fixed TypeScript parsing error for Turbopack - simplified MobileNavLink type
 
 'use client';
 
@@ -22,18 +22,21 @@ import { Container } from '@/components/ui/Container';
 import { useCart } from '@/contexts/CartContext';
 import { CartSlideout, CartBadge } from '@/components/store/CartSlideout';
 
-function MobileNavLink(
-  props: Omit
-    React.ComponentPropsWithoutRef<typeof PopoverButton<typeof Link>>,
-    'as' | 'className'
-  >,
-) {
+// Simplified type to fix Turbopack parsing error
+type MobileNavLinkProps = React.ComponentPropsWithoutRef<'a'> & {
+  href: string;
+};
+
+function MobileNavLink({ href, children, ...props }: MobileNavLinkProps) {
   return (
     <PopoverButton
       as={Link}
+      href={href}
       className="block text-base/7 tracking-tight text-gray-700"
       {...props}
-    />
+    >
+      {children}
+    </PopoverButton>
   );
 }
 
