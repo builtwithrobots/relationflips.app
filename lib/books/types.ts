@@ -1,9 +1,11 @@
 // File: lib/books/types.ts
 // Created: 2026-01-05
-// Version: 1.0.0
-// Last Version: N/A
+// Version: 2.0.0
+// Last Version: 1.0.0
 // RelationFlips™ - Book Library Type Definitions
-// CHANGES v1.0.0: Initial types matching foundation_books schema
+// CHANGES v2.0.0: Removed duplicate FoundationMetadata, now imports Foundation from canonical source
+
+import type { Foundation } from '@/lib/constants/foundations';
 
 /**
  * Database book record from foundation_books table
@@ -82,18 +84,6 @@ export interface FoundationStats {
 }
 
 /**
- * Foundation metadata with UI properties
- */
-export interface FoundationMetadata {
-  id: string;
-  name: string;
-  icon: string;
-  color: string;
-  description: string;
-  displayOrder: number;
-}
-
-/**
  * Book unlock request payload
  */
 export interface UnlockBookRequest {
@@ -150,10 +140,11 @@ export interface UnlockAnalytics {
 }
 
 /**
- * Foundation with coming soon state
+ * Foundation with status and stats
+ * Uses canonical Foundation type + adds runtime status
  */
-export interface FoundationWithStatus extends FoundationMetadata {
+export interface FoundationWithStatus extends Foundation {
   stats: FoundationStats;
+  books: BookWithUnlockStatus[];
   hasBooks: boolean;
-  comingSoon: boolean;
 }
