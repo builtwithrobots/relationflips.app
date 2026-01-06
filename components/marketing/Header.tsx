@@ -1,9 +1,9 @@
 // File: components/marketing/Header.tsx
 // Created: 2024-11-30
-// Version: 1.20.1
-// Last Version: 1.20.0
+// Version: 1.21.0
+// Last Version: 1.20.1
 // RelationFlips™ - Marketing Header with Cart Integration
-// CHANGES v1.20.1: Fixed TypeScript parsing error for Turbopack - simplified MobileNavLink type
+// CHANGES v1.21.0: Removed My Library (moved to dashboard), fixed admin alignment, added hover dropdowns
 
 'use client';
 
@@ -61,6 +61,7 @@ interface HeaderProps {
 
 export function Header({ isAdmin = false }: HeaderProps) {
   const [isScrolled, setIsScrolled] = useState(false);
+  const [adminDropdownOpen, setAdminDropdownOpen] = useState(false);
   const { isLoaded } = useAuth();
   const { openCart, state: cartState } = useCart();
 
@@ -159,16 +160,6 @@ export function Header({ isAdmin = false }: HeaderProps) {
                 </Link>
               </SignedIn>
               
-              {/* My Library - Only show when signed in */}
-              <SignedIn>
-                <Link 
-                  href="/mylibrary" 
-                  className="text-sm font-semibold text-gray-700 hover:text-coral-500 transition-colors duration-200"
-                >
-                  My Library
-                </Link>
-              </SignedIn>
-              
               {/* User Dashboard - Only show when signed in */}
               <SignedIn>
                 <Link 
@@ -179,36 +170,52 @@ export function Header({ isAdmin = false }: HeaderProps) {
                 </Link>
               </SignedIn>
               
-              {/* Admin Dropdown - Only show if user is admin */}
+              {/* Admin Dropdown - Hover-activated with proper alignment */}
               {isAdmin && (
-                <Popover className="relative">
-                  <PopoverButton className="inline-flex items-center gap-x-1 text-sm font-semibold text-gray-700 hover:text-coral-500 transition-colors duration-200 outline-none">
-                    <span>Admin</span>
-                    <ChevronDown aria-hidden="true" className="w-4 h-4" />
-                  </PopoverButton>
-                  <PopoverPanel
-                    transition
-                    className="absolute left-1/2 z-10 mt-5 flex w-screen max-w-max -translate-x-1/2 px-4 transition data-closed:translate-y-1 data-closed:opacity-0 data-enter:duration-200 data-enter:ease-out data-leave:duration-150 data-leave:ease-in"
+                <div 
+                  className="relative"
+                  onMouseEnter={() => setAdminDropdownOpen(true)}
+                  onMouseLeave={() => setAdminDropdownOpen(false)}
+                >
+                  <button 
+                    className="inline-flex items-center gap-x-1 text-sm font-semibold text-gray-700 hover:text-coral-500 transition-colors duration-200 outline-none"
                   >
-                    <div className="w-screen max-w-sm flex-auto overflow-hidden rounded-xl bg-white text-sm shadow-lg ring-1 ring-gray-900/5">
-                      <div className="p-2">
-                        {adminMenuItems.map((item) => (
-                          <PopoverButton
-                            key={item.name}
-                            as={Link}
-                            href={item.href} 
-                            className="flex flex-col px-4 py-3 rounded-lg hover:bg-gray-50 transition-colors duration-200 w-full text-left"
-                          >
-                            <span className="font-semibold text-gray-900">
-                              {item.name}
-                            </span>
-                            <span className="mt-1 text-xs text-gray-600">{item.description}</span>
-                          </PopoverButton>
-                        ))}
-                      </div>
-                    </div>
-                  </PopoverPanel>
-                </Popover>
+                    <span>Admin</span>
+                    <ChevronDown 
+                      aria-hidden="true" 
+                      className={`w-4 h-4 transition-transform duration-200 ${adminDropdownOpen ? 'rotate-180' : ''}`}
+                    />
+                  </button>
+                  
+                  <AnimatePresence>
+                    {adminDropdownOpen && (
+                      <motion.div
+                        initial={{ opacity: 0, y: -10 }}
+                        animate={{ opacity: 1, y: 0 }}
+                        exit={{ opacity: 0, y: -10 }}
+                        transition={{ duration: 0.2 }}
+                        className="absolute left-1/2 -translate-x-1/2 z-10 mt-2 w-64"
+                      >
+                        <div className="overflow-hidden rounded-xl bg-white text-sm shadow-lg ring-1 ring-gray-900/5">
+                          <div className="p-2">
+                            {adminMenuItems.map((item) => (
+                              <Link
+                                key={item.name}
+                                href={item.href}
+                                className="flex flex-col px-4 py-3 rounded-lg hover:bg-gray-50 transition-colors duration-200 w-full text-left"
+                              >
+                                <span className="font-semibold text-gray-900">
+                                  {item.name}
+                                </span>
+                                <span className="mt-1 text-xs text-gray-600">{item.description}</span>
+                              </Link>
+                            ))}
+                          </div>
+                        </div>
+                      </motion.div>
+                    )}
+                  </AnimatePresence>
+                </div>
               )}
             </div>
             
@@ -301,13 +308,6 @@ export function Header({ isAdmin = false }: HeaderProps) {
                               <SignedIn>
                                 <MobileNavLink href="/flip-session">
                                   FlipSession
-                                </MobileNavLink>
-                              </SignedIn>
-                              
-                              {/* Mobile My Library */}
-                              <SignedIn>
-                                <MobileNavLink href="/mylibrary">
-                                  My Library
                                 </MobileNavLink>
                               </SignedIn>
                               
