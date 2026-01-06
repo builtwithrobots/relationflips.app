@@ -1,9 +1,9 @@
 // File: components/dashboard/mobile-sidebar.tsx
 // Created: 2024-12-20
-// Version: 1.1.0
-// Last Version: 1.0.1
+// Version: 1.2.0
+// Last Version: 1.1.0
 // RelationFlips™ - Mobile Sidebar Overlay
-// CHANGES v1.1.0: Added My Library link with BookOpen icon
+// CHANGES v1.2.0: Updated My Library route from /mylibrary to /dashboard/library
 
 'use client';
 
@@ -27,7 +27,7 @@ interface MobileSidebarProps {
 const updatedNavigation: NavItem[] = [
   { name: 'Dashboard', href: '/dashboard', icon: Home },
   { name: 'Growth', href: '/dashboard/growth', icon: TrendingUp },
-  { name: 'My Library', href: '/mylibrary', icon: BookOpen },
+  { name: 'My Library', href: '/dashboard/library', icon: BookOpen },
   { name: 'Insights', href: '/dashboard/insights', icon: Sparkles, badge: 'Plus' },
   { name: 'Settings', href: '/dashboard/settings', icon: Settings },
 ];
@@ -46,7 +46,7 @@ export function MobileSidebar({ isOpen, onClose, navigation, isActive, user }: M
   }, [isOpen]);
 
   // Use updated navigation if provided navigation doesn't include My Library
-  const navItems = navigation.some(item => item.href === '/mylibrary') 
+  const navItems = navigation.some(item => item.href === '/dashboard/library') 
     ? navigation 
     : updatedNavigation;
 
