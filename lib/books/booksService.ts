@@ -1,9 +1,9 @@
 // File: lib/books/booksService.ts
 // Created: 2026-01-05
-// Version: 1.1.0
-// Last Version: 1.0.2
-// RelationFlips™ - Book Library Data Service with Error Handling
-// CHANGES v1.1.0: Removed debug logging, added comprehensive error handling, improved type safety
+// Version: 1.2.0
+// Last Version: 1.1.0
+// RelationFlips™ - Book Library Data Service (Reading Status System)
+// CHANGES v1.2.0: Updated to use reading_status column, removed boolean flag queries
 
 import { createServerSupabaseClient } from '@/lib/supabase/server';
 import type { 
@@ -11,7 +11,8 @@ import type {
   UserUnlockedBook, 
   BookWithUnlockStatus,
   FoundationStats,
-  UnlockBookRequest 
+  UnlockBookRequest,
+  ReadingStatus
 } from './types';
 
 /**
@@ -211,10 +212,7 @@ export async function getUserUnlockedBooks(userId: string): Promise<BookWithUnlo
       isUnlocked: true,
       unlockedAt: unlock.unlocked_at,
       unlockSource: unlock.unlock_source,
-      hasStartedReading: unlock.has_started_reading,
-      readingStartedAt: unlock.reading_started_at,
-      hasCompleted: unlock.has_completed,
-      completedAt: unlock.completed_at
+      readingStatus: unlock.reading_status as ReadingStatus
     }));
   } catch (error) {
     if (error instanceof BookServiceError) throw error;
@@ -248,7 +246,7 @@ export async function getBooksWithUnlockStatus(userId: string): Promise<BookWith
     // Get user's unlocks
     const { data: unlocks, error: unlocksError } = await supabase
       .from('user_unlocked_books')
-      .select('book_id, unlocked_at, unlock_source, has_started_reading, reading_started_at, has_completed, completed_at')
+      .select('book_id, unlocked_at, unlock_source, reading_status')
       .eq('user_id', userId);
 
     if (unlocksError) {
@@ -263,10 +261,7 @@ export async function getBooksWithUnlockStatus(userId: string): Promise<BookWith
         { 
           unlockedAt: u.unlocked_at, 
           unlockSource: u.unlock_source,
-          hasStartedReading: u.has_started_reading,
-          readingStartedAt: u.reading_started_at,
-          hasCompleted: u.has_completed,
-          completedAt: u.completed_at
+          readingStatus: u.reading_status as ReadingStatus
         }
       ])
     );
@@ -279,10 +274,7 @@ export async function getBooksWithUnlockStatus(userId: string): Promise<BookWith
         isUnlocked: !!unlock,
         unlockedAt: unlock?.unlockedAt,
         unlockSource: unlock?.unlockSource,
-        hasStartedReading: unlock?.hasStartedReading,
-        readingStartedAt: unlock?.readingStartedAt,
-        hasCompleted: unlock?.hasCompleted,
-        completedAt: unlock?.completedAt
+        readingStatus: unlock?.readingStatus
       };
     });
   } catch (error) {
@@ -368,7 +360,7 @@ export async function getFoundationStats(userId: string): Promise<FoundationStat
 }
 
 /**
- * Unlock books for a user
+ * Unlock books for a user (with default status: 'next')
  */
 export async function unlockBooksForUser(request: UnlockBookRequest): Promise<boolean> {
   try {
@@ -380,7 +372,8 @@ export async function unlockBooksForUser(request: UnlockBookRequest): Promise<bo
         user_id: request.userId,
         book_id: request.bookId,
         unlock_source: request.unlockSource,
-        session_id: request.sessionId
+        session_id: request.sessionId,
+        reading_status: 'next' // Default status for new unlocks
       });
 
     if (error) {
@@ -417,7 +410,8 @@ export async function bulkUnlockBooks(
     const unlockRecords = bookIds.map(bookId => ({
       user_id: userId,
       book_id: bookId,
-      unlock_source: unlockSource
+      unlock_source: unlockSource,
+      reading_status: 'next' as ReadingStatus
     }));
 
     const { data, error } = await supabase
@@ -475,10 +469,7 @@ export async function getMostRecentUnlock(userId: string): Promise<BookWithUnloc
       isUnlocked: true,
       unlockedAt: data.unlocked_at,
       unlockSource: data.unlock_source,
-      hasStartedReading: data.has_started_reading,
-      readingStartedAt: data.reading_started_at,
-      hasCompleted: data.has_completed,
-      completedAt: data.completed_at
+      readingStatus: data.reading_status as ReadingStatus
     };
   } catch (error) {
     console.error('Exception in getMostRecentUnlock:', error);
