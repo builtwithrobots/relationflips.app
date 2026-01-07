@@ -1,11 +1,17 @@
 // File: lib/books/types.ts
 // Created: 2026-01-05
-// Version: 2.1.0
-// Last Version: 2.0.0
-// RelationFlips™ - Book Library Type Definitions (Enhanced with Reading List)
-// CHANGES v2.1.0: Added reading list properties to BookWithUnlockStatus, added FoundationWithStatus
+// Version: 2.2.0
+// Last Version: 2.1.0
+// RelationFlips™ - Book Library Type Definitions (Reading Status System)
+// CHANGES v2.2.0: Added ReadingStatus type, updated BookWithUnlockStatus to use readingStatus field
 
 import type { Foundation } from '@/lib/constants/foundations';
+
+/**
+ * Reading status enum for user books
+ * Replaces boolean flags with single status column
+ */
+export type ReadingStatus = 'next' | 'reading' | 'read';
 
 /**
  * Database book record from foundation_books table
@@ -53,24 +59,23 @@ export interface UserUnlockedBook {
   unlocked_at: string;
   unlock_source: string | null;
   session_id: string | null;
-  has_started_reading: boolean;
-  reading_started_at: string | null;
-  has_completed: boolean;
-  completed_at: string | null;
+  reading_status: ReadingStatus; // New single-column status
+  // Legacy columns (kept for migration safety)
+  has_started_reading?: boolean;
+  reading_started_at?: string | null;
+  has_completed?: boolean;
+  completed_at?: string | null;
 }
 
 /**
- * Combined book with user unlock status AND reading list status
+ * Combined book with user unlock status AND reading status
  * Used in UI components
  */
 export interface BookWithUnlockStatus extends FoundationBook {
   isUnlocked: boolean;
   unlockedAt?: string;
   unlockSource?: string;
-  hasStartedReading?: boolean;
-  readingStartedAt?: string | null;
-  hasCompleted?: boolean;
-  completedAt?: string | null;
+  readingStatus?: ReadingStatus; // New single status field
   readerCount?: number; // Calculated from aggregate query
 }
 
