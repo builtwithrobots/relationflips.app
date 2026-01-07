@@ -1,14 +1,15 @@
 // File: components/library/BookCard.tsx
 // Created: 2026-01-05
-// Version: 3.3.0
-// Last Version: 3.2.0
-// RelationFlips™ - Enhanced Book Card with Status Dropdown System
-// CHANGES v3.3.0: Elegant status selector with Lucide icons and brand-consistent design
+// Version: 3.4.0
+// Last Version: 3.3.0
+// RelationFlips™ - Enhanced Book Card with Elegant Status Selector
+// CHANGES v3.4.0: Replaced native select with Headless UI Listbox for modern, elegant status selection
 
 'use client';
 
 import React, { useState } from 'react';
-import { Lock, Star, Info, BookOpen, BookMarked, CheckCircle2 } from 'lucide-react';
+import { Lock, Star, Info, BookOpen, BookMarked, CheckCircle2, ChevronDown } from 'lucide-react';
+import { Listbox, ListboxButton, ListboxOptions, ListboxOption } from '@headlessui/react';
 import type { BookWithUnlockStatus, ReadingStatus } from '@/lib/books/types';
 
 interface BookCardProps {
@@ -19,6 +20,40 @@ interface BookCardProps {
   showReaderCount?: boolean;
 }
 
+// Status configuration with icons and colors
+const statusOptions = [
+  {
+    value: 'next' as ReadingStatus,
+    label: 'Next',
+    icon: BookOpen,
+    bgColor: 'bg-gray-50',
+    borderColor: 'border-gray-200',
+    textColor: 'text-gray-700',
+    hoverBg: 'hover:bg-gray-100',
+    focusBg: 'data-[focus]:bg-gray-100'
+  },
+  {
+    value: 'reading' as ReadingStatus,
+    label: 'Reading',
+    icon: BookMarked,
+    bgColor: 'bg-coral-50',
+    borderColor: 'border-coral-200',
+    textColor: 'text-coral-700',
+    hoverBg: 'hover:bg-coral-100',
+    focusBg: 'data-[focus]:bg-coral-100'
+  },
+  {
+    value: 'read' as ReadingStatus,
+    label: 'Read',
+    icon: CheckCircle2,
+    bgColor: 'bg-green-50',
+    borderColor: 'border-green-200',
+    textColor: 'text-green-700',
+    hoverBg: 'hover:bg-green-100',
+    focusBg: 'data-[focus]:bg-green-100'
+  }
+];
+
 export function BookCard({
   book,
   isHero = false,
@@ -28,6 +63,11 @@ export function BookCard({
 }: BookCardProps) {
   const [hover, setHover] = useState(false);
   const [isLoadingAction, setIsLoadingAction] = useState(false);
+
+  // Get current status config
+  const currentStatusValue = book.readingStatus || 'next';
+  const currentStatus = statusOptions.find(s => s.value === currentStatusValue) || statusOptions[0];
+  const CurrentIcon = currentStatus.icon;
 
   // Get vibe-based unlock message
   const getUnlockMessage = () => {
@@ -44,13 +84,9 @@ export function BookCard({
   };
 
   // Handle status change
-  const handleStatusChange = async (e: React.ChangeEvent<HTMLSelectElement>) => {
-    e.preventDefault();
-    e.stopPropagation();
+  const handleStatusChange = async (newStatus: ReadingStatus) => {
+    if (isLoadingAction || !onStatusChange || newStatus === currentStatusValue) return;
 
-    if (isLoadingAction || !onStatusChange) return;
-
-    const newStatus = e.target.value as ReadingStatus;
     setIsLoadingAction(true);
     try {
       await onStatusChange(book.id, newStatus);
@@ -60,39 +96,6 @@ export function BookCard({
       setIsLoadingAction(false);
     }
   };
-
-  // Status styling with Lucide icons
-  const getStatusConfig = (status?: ReadingStatus) => {
-    switch (status) {
-      case 'reading':
-        return {
-          bg: 'bg-coral-50',
-          border: 'border-coral-200',
-          text: 'text-coral-700',
-          icon: BookMarked,
-          label: 'Reading'
-        };
-      case 'read':
-        return {
-          bg: 'bg-green-50',
-          border: 'border-green-200',
-          text: 'text-green-700',
-          icon: CheckCircle2,
-          label: 'Read'
-        };
-      default: // 'next'
-        return {
-          bg: 'bg-gray-50',
-          border: 'border-gray-200',
-          text: 'text-gray-700',
-          icon: BookOpen,
-          label: 'Next'
-        };
-    }
-  };
-
-  const currentStatus = getStatusConfig(book.readingStatus);
-  const StatusIcon = currentStatus.icon;
 
   return (
     <div
@@ -181,7 +184,7 @@ export function BookCard({
           {/* Line 1-2: Title (always 2 lines of space) */}
           <h4 
             className="font-semibold text-sm text-gray-900 line-clamp-2"
-            style={{ minHeight: '2.5rem' }} // Reserve space for 2 lines
+            style={{ minHeight: '2.5rem' }}
           >
             {book.title}
           </h4>
@@ -211,48 +214,73 @@ export function BookCard({
               </button>
             </div>
           ) : (
-            <div className="h-4 mt-1" /> // Reserve space even without rating
+            <div className="h-4 mt-1" />
           )}
 
-          {/* Line 5: Elegant Status Selector (unlocked books only) */}
+          {/* Line 5: Elegant Headless UI Status Selector (unlocked books only) */}
           {book.isUnlocked ? (
-            <div className="mt-2 relative">
-              <div className={`
-                flex items-center gap-2
-                px-3 py-1.5
-                rounded-lg border
-                ${currentStatus.bg} ${currentStatus.border}
-                transition-all
-              `}>
-                <StatusIcon className={`w-3.5 h-3.5 ${currentStatus.text} flex-shrink-0`} />
-                <select
-                  value={book.readingStatus || 'next'}
-                  onChange={handleStatusChange}
-                  disabled={isLoadingAction}
-                  className={`
-                    flex-1 bg-transparent
-                    text-xs font-medium
-                    ${currentStatus.text}
-                    border-none outline-none
-                    cursor-pointer
-                    disabled:opacity-50
-                    appearance-none
-                    pr-1
-                  `}
-                  style={{
-                    backgroundImage: `url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 12 12'%3E%3Cpath fill='%23666' d='M6 8L2 4h8z'/%3E%3C/svg%3E")`,
-                    backgroundRepeat: 'no-repeat',
-                    backgroundPosition: 'right center',
-                  }}
-                >
-                  <option value="next">Next</option>
-                  <option value="reading">Reading</option>
-                  <option value="read">Read</option>
-                </select>
-              </div>
+            <div className="mt-2">
+              <Listbox value={currentStatusValue} onChange={handleStatusChange} disabled={isLoadingAction}>
+                <div className="relative">
+                  <ListboxButton
+                    className={`
+                      w-full flex items-center justify-between gap-2
+                      px-3 py-1.5 rounded-lg border
+                      ${currentStatus.bgColor} ${currentStatus.borderColor}
+                      ${isLoadingAction ? 'opacity-50 cursor-not-allowed' : 'cursor-pointer'}
+                      transition-all duration-200
+                      ${currentStatus.hoverBg}
+                      focus:outline-none focus:ring-2 focus:ring-coral-500 focus:ring-offset-1
+                    `}
+                  >
+                    <div className="flex items-center gap-2">
+                      <CurrentIcon className={`w-3.5 h-3.5 ${currentStatus.textColor}`} />
+                      <span className={`text-xs font-medium ${currentStatus.textColor}`}>
+                        {currentStatus.label}
+                      </span>
+                    </div>
+                    <ChevronDown className={`w-3.5 h-3.5 ${currentStatus.textColor}`} />
+                  </ListboxButton>
+
+                  <ListboxOptions
+                    className="
+                      absolute z-10 mt-1 w-full
+                      bg-white rounded-lg shadow-lg border border-gray-200
+                      overflow-hidden
+                      focus:outline-none
+                    "
+                  >
+                    {statusOptions.map((option) => {
+                      const OptionIcon = option.icon;
+                      return (
+                        <ListboxOption
+                          key={option.value}
+                          value={option.value}
+                          className={`
+                            flex items-center gap-2
+                            px-3 py-2
+                            cursor-pointer
+                            transition-colors
+                            ${option.focusBg}
+                            data-[selected]:bg-gray-50
+                          `}
+                        >
+                          <OptionIcon className={`w-3.5 h-3.5 ${option.textColor}`} />
+                          <span className={`text-xs font-medium ${option.textColor}`}>
+                            {option.label}
+                          </span>
+                          {option.value === currentStatusValue && (
+                            <CheckCircle2 className="w-3.5 h-3.5 text-coral-500 ml-auto" />
+                          )}
+                        </ListboxOption>
+                      );
+                    })}
+                  </ListboxOptions>
+                </div>
+              </Listbox>
             </div>
           ) : (
-            <div className="h-7 mt-2" /> // Reserve space for consistency
+            <div className="h-7 mt-2" />
           )}
 
           {/* Reader Count (optional, doesn't affect alignment) */}
