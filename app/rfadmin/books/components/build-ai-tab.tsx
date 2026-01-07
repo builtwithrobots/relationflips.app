@@ -1,9 +1,9 @@
 // File: app/rfadmin/books/components/build-ai-tab.tsx
 // Created: 2025-12-29
-// Version: 2.1.2
-// Last Version: 2.1.1
-// RelationFlips™ - AI Book Research Assistant (HISTORY MODAL)
-// CHANGES v2.1.2: Replaced dropdown with History button + modal for better session management
+// Version: 2.1.3
+// Last Version: 2.1.2
+// RelationFlips™ - AI Book Research Assistant (MANUAL BUILD BUTTON)
+// CHANGES v2.1.3: Added Manual Build button to instantly open book editor without AI chat
 
 'use client';
 
@@ -424,6 +424,15 @@ I'll help you find the perfect books for your 12 Foundations × 3 Vibes learning
         {/* Session Controls */}
         {activeTab === 'research' && !isLoadingSessions && (
           <div className="flex items-center gap-2 pb-2">
+            <Button
+              variant="default"
+              size="sm"
+              onClick={() => setEditingBook({} as BookResearchResult)}
+              className="flex items-center gap-1"
+            >
+              <Plus className="w-4 h-4" />
+              Manual Build
+            </Button>
             <Button
               variant="outline"
               size="sm"
