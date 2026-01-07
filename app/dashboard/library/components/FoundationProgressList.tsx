@@ -1,52 +1,31 @@
 // File: app/dashboard/library/components/FoundationProgressList.tsx
 // Created: 2026-01-06
-// Version: 2.0.0
-// Last Version: 1.0.0
-// RelationFlips™ - Foundation Progress List (Simplified Status System)
-// CHANGES v2.0.0: Updated to use single onStatusChange callback
+// Version: 3.0.0
+// Last Version: 2.0.0
+// RelationFlips™ - Foundation Progress List (Filtered in Wrapper)
+// CHANGES v3.0.0: Removed selectedFoundation prop, filtering now handled in LibraryClientWrapper
 
 'use client';
 
 import React from 'react';
 import { TrendingUp } from 'lucide-react';
 import { FoundationProgress } from '@/components/library/FoundationProgress';
-import type { FoundationWithStatus, ReadingStatus } from '@/lib/books/types';
+import type { ReadingStatus } from '@/lib/books/types';
 
 interface FoundationProgressListProps {
-  foundations: FoundationWithStatus[];
-  selectedFoundation?: string;
-  onUnlock?: (bookId: string) => void;
+  foundations: any[]; // Already filtered foundations from wrapper
   onStatusChange?: (bookId: string, status: ReadingStatus) => Promise<void>;
 }
 
 export function FoundationProgressList({ 
   foundations,
-  selectedFoundation,
-  onUnlock,
-  onStatusChange
+  onStatusChange 
 }: FoundationProgressListProps) {
-  
-  // Filter foundations
-  const filteredFoundations = selectedFoundation
-    ? foundations.filter(f => f.id === selectedFoundation)
-    : foundations;
-
-  // Sort: foundations with books first, then alphabetically
-  const sortedFoundations = [...filteredFoundations].sort((a, b) => {
-    // Prioritize foundations with books
-    if (a.hasBooks !== b.hasBooks) {
-      return a.hasBooks ? -1 : 1;
-    }
-    
-    // Then sort by name
-    return a.name.localeCompare(b.name);
-  });
-
-  if (sortedFoundations.length === 0) {
+  if (foundations.length === 0) {
     return (
-      <div className="text-center py-12">
+      <div className="bg-white rounded-2xl shadow-sm border border-gray-200 p-12 text-center">
         <p className="text-gray-600">
-          No foundations found with the selected filters.
+          No books found matching your filters. Try adjusting your search or foundation selection.
         </p>
       </div>
     );
@@ -55,73 +34,22 @@ export function FoundationProgressList({
   return (
     <section>
       <div className="flex items-center gap-2 mb-6">
-        <TrendingUp className="w-5 h-5 text-coral-500" />
+        <TrendingUp className="w-6 h-6 text-coral-500" />
         <h2 className="text-2xl font-bold text-gray-900">
-          {selectedFoundation ? 'Foundation Progress' : 'Your Progress'}
+          Your Progress
         </h2>
       </div>
       
       <div className="space-y-4">
-        {sortedFoundations.map(foundation => (
+        {foundations.map(foundation => (
           <FoundationProgress
             key={foundation.id}
             stats={foundation.stats}
             books={foundation.books}
-            onUnlock={onUnlock}
             onStatusChange={onStatusChange}
           />
         ))}
       </div>
-
-      {/* Progress Summary */}
-      {!selectedFoundation && sortedFoundations.length > 0 && (
-        <div className="mt-8 p-6 bg-gradient-to-br from-coral-50 to-peach-50 rounded-xl">
-          <h3 className="font-semibold text-gray-900 mb-4">
-            Foundation Coverage
-          </h3>
-          
-          <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
-            <div className="text-center">
-              <div className="text-3xl font-bold text-coral-500 mb-1">
-                {sortedFoundations.filter(f => f.hasBooks).length}
-              </div>
-              <div className="text-sm text-gray-600">
-                Foundations with Books
-              </div>
-            </div>
-
-            <div className="text-center">
-              <div className="text-3xl font-bold text-gray-900 mb-1">
-                {sortedFoundations.reduce((sum, f) => sum + f.stats.totalBooks, 0)}
-              </div>
-              <div className="text-sm text-gray-600">
-                Total Books
-              </div>
-            </div>
-
-            <div className="text-center">
-              <div className="text-3xl font-bold text-green-500 mb-1">
-                {sortedFoundations.reduce((sum, f) => sum + f.stats.unlockedBooks, 0)}
-              </div>
-              <div className="text-sm text-gray-600">
-                Books Unlocked
-              </div>
-            </div>
-
-            <div className="text-center">
-              <div className="text-3xl font-bold text-gray-900 mb-1">
-                {Math.round(
-                  (sortedFoundations.reduce((sum, f) => sum + f.stats.unlockedBooks, 0) /
-                    Math.max(sortedFoundations.reduce((sum, f) => sum + f.stats.totalBooks, 0), 1)) * 100
-                )}%
-              </div>
-              <div className="text-sm text-gray-600">
-                Overall Progress
-              </div>
-            </div>
-          </div>
-        </div>
-      )}
     </section>
   );
 }
