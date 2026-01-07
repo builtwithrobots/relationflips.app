@@ -159,7 +159,7 @@ export function Header({ isAdmin = false }: HeaderProps) {
               {/* Pricing */}
               <Link 
                 href="/pricing" 
-                className="text-sm font-semibold text-gray-700 hover:text-coral-500 transition-colors duration-200"
+                className="inline-flex items-center text-sm font-semibold text-gray-700 hover:text-coral-500 transition-colors duration-200"
               >
                 Pricing
               </Link>
@@ -167,7 +167,7 @@ export function Header({ isAdmin = false }: HeaderProps) {
               {/* Store */}
               <Link 
                 href="/store" 
-                className="text-sm font-semibold text-gray-700 hover:text-coral-500 transition-colors duration-200"
+                className="inline-flex items-center text-sm font-semibold text-gray-700 hover:text-coral-500 transition-colors duration-200"
               >
                 Store
               </Link>
