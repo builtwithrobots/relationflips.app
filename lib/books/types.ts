@@ -1,9 +1,9 @@
 // File: lib/books/types.ts
 // Created: 2026-01-05
-// Version: 2.0.0
-// Last Version: 1.0.0
-// RelationFlips™ - Book Library Type Definitions
-// CHANGES v2.0.0: Removed duplicate FoundationMetadata, now imports Foundation from canonical source
+// Version: 2.1.0
+// Last Version: 2.0.0
+// RelationFlips™ - Book Library Type Definitions (Enhanced with Reading List)
+// CHANGES v2.1.0: Added reading list properties to BookWithUnlockStatus, added FoundationWithStatus
 
 import type { Foundation } from '@/lib/constants/foundations';
 
@@ -60,13 +60,17 @@ export interface UserUnlockedBook {
 }
 
 /**
- * Combined book with user unlock status
+ * Combined book with user unlock status AND reading list status
  * Used in UI components
  */
 export interface BookWithUnlockStatus extends FoundationBook {
   isUnlocked: boolean;
   unlockedAt?: string;
   unlockSource?: string;
+  hasStartedReading?: boolean;
+  readingStartedAt?: string | null;
+  hasCompleted?: boolean;
+  completedAt?: string | null;
   readerCount?: number; // Calculated from aggregate query
 }
 
@@ -81,6 +85,16 @@ export interface FoundationStats {
   secondaryBooks: number;
   tertiaryBooks: number;
   hasBooks: boolean; // True if any books exist for this foundation
+}
+
+/**
+ * Foundation with runtime status and stats
+ * Uses canonical Foundation type + adds runtime data
+ */
+export interface FoundationWithStatus extends Foundation {
+  stats: FoundationStats;
+  books: BookWithUnlockStatus[];
+  hasBooks: boolean;
 }
 
 /**
@@ -137,14 +151,4 @@ export interface UnlockAnalytics {
     book: FoundationBook;
     unlockCount: number;
   }>;
-}
-
-/**
- * Foundation with status and stats
- * Uses canonical Foundation type + adds runtime status
- */
-export interface FoundationWithStatus extends Foundation {
-  stats: FoundationStats;
-  books: BookWithUnlockStatus[];
-  hasBooks: boolean;
 }
