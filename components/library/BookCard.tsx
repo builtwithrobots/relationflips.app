@@ -1,9 +1,9 @@
 // File: components/library/BookCard.tsx
 // Created: 2026-01-05
-// Version: 3.1.0
-// Last Version: 3.0.0
+// Version: 3.2.0
+// Last Version: 3.1.0
 // RelationFlips™ - Enhanced Book Card with Status Dropdown System
-// CHANGES v3.1.0: Removed Amazon link from hover (moved to details popup)
+// CHANGES v3.2.0: Consistent 5-line layout for visual alignment across all cards
 
 'use client';
 
@@ -165,18 +165,24 @@ export function BookCard({
         )}
       </div>
 
-      {/* Book Info */}
+      {/* Book Info - Consistent 5-Line Layout */}
       {!isHero && (
         <div className="mt-2">
-          <h4 className="font-semibold text-sm line-clamp-2 text-gray-900">
+          {/* Line 1-2: Title (always 2 lines of space) */}
+          <h4 
+            className="font-semibold text-sm text-gray-900 line-clamp-2"
+            style={{ minHeight: '2.5rem' }} // Reserve space for 2 lines
+          >
             {book.title}
           </h4>
-          <p className="text-xs text-gray-600 truncate">
+          
+          {/* Line 3: Author (always present) */}
+          <p className="text-xs text-gray-600 truncate mt-1">
             {book.author}
           </p>
 
-          {/* Rating with Info Icon */}
-          {book.rating && (
+          {/* Line 4: Rating with Info Icon (always present) */}
+          {book.rating ? (
             <div className="flex items-center gap-2 mt-1">
               <div className="flex items-center gap-1">
                 <Star className="w-3 h-3 fill-yellow-400 text-yellow-400" />
@@ -194,10 +200,12 @@ export function BookCard({
                 <span>Details</span>
               </button>
             </div>
+          ) : (
+            <div className="h-4 mt-1" /> // Reserve space even without rating
           )}
 
-          {/* Status Dropdown (Unlocked Books Only) */}
-          {book.isUnlocked && (
+          {/* Line 5: Status Dropdown (unlocked books only) */}
+          {book.isUnlocked ? (
             <div className="mt-2">
               <select
                 value={book.readingStatus || 'next'}
@@ -218,9 +226,11 @@ export function BookCard({
                 <option value="read">✅ Read</option>
               </select>
             </div>
+          ) : (
+            <div className="h-7 mt-2" /> // Reserve space for consistency
           )}
 
-          {/* Reader Count */}
+          {/* Reader Count (optional, doesn't affect alignment) */}
           {showReaderCount && book.readerCount && (
             <p className="text-xs text-gray-500 mt-1">
               {book.readerCount} couples reading
