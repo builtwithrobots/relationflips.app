@@ -1,112 +1,77 @@
 // File: app/dashboard/library/components/RecommendedBooks.tsx
 // Created: 2026-01-06
-// Version: 2.0.0
-// Last Version: 1.0.0
-// RelationFlips™ - Recommended Books Carousel (Simplified Status System)
-// CHANGES v2.0.0: Updated to use single onStatusChange callback
+// Version: 3.0.0
+// Last Version: 2.0.0
+// RelationFlips™ - Collapsible Recommended Books Section
+// CHANGES v3.0.0: Made collapsible with subtle expand/collapse, closed by default
 
 'use client';
 
-import React from 'react';
-import { Sparkles, type LucideIcon } from 'lucide-react';
+import React, { useState } from 'react';
+import { ChevronDown, ChevronUp, Sparkles } from 'lucide-react';
 import { BookCard } from '@/components/library/BookCard';
 import type { BookWithUnlockStatus, ReadingStatus } from '@/lib/books/types';
-import { getFoundationById } from '@/lib/constants/foundations';
 
 interface RecommendedBooksProps {
   books: BookWithUnlockStatus[];
-  onUnlock?: (bookId: string) => void;
   onStatusChange?: (bookId: string, status: ReadingStatus) => Promise<void>;
 }
 
-export function RecommendedBooks({ 
-  books,
-  onUnlock,
-  onStatusChange
-}: RecommendedBooksProps) {
-  
-  if (books.length === 0) {
-    return null;
-  }
+export function RecommendedBooks({ books, onStatusChange }: RecommendedBooksProps) {
+  const [isExpanded, setIsExpanded] = useState(false);
 
-  // Get icon from first book's foundation for section header
-  const firstBookFoundation = getFoundationById(books[0].foundation);
-  const SectionIcon: LucideIcon = firstBookFoundation?.icon || Sparkles;
+  if (books.length === 0) return null;
 
   return (
-    <section>
-      <div className="flex items-center justify-between mb-6">
-        <div className="flex items-center gap-2">
-          <SectionIcon className="w-5 h-5 text-coral-500" />
-          <h2 className="text-2xl font-bold text-gray-900">
-            Recommended for You
-          </h2>
-        </div>
-        <span className="text-sm text-gray-600">
-          Based on your progress
-        </span>
-      </div>
-      
-      {/* Horizontal Scrolling Carousel */}
-      <div className="relative">
-        {/* Scroll Container */}
-        <div className="
-          flex gap-4 overflow-x-auto pb-4
-          scrollbar-hide
-          snap-x snap-mandatory
-          -mx-4 px-4
-          md:mx-0 md:px-0
-        ">
-          {books.map(book => (
-            <div 
-              key={book.id}
-              className="snap-start flex-shrink-0"
-            >
-              <BookCard
-                book={book}
-                onUnlock={onUnlock}
-                onStatusChange={onStatusChange}
-                showReaderCount={false}
-              />
-            </div>
-          ))}
-        </div>
-
-        {/* Scroll Hint (Mobile Only) */}
-        <div className="md:hidden text-center mt-2">
-          <p className="text-xs text-gray-400">
-            Swipe to see more →
-          </p>
-        </div>
-      </div>
-
-      {/* Recommendation Context */}
-      <div className="mt-6 p-4 bg-peach-50 rounded-xl">
-        <div className="flex items-start gap-3">
-          <Sparkles className="w-5 h-5 text-coral-500 flex-shrink-0 mt-0.5" />
-          <div>
-            <h3 className="font-semibold text-gray-900 text-sm mb-1">
-              Why These Books?
-            </h3>
-            <p className="text-xs text-gray-700">
-              These recommendations are based on foundations you haven't fully explored and 
-              books that align with your relationship journey. They're highly rated by other 
-              couples and cover areas that could strengthen your connection.
+    <section className="bg-white rounded-2xl shadow-sm border border-gray-200 overflow-hidden">
+      {/* Collapsible Header */}
+      <button
+        onClick={() => setIsExpanded(!isExpanded)}
+        className="
+          w-full px-6 py-4
+          flex items-center justify-between
+          hover:bg-gray-50 transition-colors
+          group
+        "
+      >
+        <div className="flex items-center gap-3">
+          <Sparkles className="w-5 h-5 text-coral-500" />
+          <div className="text-left">
+            <h2 className="text-lg font-bold text-gray-900">
+              Recommended for You
+            </h2>
+            <p className="text-sm text-gray-600">
+              {books.length} book{books.length > 1 ? 's' : ''} based on your progress
             </p>
           </div>
         </div>
-      </div>
+        
+        <div className="flex items-center gap-2">
+          <span className="text-sm text-gray-500 group-hover:text-gray-700 transition-colors">
+            {isExpanded ? 'Collapse' : 'Expand'}
+          </span>
+          {isExpanded ? (
+            <ChevronUp className="w-5 h-5 text-gray-400 group-hover:text-gray-600 transition-colors" />
+          ) : (
+            <ChevronDown className="w-5 h-5 text-gray-400 group-hover:text-gray-600 transition-colors" />
+          )}
+        </div>
+      </button>
+
+      {/* Expandable Content */}
+      {isExpanded && (
+        <div className="px-6 pb-6 border-t border-gray-100">
+          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6 mt-6">
+            {books.map(book => (
+              <BookCard
+                key={book.id}
+                book={book}
+                onStatusChange={onStatusChange}
+              />
+            ))}
+          </div>
+        </div>
+      )}
     </section>
   );
 }
-
-/* CSS for hiding scrollbar (add to global styles) */
-const scrollbarHideCSS = `
-.scrollbar-hide {
-  -ms-overflow-style: none;
-  scrollbar-width: none;
-}
-.scrollbar-hide::-webkit-scrollbar {
-  display: none;
-}
-`;
