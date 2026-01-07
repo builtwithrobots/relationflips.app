@@ -1,9 +1,9 @@
 // File: app/dashboard/library/page.tsx
 // Created: 2026-01-06
-// Version: 2.0.0
-// Last Version: 1.2.0
+// Version: 2.0.1
+// Last Version: 2.0.0
 // RelationFlips™ - Elite Dashboard Library Experience (Phase 1 Complete)
-// CHANGES v2.0.0: Complete architectural rebuild with components, reading list, empty states, error handling
+// CHANGES v2.0.1: Fixed React Server Components error - only pass serializable data to client components
 
 import { auth } from '@clerk/nextjs/server';
 import { redirect } from 'next/navigation';
@@ -20,9 +20,6 @@ import { FOUNDATIONS_ARRAY } from '@/lib/constants/foundations';
 
 // Component imports
 import { LibraryHeader } from './components/LibraryHeader';
-import { RecentUnlockSpotlight } from './components/RecentUnlockSpotlight';
-import { RecommendedBooks } from './components/RecommendedBooks';
-import { FoundationProgressList } from './components/FoundationProgressList';
 import { NoUnlockedBooks, LoadingError } from './components/EmptyStates';
 import { LibraryClientWrapper } from './LibraryClientWrapper';
 
@@ -74,8 +71,8 @@ export default async function DashboardLibraryPage() {
       foundationStats.map(s => [s.foundation, s])
     );
 
-    // Build foundations with books and stats
-    const foundationsWithBooks = FOUNDATIONS_ARRAY.map(foundation => {
+    // Build foundation data for client (ONLY SERIALIZABLE DATA - no icon components!)
+    const foundationDataForClient = FOUNDATIONS_ARRAY.map(foundation => {
       const stats = statsMap.get(foundation.id) || {
         foundation: foundation.id,
         totalBooks: 0,
@@ -90,8 +87,12 @@ export default async function DashboardLibraryPage() {
         b => b.foundation === foundation.id
       );
 
+      // Return ONLY serializable data (no icon components!)
       return {
-        ...foundation,
+        id: foundation.id,
+        name: foundation.name,
+        description: foundation.description,
+        color: foundation.color,
         stats,
         books: foundationBooks,
         hasBooks: foundationBooks.length > 0
@@ -99,7 +100,7 @@ export default async function DashboardLibraryPage() {
     });
 
     // Get foundation IDs that have books for filter component
-    const foundationsWithBooksIds = foundationsWithBooks
+    const foundationsWithBooksIds = foundationDataForClient
       .filter(f => f.hasBooks)
       .map(f => f.id);
 
@@ -117,7 +118,7 @@ export default async function DashboardLibraryPage() {
           <LibraryClientWrapper
             recentUnlock={recentUnlock}
             recommendedBooks={recommendedBooks}
-            foundationsWithBooks={foundationsWithBooks}
+            foundationData={foundationDataForClient}
             foundationsWithBooksIds={foundationsWithBooksIds}
           />
 
