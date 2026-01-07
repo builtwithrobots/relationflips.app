@@ -1,14 +1,14 @@
 // File: components/library/FoundationProgress.tsx
 // Created: 2026-01-05
-// Version: 3.0.0
-// Last Version: 2.0.0
-// RelationFlips™ - Simplified Foundation Progress (Clean UX)
-// CHANGES v3.0.0: Removed stats breakdown section, added onStatusChange passthrough, cleaner mobile UX
+// Version: 3.1.0
+// Last Version: 3.0.0
+// RelationFlips™ - Simplified Foundation Progress (Cleaner UX)
+// CHANGES v3.1.0: Removed redundant star indicators, increased padding above books
 
 'use client';
 
 import React, { useState } from 'react';
-import { ChevronDown, ChevronUp, Star } from 'lucide-react';
+import { ChevronDown, ChevronUp } from 'lucide-react';
 import { BookCard } from './BookCard';
 import type { FoundationStats, BookWithUnlockStatus, ReadingStatus } from '@/lib/books/types';
 import { getFoundationById } from '@/lib/constants/foundations';
@@ -101,21 +101,6 @@ export function FoundationProgress({
           </div>
         </div>
 
-        {/* Desktop: Star Progress */}
-        <div className="hidden md:flex items-center gap-1 mr-4">
-          {Array.from({ length: Math.min(totalBooks, 6) }).map((_, i) => (
-            <Star
-              key={i}
-              className="w-5 h-5"
-              fill={i < unlockedCount ? '#fbbf24' : 'none'}
-              color={i < unlockedCount ? '#fbbf24' : '#d1d5db'}
-            />
-          ))}
-          {totalBooks > 6 && (
-            <span className="text-xs text-gray-500 ml-1">+{totalBooks - 6}</span>
-          )}
-        </div>
-
         {/* Chevron */}
         {expanded ? (
           <ChevronUp className="w-5 h-5 text-gray-400 flex-shrink-0" />
@@ -136,7 +121,7 @@ export function FoundationProgress({
 
       {/* Expanded Books Grid */}
       {expanded && (
-        <div className="px-6 pb-6">
+        <div className="px-6 pb-6 pt-4">
           <div className="
             grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4
             gap-4
