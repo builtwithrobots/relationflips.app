@@ -1,9 +1,9 @@
 // File: app/dashboard/library/components/FoundationProgressList.tsx
 // Created: 2026-01-06
-// Version: 3.0.0
-// Last Version: 2.0.0
-// RelationFlips™ - Foundation Progress List (Filtered in Wrapper)
-// CHANGES v3.0.0: Removed selectedFoundation prop, filtering now handled in LibraryClientWrapper
+// Version: 3.1.0
+// Last Version: 3.0.0
+// RelationFlips™ - Foundation Progress List with Search Result Counts
+// CHANGES v3.1.0: Added searchActive prop and passes matchingBooksCount to FoundationProgress
 
 'use client';
 
@@ -13,13 +13,15 @@ import { FoundationProgress } from '@/components/library/FoundationProgress';
 import type { ReadingStatus } from '@/lib/books/types';
 
 interface FoundationProgressListProps {
-  foundations: any[]; // Already filtered foundations from wrapper
+  foundations: any[]; // Already filtered foundations from wrapper (includes matchingBooksCount)
   onStatusChange?: (bookId: string, status: ReadingStatus) => Promise<void>;
+  searchActive?: boolean; // Whether search is currently active
 }
 
 export function FoundationProgressList({ 
   foundations,
-  onStatusChange 
+  onStatusChange,
+  searchActive = false
 }: FoundationProgressListProps) {
   if (foundations.length === 0) {
     return (
@@ -38,6 +40,11 @@ export function FoundationProgressList({
         <h2 className="text-2xl font-bold text-gray-900">
           Your Progress
         </h2>
+        {searchActive && (
+          <span className="text-sm text-gray-600">
+            · {foundations.length} foundation{foundations.length !== 1 ? 's' : ''} with results
+          </span>
+        )}
       </div>
       
       <div className="space-y-4">
@@ -47,6 +54,7 @@ export function FoundationProgressList({
             stats={foundation.stats}
             books={foundation.books}
             onStatusChange={onStatusChange}
+            matchingBooksCount={foundation.matchingBooksCount}
           />
         ))}
       </div>
