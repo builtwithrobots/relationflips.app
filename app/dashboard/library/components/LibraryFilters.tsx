@@ -1,9 +1,9 @@
 // File: app/dashboard/library/components/LibraryFilters.tsx
 // Created: 2026-01-06
-// Version: 1.0.0
-// Last Version: N/A
+// Version: 1.0.1
+// Last Version: 1.0.0
 // RelationFlips™ - Library Filters (Foundation Selection)
-// CHANGES v1.0.0: Initial implementation with foundation filtering
+// CHANGES v1.0.1: Fixed TypeScript error - removed invalid ringColor inline style
 
 'use client';
 
@@ -67,17 +67,15 @@ export function LibraryFilters({
                 font-medium text-sm
                 transition-all
                 ${isSelected
-                  ? 'text-white shadow-md'
+                  ? 'text-white shadow-md ring-2 ring-offset-2'
                   : hasBooks
                   ? 'bg-gray-100 text-gray-700 hover:bg-gray-200'
                   : 'bg-gray-50 text-gray-400 cursor-not-allowed'
                 }
-                ${isSelected ? 'ring-2 ring-offset-2' : ''}
               `}
               style={{
                 backgroundColor: isSelected ? foundation.color : undefined,
-                borderColor: isSelected ? foundation.color : undefined,
-                ringColor: isSelected ? foundation.color : undefined
+                borderColor: isSelected ? foundation.color : undefined
               }}
             >
               <FoundationIcon 
