@@ -1,25 +1,21 @@
 // File: app/dashboard/library/LibraryClientWrapper.tsx
 // Created: 2026-01-06
-// Version: 1.2.0
-// Last Version: 1.1.0
-// RelationFlips™ - Client-Side Library Interactions Wrapper (Uses Server Actions)
-// CHANGES v1.2.0: Fixed React Server Components error - reconstructs foundation objects with icons on client side
+// Version: 2.0.0
+// Last Version: 1.2.0
+// RelationFlips™ - Client-Side Library Interactions Wrapper (Simplified Status System)
+// CHANGES v2.0.0: Updated to use single updateBookStatusAction instead of 3 separate actions
 
 'use client';
 
 import React, { useState, useMemo } from 'react';
 import { useRouter } from 'next/navigation';
-import { 
-  addBookToReadingListAction, 
-  removeBookFromReadingListAction, 
-  markBookAsCompletedAction 
-} from './actions';
+import { updateBookStatusAction } from './actions';
 import { RecentUnlockSpotlight } from './components/RecentUnlockSpotlight';
 import { RecommendedBooks } from './components/RecommendedBooks';
 import { FoundationProgressList } from './components/FoundationProgressList';
 import { LibraryFilters } from './components/LibraryFilters';
 import { FOUNDATIONS_ARRAY } from '@/lib/constants/foundations';
-import type { BookWithUnlockStatus, FoundationStats } from '@/lib/books/types';
+import type { BookWithUnlockStatus, FoundationStats, ReadingStatus } from '@/lib/books/types';
 
 // Serializable foundation data from server (no icon components)
 interface FoundationDataFromServer {
@@ -69,41 +65,17 @@ export function LibraryClientWrapper({
     }).filter(Boolean); // Remove any nulls
   }, [foundationData]);
 
-  // Reading list action handlers using server actions
-  const handleAddToReadingList = async (bookId: string) => {
-    const result = await addBookToReadingListAction(bookId);
+  // Single status change handler using unified server action
+  const handleStatusChange = async (bookId: string, status: ReadingStatus) => {
+    const result = await updateBookStatusAction(bookId, status);
     
     if (result.success) {
       // Server action already revalidated the path
       router.refresh(); // Force refresh to show updated UI
     } else {
-      console.error('Failed to add to reading list:', result.error);
+      console.error('Failed to update book status:', result.error);
       // TODO: Show toast notification with result.error
-      alert(result.error || 'Failed to add book to reading list');
-    }
-  };
-
-  const handleRemoveFromReadingList = async (bookId: string) => {
-    const result = await removeBookFromReadingListAction(bookId);
-    
-    if (result.success) {
-      router.refresh();
-    } else {
-      console.error('Failed to remove from reading list:', result.error);
-      // TODO: Show toast notification with result.error
-      alert(result.error || 'Failed to remove book from reading list');
-    }
-  };
-
-  const handleMarkCompleted = async (bookId: string) => {
-    const result = await markBookAsCompletedAction(bookId);
-    
-    if (result.success) {
-      router.refresh();
-    } else {
-      console.error('Failed to mark as completed:', result.error);
-      // TODO: Show toast notification with result.error
-      alert(result.error || 'Failed to mark book as completed');
+      alert(result.error || 'Failed to update book status');
     }
   };
 
@@ -113,9 +85,7 @@ export function LibraryClientWrapper({
       {recentUnlock && (
         <RecentUnlockSpotlight
           book={recentUnlock}
-          onAddToReadingList={handleAddToReadingList}
-          onRemoveFromReadingList={handleRemoveFromReadingList}
-          onMarkCompleted={handleMarkCompleted}
+          onStatusChange={handleStatusChange}
         />
       )}
 
@@ -123,9 +93,7 @@ export function LibraryClientWrapper({
       {recommendedBooks.length > 0 && (
         <RecommendedBooks
           books={recommendedBooks}
-          onAddToReadingList={handleAddToReadingList}
-          onRemoveFromReadingList={handleRemoveFromReadingList}
-          onMarkCompleted={handleMarkCompleted}
+          onStatusChange={handleStatusChange}
         />
       )}
 
@@ -140,9 +108,7 @@ export function LibraryClientWrapper({
       <FoundationProgressList
         foundations={foundationsWithBooks as any}
         selectedFoundation={selectedFoundation}
-        onAddToReadingList={handleAddToReadingList}
-        onRemoveFromReadingList={handleRemoveFromReadingList}
-        onMarkCompleted={handleMarkCompleted}
+        onStatusChange={handleStatusChange}
       />
     </>
   );
