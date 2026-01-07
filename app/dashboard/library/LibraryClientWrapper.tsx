@@ -1,13 +1,13 @@
 // File: app/dashboard/library/LibraryClientWrapper.tsx
 // Created: 2026-01-06
-// Version: 1.1.0
-// Last Version: 1.0.0
+// Version: 1.2.0
+// Last Version: 1.1.0
 // RelationFlips™ - Client-Side Library Interactions Wrapper (Uses Server Actions)
-// CHANGES v1.1.0: Now uses server actions for automatic user ID handling (security fix)
+// CHANGES v1.2.0: Fixed React Server Components error - reconstructs foundation objects with icons on client side
 
 'use client';
 
-import React, { useState } from 'react';
+import React, { useState, useMemo } from 'react';
 import { useRouter } from 'next/navigation';
 import { 
   addBookToReadingListAction, 
@@ -18,23 +18,56 @@ import { RecentUnlockSpotlight } from './components/RecentUnlockSpotlight';
 import { RecommendedBooks } from './components/RecommendedBooks';
 import { FoundationProgressList } from './components/FoundationProgressList';
 import { LibraryFilters } from './components/LibraryFilters';
-import type { BookWithUnlockStatus, FoundationWithStatus } from '@/lib/books/types';
+import { FOUNDATIONS_ARRAY } from '@/lib/constants/foundations';
+import type { BookWithUnlockStatus, FoundationStats } from '@/lib/books/types';
+
+// Serializable foundation data from server (no icon components)
+interface FoundationDataFromServer {
+  id: string;
+  name: string;
+  description: string;
+  color: string;
+  stats: FoundationStats;
+  books: BookWithUnlockStatus[];
+  hasBooks: boolean;
+}
 
 interface LibraryClientWrapperProps {
   recentUnlock: BookWithUnlockStatus | null;
   recommendedBooks: BookWithUnlockStatus[];
-  foundationsWithBooks: FoundationWithStatus[];
+  foundationData: FoundationDataFromServer[];
   foundationsWithBooksIds: string[];
 }
 
 export function LibraryClientWrapper({
   recentUnlock,
   recommendedBooks,
-  foundationsWithBooks,
+  foundationData,
   foundationsWithBooksIds
 }: LibraryClientWrapperProps) {
   const router = useRouter();
   const [selectedFoundation, setSelectedFoundation] = useState<string | undefined>(undefined);
+
+  // Reconstruct full foundation objects with icons (client-side only)
+  const foundationsWithBooks = useMemo(() => {
+    return foundationData.map(data => {
+      // Look up the canonical foundation to get the icon component
+      const canonicalFoundation = FOUNDATIONS_ARRAY.find(f => f.id === data.id);
+      
+      if (!canonicalFoundation) {
+        console.warn(`Foundation ${data.id} not found in FOUNDATIONS_ARRAY`);
+        return null;
+      }
+
+      // Merge server data with icon component
+      return {
+        ...canonicalFoundation, // Includes icon component
+        stats: data.stats,
+        books: data.books,
+        hasBooks: data.hasBooks
+      };
+    }).filter(Boolean); // Remove any nulls
+  }, [foundationData]);
 
   // Reading list action handlers using server actions
   const handleAddToReadingList = async (bookId: string) => {
@@ -105,7 +138,7 @@ export function LibraryClientWrapper({
 
       {/* Foundation Progress List */}
       <FoundationProgressList
-        foundations={foundationsWithBooks}
+        foundations={foundationsWithBooks as any}
         selectedFoundation={selectedFoundation}
         onAddToReadingList={handleAddToReadingList}
         onRemoveFromReadingList={handleRemoveFromReadingList}
