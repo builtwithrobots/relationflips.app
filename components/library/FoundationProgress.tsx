@@ -1,14 +1,14 @@
 // File: components/library/FoundationProgress.tsx
 // Created: 2026-01-05
-// Version: 3.2.0
-// Last Version: 3.1.0
-// RelationFlips™ - Foundation Progress with Status Management Only
-// CHANGES v3.2.0: BREAKING - Removed onUnlock prop, keeping only onStatusChange. Changed to 3-column grid for larger cards.
+// Version: 3.3.0
+// Last Version: 3.2.0
+// RelationFlips™ - Foundation Progress with Search Result Counts
+// CHANGES v3.3.0: Added display of matchingBooksCount when search is active
 
 'use client';
 
 import React, { useState } from 'react';
-import { ChevronDown, ChevronUp } from 'lucide-react';
+import { ChevronDown, ChevronUp, Search } from 'lucide-react';
 import { BookCard } from './BookCard';
 import type { FoundationStats, BookWithUnlockStatus, ReadingStatus } from '@/lib/books/types';
 import { getFoundationById } from '@/lib/constants/foundations';
@@ -17,9 +17,15 @@ interface FoundationProgressProps {
   stats: FoundationStats;
   books: BookWithUnlockStatus[];
   onStatusChange?: (bookId: string, status: ReadingStatus) => Promise<void>;
+  matchingBooksCount?: number; // Number of books matching search (if search active)
 }
 
-export function FoundationProgress({ stats, books, onStatusChange }: FoundationProgressProps) {
+export function FoundationProgress({ 
+  stats, 
+  books, 
+  onStatusChange,
+  matchingBooksCount 
+}: FoundationProgressProps) {
   const [expanded, setExpanded] = useState(false);
   const foundation = getFoundationById(stats.foundation);
   
@@ -33,6 +39,9 @@ export function FoundationProgress({ stats, books, onStatusChange }: FoundationP
   const totalBooks = hasActualBooks ? books.length : 0;
   const unlockedCount = hasActualBooks ? books.filter(b => b.isUnlocked).length : 0;
   const progress = totalBooks > 0 ? (unlockedCount / totalBooks) * 100 : 0;
+
+  // Check if search is active
+  const searchActive = matchingBooksCount !== undefined;
 
   // If no books exist for this foundation, show "Coming Soon"
   if (!hasActualBooks) {
@@ -76,15 +85,24 @@ export function FoundationProgress({ stats, books, onStatusChange }: FoundationP
           </div>
           
           <div className="flex-1 min-w-0">
-            <div className="flex items-center justify-between mb-2">
+            <div className="flex items-center gap-2 mb-2">
               <h3 className="font-semibold text-gray-900">{foundation.name}</h3>
-              <span className="text-sm text-gray-600">
-                {unlockedCount} / {totalBooks} unlocked
-              </span>
+              
+              {/* Search Result Count Badge */}
+              {searchActive && matchingBooksCount && matchingBooksCount > 0 && (
+                <span className="inline-flex items-center gap-1 px-2 py-0.5 bg-coral-100 text-coral-700 text-xs font-medium rounded-full">
+                  <Search className="w-3 h-3" />
+                  {matchingBooksCount} {matchingBooksCount === 1 ? 'result' : 'results'}
+                </span>
+              )}
             </div>
             
+            <p className="text-sm text-gray-600">
+              {unlockedCount} of {totalBooks} unlocked
+            </p>
+            
             {/* Progress Bar */}
-            <div className="w-full bg-gray-200 rounded-full h-2">
+            <div className="w-full bg-gray-200 rounded-full h-2 mt-2">
               <div
                 className="h-2 rounded-full transition-all duration-500"
                 style={{ 
