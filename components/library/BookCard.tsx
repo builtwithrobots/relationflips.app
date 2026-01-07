@@ -1,9 +1,9 @@
 // File: components/library/BookCard.tsx
 // Created: 2026-01-05
-// Version: 3.0.0
-// Last Version: 2.0.0
+// Version: 3.1.0
+// Last Version: 3.0.0
 // RelationFlips™ - Enhanced Book Card with Status Dropdown System
-// CHANGES v3.0.0: Clean covers (no overlay badges), info icon for details, status dropdown under book, vibe-based unlock text
+// CHANGES v3.1.0: Removed Amazon link from hover (moved to details popup)
 
 'use client';
 
@@ -28,8 +28,6 @@ export function BookCard({
 }: BookCardProps) {
   const [hover, setHover] = useState(false);
   const [isLoadingAction, setIsLoadingAction] = useState(false);
-
-  const amazonUrl = `https://www.amazon.com/dp/${book.asin}?tag=YOUR_AFFILIATE_TAG`;
 
   // Get vibe-based unlock message
   const getUnlockMessage = () => {
@@ -135,34 +133,18 @@ export function BookCard({
           </div>
         )}
 
-        {/* Hover CTA - Desktop */}
-        {hover && (
+        {/* Hover State - Show Unlock Message Only */}
+        {hover && !book.isUnlocked && (
           <div className="
             absolute inset-0
             bg-gradient-to-t from-black/80 to-transparent
-            flex flex-col items-center justify-end pb-6 gap-2
+            flex flex-col items-center justify-end pb-6
           ">
-            {book.isUnlocked ? (
-              <a
-                href={amazonUrl}
-                target="_blank"
-                rel="noopener noreferrer"
-                className="
-                  bg-white text-gray-900
-                  px-6 py-3 rounded-full
-                  font-semibold text-sm
-                  hover:bg-gray-100 transition-colors
-                "
-              >
-                View on Amazon →
-              </a>
-            ) : (
-              <div className="px-4 text-center">
-                <p className="text-white text-sm font-medium">
-                  {getUnlockMessage()}
-                </p>
-              </div>
-            )}
+            <div className="px-4 text-center">
+              <p className="text-white text-sm font-medium">
+                {getUnlockMessage()}
+              </p>
+            </div>
           </div>
         )}
 
