@@ -425,7 +425,7 @@ I'll help you find the perfect books for your 12 Foundations × 3 Vibes learning
         {activeTab === 'research' && !isLoadingSessions && (
           <div className="flex items-center gap-2 pb-2">
             <Button
-              variant="default"
+              variant="solid"
               size="sm"
               onClick={() => setEditingBook({} as BookResearchResult)}
               className="flex items-center gap-1"
