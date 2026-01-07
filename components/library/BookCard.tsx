@@ -1,14 +1,14 @@
 // File: components/library/BookCard.tsx
 // Created: 2026-01-05
-// Version: 3.2.0
-// Last Version: 3.1.0
+// Version: 3.3.0
+// Last Version: 3.2.0
 // RelationFlips™ - Enhanced Book Card with Status Dropdown System
-// CHANGES v3.2.0: Consistent 5-line layout for visual alignment across all cards
+// CHANGES v3.3.0: Elegant status selector with Lucide icons and brand-consistent design
 
 'use client';
 
 import React, { useState } from 'react';
-import { Lock, Star, Info } from 'lucide-react';
+import { Lock, Star, Info, BookOpen, BookMarked, CheckCircle2 } from 'lucide-react';
 import type { BookWithUnlockStatus, ReadingStatus } from '@/lib/books/types';
 
 interface BookCardProps {
@@ -61,28 +61,38 @@ export function BookCard({
     }
   };
 
-  // Status badge colors
-  const getStatusColor = (status?: ReadingStatus) => {
+  // Status styling with Lucide icons
+  const getStatusConfig = (status?: ReadingStatus) => {
     switch (status) {
       case 'reading':
-        return 'bg-coral-100 text-coral-700 border-coral-300';
+        return {
+          bg: 'bg-coral-50',
+          border: 'border-coral-200',
+          text: 'text-coral-700',
+          icon: BookMarked,
+          label: 'Reading'
+        };
       case 'read':
-        return 'bg-green-100 text-green-700 border-green-300';
+        return {
+          bg: 'bg-green-50',
+          border: 'border-green-200',
+          text: 'text-green-700',
+          icon: CheckCircle2,
+          label: 'Read'
+        };
       default: // 'next'
-        return 'bg-gray-100 text-gray-700 border-gray-300';
+        return {
+          bg: 'bg-gray-50',
+          border: 'border-gray-200',
+          text: 'text-gray-700',
+          icon: BookOpen,
+          label: 'Next'
+        };
     }
   };
 
-  const getStatusLabel = (status?: ReadingStatus) => {
-    switch (status) {
-      case 'reading':
-        return 'Reading';
-      case 'read':
-        return 'Read';
-      default:
-        return 'Next';
-    }
-  };
+  const currentStatus = getStatusConfig(book.readingStatus);
+  const StatusIcon = currentStatus.icon;
 
   return (
     <div
@@ -204,27 +214,42 @@ export function BookCard({
             <div className="h-4 mt-1" /> // Reserve space even without rating
           )}
 
-          {/* Line 5: Status Dropdown (unlocked books only) */}
+          {/* Line 5: Elegant Status Selector (unlocked books only) */}
           {book.isUnlocked ? (
-            <div className="mt-2">
-              <select
-                value={book.readingStatus || 'next'}
-                onChange={handleStatusChange}
-                disabled={isLoadingAction}
-                className={`
-                  w-full px-2 py-1
-                  text-xs font-medium
-                  rounded border
-                  ${getStatusColor(book.readingStatus)}
-                  disabled:opacity-50
-                  cursor-pointer
-                  transition-colors
-                `}
-              >
-                <option value="next">📚 Next</option>
-                <option value="reading">📖 Reading</option>
-                <option value="read">✅ Read</option>
-              </select>
+            <div className="mt-2 relative">
+              <div className={`
+                flex items-center gap-2
+                px-3 py-1.5
+                rounded-lg border
+                ${currentStatus.bg} ${currentStatus.border}
+                transition-all
+              `}>
+                <StatusIcon className={`w-3.5 h-3.5 ${currentStatus.text} flex-shrink-0`} />
+                <select
+                  value={book.readingStatus || 'next'}
+                  onChange={handleStatusChange}
+                  disabled={isLoadingAction}
+                  className={`
+                    flex-1 bg-transparent
+                    text-xs font-medium
+                    ${currentStatus.text}
+                    border-none outline-none
+                    cursor-pointer
+                    disabled:opacity-50
+                    appearance-none
+                    pr-1
+                  `}
+                  style={{
+                    backgroundImage: `url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 12 12'%3E%3Cpath fill='%23666' d='M6 8L2 4h8z'/%3E%3C/svg%3E")`,
+                    backgroundRepeat: 'no-repeat',
+                    backgroundPosition: 'right center',
+                  }}
+                >
+                  <option value="next">Next</option>
+                  <option value="reading">Reading</option>
+                  <option value="read">Read</option>
+                </select>
+              </div>
             </div>
           ) : (
             <div className="h-7 mt-2" /> // Reserve space for consistency
