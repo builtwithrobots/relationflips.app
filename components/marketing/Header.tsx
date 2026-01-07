@@ -51,12 +51,14 @@ export function Header({ isAdmin = false }: HeaderProps) {
   const { openCart, state: cartState } = useCart();
 
   useEffect(() => {
+    // Set initial scroll state immediately
+    setIsScrolled(window.scrollY > 10);
+    
     const handleScroll = () => {
       setIsScrolled(window.scrollY > 10);
     };
 
     window.addEventListener('scroll', handleScroll, { passive: true });
-    handleScroll();
 
     return () => window.removeEventListener('scroll', handleScroll);
   }, []);
@@ -170,6 +172,14 @@ export function Header({ isAdmin = false }: HeaderProps) {
                 className="inline-flex items-center text-sm font-semibold text-gray-700 hover:text-coral-500 transition-colors duration-200"
               >
                 Store
+              </Link>
+
+              {/* Library */}
+              <Link 
+                href="/library" 
+                className="inline-flex items-center text-sm font-semibold text-gray-700 hover:text-coral-500 transition-colors duration-200"
+              >
+                Library
               </Link>
               
               {/* User Dropdown - Only when signed in */}
@@ -335,6 +345,7 @@ export function Header({ isAdmin = false }: HeaderProps) {
 
                               <MobileNavLink href="/pricing">Pricing</MobileNavLink>
                               <MobileNavLink href="/store">Store</MobileNavLink>
+                              <MobileNavLink href="/library">Library</MobileNavLink>
                               
                               {/* User Section - Mobile */}
                               <SignedIn>
