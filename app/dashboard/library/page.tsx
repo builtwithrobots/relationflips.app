@@ -1,9 +1,9 @@
 // File: app/dashboard/library/page.tsx
 // Created: 2026-01-06
-// Version: 2.1.0
-// Last Version: 2.0.1
-// RelationFlips™ - Elite Dashboard Library Experience with Orange CTA Banner
-// CHANGES v2.1.0: Removed stats header, added orange CTA banner, updated LibraryHeader
+// Version: 2.1.1
+// Last Version: 2.1.0
+// RelationFlips™ - Elite Dashboard Library Experience with Stats + Orange CTA
+// CHANGES v2.1.1: Fixed - passes stats to LibraryHeader (stats tracker at top, orange CTA at bottom)
 
 import { auth } from '@clerk/nextjs/server';
 import { redirect } from 'next/navigation';
@@ -108,8 +108,11 @@ export default async function DashboardLibraryPage() {
       <div className="min-h-screen bg-gradient-to-br from-peach-50 via-coral-50 to-white py-8 px-4 sm:px-6 lg:px-8">
         <div className="max-w-7xl mx-auto space-y-8">
           
-          {/* Header (No Stats) */}
-          <LibraryHeader />
+          {/* Header WITH Stats Tracker */}
+          <LibraryHeader 
+            totalBooks={totalBooks}
+            stats={readingStats}
+          />
 
           {/* Client-side Interactive Wrapper */}
           <LibraryClientWrapper
@@ -119,7 +122,7 @@ export default async function DashboardLibraryPage() {
             foundationsWithBooksIds={foundationsWithBooksIds}
           />
 
-          {/* Orange CTA Banner - Explore Public Library */}
+          {/* Orange CTA Banner - Bottom of Page */}
           <div className="bg-gradient-to-r from-orange-500 to-orange-600 rounded-2xl shadow-xl overflow-hidden">
             <div className="px-6 py-16 sm:py-20 lg:px-8">
               <div className="mx-auto max-w-2xl text-center">
