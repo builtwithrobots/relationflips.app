@@ -1,9 +1,9 @@
 // File: app/dashboard/library/page.tsx
 // Created: 2026-01-06
-// Version: 2.0.1
-// Last Version: 2.0.0
-// RelationFlips™ - Elite Dashboard Library Experience (Phase 1 Complete)
-// CHANGES v2.0.1: Fixed React Server Components error - only pass serializable data to client components
+// Version: 2.1.0
+// Last Version: 2.0.1
+// RelationFlips™ - Elite Dashboard Library Experience with Orange CTA Banner
+// CHANGES v2.1.0: Removed stats header, added orange CTA banner, updated LibraryHeader
 
 import { auth } from '@clerk/nextjs/server';
 import { redirect } from 'next/navigation';
@@ -108,11 +108,8 @@ export default async function DashboardLibraryPage() {
       <div className="min-h-screen bg-gradient-to-br from-peach-50 via-coral-50 to-white py-8 px-4 sm:px-6 lg:px-8">
         <div className="max-w-7xl mx-auto space-y-8">
           
-          {/* Header with Stats */}
-          <LibraryHeader
-            totalBooks={totalBooks}
-            stats={readingStats}
-          />
+          {/* Header (No Stats) */}
+          <LibraryHeader />
 
           {/* Client-side Interactive Wrapper */}
           <LibraryClientWrapper
@@ -122,25 +119,38 @@ export default async function DashboardLibraryPage() {
             foundationsWithBooksIds={foundationsWithBooksIds}
           />
 
-          {/* Explore Public Library CTA */}
-          <div className="text-center pt-8 pb-4">
-            <div className="inline-block p-6 bg-white rounded-2xl shadow-lg">
-              <h3 className="text-lg font-bold text-gray-900 mb-2">
-                Want to See More Books?
-              </h3>
-              <p className="text-gray-600 mb-4">
-                Browse our complete library of relationship books
-              </p>
-              <Link
-                href="/library"
-                className="
-                  inline-flex items-center gap-2
-                  text-coral-500 font-semibold
-                  hover:text-coral-600 transition-colors
-                "
-              >
-                Browse Complete Library ({totalBooks} books) →
-              </Link>
+          {/* Orange CTA Banner - Explore Public Library */}
+          <div className="bg-gradient-to-r from-orange-500 to-orange-600 rounded-2xl shadow-xl overflow-hidden">
+            <div className="px-6 py-16 sm:py-20 lg:px-8">
+              <div className="mx-auto max-w-2xl text-center">
+                <h2 className="text-3xl font-bold tracking-tight text-white sm:text-4xl">
+                  Want to See More Books?
+                </h2>
+                <p className="mx-auto mt-4 max-w-xl text-lg text-orange-50">
+                  Browse our complete library of {totalBooks}+ expert-curated relationship books. Discover your next read and unlock deeper insights into your relationships.
+                </p>
+                <div className="mt-8 flex items-center justify-center gap-x-6">
+                  <Link
+                    href="/library"
+                    className="
+                      rounded-full bg-white px-6 py-3
+                      text-sm font-semibold text-orange-600
+                      shadow-lg
+                      hover:bg-orange-50
+                      focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white
+                      transition-all
+                    "
+                  >
+                    Browse Complete Library
+                  </Link>
+                  <Link 
+                    href="/how-it-works" 
+                    className="text-sm font-semibold text-white hover:text-orange-50 transition-colors"
+                  >
+                    Learn more <span aria-hidden="true">→</span>
+                  </Link>
+                </div>
+              </div>
             </div>
           </div>
 
@@ -167,7 +177,7 @@ export function Loading() {
     <div className="min-h-screen bg-gradient-to-br from-peach-50 via-coral-50 to-white py-8 px-4 sm:px-6 lg:px-8">
       <div className="max-w-7xl mx-auto">
         <div className="animate-pulse space-y-8">
-          <div className="h-32 bg-gray-200 rounded-2xl" />
+          <div className="h-24 bg-gray-200 rounded-2xl" />
           <div className="h-96 bg-gray-200 rounded-2xl" />
           <div className="h-64 bg-gray-200 rounded-2xl" />
         </div>
