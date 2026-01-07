@@ -1,9 +1,9 @@
 // File: app/rfadmin/books/components/browse-tab.tsx
 // Created: 2024-12-29
-// Version: 1.3.0
-// Last Version: 1.2.8
+// Version: 1.4.0
+// Last Version: 1.3.0
 // RelationFlips™ - Book Library Browser
-// CHANGES v1.3.0: Added URL param bookId handling with scroll and highlight
+// CHANGES v1.4.0: Replaced hardcoded badge classes with Badge component for site-wide consistency
 
 'use client';
 
@@ -11,6 +11,7 @@ import { useState, useEffect, useMemo, useRef } from 'react';
 import { useSearchParams } from 'next/navigation';
 import { Search, Edit2, Trash2, RefreshCw, ExternalLink, Star, Headphones, Eye, EyeOff, Tag, Church, AlertTriangle, Heart, Flame, BookOpen } from 'lucide-react';
 import { Button } from '@/components/ui/Button';
+import { Badge } from '@/components/ui/Badge';
 import { BookEditorModal } from './book-editor-modal';
 
 const CONTENT_BADGES = [
@@ -351,21 +352,22 @@ export function BrowseTab({ onBookCountChange }: BrowseTabProps) {
                 )}
 
                 <div className="p-4">
+                  {/* UPDATED: Using Badge component instead of hardcoded classes */}
                   <div className="flex flex-wrap gap-1 mb-3">
-                    <span className="px-2 py-0.5 text-xs font-medium bg-blue-100 text-blue-700 rounded capitalize">
+                    <Badge variant="foundation">
                       {book.foundation}
-                    </span>
-                    <span className="px-2 py-0.5 text-xs font-medium bg-purple-100 text-purple-700 rounded capitalize">
+                    </Badge>
+                    <Badge variant="vibe">
                       {book.vibe_level}
-                    </span>
-                    <span className="px-2 py-0.5 text-xs font-medium bg-gray-100 text-gray-700 rounded capitalize">
+                    </Badge>
+                    <Badge variant="priority">
                       {book.priority_level}
-                    </span>
+                    </Badge>
                     {book.audible_available && (
-                      <span className="px-2 py-0.5 text-xs font-medium bg-green-100 text-green-700 rounded flex items-center gap-1">
+                      <Badge variant="success" className="flex items-center gap-1">
                         <Headphones className="w-3 h-3" />
                         Audible
-                      </span>
+                      </Badge>
                     )}
                   </div>
 
@@ -393,16 +395,14 @@ export function BrowseTab({ onBookCountChange }: BrowseTabProps) {
                     </div>
                   )}
 
+                  {/* UPDATED: Using Badge component for micro journey tags */}
                   {book.micro_journey_tags && book.micro_journey_tags.length > 0 && (
                     <div className="flex flex-wrap gap-1 mb-3">
                       {book.micro_journey_tags.map((tag) => (
-                        <span
-                          key={tag}
-                          className="inline-flex items-center gap-1 px-2 py-0.5 bg-coral-50 text-coral-700 rounded text-xs font-medium"
-                        >
+                        <Badge key={tag} variant="tag" className="flex items-center gap-1">
                           <Tag className="w-2.5 h-2.5" />
                           {tag}
-                        </span>
+                        </Badge>
                       ))}
                     </div>
                   )}
