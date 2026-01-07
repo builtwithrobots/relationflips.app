@@ -1,9 +1,9 @@
 // File: app/dashboard/library/components/LibraryHeader.tsx
 // Created: 2026-01-06
-// Version: 1.0.0
-// Last Version: N/A
-// RelationFlips™ - Library Header with Stats and Search
-// CHANGES v1.0.0: Initial implementation with reading stats, search, and filter controls
+// Version: 2.0.0
+// Last Version: 1.0.0
+// RelationFlips™ - Library Header with Stats and Search (Updated Status System)
+// CHANGES v2.0.0: Updated to use new status field names (next, reading, read)
 
 'use client';
 
@@ -13,9 +13,9 @@ import { BookOpen, BookmarkCheck, CheckCircle, Search, TrendingUp } from 'lucide
 interface LibraryHeaderProps {
   totalBooks: number;
   stats: {
-    toRead: number;
+    next: number;
     reading: number;
-    completed: number;
+    read: number;
     totalUnlocked: number;
   };
   searchQuery?: string;
@@ -30,7 +30,7 @@ export function LibraryHeader({
 }: LibraryHeaderProps) {
   
   const completionPercentage = stats.totalUnlocked > 0 
-    ? Math.round((stats.completed / stats.totalUnlocked) * 100)
+    ? Math.round((stats.read / stats.totalUnlocked) * 100)
     : 0;
 
   return (
@@ -70,15 +70,15 @@ export function LibraryHeader({
               </div>
             </div>
 
-            {/* To Read */}
+            {/* Next (To Read) */}
             <div className="text-center p-4 bg-gray-50 rounded-xl">
               <div className="flex items-center justify-center gap-2 mb-1">
                 <BookOpen className="w-5 h-5 text-gray-700" />
                 <div className="text-3xl font-bold text-gray-900">
-                  {stats.toRead}
+                  {stats.next}
                 </div>
               </div>
-              <div className="text-sm text-gray-600">To Read</div>
+              <div className="text-sm text-gray-600">Next</div>
             </div>
 
             {/* Reading */}
@@ -92,12 +92,12 @@ export function LibraryHeader({
               <div className="text-sm text-gray-600">Reading</div>
             </div>
 
-            {/* Completed */}
+            {/* Read (Completed) */}
             <div className="text-center p-4 bg-green-50 rounded-xl">
               <div className="flex items-center justify-center gap-2 mb-1">
                 <CheckCircle className="w-5 h-5 text-green-500" />
                 <div className="text-3xl font-bold text-green-500">
-                  {stats.completed}
+                  {stats.read}
                 </div>
               </div>
               <div className="text-sm text-gray-600">Read</div>
@@ -115,7 +115,7 @@ export function LibraryHeader({
               <div className="flex items-center justify-between text-xs text-gray-600 mb-2">
                 <span>Overall Progress</span>
                 <span className="font-semibold">
-                  {stats.completed} / {stats.totalUnlocked} books read
+                  {stats.read} / {stats.totalUnlocked} books read
                 </span>
               </div>
               <div className="w-full bg-gray-200 rounded-full h-3 overflow-hidden">
