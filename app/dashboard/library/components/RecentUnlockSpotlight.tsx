@@ -3,14 +3,14 @@
 // Version: 3.0.1
 // Last Version: 3.0.0
 // RelationFlips™ - Recent Unlock Hero Spotlight (Simplified with Badge System)
-// CHANGES v3.0.1: Fixed badge import path to use lowercase badge.tsx
+// CHANGES v3.0.1: Fixed Badge import to use uppercase Badge.tsx
 
 'use client';
 
 import React from 'react';
 import { type LucideIcon } from 'lucide-react';
 import { BookCard } from '@/components/library/BookCard';
-import { Badge } from '@/components/ui/badge';
+import { Badge } from '@/components/ui/Badge';
 import type { BookWithUnlockStatus, ReadingStatus } from '@/lib/books/types';
 import { getFoundationById } from '@/lib/constants/foundations';
 
