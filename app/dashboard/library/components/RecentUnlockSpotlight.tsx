@@ -1,71 +1,37 @@
 // File: app/dashboard/library/components/RecentUnlockSpotlight.tsx
 // Created: 2026-01-06
-// Version: 1.0.0
-// Last Version: N/A
-// RelationFlips™ - Recent Unlock Hero Spotlight
-// CHANGES v1.0.0: Initial implementation with reading list integration
+// Version: 2.0.0
+// Last Version: 1.0.0
+// RelationFlips™ - Recent Unlock Hero Spotlight (Simplified Status System)
+// CHANGES v2.0.0: Updated to use readingStatus field and single onStatusChange callback
 
 'use client';
 
-import React, { useState } from 'react';
-import { BookmarkPlus, BookmarkCheck, CheckCircle, type LucideIcon } from 'lucide-react';
+import React from 'react';
+import { BookmarkPlus, CheckCircle, type LucideIcon } from 'lucide-react';
 import { BookCard } from '@/components/library/BookCard';
-import type { BookWithUnlockStatus } from '@/lib/books/types';
+import type { BookWithUnlockStatus, ReadingStatus } from '@/lib/books/types';
 import { getFoundationById } from '@/lib/constants/foundations';
 
 interface RecentUnlockSpotlightProps {
   book: BookWithUnlockStatus;
-  onAddToReadingList?: (bookId: string) => Promise<void>;
-  onRemoveFromReadingList?: (bookId: string) => Promise<void>;
-  onMarkCompleted?: (bookId: string) => Promise<void>;
+  onStatusChange?: (bookId: string, status: ReadingStatus) => Promise<void>;
 }
 
 export function RecentUnlockSpotlight({ 
   book,
-  onAddToReadingList,
-  onRemoveFromReadingList,
-  onMarkCompleted 
+  onStatusChange
 }: RecentUnlockSpotlightProps) {
-  const [isLoadingAction, setIsLoadingAction] = useState(false);
-
   const foundation = getFoundationById(book.foundation);
   const FoundationIcon: LucideIcon = foundation?.icon || BookmarkPlus;
 
   const amazonUrl = `https://www.amazon.com/dp/${book.asin}?tag=YOUR_AFFILIATE_TAG`;
 
-  const isInReadingList = book.hasStartedReading && !book.hasCompleted;
-  const isCompleted = book.hasCompleted;
-  const isToRead = !book.hasStartedReading && !book.hasCompleted;
-
-  const handleReadingListToggle = async () => {
-    if (isLoadingAction) return;
-    
-    setIsLoadingAction(true);
-    try {
-      if (isInReadingList) {
-        await onRemoveFromReadingList?.(book.id);
-      } else {
-        await onAddToReadingList?.(book.id);
-      }
-    } catch (error) {
-      console.error('Reading list action failed:', error);
-    } finally {
-      setIsLoadingAction(false);
-    }
-  };
-
-  const handleMarkCompleted = async () => {
-    if (isLoadingAction) return;
-    
-    setIsLoadingAction(true);
-    try {
-      await onMarkCompleted?.(book.id);
-    } catch (error) {
-      console.error('Mark completed action failed:', error);
-    } finally {
-      setIsLoadingAction(false);
-    }
-  };
+  // Determine current status
+  const currentStatus = book.readingStatus || 'next';
+  const isReading = currentStatus === 'reading';
+  const isCompleted = currentStatus === 'read';
+  const isNext = currentStatus === 'next';
 
   return (
     <section className="bg-white rounded-2xl shadow-lg p-8">
@@ -88,9 +54,7 @@ export function RecentUnlockSpotlight({
             <BookCard 
               book={book} 
               isHero 
-              onAddToReadingList={onAddToReadingList}
-              onRemoveFromReadingList={onRemoveFromReadingList}
-              onMarkCompleted={onMarkCompleted}
+              onStatusChange={onStatusChange}
             />
           </div>
         </div>
@@ -148,56 +112,36 @@ export function RecentUnlockSpotlight({
               Buy on Amazon
             </a>
 
-            {!isCompleted && (
+            {/* Status Action Buttons */}
+            {isNext && (
               <button 
-                onClick={handleReadingListToggle}
-                disabled={isLoadingAction}
+                onClick={() => onStatusChange?.(book.id, 'reading')}
                 className="
-                  flex-1 border-2 border-gray-300 text-gray-700
+                  flex-1 border-2 border-coral-500 text-coral-600
                   px-6 py-3 rounded-full 
                   font-semibold
-                  hover:border-gray-400 transition-colors
+                  hover:bg-coral-50 transition-colors
                   flex items-center justify-center gap-2
-                  disabled:opacity-50
                 "
               >
-                {isLoadingAction ? (
-                  <span className="animate-spin">⏳</span>
-                ) : isInReadingList ? (
-                  <>
-                    <BookmarkCheck className="w-5 h-5" />
-                    Remove from List
-                  </>
-                ) : (
-                  <>
-                    <BookmarkPlus className="w-5 h-5" />
-                    Add to Reading List
-                  </>
-                )}
+                <BookmarkPlus className="w-5 h-5" />
+                Start Reading
               </button>
             )}
 
-            {isInReadingList && !isCompleted && (
+            {isReading && (
               <button 
-                onClick={handleMarkCompleted}
-                disabled={isLoadingAction}
+                onClick={() => onStatusChange?.(book.id, 'read')}
                 className="
                   flex-1 border-2 border-green-500 text-green-600
                   px-6 py-3 rounded-full 
                   font-semibold
                   hover:bg-green-50 transition-colors
                   flex items-center justify-center gap-2
-                  disabled:opacity-50
                 "
               >
-                {isLoadingAction ? (
-                  <span className="animate-spin">⏳</span>
-                ) : (
-                  <>
-                    <CheckCircle className="w-5 h-5" />
-                    Mark as Read
-                  </>
-                )}
+                <CheckCircle className="w-5 h-5" />
+                Mark as Read
               </button>
             )}
 
