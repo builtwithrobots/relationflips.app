@@ -1,9 +1,9 @@
 // File: app/dashboard/library/LibraryClientWrapper.tsx
 // Created: 2026-01-06
-// Version: 3.0.0
-// Last Version: 2.0.0
-// RelationFlips™ - Client-Side Library with Search & Multi-Select Filters
-// CHANGES v3.0.0: Added search functionality, multi-select foundation filter, collapsible recommended section
+// Version: 3.1.0
+// Last Version: 3.0.0
+// RelationFlips™ - Client-Side Library with Reordered Sections
+// CHANGES v3.1.0: Reordered sections - Discover & Unlock now above Search & Filters
 
 'use client';
 
@@ -120,7 +120,7 @@ export function LibraryClientWrapper({
 
   return (
     <>
-      {/* Recent Unlock Spotlight */}
+      {/* 1. Latest Unlock - Recent Unlock Spotlight */}
       {recentUnlock && (
         <RecentUnlockSpotlight
           book={recentUnlock}
@@ -128,7 +128,15 @@ export function LibraryClientWrapper({
         />
       )}
 
-      {/* Search & Foundation Filters - Two Column Mobile Friendly */}
+      {/* 2. Discover & Unlock - Recommended Books (FOMO Section) */}
+      {filteredRecommendedBooks.length > 0 && (
+        <RecommendedBooks
+          books={filteredRecommendedBooks}
+          onStatusChange={handleStatusChange}
+        />
+      )}
+
+      {/* 3. Search & Foundation Filters - Two Column Mobile Friendly */}
       <LibraryFilters
         searchQuery={searchQuery}
         onSearchChange={setSearchQuery}
@@ -137,15 +145,7 @@ export function LibraryClientWrapper({
         foundationsWithBooks={foundationsWithBooksIds}
       />
 
-      {/* Recommended Books - Collapsible, Closed by Default */}
-      {filteredRecommendedBooks.length > 0 && (
-        <RecommendedBooks
-          books={filteredRecommendedBooks}
-          onStatusChange={handleStatusChange}
-        />
-      )}
-
-      {/* Foundation Progress List - Filtered */}
+      {/* 4. Your Progress - Foundation Progress List (Filtered) */}
       <FoundationProgressList
         foundations={filteredFoundations as any}
         onStatusChange={handleStatusChange}
