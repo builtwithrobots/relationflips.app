@@ -1,84 +1,93 @@
 // File: components/library/BookCard.tsx
 // Created: 2026-01-05
-// Version: 2.0.0
-// Last Version: 1.0.0
-// RelationFlips™ - Enhanced Book Card with Reading List Integration
-// CHANGES v2.0.0: Added reading list states, improved mobile UX, loading states, error handling
+// Version: 3.0.0
+// Last Version: 2.0.0
+// RelationFlips™ - Enhanced Book Card with Status Dropdown System
+// CHANGES v3.0.0: Clean covers (no overlay badges), info icon for details, status dropdown under book, vibe-based unlock text
 
 'use client';
 
 import React, { useState } from 'react';
-import { Lock, Unlock, Star, Sparkles, BookmarkPlus, BookmarkCheck, CheckCircle } from 'lucide-react';
-import type { BookWithUnlockStatus } from '@/lib/books/types';
+import { Lock, Star, Info } from 'lucide-react';
+import type { BookWithUnlockStatus, ReadingStatus } from '@/lib/books/types';
 
 interface BookCardProps {
   book: BookWithUnlockStatus;
   isHero?: boolean;
   onUnlock?: (bookId: string) => void;
-  onAddToReadingList?: (bookId: string) => Promise<void>;
-  onRemoveFromReadingList?: (bookId: string) => Promise<void>;
-  onMarkCompleted?: (bookId: string) => Promise<void>;
+  onStatusChange?: (bookId: string, status: ReadingStatus) => Promise<void>;
   showReaderCount?: boolean;
 }
 
-export function BookCard({ 
-  book, 
-  isHero = false, 
+export function BookCard({
+  book,
+  isHero = false,
   onUnlock,
-  onAddToReadingList,
-  onRemoveFromReadingList,
-  onMarkCompleted,
-  showReaderCount = true 
+  onStatusChange,
+  showReaderCount = true
 }: BookCardProps) {
   const [hover, setHover] = useState(false);
   const [isLoadingAction, setIsLoadingAction] = useState(false);
 
   const amazonUrl = `https://www.amazon.com/dp/${book.asin}?tag=YOUR_AFFILIATE_TAG`;
 
-  // Determine reading state
-  const isInReadingList = book.isUnlocked && book.hasStartedReading && !book.hasCompleted;
-  const isCompleted = book.hasCompleted;
-  const isToRead = book.isUnlocked && !book.hasStartedReading && !book.hasCompleted;
+  // Get vibe-based unlock message
+  const getUnlockMessage = () => {
+    switch (book.priority_level) {
+      case 'primary':
+        return 'Complete a Chill FlipSession to unlock';
+      case 'secondary':
+        return 'Complete a Bold FlipSession to unlock';
+      case 'tertiary':
+        return 'Complete a Wild FlipSession to unlock';
+      default:
+        return 'Complete a FlipSession to unlock';
+    }
+  };
 
-  // Handle reading list actions
-  const handleReadingListToggle = async (e: React.MouseEvent) => {
+  // Handle status change
+  const handleStatusChange = async (e: React.ChangeEvent<HTMLSelectElement>) => {
     e.preventDefault();
     e.stopPropagation();
-    
-    if (isLoadingAction) return;
-    
+
+    if (isLoadingAction || !onStatusChange) return;
+
+    const newStatus = e.target.value as ReadingStatus;
     setIsLoadingAction(true);
     try {
-      if (isInReadingList) {
-        await onRemoveFromReadingList?.(book.id);
-      } else {
-        await onAddToReadingList?.(book.id);
-      }
+      await onStatusChange(book.id, newStatus);
     } catch (error) {
-      console.error('Reading list action failed:', error);
+      console.error('Status change failed:', error);
     } finally {
       setIsLoadingAction(false);
     }
   };
 
-  const handleMarkCompleted = async (e: React.MouseEvent) => {
-    e.preventDefault();
-    e.stopPropagation();
-    
-    if (isLoadingAction) return;
-    
-    setIsLoadingAction(true);
-    try {
-      await onMarkCompleted?.(book.id);
-    } catch (error) {
-      console.error('Mark completed action failed:', error);
-    } finally {
-      setIsLoadingAction(false);
+  // Status badge colors
+  const getStatusColor = (status?: ReadingStatus) => {
+    switch (status) {
+      case 'reading':
+        return 'bg-coral-100 text-coral-700 border-coral-300';
+      case 'read':
+        return 'bg-green-100 text-green-700 border-green-300';
+      default: // 'next'
+        return 'bg-gray-100 text-gray-700 border-gray-300';
+    }
+  };
+
+  const getStatusLabel = (status?: ReadingStatus) => {
+    switch (status) {
+      case 'reading':
+        return 'Reading';
+      case 'read':
+        return 'Read';
+      default:
+        return 'Next';
     }
   };
 
   return (
-    <div 
+    <div
       className="relative group"
       style={{
         width: isHero ? '100%' : '160px',
@@ -95,17 +104,16 @@ export function BookCard({
         ${isHero ? 'aspect-[3/4]' : 'aspect-[2/3]'}
       `}>
         {book.cover_image_url ? (
-          <img 
+          <img
             src={book.cover_image_url}
             alt={`${book.title} by ${book.author}`}
             className={`
               w-full h-full object-cover
               ${!book.isUnlocked ? 'grayscale opacity-60' : ''}
-              ${isCompleted ? 'opacity-75' : ''}
             `}
           />
         ) : (
-          <div 
+          <div
             className={`
               w-full h-full flex flex-col items-center justify-center p-4
               ${!book.isUnlocked ? 'bg-gray-300' : 'bg-coral-500'}
@@ -120,176 +128,57 @@ export function BookCard({
           </div>
         )}
 
-        {/* Lock Overlay */}
+        {/* Lock Overlay (Locked Books Only) */}
         {!book.isUnlocked && (
           <div className="absolute inset-0 bg-black/40 backdrop-blur-sm flex items-center justify-center">
             <Lock className="w-12 h-12 text-white" />
           </div>
         )}
 
-        {/* Status Badges */}
-        {book.isUnlocked && (
-          <>
-            {/* Completed Badge */}
-            {isCompleted && (
-              <div className="
-                absolute top-4 right-4 
-                bg-green-500 text-white 
-                px-3 py-1 rounded-full 
-                flex items-center gap-2
-                shadow-lg
-              ">
-                <CheckCircle className="w-4 h-4" />
-                <span className="text-sm font-semibold">READ</span>
-              </div>
-            )}
-
-            {/* Reading Badge */}
-            {isInReadingList && !isCompleted && (
-              <div className="
-                absolute top-4 right-4 
-                bg-coral-500 text-white 
-                px-3 py-1 rounded-full 
-                flex items-center gap-2
-                shadow-lg
-              ">
-                <BookmarkCheck className="w-4 h-4" />
-                <span className="text-sm font-semibold">READING</span>
-              </div>
-            )}
-
-            {/* New Unlock Badge (Hero Only, < 24hrs) */}
-            {isHero && book.unlockedAt && isToRead && (
-              <div className="
-                absolute top-4 right-4 
-                bg-gradient-to-r from-coral-500 to-peach-500 text-white 
-                px-3 py-1 rounded-full 
-                flex items-center gap-2
-                shadow-lg
-                animate-pulse
-              ">
-                <Unlock className="w-4 h-4" />
-                <span className="text-sm font-semibold">NEW</span>
-              </div>
-            )}
-          </>
-        )}
-
         {/* Hover CTA - Desktop */}
         {hover && (
           <div className="
-            absolute inset-0 
+            absolute inset-0
             bg-gradient-to-t from-black/80 to-transparent
             flex flex-col items-center justify-end pb-6 gap-2
           ">
             {book.isUnlocked ? (
-              <>
-                <a 
-                  href={amazonUrl}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="
-                    bg-white text-gray-900 
-                    px-6 py-3 rounded-full 
-                    font-semibold text-sm
-                    hover:bg-gray-100 transition-colors
-                  "
-                >
-                  View on Amazon →
-                </a>
-                
-                {/* Reading List Actions */}
-                {!isCompleted && (
-                  <button
-                    onClick={handleReadingListToggle}
-                    disabled={isLoadingAction}
-                    className="
-                      bg-coral-500 text-white 
-                      px-6 py-2 rounded-full 
-                      font-semibold text-sm
-                      hover:bg-coral-600 transition-colors
-                      flex items-center gap-2
-                      disabled:opacity-50
-                    "
-                  >
-                    {isLoadingAction ? (
-                      <span className="animate-spin">⏳</span>
-                    ) : isInReadingList ? (
-                      <>
-                        <BookmarkCheck className="w-4 h-4" />
-                        Remove from List
-                      </>
-                    ) : (
-                      <>
-                        <BookmarkPlus className="w-4 h-4" />
-                        Add to Reading List
-                      </>
-                    )}
-                  </button>
-                )}
-
-                {/* Mark as Complete (only if reading) */}
-                {isInReadingList && !isCompleted && (
-                  <button
-                    onClick={handleMarkCompleted}
-                    disabled={isLoadingAction}
-                    className="
-                      bg-green-500 text-white 
-                      px-6 py-2 rounded-full 
-                      font-semibold text-sm
-                      hover:bg-green-600 transition-colors
-                      flex items-center gap-2
-                      disabled:opacity-50
-                    "
-                  >
-                    {isLoadingAction ? (
-                      <span className="animate-spin">⏳</span>
-                    ) : (
-                      <>
-                        <CheckCircle className="w-4 h-4" />
-                        Mark as Read
-                      </>
-                    )}
-                  </button>
-                )}
-              </>
-            ) : (
-              <button
-                onClick={() => onUnlock?.(book.id)}
+              <a
+                href={amazonUrl}
+                target="_blank"
+                rel="noopener noreferrer"
                 className="
-                  bg-coral-500 text-white 
-                  px-6 py-3 rounded-full 
+                  bg-white text-gray-900
+                  px-6 py-3 rounded-full
                   font-semibold text-sm
-                  hover:bg-coral-600 transition-colors
-                  flex items-center gap-2
+                  hover:bg-gray-100 transition-colors
                 "
               >
-                <Sparkles className="w-4 h-4" />
-                Unlock Book
-              </button>
+                View on Amazon →
+              </a>
+            ) : (
+              <div className="px-4 text-center">
+                <p className="text-white text-sm font-medium">
+                  {getUnlockMessage()}
+                </p>
+              </div>
             )}
           </div>
         )}
 
-        {/* Mobile Touch CTA - Always Visible on Locked Books */}
+        {/* Mobile Touch CTA - Locked Books Only */}
         {!book.isUnlocked && !hover && (
           <div className="
             absolute bottom-2 left-2 right-2
             md:hidden
           ">
-            <button
-              onClick={() => onUnlock?.(book.id)}
-              className="
-                w-full bg-coral-500 text-white 
-                px-4 py-2 rounded-full 
-                font-semibold text-xs
-                flex items-center justify-center gap-2
-                min-h-[44px]
-              "
-            >
-              <Unlock className="w-3 h-3" />
-              Unlock
-            </button>
+            <div className="
+              bg-coral-500/90 text-white
+              px-3 py-2 rounded-lg
+              text-xs text-center font-medium
+            ">
+              {getUnlockMessage()}
+            </div>
           </div>
         )}
       </div>
@@ -303,31 +192,49 @@ export function BookCard({
           <p className="text-xs text-gray-600 truncate">
             {book.author}
           </p>
-          
-          {/* Rating */}
+
+          {/* Rating with Info Icon */}
           {book.rating && (
-            <div className="flex items-center gap-1 mt-1">
-              <Star className="w-3 h-3 fill-yellow-400 text-yellow-400" />
-              <span className="text-xs font-medium">{book.rating}</span>
+            <div className="flex items-center gap-2 mt-1">
+              <div className="flex items-center gap-1">
+                <Star className="w-3 h-3 fill-yellow-400 text-yellow-400" />
+                <span className="text-xs font-medium">{book.rating}</span>
+              </div>
+              <button
+                className="
+                  flex items-center gap-1
+                  text-xs text-gray-500 hover:text-coral-500
+                  transition-colors
+                "
+                title="View book details"
+              >
+                <Info className="w-3 h-3" />
+                <span>Details</span>
+              </button>
             </div>
           )}
 
-          {/* Reading Status */}
+          {/* Status Dropdown (Unlocked Books Only) */}
           {book.isUnlocked && (
-            <div className="flex items-center gap-1 mt-1">
-              {isCompleted ? (
-                <span className="text-xs text-green-600 font-medium flex items-center gap-1">
-                  <CheckCircle className="w-3 h-3" />
-                  Read
-                </span>
-              ) : isInReadingList ? (
-                <span className="text-xs text-coral-500 font-medium flex items-center gap-1">
-                  <BookmarkCheck className="w-3 h-3" />
-                  Reading
-                </span>
-              ) : (
-                <span className="text-xs text-gray-500">To Read</span>
-              )}
+            <div className="mt-2">
+              <select
+                value={book.readingStatus || 'next'}
+                onChange={handleStatusChange}
+                disabled={isLoadingAction}
+                className={`
+                  w-full px-2 py-1
+                  text-xs font-medium
+                  rounded border
+                  ${getStatusColor(book.readingStatus)}
+                  disabled:opacity-50
+                  cursor-pointer
+                  transition-colors
+                `}
+              >
+                <option value="next">📚 Next</option>
+                <option value="reading">📖 Reading</option>
+                <option value="read">✅ Read</option>
+              </select>
             </div>
           )}
 
