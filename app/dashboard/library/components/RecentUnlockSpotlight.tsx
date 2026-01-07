@@ -1,15 +1,16 @@
 // File: app/dashboard/library/components/RecentUnlockSpotlight.tsx
 // Created: 2026-01-06
-// Version: 2.0.0
-// Last Version: 1.0.0
-// RelationFlips™ - Recent Unlock Hero Spotlight (Simplified Status System)
-// CHANGES v2.0.0: Updated to use readingStatus field and single onStatusChange callback
+// Version: 3.0.0
+// Last Version: 2.0.0
+// RelationFlips™ - Recent Unlock Hero Spotlight (Simplified with Badge System)
+// CHANGES v3.0.0: Changed to "Latest Unlock", single Amazon button, badge-based tags with micro journey support
 
 'use client';
 
 import React from 'react';
-import { BookmarkPlus, CheckCircle, type LucideIcon } from 'lucide-react';
+import { type LucideIcon } from 'lucide-react';
 import { BookCard } from '@/components/library/BookCard';
+import { Badge } from '@/components/ui/badge';
 import type { BookWithUnlockStatus, ReadingStatus } from '@/lib/books/types';
 import { getFoundationById } from '@/lib/constants/foundations';
 
@@ -23,22 +24,27 @@ export function RecentUnlockSpotlight({
   onStatusChange
 }: RecentUnlockSpotlightProps) {
   const foundation = getFoundationById(book.foundation);
-  const FoundationIcon: LucideIcon = foundation?.icon || BookmarkPlus;
+  const FoundationIcon: LucideIcon | undefined = foundation?.icon;
 
   const amazonUrl = `https://www.amazon.com/dp/${book.asin}?tag=YOUR_AFFILIATE_TAG`;
 
-  // Determine current status
-  const currentStatus = book.readingStatus || 'next';
-  const isReading = currentStatus === 'reading';
-  const isCompleted = currentStatus === 'read';
-  const isNext = currentStatus === 'next';
+  // Helper function to capitalize vibe level
+  const capitalizeVibe = (vibe: string | null) => {
+    if (!vibe) return null;
+    return vibe.charAt(0).toUpperCase() + vibe.slice(1);
+  };
+
+  // Helper function to capitalize foundation
+  const capitalizeFoundation = (foundation: string) => {
+    return foundation.charAt(0).toUpperCase() + foundation.slice(1);
+  };
 
   return (
     <section className="bg-white rounded-2xl shadow-lg p-8">
       <div className="flex items-center gap-2 mb-6">
-        <FoundationIcon className="w-5 h-5 text-coral-500" />
+        {FoundationIcon && <FoundationIcon className="w-5 h-5 text-coral-500" />}
         <h2 className="text-xl font-bold text-gray-900">
-          Just Unlocked
+          Latest Unlock
         </h2>
         {foundation && (
           <span className="text-sm text-gray-600">
@@ -96,90 +102,56 @@ export function RecentUnlockSpotlight({
             </div>
           )}
           
-          {/* Action Buttons */}
-          <div className="flex flex-col sm:flex-row gap-3 pt-2">
+          {/* Single Amazon Button */}
+          <div className="pt-2">
             <a 
               href={amazonUrl}
               target="_blank"
               rel="noopener noreferrer"
               className="
-                flex-1 bg-coral-500 text-white 
-                px-6 py-3 rounded-full 
+                inline-block w-full sm:w-auto
+                bg-coral-500 text-white 
+                px-8 py-3 rounded-full 
                 font-semibold text-center
                 hover:bg-coral-600 transition-colors
               "
             >
               Buy on Amazon
             </a>
-
-            {/* Status Action Buttons */}
-            {isNext && (
-              <button 
-                onClick={() => onStatusChange?.(book.id, 'reading')}
-                className="
-                  flex-1 border-2 border-coral-500 text-coral-600
-                  px-6 py-3 rounded-full 
-                  font-semibold
-                  hover:bg-coral-50 transition-colors
-                  flex items-center justify-center gap-2
-                "
-              >
-                <BookmarkPlus className="w-5 h-5" />
-                Start Reading
-              </button>
-            )}
-
-            {isReading && (
-              <button 
-                onClick={() => onStatusChange?.(book.id, 'read')}
-                className="
-                  flex-1 border-2 border-green-500 text-green-600
-                  px-6 py-3 rounded-full 
-                  font-semibold
-                  hover:bg-green-50 transition-colors
-                  flex items-center justify-center gap-2
-                "
-              >
-                <CheckCircle className="w-5 h-5" />
-                Mark as Read
-              </button>
-            )}
-
-            {isCompleted && (
-              <div className="
-                flex-1 border-2 border-green-500 text-green-600
-                px-6 py-3 rounded-full 
-                font-semibold text-center
-                flex items-center justify-center gap-2
-              ">
-                <CheckCircle className="w-5 h-5" />
-                Completed
-              </div>
-            )}
           </div>
 
-          {/* Additional Metadata */}
-          <div className="flex flex-wrap gap-2 text-xs text-gray-600 pt-2">
-            {book.audible_available && (
-              <span className="bg-gray-100 px-3 py-1 rounded-full">
-                📖 Audible Available
-              </span>
-            )}
+          {/* Badge Tags - Flush Left */}
+          <div className="flex flex-wrap gap-2 pt-2">
+            {/* Foundation Badge */}
             {foundation && (
-              <span 
-                className="px-3 py-1 rounded-full"
-                style={{ 
-                  backgroundColor: `${foundation.color}20`,
-                  color: foundation.color
-                }}
+              <Badge 
+                variant="foundation" 
+                size="sm" 
+                foundationColor={foundation.color}
               >
-                {foundation.name}
-              </span>
+                {capitalizeFoundation(book.foundation)}
+              </Badge>
             )}
-            {book.priority_level && (
-              <span className="bg-gray-100 px-3 py-1 rounded-full capitalize">
-                {book.priority_level} Priority
-              </span>
+
+            {/* Audible Badge - Conditional */}
+            {book.audible_available && (
+              <Badge variant="info" size="sm">
+                Audible Available
+              </Badge>
+            )}
+
+            {/* Vibe Badge - Conditional */}
+            {book.vibe_level && (
+              <Badge variant="default" size="sm">
+                {capitalizeVibe(book.vibe_level)}
+              </Badge>
+            )}
+
+            {/* First Micro Journey Tag Only */}
+            {book.micro_journey_tags && book.micro_journey_tags.length > 0 && (
+              <Badge variant="default" size="sm">
+                {book.micro_journey_tags[0]}
+              </Badge>
             )}
           </div>
         </div>
