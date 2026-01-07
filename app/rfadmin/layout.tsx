@@ -10,7 +10,7 @@ import { auth } from '@clerk/nextjs/server';
 import { AdminLayoutClient } from './admin-layout-client';
 
 export const metadata = {
-  title: 'rfadmin - RelationFlips Admin Portal',
+  title: 'Admin - RelationFlips Admin Portal',
   description: 'Administrative dashboard for RelationFlips platform management',
 };
 
