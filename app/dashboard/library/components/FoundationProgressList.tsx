@@ -1,33 +1,29 @@
 // File: app/dashboard/library/components/FoundationProgressList.tsx
 // Created: 2026-01-06
-// Version: 1.0.0
-// Last Version: N/A
-// RelationFlips™ - Foundation Progress List with Filters
-// CHANGES v1.0.0: Initial implementation with foundation filtering and progress tracking
+// Version: 2.0.0
+// Last Version: 1.0.0
+// RelationFlips™ - Foundation Progress List (Simplified Status System)
+// CHANGES v2.0.0: Updated to use single onStatusChange callback
 
 'use client';
 
 import React from 'react';
 import { TrendingUp } from 'lucide-react';
 import { FoundationProgress } from '@/components/library/FoundationProgress';
-import type { FoundationWithStatus } from '@/lib/books/types';
+import type { FoundationWithStatus, ReadingStatus } from '@/lib/books/types';
 
 interface FoundationProgressListProps {
   foundations: FoundationWithStatus[];
   selectedFoundation?: string;
   onUnlock?: (bookId: string) => void;
-  onAddToReadingList?: (bookId: string) => Promise<void>;
-  onRemoveFromReadingList?: (bookId: string) => Promise<void>;
-  onMarkCompleted?: (bookId: string) => Promise<void>;
+  onStatusChange?: (bookId: string, status: ReadingStatus) => Promise<void>;
 }
 
 export function FoundationProgressList({ 
   foundations,
   selectedFoundation,
   onUnlock,
-  onAddToReadingList,
-  onRemoveFromReadingList,
-  onMarkCompleted 
+  onStatusChange
 }: FoundationProgressListProps) {
   
   // Filter foundations
@@ -72,9 +68,7 @@ export function FoundationProgressList({
             stats={foundation.stats}
             books={foundation.books}
             onUnlock={onUnlock}
-            onAddToReadingList={onAddToReadingList}
-            onRemoveFromReadingList={onRemoveFromReadingList}
-            onMarkCompleted={onMarkCompleted}
+            onStatusChange={onStatusChange}
           />
         ))}
       </div>
