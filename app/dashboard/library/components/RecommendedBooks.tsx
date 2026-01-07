@@ -1,32 +1,28 @@
 // File: app/dashboard/library/components/RecommendedBooks.tsx
 // Created: 2026-01-06
-// Version: 1.0.0
-// Last Version: N/A
-// RelationFlips™ - Recommended Books Carousel
-// CHANGES v1.0.0: Initial implementation with smart book recommendations
+// Version: 2.0.0
+// Last Version: 1.0.0
+// RelationFlips™ - Recommended Books Carousel (Simplified Status System)
+// CHANGES v2.0.0: Updated to use single onStatusChange callback
 
 'use client';
 
 import React from 'react';
 import { Sparkles, type LucideIcon } from 'lucide-react';
 import { BookCard } from '@/components/library/BookCard';
-import type { BookWithUnlockStatus } from '@/lib/books/types';
+import type { BookWithUnlockStatus, ReadingStatus } from '@/lib/books/types';
 import { getFoundationById } from '@/lib/constants/foundations';
 
 interface RecommendedBooksProps {
   books: BookWithUnlockStatus[];
   onUnlock?: (bookId: string) => void;
-  onAddToReadingList?: (bookId: string) => Promise<void>;
-  onRemoveFromReadingList?: (bookId: string) => Promise<void>;
-  onMarkCompleted?: (bookId: string) => Promise<void>;
+  onStatusChange?: (bookId: string, status: ReadingStatus) => Promise<void>;
 }
 
 export function RecommendedBooks({ 
   books,
   onUnlock,
-  onAddToReadingList,
-  onRemoveFromReadingList,
-  onMarkCompleted 
+  onStatusChange
 }: RecommendedBooksProps) {
   
   if (books.length === 0) {
@@ -69,9 +65,7 @@ export function RecommendedBooks({
               <BookCard
                 book={book}
                 onUnlock={onUnlock}
-                onAddToReadingList={onAddToReadingList}
-                onRemoveFromReadingList={onRemoveFromReadingList}
-                onMarkCompleted={onMarkCompleted}
+                onStatusChange={onStatusChange}
                 showReaderCount={false}
               />
             </div>
