@@ -1,9 +1,9 @@
 // File: app/dashboard/library/LibraryClientWrapper.tsx
 // Created: 2026-01-06
-// Version: 2.0.0
-// Last Version: 1.2.0
-// RelationFlips™ - Client-Side Library Interactions Wrapper (Simplified Status System)
-// CHANGES v2.0.0: Updated to use single updateBookStatusAction instead of 3 separate actions
+// Version: 3.0.0
+// Last Version: 2.0.0
+// RelationFlips™ - Client-Side Library with Search & Multi-Select Filters
+// CHANGES v3.0.0: Added search functionality, multi-select foundation filter, collapsible recommended section
 
 'use client';
 
@@ -42,7 +42,10 @@ export function LibraryClientWrapper({
   foundationsWithBooksIds
 }: LibraryClientWrapperProps) {
   const router = useRouter();
-  const [selectedFoundation, setSelectedFoundation] = useState<string | undefined>(undefined);
+  
+  // Filter state
+  const [searchQuery, setSearchQuery] = useState('');
+  const [selectedFoundations, setSelectedFoundations] = useState<string[]>([]);
 
   // Reconstruct full foundation objects with icons (client-side only)
   const foundationsWithBooks = useMemo(() => {
@@ -65,6 +68,43 @@ export function LibraryClientWrapper({
     }).filter(Boolean); // Remove any nulls
   }, [foundationData]);
 
+  // Filter foundations based on search and selected foundations
+  const filteredFoundations = useMemo(() => {
+    return foundationsWithBooks.filter(foundation => {
+      if (!foundation) return false;
+
+      // If foundations are selected, only show those
+      if (selectedFoundations.length > 0 && !selectedFoundations.includes(foundation.id)) {
+        return false;
+      }
+
+      // If search query exists, filter books within foundation
+      if (searchQuery) {
+        const query = searchQuery.toLowerCase();
+        const hasMatchingBooks = foundation.books.some(book => 
+          book.title.toLowerCase().includes(query) ||
+          book.author.toLowerCase().includes(query) ||
+          book.micro_journey_tags?.some(tag => tag.toLowerCase().includes(query))
+        );
+        return hasMatchingBooks;
+      }
+
+      return true;
+    });
+  }, [foundationsWithBooks, selectedFoundations, searchQuery]);
+
+  // Filter recommended books based on search
+  const filteredRecommendedBooks = useMemo(() => {
+    if (!searchQuery) return recommendedBooks;
+    
+    const query = searchQuery.toLowerCase();
+    return recommendedBooks.filter(book =>
+      book.title.toLowerCase().includes(query) ||
+      book.author.toLowerCase().includes(query) ||
+      book.micro_journey_tags?.some(tag => tag.toLowerCase().includes(query))
+    );
+  }, [recommendedBooks, searchQuery]);
+
   // Single status change handler using unified server action
   const handleStatusChange = async (bookId: string, status: ReadingStatus) => {
     const result = await updateBookStatusAction(bookId, status);
@@ -74,7 +114,6 @@ export function LibraryClientWrapper({
       router.refresh(); // Force refresh to show updated UI
     } else {
       console.error('Failed to update book status:', result.error);
-      // TODO: Show toast notification with result.error
       alert(result.error || 'Failed to update book status');
     }
   };
@@ -89,25 +128,26 @@ export function LibraryClientWrapper({
         />
       )}
 
-      {/* Recommended Books */}
-      {recommendedBooks.length > 0 && (
+      {/* Search & Foundation Filters - Two Column Mobile Friendly */}
+      <LibraryFilters
+        searchQuery={searchQuery}
+        onSearchChange={setSearchQuery}
+        selectedFoundations={selectedFoundations}
+        onFoundationsChange={setSelectedFoundations}
+        foundationsWithBooks={foundationsWithBooksIds}
+      />
+
+      {/* Recommended Books - Collapsible, Closed by Default */}
+      {filteredRecommendedBooks.length > 0 && (
         <RecommendedBooks
-          books={recommendedBooks}
+          books={filteredRecommendedBooks}
           onStatusChange={handleStatusChange}
         />
       )}
 
-      {/* Foundation Filters */}
-      <LibraryFilters
-        selectedFoundation={selectedFoundation}
-        onFoundationChange={setSelectedFoundation}
-        foundationsWithBooks={foundationsWithBooksIds}
-      />
-
-      {/* Foundation Progress List */}
+      {/* Foundation Progress List - Filtered */}
       <FoundationProgressList
-        foundations={foundationsWithBooks as any}
-        selectedFoundation={selectedFoundation}
+        foundations={filteredFoundations as any}
         onStatusChange={handleStatusChange}
       />
     </>
