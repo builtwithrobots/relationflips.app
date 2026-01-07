@@ -1,14 +1,14 @@
 // File: app/dashboard/library/components/RecentUnlockSpotlight.tsx
 // Created: 2026-01-06
-// Version: 3.1.0
-// Last Version: 3.0.1
+// Version: 3.1.1
+// Last Version: 3.1.0
 // RelationFlips™ - Recent Unlock Hero Spotlight (Site-Wide Badge Consistency)
-// CHANGES v3.1.0: Updated to use semantic badge variants (foundation=blue, vibe=purple) matching admin portal
+// CHANGES v3.1.1: Added Tag icon to micro journey badge for visual consistency
 
 'use client';
 
 import React from 'react';
-import { type LucideIcon } from 'lucide-react';
+import { type LucideIcon, Tag } from 'lucide-react';
 import { BookCard } from '@/components/library/BookCard';
 import { Badge } from '@/components/ui/Badge';
 import type { BookWithUnlockStatus, ReadingStatus } from '@/lib/books/types';
@@ -130,9 +130,10 @@ export function RecentUnlockSpotlight({
               </Badge>
             )}
 
-            {/* First Micro Journey Tag - CORAL (brand accent) */}
+            {/* First Micro Journey Tag - CORAL with Tag icon (matches admin) */}
             {book.micro_journey_tags && book.micro_journey_tags.length > 0 && (
-              <Badge variant="tag">
+              <Badge variant="tag" className="flex items-center gap-1">
+                <Tag className="w-2.5 h-2.5" />
                 {book.micro_journey_tags[0]}
               </Badge>
             )}
