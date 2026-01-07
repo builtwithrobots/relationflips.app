@@ -1,9 +1,9 @@
 // File: components/library/BookCard.tsx
 // Created: 2026-01-05
-// Version: 3.4.0
-// Last Version: 3.3.0
+// Version: 3.4.1
+// Last Version: 3.4.0
 // RelationFlips™ - Enhanced Book Card with Elegant Status Selector
-// CHANGES v3.4.0: Replaced native select with Headless UI Listbox for modern, elegant status selection
+// CHANGES v3.4.1: Fixed dropdown clipping with Portal and anchor positioning
 
 'use client';
 
@@ -217,7 +217,7 @@ export function BookCard({
             <div className="h-4 mt-1" />
           )}
 
-          {/* Line 5: Elegant Headless UI Status Selector (unlocked books only) */}
+          {/* Line 5: Elegant Headless UI Status Selector with Portal (unlocked books only) */}
           {book.isUnlocked ? (
             <div className="mt-2">
               <Listbox value={currentStatusValue} onChange={handleStatusChange} disabled={isLoadingAction}>
@@ -243,11 +243,13 @@ export function BookCard({
                   </ListboxButton>
 
                   <ListboxOptions
+                    anchor="bottom start"
                     className="
-                      absolute z-10 mt-1 w-full
+                      z-50 mt-1 w-[var(--button-width)]
                       bg-white rounded-lg shadow-lg border border-gray-200
                       overflow-hidden
                       focus:outline-none
+                      [--anchor-gap:4px]
                     "
                   >
                     {statusOptions.map((option) => {
