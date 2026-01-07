@@ -1,9 +1,9 @@
 // File: app/dashboard/library/LibraryClientWrapper.tsx
 // Created: 2026-01-06
-// Version: 3.1.0
-// Last Version: 3.0.0
-// RelationFlips™ - Client-Side Library with Reordered Sections
-// CHANGES v3.1.0: Reordered sections - Discover & Unlock now above Search & Filters
+// Version: 3.1.1
+// Last Version: 3.1.0
+// RelationFlips™ - Client-Side Library with Search Result Counts
+// CHANGES v3.1.1: Added matchingBooksCount to foundations when search is active
 
 'use client';
 
@@ -70,27 +70,40 @@ export function LibraryClientWrapper({
 
   // Filter foundations based on search and selected foundations
   const filteredFoundations = useMemo(() => {
-    return foundationsWithBooks.filter(foundation => {
-      if (!foundation) return false;
+    return foundationsWithBooks
+      .map(foundation => {
+        if (!foundation) return null;
 
-      // If foundations are selected, only show those
-      if (selectedFoundations.length > 0 && !selectedFoundations.includes(foundation.id)) {
-        return false;
-      }
+        // If foundations are selected, only show those
+        if (selectedFoundations.length > 0 && !selectedFoundations.includes(foundation.id)) {
+          return null;
+        }
 
-      // If search query exists, filter books within foundation
-      if (searchQuery) {
-        const query = searchQuery.toLowerCase();
-        const hasMatchingBooks = foundation.books.some(book => 
-          book.title.toLowerCase().includes(query) ||
-          book.author.toLowerCase().includes(query) ||
-          book.micro_journey_tags?.some(tag => tag.toLowerCase().includes(query))
-        );
-        return hasMatchingBooks;
-      }
+        // If search query exists, filter books within foundation and count matches
+        if (searchQuery) {
+          const query = searchQuery.toLowerCase();
+          const matchingBooks = foundation.books.filter(book => 
+            book.title.toLowerCase().includes(query) ||
+            book.author.toLowerCase().includes(query) ||
+            book.micro_journey_tags?.some(tag => tag.toLowerCase().includes(query))
+          );
+          
+          // Only include foundation if it has matching books
+          if (matchingBooks.length === 0) {
+            return null;
+          }
 
-      return true;
-    });
+          // Return foundation with matching book count
+          return {
+            ...foundation,
+            matchingBooksCount: matchingBooks.length
+          };
+        }
+
+        // No search active - return foundation as-is
+        return foundation;
+      })
+      .filter(Boolean); // Remove nulls
   }, [foundationsWithBooks, selectedFoundations, searchQuery]);
 
   // Filter recommended books based on search
@@ -145,10 +158,11 @@ export function LibraryClientWrapper({
         foundationsWithBooks={foundationsWithBooksIds}
       />
 
-      {/* 4. Your Progress - Foundation Progress List (Filtered) */}
+      {/* 4. Your Progress - Foundation Progress List (Filtered with counts) */}
       <FoundationProgressList
         foundations={filteredFoundations as any}
         onStatusChange={handleStatusChange}
+        searchActive={!!searchQuery}
       />
     </>
   );
