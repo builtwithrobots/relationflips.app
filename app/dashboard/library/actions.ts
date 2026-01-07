@@ -1,107 +1,46 @@
 // File: app/dashboard/library/actions.ts
 // Created: 2026-01-06
-// Version: 1.0.0
-// Last Version: N/A
-// RelationFlips™ - Library Server Actions (Automatic User ID via Clerk)
-// CHANGES v1.0.0: Initial implementation with server-side user authentication
+// Version: 2.0.0
+// Last Version: 1.0.0
+// RelationFlips™ - Library Server Actions (Simplified Status System)
+// CHANGES v2.0.0: Single updateBookStatusAction replaces 3 separate actions
 
 'use server';
 
 import { auth } from '@clerk/nextjs/server';
 import { revalidatePath } from 'next/cache';
-import { 
-  addToReadingList, 
-  removeFromReadingList, 
-  markAsCompleted 
-} from '@/lib/books/readingListService';
+import { updateReadingStatus } from '@/lib/books/readingListService';
+import type { ReadingStatus } from '@/lib/books/types';
 
 /**
- * Server action: Add book to reading list
+ * Server action: Update book reading status
+ * Replaces addToReadingList, removeFromReadingList, markAsCompleted
  * Automatically gets user ID from Clerk session
  */
-export async function addBookToReadingListAction(bookId: string) {
+export async function updateBookStatusAction(
+  bookId: string,
+  status: ReadingStatus
+) {
   try {
     const { userId } = await auth();
-    
+
     if (!userId) {
       return {
         success: false,
-        error: 'You must be signed in to add books to your reading list'
+        error: 'You must be signed in to update book status'
       };
     }
 
-    const result = await addToReadingList(userId, bookId);
-    
+    const result = await updateReadingStatus(userId, bookId, status);
+
     if (result.success) {
       // Revalidate library page to show updated state
       revalidatePath('/dashboard/library');
     }
-    
+
     return result;
   } catch (error) {
-    console.error('Error in addBookToReadingListAction:', error);
-    return {
-      success: false,
-      error: 'An unexpected error occurred'
-    };
-  }
-}
-
-/**
- * Server action: Remove book from reading list
- * Automatically gets user ID from Clerk session
- */
-export async function removeBookFromReadingListAction(bookId: string) {
-  try {
-    const { userId } = await auth();
-    
-    if (!userId) {
-      return {
-        success: false,
-        error: 'You must be signed in to manage your reading list'
-      };
-    }
-
-    const result = await removeFromReadingList(userId, bookId);
-    
-    if (result.success) {
-      revalidatePath('/dashboard/library');
-    }
-    
-    return result;
-  } catch (error) {
-    console.error('Error in removeBookFromReadingListAction:', error);
-    return {
-      success: false,
-      error: 'An unexpected error occurred'
-    };
-  }
-}
-
-/**
- * Server action: Mark book as completed
- * Automatically gets user ID from Clerk session
- */
-export async function markBookAsCompletedAction(bookId: string) {
-  try {
-    const { userId } = await auth();
-    
-    if (!userId) {
-      return {
-        success: false,
-        error: 'You must be signed in to mark books as completed'
-      };
-    }
-
-    const result = await markAsCompleted(userId, bookId);
-    
-    if (result.success) {
-      revalidatePath('/dashboard/library');
-    }
-    
-    return result;
-  } catch (error) {
-    console.error('Error in markBookAsCompletedAction:', error);
+    console.error('Error in updateBookStatusAction:', error);
     return {
       success: false,
       error: 'An unexpected error occurred'
