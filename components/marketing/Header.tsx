@@ -1,9 +1,9 @@
 // File: components/marketing/Header.tsx
 // Created: 2024-11-30
-// Version: 1.21.0
-// Last Version: 1.20.1
-// RelationFlips™ - Marketing Header with Cart Integration
-// CHANGES v1.21.0: Removed My Library (moved to dashboard), fixed admin alignment, added hover dropdowns
+// Version: 1.22.0
+// Last Version: 1.21.0
+// RelationFlips™ - Marketing Header with Consolidated Dropdowns
+// CHANGES v1.22.0: Consolidated navigation with Home, User dropdowns; cleaner hierarchy
 
 'use client';
 
@@ -17,12 +17,11 @@ import {
   PopoverPanel,
 } from '@headlessui/react';
 import { AnimatePresence, motion } from 'framer-motion';
-import { Menu, ChevronUp, MessageSquareHeart, ChevronDown, ShoppingBag } from '@/lib/icons';
+import { Menu, ChevronUp, MessageSquareHeart, ChevronDown, ShoppingBag, Home, User } from '@/lib/icons';
 import { Container } from '@/components/ui/Container';
 import { useCart } from '@/contexts/CartContext';
 import { CartSlideout, CartBadge } from '@/components/store/CartSlideout';
 
-// Simplified type to fix Turbopack parsing error
 type MobileNavLinkProps = React.ComponentPropsWithoutRef<'a'> & {
   href: string;
 };
@@ -40,28 +39,14 @@ function MobileNavLink({ href, children, ...props }: MobileNavLinkProps) {
   );
 }
 
-const adminMenuItems = [
-  { 
-    name: 'Dashboard', 
-    description: 'Admin portal overview', 
-    href: '/rfadmin', 
-    disabled: false 
-  },
-  { 
-    name: 'Deck Testing', 
-    description: 'Animation testing environment', 
-    href: '/admin/decktesting', 
-    disabled: false 
-  },
-];
-
 interface HeaderProps {
   isAdmin?: boolean;
 }
 
 export function Header({ isAdmin = false }: HeaderProps) {
   const [isScrolled, setIsScrolled] = useState(false);
-  const [adminDropdownOpen, setAdminDropdownOpen] = useState(false);
+  const [homeDropdownOpen, setHomeDropdownOpen] = useState(false);
+  const [userDropdownOpen, setUserDropdownOpen] = useState(false);
   const { isLoaded } = useAuth();
   const { openCart, state: cartState } = useCart();
 
@@ -125,98 +110,138 @@ export function Header({ isAdmin = false }: HeaderProps) {
             
             {/* CENTER: Navigation Links */}
             <div className="hidden lg:flex lg:gap-10 absolute left-1/2 -translate-x-1/2">
-              <Link 
-                href="/#features" 
-                className="text-sm font-semibold text-gray-700 hover:text-coral-500 transition-colors duration-200"
+              {/* Home Dropdown */}
+              <div 
+                className="relative"
+                onMouseEnter={() => setHomeDropdownOpen(true)}
+                onMouseLeave={() => setHomeDropdownOpen(false)}
               >
-                Features
-              </Link>
-              <Link 
-                href="/#products" 
-                className="text-sm font-semibold text-gray-700 hover:text-coral-500 transition-colors duration-200"
-              >
-                Products
-              </Link>
-              <Link 
-                href="/store" 
-                className="text-sm font-semibold text-gray-700 hover:text-coral-500 transition-colors duration-200"
-              >
-                Store
-              </Link>
+                <button 
+                  className="inline-flex items-center gap-x-1 text-sm font-semibold text-gray-700 hover:text-coral-500 transition-colors duration-200 outline-none"
+                >
+                  <span>Home</span>
+                  <ChevronDown 
+                    aria-hidden="true" 
+                    className={`w-4 h-4 transition-transform duration-200 ${homeDropdownOpen ? 'rotate-180' : ''}`}
+                  />
+                </button>
+                
+                <AnimatePresence>
+                  {homeDropdownOpen && (
+                    <motion.div
+                      initial={{ opacity: 0, y: -10 }}
+                      animate={{ opacity: 1, y: 0 }}
+                      exit={{ opacity: 0, y: -10 }}
+                      transition={{ duration: 0.2 }}
+                      className="absolute left-1/2 -translate-x-1/2 z-10 mt-2 w-48"
+                    >
+                      <div className="overflow-hidden rounded-xl bg-white text-sm shadow-lg ring-1 ring-gray-900/5">
+                        <div className="p-2">
+                          <Link
+                            href="/#features"
+                            className="block px-4 py-3 rounded-lg hover:bg-gray-50 transition-colors duration-200 font-semibold text-gray-900"
+                          >
+                            Features
+                          </Link>
+                          <Link
+                            href="/#products"
+                            className="block px-4 py-3 rounded-lg hover:bg-gray-50 transition-colors duration-200 font-semibold text-gray-900"
+                          >
+                            Products
+                          </Link>
+                        </div>
+                      </div>
+                    </motion.div>
+                  )}
+                </AnimatePresence>
+              </div>
+
+              {/* Pricing */}
               <Link 
                 href="/pricing" 
                 className="text-sm font-semibold text-gray-700 hover:text-coral-500 transition-colors duration-200"
               >
                 Pricing
               </Link>
+
+              {/* Store */}
+              <Link 
+                href="/store" 
+                className="text-sm font-semibold text-gray-700 hover:text-coral-500 transition-colors duration-200"
+              >
+                Store
+              </Link>
               
-              {/* FlipSession - Only show when signed in */}
+              {/* User Dropdown - Only when signed in */}
               <SignedIn>
-                <Link 
-                  href="/flip-session" 
-                  className="text-sm font-semibold text-gray-700 hover:text-coral-500 transition-colors duration-200"
-                >
-                  FlipSession
-                </Link>
-              </SignedIn>
-              
-              {/* User Dashboard - Only show when signed in */}
-              <SignedIn>
-                <Link 
-                  href="/dashboard" 
-                  className="text-sm font-semibold text-gray-700 hover:text-coral-500 transition-colors duration-200"
-                >
-                  Dashboard
-                </Link>
-              </SignedIn>
-              
-              {/* Admin Dropdown - Hover-activated with proper alignment */}
-              {isAdmin && (
                 <div 
                   className="relative"
-                  onMouseEnter={() => setAdminDropdownOpen(true)}
-                  onMouseLeave={() => setAdminDropdownOpen(false)}
+                  onMouseEnter={() => setUserDropdownOpen(true)}
+                  onMouseLeave={() => setUserDropdownOpen(false)}
                 >
                   <button 
                     className="inline-flex items-center gap-x-1 text-sm font-semibold text-gray-700 hover:text-coral-500 transition-colors duration-200 outline-none"
                   >
-                    <span>Admin</span>
+                    <span>User</span>
                     <ChevronDown 
                       aria-hidden="true" 
-                      className={`w-4 h-4 transition-transform duration-200 ${adminDropdownOpen ? 'rotate-180' : ''}`}
+                      className={`w-4 h-4 transition-transform duration-200 ${userDropdownOpen ? 'rotate-180' : ''}`}
                     />
                   </button>
                   
                   <AnimatePresence>
-                    {adminDropdownOpen && (
+                    {userDropdownOpen && (
                       <motion.div
                         initial={{ opacity: 0, y: -10 }}
                         animate={{ opacity: 1, y: 0 }}
                         exit={{ opacity: 0, y: -10 }}
                         transition={{ duration: 0.2 }}
-                        className="absolute left-1/2 -translate-x-1/2 z-10 mt-2 w-64"
+                        className="absolute left-1/2 -translate-x-1/2 z-10 mt-2 w-56"
                       >
                         <div className="overflow-hidden rounded-xl bg-white text-sm shadow-lg ring-1 ring-gray-900/5">
                           <div className="p-2">
-                            {adminMenuItems.map((item) => (
-                              <Link
-                                key={item.name}
-                                href={item.href}
-                                className="flex flex-col px-4 py-3 rounded-lg hover:bg-gray-50 transition-colors duration-200 w-full text-left"
-                              >
-                                <span className="font-semibold text-gray-900">
-                                  {item.name}
-                                </span>
-                                <span className="mt-1 text-xs text-gray-600">{item.description}</span>
-                              </Link>
-                            ))}
+                            {/* User Links */}
+                            <Link
+                              href="/flip-session"
+                              className="block px-4 py-3 rounded-lg hover:bg-gray-50 transition-colors duration-200 font-semibold text-gray-900"
+                            >
+                              FlipSession™
+                            </Link>
+                            <Link
+                              href="/dashboard"
+                              className="block px-4 py-3 rounded-lg hover:bg-gray-50 transition-colors duration-200 font-semibold text-gray-900"
+                            >
+                              Dashboard
+                            </Link>
+
+                            {/* Admin Section */}
+                            {isAdmin && (
+                              <>
+                                <div className="my-2 border-t border-gray-200" />
+                                <div className="px-4 py-2">
+                                  <p className="text-xs font-semibold text-gray-500 uppercase tracking-wider">Admin</p>
+                                </div>
+                                <Link
+                                  href="/rfadmin"
+                                  className="block px-4 py-3 rounded-lg hover:bg-gray-50 transition-colors duration-200 font-semibold text-gray-900"
+                                >
+                                  Admin Dashboard
+                                </Link>
+                                <Link
+                                  href="/admin/decktesting"
+                                  className="block px-4 py-3 rounded-lg hover:bg-gray-50 transition-colors duration-200 font-semibold text-gray-900"
+                                >
+                                  Deck Testing
+                                </Link>
+                              </>
+                            )}
                           </div>
                         </div>
                       </motion.div>
                     )}
                   </AnimatePresence>
                 </div>
-              )}
+              </SignedIn>
             </div>
             
             {/* RIGHT: Cart + Auth Buttons & Mobile Menu */}
@@ -299,39 +324,47 @@ export function Header({ isAdmin = false }: HeaderProps) {
                                 )}
                               </button>
 
-                              <MobileNavLink href="/#features">Features</MobileNavLink>
-                              <MobileNavLink href="/#products">Products</MobileNavLink>
-                              <MobileNavLink href="/store">Store</MobileNavLink>
+                              {/* Home Section */}
+                              <div className="pt-2">
+                                <p className="text-xs font-semibold text-gray-500 uppercase tracking-wider mb-3 px-4">Home</p>
+                                <div className="space-y-2 pl-3">
+                                  <MobileNavLink href="/#features">Features</MobileNavLink>
+                                  <MobileNavLink href="/#products">Products</MobileNavLink>
+                                </div>
+                              </div>
+
                               <MobileNavLink href="/pricing">Pricing</MobileNavLink>
+                              <MobileNavLink href="/store">Store</MobileNavLink>
                               
-                              {/* Mobile FlipSession */}
+                              {/* User Section - Mobile */}
                               <SignedIn>
-                                <MobileNavLink href="/flip-session">
-                                  FlipSession
-                                </MobileNavLink>
-                              </SignedIn>
-                              
-                              {/* Mobile User Dashboard */}
-                              <SignedIn>
-                                <MobileNavLink href="/dashboard">
-                                  Dashboard
-                                </MobileNavLink>
-                              </SignedIn>
-                              
-                              {/* Mobile Admin Section */}
-                              {isAdmin && (
                                 <div className="pt-4 border-t border-gray-200">
-                                  <p className="text-xs font-semibold text-gray-500 uppercase tracking-wider mb-3">Admin</p>
-                                  <div className="space-y-3 pl-3">
-                                    <MobileNavLink href="/rfadmin">
+                                  <p className="text-xs font-semibold text-gray-500 uppercase tracking-wider mb-3 px-4">User</p>
+                                  <div className="space-y-2 pl-3">
+                                    <MobileNavLink href="/flip-session">
+                                      FlipSession™
+                                    </MobileNavLink>
+                                    <MobileNavLink href="/dashboard">
                                       Dashboard
                                     </MobileNavLink>
-                                    <MobileNavLink href="/admin/decktesting">
-                                      Deck Testing
-                                    </MobileNavLink>
+                                    
+                                    {/* Admin Links - Mobile */}
+                                    {isAdmin && (
+                                      <>
+                                        <div className="pt-3 pb-2">
+                                          <p className="text-xs font-semibold text-gray-500 uppercase tracking-wider">Admin</p>
+                                        </div>
+                                        <MobileNavLink href="/rfadmin">
+                                          Admin Dashboard
+                                        </MobileNavLink>
+                                        <MobileNavLink href="/admin/decktesting">
+                                          Deck Testing
+                                        </MobileNavLink>
+                                      </>
+                                    )}
                                   </div>
                                 </div>
-                              )}
+                              </SignedIn>
                             </div>
                             
                             {/* Mobile Auth Buttons */}
@@ -375,7 +408,7 @@ export function Header({ isAdmin = false }: HeaderProps) {
                 )}
               </Popover>
               
-              {/* Desktop Auth Buttons - Clerk Aware */}
+              {/* Desktop Auth Buttons */}
               {isLoaded && (
                 <>
                   <SignedOut>
