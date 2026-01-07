@@ -1,9 +1,9 @@
 // File: app/dashboard/page.tsx
 // Created: 2024-12-10
-// Version: 1.4.0
-// Last Version: 1.3.0
+// Version: 1.5.0
+// Last Version: 1.4.0
 // RelationFlips™ - Dashboard Home Page with Purchase Success Handling
-// CHANGES v1.4.0: Added success banner, cart clearing on purchase, refresh user status
+// CHANGES v1.5.0: Added dynamic rendering to fix build error (uses auth/headers)
 
 import { auth } from '@clerk/nextjs/server';
 import { redirect } from 'next/navigation';
@@ -14,6 +14,9 @@ import { Stat } from '@/components/dashboard/stat';
 import { Button } from '@/components/dashboard/button';
 import { PurchaseSuccessBanner } from '@/components/dashboard/purchase-success-banner';
 import { createServerSupabaseClient } from '@/lib/supabase/server';
+
+// Force dynamic rendering (uses auth/headers)
+export const dynamic = 'force-dynamic';
 
 interface SessionStats {
   total: number;
