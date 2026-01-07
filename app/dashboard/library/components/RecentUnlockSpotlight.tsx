@@ -1,9 +1,9 @@
 // File: app/dashboard/library/components/RecentUnlockSpotlight.tsx
 // Created: 2026-01-06
-// Version: 3.0.0
-// Last Version: 2.0.0
+// Version: 3.0.1
+// Last Version: 3.0.0
 // RelationFlips™ - Recent Unlock Hero Spotlight (Simplified with Badge System)
-// CHANGES v3.0.0: Changed to "Latest Unlock", single Amazon button, badge-based tags with micro journey support
+// CHANGES v3.0.1: Fixed badge import path to use lowercase badge.tsx
 
 'use client';
 
