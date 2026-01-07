@@ -1,9 +1,9 @@
 // File: app/dashboard/library/components/RecentUnlockSpotlight.tsx
 // Created: 2026-01-06
-// Version: 3.0.1
-// Last Version: 3.0.0
-// RelationFlips™ - Recent Unlock Hero Spotlight (Simplified with Badge System)
-// CHANGES v3.0.1: Fixed Badge import to use uppercase Badge.tsx
+// Version: 3.1.0
+// Last Version: 3.0.1
+// RelationFlips™ - Recent Unlock Hero Spotlight (Site-Wide Badge Consistency)
+// CHANGES v3.1.0: Updated to use semantic badge variants (foundation=blue, vibe=purple) matching admin portal
 
 'use client';
 
@@ -27,17 +27,6 @@ export function RecentUnlockSpotlight({
   const FoundationIcon: LucideIcon | undefined = foundation?.icon;
 
   const amazonUrl = `https://www.amazon.com/dp/${book.asin}?tag=YOUR_AFFILIATE_TAG`;
-
-  // Helper function to capitalize vibe level
-  const capitalizeVibe = (vibe: string | null) => {
-    if (!vibe) return null;
-    return vibe.charAt(0).toUpperCase() + vibe.slice(1);
-  };
-
-  // Helper function to capitalize foundation
-  const capitalizeFoundation = (foundation: string) => {
-    return foundation.charAt(0).toUpperCase() + foundation.slice(1);
-  };
 
   return (
     <section className="bg-white rounded-2xl shadow-lg p-8">
@@ -120,36 +109,30 @@ export function RecentUnlockSpotlight({
             </a>
           </div>
 
-          {/* Badge Tags - Flush Left */}
+          {/* Badge Tags - Flush Left - Site-Wide Consistency */}
           <div className="flex flex-wrap gap-2 pt-2">
-            {/* Foundation Badge */}
-            {foundation && (
-              <Badge 
-                variant="foundation" 
-                size="sm" 
-                foundationColor={foundation.color}
-              >
-                {capitalizeFoundation(book.foundation)}
-              </Badge>
-            )}
+            {/* Foundation Badge - BLUE (matches admin) */}
+            <Badge variant="foundation">
+              {book.foundation}
+            </Badge>
 
-            {/* Audible Badge - Conditional */}
+            {/* Audible Badge - GREEN (matches admin) */}
             {book.audible_available && (
-              <Badge variant="info" size="sm">
+              <Badge variant="success">
                 Audible Available
               </Badge>
             )}
 
-            {/* Vibe Badge - Conditional */}
+            {/* Vibe Badge - PURPLE (matches admin) */}
             {book.vibe_level && (
-              <Badge variant="default" size="sm">
-                {capitalizeVibe(book.vibe_level)}
+              <Badge variant="vibe">
+                {book.vibe_level}
               </Badge>
             )}
 
-            {/* First Micro Journey Tag Only */}
+            {/* First Micro Journey Tag - CORAL (brand accent) */}
             {book.micro_journey_tags && book.micro_journey_tags.length > 0 && (
-              <Badge variant="default" size="sm">
+              <Badge variant="tag">
                 {book.micro_journey_tags[0]}
               </Badge>
             )}
