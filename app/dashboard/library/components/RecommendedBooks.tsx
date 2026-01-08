@@ -1,9 +1,9 @@
 // File: app/dashboard/library/components/RecommendedBooks.tsx
 // Created: 2026-01-06
-// Version: 3.2.0
-// Last Version: 3.1.0
-// RelationFlips™ - FOMO-Driven Recommended Books Section
-// CHANGES v3.2.0: Updated grid to match FoundationProgress layout (5 cols XL, gap-4)
+// Version: 3.2.1
+// Last Version: 3.2.0
+// RelationFlips™ - Recommended Books Section with Clean Badge
+// CHANGES v3.2.1: Changed badge to number only (removed "NEW"), removed "Ready to unlock" dialog box
 
 'use client';
 
@@ -43,7 +43,7 @@ export function RecommendedBooks({ books, onStatusChange }: RecommendedBooksProp
             <h2 className="text-xl font-bold text-gray-900 flex items-center gap-2">
               Discover & Unlock
               <span className="px-2 py-0.5 bg-coral-500 text-white text-xs font-semibold rounded-full">
-                {books.length} NEW
+                {books.length}
               </span>
             </h2>
             <p className="text-sm text-gray-700 mt-0.5">
@@ -67,23 +67,8 @@ export function RecommendedBooks({ books, onStatusChange }: RecommendedBooksProp
       {/* Expandable Content */}
       {isExpanded && (
         <div className="px-6 pb-6 border-t border-coral-100 bg-white">
-          {/* FOMO Callout */}
-          <div className="bg-gradient-to-r from-coral-50 to-peach-50 rounded-xl p-4 mb-6 mt-6 border border-coral-200">
-            <div className="flex items-start gap-3">
-              <Lock className="w-5 h-5 text-coral-600 flex-shrink-0 mt-0.5" />
-              <div>
-                <p className="text-sm font-semibold text-gray-900 mb-1">
-                  Ready to unlock these insights?
-                </p>
-                <p className="text-xs text-gray-700">
-                  Complete FlipSessions to unlock expert-curated books and deepen your relationship understanding.
-                </p>
-              </div>
-            </div>
-          </div>
-
           {/* Books Grid - Match Foundation Progress Layout */}
-          <div className="grid grid-cols-1 md:grid-cols-3 lg:grid-cols-4 xl:grid-cols-5 gap-4">
+          <div className="grid grid-cols-1 md:grid-cols-3 lg:grid-cols-4 xl:grid-cols-5 gap-4 justify-items-center mt-6">
             {books.map(book => (
               <BookCard
                 key={book.id}
