@@ -1,9 +1,9 @@
 // File: app/library/components/LibraryHeroCarousel.tsx
 // Created: 2026-01-07
-// Version: 3.2.0
-// Last Version: 3.1.0
-// RelationFlips™ - Library Hero Carousel - Refined Polish
-// CHANGES v3.2.0: Container pop (shadow-2xl, border-gray-200, ring-1), desktop top alignment (removed justify-center), reduced desktop book height (420px from 480px)
+// Version: 3.3.0
+// Last Version: 3.2.0
+// RelationFlips™ - Library Hero Carousel - Absolute Fixed Sizing
+// CHANGES v3.3.0: Enforced absolute fixed sizing with inline styles, flex-shrink-0/grow-0, max-w/h-full on images - containers NEVER vary regardless of book art
 
 'use client';
 
@@ -113,29 +113,31 @@ export function LibraryHeroCarousel({ books }: LibraryHeroCarouselProps) {
       >
         {/* MOBILE: Vertical Stack (<768px) */}
         <div className="md:hidden flex flex-col items-center gap-4">
-          {/* Book Cover - Mobile - Fixed Container */}
-          <div className="relative w-[280px] h-[373px] bg-gray-50 rounded-lg overflow-hidden flex items-center justify-center flex-shrink-0">
-            {currentBook.cover_image_url ? (
-              <img
-                src={currentBook.cover_image_url}
-                alt={`${currentBook.title} by ${currentBook.author}`}
-                className="w-full h-full object-contain"
-              />
-            ) : (
-              <div className="w-full h-full bg-coral-500 flex items-center justify-center p-4">
-                <div className="text-center">
-                  <h3 className="text-base font-bold text-white mb-2">{currentBook.title}</h3>
-                  <p className="text-white/90 text-xs">{currentBook.author}</p>
+          {/* Book Cover - Mobile - FIXED SIZE ALWAYS */}
+          <div className="relative flex-shrink-0 flex-grow-0" style={{ width: '280px', height: '373px' }}>
+            <div className="w-full h-full bg-gray-50 rounded-lg overflow-hidden flex items-center justify-center">
+              {currentBook.cover_image_url ? (
+                <img
+                  src={currentBook.cover_image_url}
+                  alt={`${currentBook.title} by ${currentBook.author}`}
+                  className="max-w-full max-h-full w-auto h-auto object-contain"
+                />
+              ) : (
+                <div className="w-full h-full bg-coral-500 flex items-center justify-center p-4">
+                  <div className="text-center">
+                    <h3 className="text-base font-bold text-white mb-2">{currentBook.title}</h3>
+                    <p className="text-white/90 text-xs">{currentBook.author}</p>
+                  </div>
                 </div>
-              </div>
-            )}
+              )}
 
-            {/* Pause Indicator */}
-            {isPaused && (
-              <div className="absolute top-2 right-2 bg-black/70 backdrop-blur-sm rounded-full p-1.5 z-10">
-                <Pause className="w-3 h-3 text-white" />
-              </div>
-            )}
+              {/* Pause Indicator */}
+              {isPaused && (
+                <div className="absolute top-2 right-2 bg-black/70 backdrop-blur-sm rounded-full p-1.5 z-10">
+                  <Pause className="w-3 h-3 text-white" />
+                </div>
+              )}
+            </div>
           </div>
 
           {/* Book Info - Mobile (No Summary) */}
@@ -191,32 +193,34 @@ export function LibraryHeroCarousel({ books }: LibraryHeroCarouselProps) {
           </div>
         </div>
 
-        {/* DESKTOP/TABLET: Side-by-Side (≥768px) - Larger Book, No Summary */}
+        {/* DESKTOP/TABLET: Side-by-Side (≥768px) - FIXED SIZE ALWAYS */}
         <div className="hidden md:grid md:grid-cols-2 md:gap-8 md:items-start">
-          {/* Book Cover - Desktop - Larger, Top Aligned */}
-          <div className="flex items-start justify-center">
-            <div className="relative w-[360px] h-[420px] bg-gray-50 rounded-lg overflow-hidden flex items-center justify-center">
-              {currentBook.cover_image_url ? (
-                <img
-                  src={currentBook.cover_image_url}
-                  alt={`${currentBook.title} by ${currentBook.author}`}
-                  className="w-full h-full object-contain"
-                />
-              ) : (
-                <div className="w-full h-full bg-coral-500 flex items-center justify-center p-6">
-                  <div className="text-center">
-                    <h3 className="text-lg font-bold text-white mb-2">{currentBook.title}</h3>
-                    <p className="text-white/90 text-sm">{currentBook.author}</p>
+          {/* Book Cover - Desktop - FIXED SIZE ALWAYS */}
+          <div className="flex items-start justify-center flex-shrink-0 flex-grow-0">
+            <div className="relative flex-shrink-0 flex-grow-0" style={{ width: '360px', height: '420px' }}>
+              <div className="w-full h-full bg-gray-50 rounded-lg overflow-hidden flex items-center justify-center">
+                {currentBook.cover_image_url ? (
+                  <img
+                    src={currentBook.cover_image_url}
+                    alt={`${currentBook.title} by ${currentBook.author}`}
+                    className="max-w-full max-h-full w-auto h-auto object-contain"
+                  />
+                ) : (
+                  <div className="w-full h-full bg-coral-500 flex items-center justify-center p-6">
+                    <div className="text-center">
+                      <h3 className="text-lg font-bold text-white mb-2">{currentBook.title}</h3>
+                      <p className="text-white/90 text-sm">{currentBook.author}</p>
+                    </div>
                   </div>
-                </div>
-              )}
+                )}
 
-              {/* Pause Indicator */}
-              {isPaused && (
-                <div className="absolute top-2 right-2 bg-black/70 backdrop-blur-sm rounded-full p-1.5 z-10">
-                  <Pause className="w-3 h-3 text-white" />
-                </div>
-              )}
+                {/* Pause Indicator */}
+                {isPaused && (
+                  <div className="absolute top-2 right-2 bg-black/70 backdrop-blur-sm rounded-full p-1.5 z-10">
+                    <Pause className="w-3 h-3 text-white" />
+                  </div>
+                )}
+              </div>
             </div>
           </div>
 
