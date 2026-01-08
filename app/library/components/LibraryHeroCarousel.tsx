@@ -1,9 +1,9 @@
 // File: app/library/components/LibraryHeroCarousel.tsx
 // Created: 2026-01-07
-// Version: 1.7.0
-// Last Version: 1.6.0
-// RelationFlips™ - Library Hero Carousel - Badges at Bottom
-// CHANGES v1.7.0: Badges pushed to flush bottom using flexbox layout
+// Version: 1.8.0
+// Last Version: 1.7.0
+// RelationFlips™ - Library Hero Carousel - Fixed Container
+// CHANGES v1.8.0: Fixed container height (480px) for consistent sizing across all books
 
 'use client';
 
@@ -99,7 +99,7 @@ export function LibraryHeroCarousel({ books }: LibraryHeroCarouselProps) {
 
   return (
     <div 
-      className="bg-white rounded-2xl shadow-xl p-6 border border-gray-100"
+      className="bg-white rounded-2xl shadow-xl p-6 border border-gray-100 h-[480px]"
       onMouseEnter={() => setIsPaused(true)}
       onMouseLeave={() => setIsPaused(false)}
     >
