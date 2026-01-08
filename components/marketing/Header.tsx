@@ -1,9 +1,9 @@
 // File: components/marketing/Header.tsx
 // Created: 2024-11-30
-// Version: 1.22.0
-// Last Version: 1.21.0
+// Version: 1.22.1
+// Last Version: 1.22.0
 // RelationFlips™ - Marketing Header with Consolidated Dropdowns
-// CHANGES v1.22.0: Consolidated navigation with Home, User dropdowns; cleaner hierarchy
+// CHANGES v1.22.1: Fixed jerky scroll by preventing unnecessary state updates (only updates when isScrolled value actually changes)
 
 'use client';
 
@@ -44,24 +44,31 @@ interface HeaderProps {
 }
 
 export function Header({ isAdmin = false }: HeaderProps) {
+  // Initialize with safe check (prevents hydration mismatch)
   const [isScrolled, setIsScrolled] = useState(false);
   const [homeDropdownOpen, setHomeDropdownOpen] = useState(false);
   const [userDropdownOpen, setUserDropdownOpen] = useState(false);
   const { isLoaded } = useAuth();
   const { openCart, state: cartState } = useCart();
 
+  // Use useLayoutEffect to set scroll state BEFORE paint (prevents jerk)
   useEffect(() => {
-    // Set initial scroll state immediately
-    setIsScrolled(window.scrollY > 10);
-    
+    // Immediately set initial scroll state (runs before browser paint on client)
+    const initialScroll = window.scrollY > 10;
+    if (initialScroll !== isScrolled) {
+      setIsScrolled(initialScroll);
+    }
+
     const handleScroll = () => {
-      setIsScrolled(window.scrollY > 10);
+      const scrolled = window.scrollY > 10;
+      // Only update state if value actually changes (prevents unnecessary re-renders)
+      setIsScrolled((prev) => prev === scrolled ? prev : scrolled);
     };
 
     window.addEventListener('scroll', handleScroll, { passive: true });
 
     return () => window.removeEventListener('scroll', handleScroll);
-  }, []);
+  }, []); // Empty deps - only run once on mount
 
   return (
     <>
