@@ -1,9 +1,9 @@
 // File: app/library/components/LibraryHeroCarousel.tsx
 // Created: 2026-01-07
-// Version: 3.0.0
-// Last Version: 2.4.0
-// RelationFlips™ - Library Hero Carousel - Mobile-First Responsive
-// CHANGES v3.0.0: Mobile vertical stack (no summary), desktop side-by-side (with summary), fixed book sizes (280×373 mobile, 280×380 desktop)
+// Version: 3.1.0
+// Last Version: 3.0.0
+// RelationFlips™ - Library Hero Carousel - Balanced Layout
+// CHANGES v3.1.0: Desktop book 360×480px (larger), 50/50 grid split, removed summary on desktop, fixed mobile container (overflow-hidden), shadow removed from images
 
 'use client';
 
@@ -113,16 +113,16 @@ export function LibraryHeroCarousel({ books }: LibraryHeroCarouselProps) {
       >
         {/* MOBILE: Vertical Stack (<768px) */}
         <div className="md:hidden flex flex-col items-center gap-4">
-          {/* Book Cover - Mobile */}
-          <div className="relative w-[280px] h-[373px] bg-gray-50 rounded-lg flex items-center justify-center flex-shrink-0">
+          {/* Book Cover - Mobile - Fixed Container */}
+          <div className="relative w-[280px] h-[373px] bg-gray-50 rounded-lg overflow-hidden flex items-center justify-center flex-shrink-0">
             {currentBook.cover_image_url ? (
               <img
                 src={currentBook.cover_image_url}
                 alt={`${currentBook.title} by ${currentBook.author}`}
-                className="w-full h-full object-contain rounded-lg shadow-lg"
+                className="w-full h-full object-contain"
               />
             ) : (
-              <div className="w-full h-full bg-coral-500 rounded-lg shadow-lg flex items-center justify-center p-4">
+              <div className="w-full h-full bg-coral-500 flex items-center justify-center p-4">
                 <div className="text-center">
                   <h3 className="text-base font-bold text-white mb-2">{currentBook.title}</h3>
                   <p className="text-white/90 text-xs">{currentBook.author}</p>
@@ -191,22 +191,22 @@ export function LibraryHeroCarousel({ books }: LibraryHeroCarouselProps) {
           </div>
         </div>
 
-        {/* DESKTOP: Side-by-Side (≥768px) */}
-        <div className="hidden md:grid md:grid-cols-5 md:gap-6 md:h-[455px]">
-          {/* Book Cover - Desktop */}
-          <div className="col-span-3 flex items-start justify-start">
-            <div className="relative w-[280px] h-[380px] bg-gray-50 rounded-lg flex items-center justify-center">
+        {/* DESKTOP/TABLET: Side-by-Side (≥768px) - Larger Book, No Summary */}
+        <div className="hidden md:grid md:grid-cols-2 md:gap-8 md:items-start">
+          {/* Book Cover - Desktop - Larger, Centered */}
+          <div className="flex items-start justify-center">
+            <div className="relative w-[360px] h-[480px] bg-gray-50 rounded-lg overflow-hidden flex items-center justify-center">
               {currentBook.cover_image_url ? (
                 <img
                   src={currentBook.cover_image_url}
                   alt={`${currentBook.title} by ${currentBook.author}`}
-                  className="w-full h-full object-contain rounded-lg shadow-lg"
+                  className="w-full h-full object-contain"
                 />
               ) : (
-                <div className="w-full h-full bg-coral-500 rounded-lg shadow-lg flex items-center justify-center p-4">
+                <div className="w-full h-full bg-coral-500 flex items-center justify-center p-6">
                   <div className="text-center">
-                    <h3 className="text-base font-bold text-white mb-2">{currentBook.title}</h3>
-                    <p className="text-white/90 text-xs">{currentBook.author}</p>
+                    <h3 className="text-lg font-bold text-white mb-2">{currentBook.title}</h3>
+                    <p className="text-white/90 text-sm">{currentBook.author}</p>
                   </div>
                 </div>
               )}
@@ -220,25 +220,25 @@ export function LibraryHeroCarousel({ books }: LibraryHeroCarouselProps) {
             </div>
           </div>
 
-          {/* Book Info - Desktop (With Summary) */}
-          <div className="col-span-2 flex flex-col h-full min-h-0">
-            <div className="flex-shrink-0">
-              <h3 className="text-xl font-bold text-gray-900 leading-tight">
+          {/* Book Info - Desktop (No Summary, Just Metadata) */}
+          <div className="flex flex-col justify-center space-y-4">
+            <div>
+              <h3 className="text-2xl font-bold text-gray-900 leading-tight">
                 {currentBook.title}
               </h3>
-              <p className="text-sm text-gray-600 mt-1">
+              <p className="text-base text-gray-600 mt-2">
                 by {currentBook.author}
               </p>
             </div>
 
             {/* Rating - Desktop */}
             {currentBook.rating && (
-              <div className="flex items-center gap-2 mt-3 flex-shrink-0">
+              <div className="flex items-center gap-2">
                 <div className="flex items-center">
                   {Array.from({ length: 5 }).map((_, i) => (
                     <Star
                       key={i}
-                      className={`w-4 h-4 ${
+                      className={`w-5 h-5 ${
                         i < Math.floor(currentBook.rating || 0)
                           ? 'fill-yellow-400 text-yellow-400'
                           : 'text-gray-300'
@@ -246,41 +246,30 @@ export function LibraryHeroCarousel({ books }: LibraryHeroCarouselProps) {
                     />
                   ))}
                 </div>
-                <span className="text-sm text-gray-600">
+                <span className="text-base text-gray-600">
                   {currentBook.rating}/5
                   {currentBook.review_count && ` · ${currentBook.review_count.toLocaleString()} reviews`}
                 </span>
               </div>
             )}
 
-            {/* Book Summary - Desktop Only */}
-            {(currentBook.why_it_matters || currentBook.summary) && (
-              <div className="mt-3 overflow-y-auto flex-1 min-h-0 pr-2">
-                <p className="text-sm text-gray-700 leading-relaxed">
-                  {currentBook.why_it_matters || currentBook.summary}
-                </p>
-              </div>
-            )}
-
             {/* Badges - Desktop */}
-            <div className="flex gap-1.5 mt-4 pt-3 border-t border-gray-100 flex-shrink-0">
-              <div className="flex gap-1.5 flex-nowrap">
-                {foundation && (
-                  <Badge variant="foundation">
-                    {foundation.name}
-                  </Badge>
-                )}
-                {currentBook.vibe_level && (
-                  <Badge variant="vibe">
-                    {currentBook.vibe_level}
-                  </Badge>
-                )}
-                {currentBook.micro_journey_tags?.[0] && (
-                  <Badge variant="tag">
-                    {currentBook.micro_journey_tags[0]}
-                  </Badge>
-                )}
-              </div>
+            <div className="flex gap-2 flex-wrap">
+              {foundation && (
+                <Badge variant="foundation">
+                  {foundation.name}
+                </Badge>
+              )}
+              {currentBook.vibe_level && (
+                <Badge variant="vibe">
+                  {currentBook.vibe_level}
+                </Badge>
+              )}
+              {currentBook.micro_journey_tags?.[0] && (
+                <Badge variant="tag">
+                  {currentBook.micro_journey_tags[0]}
+                </Badge>
+              )}
             </div>
           </div>
         </div>
