@@ -1,9 +1,9 @@
 // File: app/library/components/LibraryHeroCarousel.tsx
 // Created: 2026-01-07
-// Version: 2.0.0
-// Last Version: 1.9.0
-// RelationFlips™ - Library Hero Carousel - Complete Summaries Fixed
-// CHANGES v2.0.0: Fixed summary scrolling (flex-1), increased container (560px), book covers (460px), proper flexbox hierarchy, border separator for badges
+// Version: 2.1.0
+// Last Version: 2.0.0
+// RelationFlips™ - Library Hero Carousel - Proper Proportions
+// CHANGES v2.1.0: Fixed book aspect ratio (2/3), top-left alignment, smaller container (480px), max 3 tags (foundation + vibe + 1 custom)
 
 'use client';
 
@@ -99,7 +99,7 @@ export function LibraryHeroCarousel({ books }: LibraryHeroCarouselProps) {
 
   return (
     <div 
-      className="bg-white rounded-2xl shadow-xl p-6 border border-gray-100 h-[560px]"
+      className="bg-white rounded-2xl shadow-xl p-6 border border-gray-100 h-[480px]"
       onMouseEnter={() => setIsPaused(true)}
       onMouseLeave={() => setIsPaused(false)}
     >
@@ -112,17 +112,17 @@ export function LibraryHeroCarousel({ books }: LibraryHeroCarouselProps) {
         }`}
       >
         <div className="grid grid-cols-5 gap-6 h-full">
-          {/* LEFT: Book Cover (2 cols) - Fixed Height */}
-          <div className="col-span-2 flex items-center justify-center">
-            <div className="relative w-full max-w-[280px]">
+          {/* LEFT: Book Cover (2 cols) - Top Aligned, Flush Left, Proper Aspect Ratio */}
+          <div className="col-span-2">
+            <div className="relative w-full">
               {currentBook.cover_image_url ? (
                 <img
                   src={currentBook.cover_image_url}
                   alt={`${currentBook.title} by ${currentBook.author}`}
-                  className="w-full h-[460px] object-cover rounded-lg shadow-lg"
+                  className="w-full aspect-[2/3] object-cover rounded-lg shadow-lg"
                 />
               ) : (
-                <div className="w-full h-[460px] bg-coral-500 rounded-lg shadow-lg flex items-center justify-center p-4">
+                <div className="w-full aspect-[2/3] bg-coral-500 rounded-lg shadow-lg flex items-center justify-center p-4">
                   <div className="text-center">
                     <h3 className="text-base font-bold text-white mb-2">{currentBook.title}</h3>
                     <p className="text-white/90 text-xs">{currentBook.author}</p>
@@ -175,15 +175,15 @@ export function LibraryHeroCarousel({ books }: LibraryHeroCarouselProps) {
 
             {/* Book Summary - Scrollable, Complete Text */}
             {(currentBook.why_it_matters || currentBook.summary) && (
-              <div className="mt-3 overflow-y-auto flex-1 min-h-0 pr-2 scrollbar-thin scrollbar-thumb-gray-300 scrollbar-track-gray-100">
+              <div className="mt-3 overflow-y-auto flex-1 min-h-0 pr-2">
                 <p className="text-sm text-gray-700 leading-relaxed">
                   {currentBook.why_it_matters || currentBook.summary}
                 </p>
               </div>
             )}
 
-            {/* Badges - Single line at bottom, no Audible, no wrapping */}
-            <div className="flex gap-1.5 mt-4 pt-3 border-t border-gray-100 overflow-x-auto flex-shrink-0">
+            {/* Badges - Max 3: Foundation, Vibe, 1 Custom Tag */}
+            <div className="flex gap-1.5 mt-4 pt-3 border-t border-gray-100 flex-shrink-0">
               <div className="flex gap-1.5 flex-nowrap">
                 {foundation && (
                   <Badge variant="foundation">
@@ -195,11 +195,11 @@ export function LibraryHeroCarousel({ books }: LibraryHeroCarouselProps) {
                     {currentBook.vibe_level}
                   </Badge>
                 )}
-                {currentBook.micro_journey_tags?.slice(0, 3).map((tag, i) => (
-                  <Badge key={i} variant="tag">
-                    {tag}
+                {currentBook.micro_journey_tags?.[0] && (
+                  <Badge variant="tag">
+                    {currentBook.micro_journey_tags[0]}
                   </Badge>
-                ))}
+                )}
               </div>
             </div>
           </div>
