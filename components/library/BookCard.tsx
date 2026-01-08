@@ -1,9 +1,9 @@
 // File: components/library/BookCard.tsx
 // Created: 2026-01-05
-// Version: 3.6.0
-// Last Version: 3.5.0
-// RelationFlips™ - Book Card with Modal Integration
-// CHANGES v3.6.0: Added BookDetailModal integration, Details button opens modal, added modal state management
+// Version: 3.6.1
+// Last Version: 3.6.0
+// RelationFlips™ - Book Card with Consistent Unlock Message
+// CHANGES v3.6.1: Removed mobile orange CTA - hover gradient message now consistent across all devices
 
 'use client';
 
@@ -148,7 +148,7 @@ export function BookCard({
           </div>
         )}
 
-        {/* Hover State - Show Unlock Message Only */}
+        {/* Hover/Touch State - Consistent Unlock Message (All Devices) */}
         {hover && !book.isUnlocked && (
           <div className="
             absolute inset-0
@@ -159,22 +159,6 @@ export function BookCard({
               <p className="text-white text-sm font-medium">
                 {getUnlockMessage()}
               </p>
-            </div>
-          </div>
-        )}
-
-        {/* Mobile Touch CTA - Locked Books Only */}
-        {!book.isUnlocked && !hover && (
-          <div className="
-            absolute bottom-2 left-2 right-2
-            md:hidden
-          ">
-            <div className="
-              bg-coral-500/90 text-white
-              px-3 py-2 rounded-lg
-              text-xs text-center font-medium
-            ">
-              {getUnlockMessage()}
             </div>
           </div>
         )}
