@@ -1,9 +1,9 @@
 // File: components/library/FoundationProgress.tsx
 // Created: 2026-01-05
-// Version: 3.4.0
-// Last Version: 3.3.0
-// RelationFlips™ - Foundation Progress with Tighter Grid Layout
-// CHANGES v3.4.0: Changed to 5 columns on desktop, reduced gap from 6 to 4
+// Version: 3.4.1
+// Last Version: 3.4.0
+// RelationFlips™ - Foundation Progress with Mobile-Centered Books
+// CHANGES v3.4.1: Added justify-items-center to books grid for mobile centering
 
 'use client';
 
@@ -121,10 +121,10 @@ export function FoundationProgress({
         </div>
       </button>
 
-      {/* Expandable Book Grid - 5 Columns Desktop with Reduced Spacing */}
+      {/* Expandable Book Grid - 5 Columns Desktop with Mobile Centering */}
       {expanded && (
         <div className="px-6 pb-6 pt-4 border-t border-gray-100">
-          <div className="grid grid-cols-1 md:grid-cols-3 lg:grid-cols-4 xl:grid-cols-5 gap-4">
+          <div className="grid grid-cols-1 md:grid-cols-3 lg:grid-cols-4 xl:grid-cols-5 gap-4 justify-items-center">
             {books.map(book => (
               <BookCard
                 key={book.id}
