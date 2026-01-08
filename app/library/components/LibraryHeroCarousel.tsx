@@ -1,9 +1,9 @@
 // File: app/library/components/LibraryHeroCarousel.tsx
 // Created: 2026-01-07
-// Version: 1.4.0
-// Last Version: 1.3.0
-// RelationFlips™ - Library Hero Carousel - Clean Layout
-// CHANGES v1.4.0: Removed navigation controls and progress bar, added book summary, more space for content
+// Version: 1.5.0
+// Last Version: 1.4.0
+// RelationFlips™ - Library Hero Carousel - Refined Layout
+// CHANGES v1.5.0: Removed book counter, taller book covers (aspect-[3/5]), equal button spacing
 
 'use client';
 
@@ -113,17 +113,17 @@ export function LibraryHeroCarousel({ books }: LibraryHeroCarouselProps) {
         }`}
       >
         <div className="grid grid-cols-5 gap-6 items-start">
-          {/* LEFT: Book Cover (2 cols) */}
+          {/* LEFT: Book Cover (2 cols) - Taller */}
           <div className="col-span-2">
             <div className="relative">
               {currentBook.cover_image_url ? (
                 <img
                   src={currentBook.cover_image_url}
                   alt={`${currentBook.title} by ${currentBook.author}`}
-                  className="w-full aspect-[2/3] object-cover rounded-lg shadow-lg"
+                  className="w-full aspect-[3/5] object-cover rounded-lg shadow-lg"
                 />
               ) : (
-                <div className="w-full aspect-[2/3] bg-coral-500 rounded-lg shadow-lg flex items-center justify-center p-4">
+                <div className="w-full aspect-[3/5] bg-coral-500 rounded-lg shadow-lg flex items-center justify-center p-4">
                   <div className="text-center">
                     <h3 className="text-base font-bold text-white mb-2">{currentBook.title}</h3>
                     <p className="text-white/90 text-xs">{currentBook.author}</p>
@@ -204,27 +204,24 @@ export function LibraryHeroCarousel({ books }: LibraryHeroCarouselProps) {
               ))}
             </div>
 
-            {/* CTA Button */}
-            <a
-              href={amazonUrl}
-              target="_blank"
-              rel="noopener noreferrer"
-              className="
-                block w-full text-center
-                rounded-full bg-gradient-to-r from-coral-500 to-coral-600 
-                px-5 py-3 text-sm font-semibold text-white shadow-md 
-                hover:from-coral-600 hover:to-coral-700 
-                transition-all duration-200
-              "
-              onClick={(e) => e.stopPropagation()}
-            >
-              Buy on Amazon
-            </a>
-
-            {/* Book Counter - Small & Subtle */}
-            <p className="text-xs text-gray-400 text-center pt-2">
-              {currentIndex + 1} of {shuffledBooks.length}
-            </p>
+            {/* CTA Button - Equal spacing top and bottom */}
+            <div className="pt-3">
+              <a
+                href={amazonUrl}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="
+                  block w-full text-center
+                  rounded-full bg-gradient-to-r from-coral-500 to-coral-600 
+                  px-5 py-3 text-sm font-semibold text-white shadow-md 
+                  hover:from-coral-600 hover:to-coral-700 
+                  transition-all duration-200
+                "
+                onClick={(e) => e.stopPropagation()}
+              >
+                Buy on Amazon
+              </a>
+            </div>
           </div>
         </div>
       </div>
