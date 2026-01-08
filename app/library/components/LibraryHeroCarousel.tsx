@@ -1,9 +1,9 @@
 // File: app/library/components/LibraryHeroCarousel.tsx
 // Created: 2026-01-07
-// Version: 1.2.0
-// Last Version: 1.1.0
-// RelationFlips™ - Library Hero Carousel (Right Side Only)
-// CHANGES v1.2.0: Compact sizing (max-w-md), slide-in animation from right, added all tags back
+// Version: 1.3.0
+// Last Version: 1.2.0
+// RelationFlips™ - Library Hero Carousel in White Container
+// CHANGES v1.3.0: Wrapped in white container, internal grid (book left 2 cols, info right 3 cols)
 
 'use client';
 
@@ -100,11 +100,11 @@ export function LibraryHeroCarousel({ books }: LibraryHeroCarouselProps) {
 
   return (
     <div 
-      className="max-w-md mx-auto lg:mx-0"
+      className="bg-white rounded-2xl shadow-xl p-6 border border-gray-100"
       onMouseEnter={() => setIsPaused(true)}
       onMouseLeave={() => setIsPaused(false)}
     >
-      {/* Book Display with Slide Animation */}
+      {/* Book Display with Slide Animation - Internal Grid Layout */}
       <div 
         className={`transition-all duration-500 ${
           isTransitioning 
@@ -112,116 +112,118 @@ export function LibraryHeroCarousel({ books }: LibraryHeroCarouselProps) {
             : 'opacity-100 translate-x-0'
         }`}
       >
-        {/* Book Cover */}
-        <div className="relative mb-4">
-          <div className="relative w-full max-w-[280px] mx-auto">
-            {currentBook.cover_image_url ? (
-              <img
-                src={currentBook.cover_image_url}
-                alt={`${currentBook.title} by ${currentBook.author}`}
-                className="w-full aspect-[2/3] object-cover rounded-xl shadow-xl"
-              />
-            ) : (
-              <div className="w-full aspect-[2/3] bg-coral-500 rounded-xl shadow-xl flex items-center justify-center p-6">
-                <div className="text-center">
-                  <h3 className="text-xl font-bold text-white mb-2">{currentBook.title}</h3>
-                  <p className="text-white/90 text-sm">{currentBook.author}</p>
+        <div className="grid grid-cols-5 gap-4 items-start mb-4">
+          {/* LEFT: Book Cover (2 cols) */}
+          <div className="col-span-2">
+            <div className="relative">
+              {currentBook.cover_image_url ? (
+                <img
+                  src={currentBook.cover_image_url}
+                  alt={`${currentBook.title} by ${currentBook.author}`}
+                  className="w-full aspect-[2/3] object-cover rounded-lg shadow-lg"
+                />
+              ) : (
+                <div className="w-full aspect-[2/3] bg-coral-500 rounded-lg shadow-lg flex items-center justify-center p-4">
+                  <div className="text-center">
+                    <h3 className="text-base font-bold text-white mb-2">{currentBook.title}</h3>
+                    <p className="text-white/90 text-xs">{currentBook.author}</p>
+                  </div>
                 </div>
-              </div>
-            )}
+              )}
 
-            {/* Pause Indicator */}
-            {isPaused && (
-              <div className="absolute top-3 right-3 bg-black/70 backdrop-blur-sm rounded-full p-2">
-                <Pause className="w-4 h-4 text-white" />
-              </div>
-            )}
-          </div>
-        </div>
-
-        {/* Book Info - Compact */}
-        <div className="space-y-3">
-          <div>
-            <h3 className="text-lg font-bold text-gray-900 line-clamp-2 leading-tight">
-              {currentBook.title}
-            </h3>
-            <p className="text-sm text-gray-600 mt-1">
-              by {currentBook.author}
-            </p>
-          </div>
-
-          {/* Rating */}
-          {currentBook.rating && (
-            <div className="flex items-center gap-2">
-              <div className="flex items-center">
-                {Array.from({ length: 5 }).map((_, i) => (
-                  <Star
-                    key={i}
-                    className={`w-3.5 h-3.5 ${
-                      i < Math.floor(currentBook.rating || 0)
-                        ? 'fill-yellow-400 text-yellow-400'
-                        : 'text-gray-300'
-                    }`}
-                  />
-                ))}
-              </div>
-              <span className="text-xs text-gray-600">
-                {currentBook.rating}/5
-              </span>
+              {/* Pause Indicator */}
+              {isPaused && (
+                <div className="absolute top-2 right-2 bg-black/70 backdrop-blur-sm rounded-full p-1.5">
+                  <Pause className="w-3 h-3 text-white" />
+                </div>
+              )}
             </div>
-          )}
-
-          {/* Badges - Foundation, Audible, Vibe, Tags */}
-          <div className="flex flex-wrap gap-1.5">
-            {foundation && (
-              <Badge variant="foundation">
-                {foundation.name}
-              </Badge>
-            )}
-            {currentBook.audible_available && (
-              <Badge variant="success">
-                Audible
-              </Badge>
-            )}
-            {currentBook.vibe_level && (
-              <Badge variant="vibe">
-                {currentBook.vibe_level}
-              </Badge>
-            )}
-            {currentBook.micro_journey_tags?.slice(0, 2).map((tag, i) => (
-              <Badge key={i} variant="tag">
-                {tag}
-              </Badge>
-            ))}
           </div>
 
-          {/* CTA Button */}
-          <a
-            href={amazonUrl}
-            target="_blank"
-            rel="noopener noreferrer"
-            className="
-              block w-full text-center
-              rounded-full bg-gradient-to-r from-coral-500 to-coral-600 
-              px-5 py-2.5 text-sm font-semibold text-white shadow-md 
-              hover:from-coral-600 hover:to-coral-700 
-              transition-all duration-200
-            "
-            onClick={(e) => e.stopPropagation()}
-          >
-            Buy on Amazon
-          </a>
+          {/* RIGHT: Book Info (3 cols) */}
+          <div className="col-span-3 space-y-3">
+            <div>
+              <h3 className="text-lg font-bold text-gray-900 leading-tight line-clamp-2">
+                {currentBook.title}
+              </h3>
+              <p className="text-sm text-gray-600 mt-1">
+                by {currentBook.author}
+              </p>
+            </div>
+
+            {/* Rating */}
+            {currentBook.rating && (
+              <div className="flex items-center gap-2">
+                <div className="flex items-center">
+                  {Array.from({ length: 5 }).map((_, i) => (
+                    <Star
+                      key={i}
+                      className={`w-3 h-3 ${
+                        i < Math.floor(currentBook.rating || 0)
+                          ? 'fill-yellow-400 text-yellow-400'
+                          : 'text-gray-300'
+                      }`}
+                    />
+                  ))}
+                </div>
+                <span className="text-xs text-gray-600">
+                  {currentBook.rating}/5
+                </span>
+              </div>
+            )}
+
+            {/* Badges - Foundation, Audible, Vibe, Tags */}
+            <div className="flex flex-wrap gap-1.5">
+              {foundation && (
+                <Badge variant="foundation">
+                  {foundation.name}
+                </Badge>
+              )}
+              {currentBook.audible_available && (
+                <Badge variant="success">
+                  Audible
+                </Badge>
+              )}
+              {currentBook.vibe_level && (
+                <Badge variant="vibe">
+                  {currentBook.vibe_level}
+                </Badge>
+              )}
+              {currentBook.micro_journey_tags?.slice(0, 2).map((tag, i) => (
+                <Badge key={i} variant="tag">
+                  {tag}
+                </Badge>
+              ))}
+            </div>
+
+            {/* CTA Button */}
+            <a
+              href={amazonUrl}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="
+                block w-full text-center
+                rounded-full bg-gradient-to-r from-coral-500 to-coral-600 
+                px-4 py-2 text-sm font-semibold text-white shadow-md 
+                hover:from-coral-600 hover:to-coral-700 
+                transition-all duration-200
+              "
+              onClick={(e) => e.stopPropagation()}
+            >
+              Buy on Amazon
+            </a>
+          </div>
         </div>
       </div>
 
-      {/* Navigation Controls - Compact */}
-      <div className="flex items-center justify-center gap-3 mt-4">
+      {/* Navigation Controls - Below Grid */}
+      <div className="flex items-center justify-center gap-3 pt-4 border-t border-gray-100">
         <button
           onClick={goToPrevious}
           className="
-            p-2 rounded-full bg-white/80 backdrop-blur-sm 
-            border border-gray-200 shadow-sm
-            hover:bg-white hover:shadow-md
+            p-2 rounded-full bg-gray-50
+            border border-gray-200
+            hover:bg-gray-100
             transition-all duration-200
           "
           aria-label="Previous book"
@@ -232,9 +234,9 @@ export function LibraryHeroCarousel({ books }: LibraryHeroCarouselProps) {
         <button
           onClick={() => setIsPaused((prev) => !prev)}
           className="
-            p-2 rounded-full bg-white/80 backdrop-blur-sm 
-            border border-gray-200 shadow-sm
-            hover:bg-white hover:shadow-md
+            p-2 rounded-full bg-gray-50
+            border border-gray-200
+            hover:bg-gray-100
             transition-all duration-200
           "
           aria-label={isPaused ? 'Resume rotation' : 'Pause rotation'}
@@ -249,9 +251,9 @@ export function LibraryHeroCarousel({ books }: LibraryHeroCarouselProps) {
         <button
           onClick={goToNext}
           className="
-            p-2 rounded-full bg-white/80 backdrop-blur-sm 
-            border border-gray-200 shadow-sm
-            hover:bg-white hover:shadow-md
+            p-2 rounded-full bg-gray-50
+            border border-gray-200
+            hover:bg-gray-100
             transition-all duration-200
           "
           aria-label="Next book"
@@ -260,7 +262,7 @@ export function LibraryHeroCarousel({ books }: LibraryHeroCarouselProps) {
         </button>
       </div>
 
-      {/* Progress Bar - Compact */}
+      {/* Progress Bar - At Bottom */}
       <div className="mt-3">
         <div className="h-0.5 bg-gray-200 rounded-full overflow-hidden">
           <div
