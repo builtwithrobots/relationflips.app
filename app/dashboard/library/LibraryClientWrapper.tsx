@@ -1,9 +1,9 @@
 // File: app/dashboard/library/LibraryClientWrapper.tsx
 // Created: 2026-01-06
-// Version: 3.1.1
-// Last Version: 3.1.0
-// RelationFlips™ - Client-Side Library with Search Result Counts
-// CHANGES v3.1.1: Added matchingBooksCount to foundations when search is active
+// Version: 3.2.0
+// Last Version: 3.1.1
+// RelationFlips™ - Client-Side Library with Integrated Search in Progress Section
+// CHANGES v3.2.0: Removed LibraryFilters component, passes search/filter props directly to FoundationProgressList
 
 'use client';
 
@@ -13,7 +13,6 @@ import { updateBookStatusAction } from './actions';
 import { RecentUnlockSpotlight } from './components/RecentUnlockSpotlight';
 import { RecommendedBooks } from './components/RecommendedBooks';
 import { FoundationProgressList } from './components/FoundationProgressList';
-import { LibraryFilters } from './components/LibraryFilters';
 import { FOUNDATIONS_ARRAY } from '@/lib/constants/foundations';
 import type { BookWithUnlockStatus, FoundationStats, ReadingStatus } from '@/lib/books/types';
 
@@ -149,20 +148,16 @@ export function LibraryClientWrapper({
         />
       )}
 
-      {/* 3. Search & Foundation Filters - Two Column Mobile Friendly */}
-      <LibraryFilters
+      {/* 3. Your Progress - With Integrated Search & Filter (LibraryFilters removed) */}
+      <FoundationProgressList
+        foundations={filteredFoundations as any}
+        onStatusChange={handleStatusChange}
+        searchActive={!!searchQuery}
         searchQuery={searchQuery}
         onSearchChange={setSearchQuery}
         selectedFoundations={selectedFoundations}
         onFoundationsChange={setSelectedFoundations}
         foundationsWithBooks={foundationsWithBooksIds}
-      />
-
-      {/* 4. Your Progress - Foundation Progress List (Filtered with counts) */}
-      <FoundationProgressList
-        foundations={filteredFoundations as any}
-        onStatusChange={handleStatusChange}
-        searchActive={!!searchQuery}
       />
     </>
   );
