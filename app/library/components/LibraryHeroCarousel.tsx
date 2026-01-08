@@ -1,14 +1,14 @@
 // File: app/library/components/LibraryHeroCarousel.tsx
 // Created: 2026-01-07
-// Version: 1.3.0
-// Last Version: 1.2.0
-// RelationFlips™ - Library Hero Carousel in White Container
-// CHANGES v1.3.0: Wrapped in white container, internal grid (book left 2 cols, info right 3 cols)
+// Version: 1.4.0
+// Last Version: 1.3.0
+// RelationFlips™ - Library Hero Carousel - Clean Layout
+// CHANGES v1.4.0: Removed navigation controls and progress bar, added book summary, more space for content
 
 'use client';
 
 import React, { useState, useEffect, useCallback } from 'react';
-import { ChevronLeft, ChevronRight, Pause, Play, Star } from 'lucide-react';
+import { Pause, Star } from 'lucide-react';
 import { Badge } from '@/components/ui/Badge';
 import type { FoundationBook } from '@/lib/books/types';
 import { getFoundationById } from '@/lib/constants/foundations';
@@ -112,7 +112,7 @@ export function LibraryHeroCarousel({ books }: LibraryHeroCarouselProps) {
             : 'opacity-100 translate-x-0'
         }`}
       >
-        <div className="grid grid-cols-5 gap-4 items-start mb-4">
+        <div className="grid grid-cols-5 gap-6 items-start">
           {/* LEFT: Book Cover (2 cols) */}
           <div className="col-span-2">
             <div className="relative">
@@ -143,7 +143,7 @@ export function LibraryHeroCarousel({ books }: LibraryHeroCarouselProps) {
           {/* RIGHT: Book Info (3 cols) */}
           <div className="col-span-3 space-y-3">
             <div>
-              <h3 className="text-lg font-bold text-gray-900 leading-tight line-clamp-2">
+              <h3 className="text-xl font-bold text-gray-900 leading-tight">
                 {currentBook.title}
               </h3>
               <p className="text-sm text-gray-600 mt-1">
@@ -158,7 +158,7 @@ export function LibraryHeroCarousel({ books }: LibraryHeroCarouselProps) {
                   {Array.from({ length: 5 }).map((_, i) => (
                     <Star
                       key={i}
-                      className={`w-3 h-3 ${
+                      className={`w-4 h-4 ${
                         i < Math.floor(currentBook.rating || 0)
                           ? 'fill-yellow-400 text-yellow-400'
                           : 'text-gray-300'
@@ -166,10 +166,18 @@ export function LibraryHeroCarousel({ books }: LibraryHeroCarouselProps) {
                     />
                   ))}
                 </div>
-                <span className="text-xs text-gray-600">
+                <span className="text-sm text-gray-600">
                   {currentBook.rating}/5
+                  {currentBook.review_count && ` · ${currentBook.review_count.toLocaleString()} reviews`}
                 </span>
               </div>
+            )}
+
+            {/* Book Summary */}
+            {(currentBook.why_it_matters || currentBook.summary) && (
+              <p className="text-sm text-gray-700 leading-relaxed line-clamp-4">
+                {currentBook.why_it_matters || currentBook.summary}
+              </p>
             )}
 
             {/* Badges - Foundation, Audible, Vibe, Tags */}
@@ -204,7 +212,7 @@ export function LibraryHeroCarousel({ books }: LibraryHeroCarouselProps) {
               className="
                 block w-full text-center
                 rounded-full bg-gradient-to-r from-coral-500 to-coral-600 
-                px-4 py-2 text-sm font-semibold text-white shadow-md 
+                px-5 py-3 text-sm font-semibold text-white shadow-md 
                 hover:from-coral-600 hover:to-coral-700 
                 transition-all duration-200
               "
@@ -212,67 +220,13 @@ export function LibraryHeroCarousel({ books }: LibraryHeroCarouselProps) {
             >
               Buy on Amazon
             </a>
+
+            {/* Book Counter - Small & Subtle */}
+            <p className="text-xs text-gray-400 text-center pt-2">
+              {currentIndex + 1} of {shuffledBooks.length}
+            </p>
           </div>
         </div>
-      </div>
-
-      {/* Navigation Controls - Below Grid */}
-      <div className="flex items-center justify-center gap-3 pt-4 border-t border-gray-100">
-        <button
-          onClick={goToPrevious}
-          className="
-            p-2 rounded-full bg-gray-50
-            border border-gray-200
-            hover:bg-gray-100
-            transition-all duration-200
-          "
-          aria-label="Previous book"
-        >
-          <ChevronLeft className="w-4 h-4 text-gray-900" />
-        </button>
-
-        <button
-          onClick={() => setIsPaused((prev) => !prev)}
-          className="
-            p-2 rounded-full bg-gray-50
-            border border-gray-200
-            hover:bg-gray-100
-            transition-all duration-200
-          "
-          aria-label={isPaused ? 'Resume rotation' : 'Pause rotation'}
-        >
-          {isPaused ? (
-            <Play className="w-4 h-4 text-gray-900" />
-          ) : (
-            <Pause className="w-4 h-4 text-gray-900" />
-          )}
-        </button>
-
-        <button
-          onClick={goToNext}
-          className="
-            p-2 rounded-full bg-gray-50
-            border border-gray-200
-            hover:bg-gray-100
-            transition-all duration-200
-          "
-          aria-label="Next book"
-        >
-          <ChevronRight className="w-4 h-4 text-gray-900" />
-        </button>
-      </div>
-
-      {/* Progress Bar - At Bottom */}
-      <div className="mt-3">
-        <div className="h-0.5 bg-gray-200 rounded-full overflow-hidden">
-          <div
-            className="h-full bg-gradient-to-r from-coral-500 to-coral-600 transition-all duration-100 ease-linear"
-            style={{ width: `${progress}%` }}
-          />
-        </div>
-        <p className="text-xs text-gray-500 text-center mt-2">
-          {currentIndex + 1} of {shuffledBooks.length}
-        </p>
       </div>
     </div>
   );
