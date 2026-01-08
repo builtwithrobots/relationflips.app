@@ -1,9 +1,9 @@
 // File: app/library/components/LibraryHeroCarousel.tsx
 // Created: 2026-01-07
-// Version: 2.1.0
-// Last Version: 2.0.0
-// RelationFlips™ - Library Hero Carousel - Proper Proportions
-// CHANGES v2.1.0: Fixed book aspect ratio (2/3), top-left alignment, smaller container (480px), max 3 tags (foundation + vibe + 1 custom)
+// Version: 2.2.2
+// Last Version: 2.2.1
+// RelationFlips™ - Library Hero Carousel - Reduced Height
+// CHANGES v2.2.2: Reduced container height by 25px (455px total), book max-height adjusted to 335px
 
 'use client';
 
@@ -99,7 +99,7 @@ export function LibraryHeroCarousel({ books }: LibraryHeroCarouselProps) {
 
   return (
     <div 
-      className="bg-white rounded-2xl shadow-xl p-6 border border-gray-100 h-[480px]"
+      className="bg-white rounded-2xl shadow-xl p-6 border border-gray-100 h-[455px]"
       onMouseEnter={() => setIsPaused(true)}
       onMouseLeave={() => setIsPaused(false)}
     >
@@ -112,17 +112,17 @@ export function LibraryHeroCarousel({ books }: LibraryHeroCarouselProps) {
         }`}
       >
         <div className="grid grid-cols-5 gap-6 h-full">
-          {/* LEFT: Book Cover (2 cols) - Top Aligned, Flush Left, Proper Aspect Ratio */}
+          {/* LEFT: Book Cover (2 cols) - Top Aligned, Flush Left, Natural Proportions */}
           <div className="col-span-2">
-            <div className="relative w-full">
+            <div className="relative">
               {currentBook.cover_image_url ? (
                 <img
                   src={currentBook.cover_image_url}
                   alt={`${currentBook.title} by ${currentBook.author}`}
-                  className="w-full aspect-[2/3] object-cover rounded-lg shadow-lg"
+                  className="w-full max-h-[335px] object-contain object-left-top rounded-lg shadow-lg"
                 />
               ) : (
-                <div className="w-full aspect-[2/3] bg-coral-500 rounded-lg shadow-lg flex items-center justify-center p-4">
+                <div className="w-full h-[335px] bg-coral-500 rounded-lg shadow-lg flex items-center justify-center p-4">
                   <div className="text-center">
                     <h3 className="text-base font-bold text-white mb-2">{currentBook.title}</h3>
                     <p className="text-white/90 text-xs">{currentBook.author}</p>
