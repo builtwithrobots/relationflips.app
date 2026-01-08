@@ -1,9 +1,9 @@
 // File: app/dashboard/library/components/LibraryHeader.tsx
 // Created: 2026-01-06
-// Version: 3.0.0
-// Last Version: 2.0.0
-// RelationFlips™ - Library Header with Progress Stats (Search Moved to Filters)
-// CHANGES v3.0.0: Removed search bar (moved to LibraryFilters), kept reading progress stats
+// Version: 3.1.0
+// Last Version: 3.0.0
+// RelationFlips™ - Library Header with Personalized Title & Intelligence Subtitle
+// CHANGES v3.1.0: Added userName prop for "[Name]'s Library", updated subtitle to highlight relationship intelligence
 
 'use client';
 
@@ -11,6 +11,7 @@ import React from 'react';
 import { BookOpen, BookmarkCheck, CheckCircle, TrendingUp } from 'lucide-react';
 
 interface LibraryHeaderProps {
+  userName: string;
   totalBooks: number;
   stats: {
     next: number;
@@ -20,7 +21,7 @@ interface LibraryHeaderProps {
   };
 }
 
-export function LibraryHeader({ totalBooks, stats }: LibraryHeaderProps) {
+export function LibraryHeader({ userName, totalBooks, stats }: LibraryHeaderProps) {
   const completionPercentage = stats.totalUnlocked > 0 
     ? Math.round((stats.read / stats.totalUnlocked) * 100)
     : 0;
@@ -32,13 +33,11 @@ export function LibraryHeader({ totalBooks, stats }: LibraryHeaderProps) {
         <div className="inline-flex items-center justify-center gap-3 mb-4">
           <BookOpen className="w-10 h-10 text-coral-500" />
           <h1 className="text-4xl font-bold text-gray-900">
-            My Library
+            {userName}'s Library
           </h1>
         </div>
         <p className="text-lg text-gray-600 max-w-2xl mx-auto">
-          {totalBooks > 0 
-            ? `${totalBooks} expert-curated books to deepen your relationship`
-            : 'Your personalized collection of expert-curated relationship books'}
+          Your personalized relationship intelligence hub. Featuring curated insights from leading relationship experts
         </p>
       </div>
 
