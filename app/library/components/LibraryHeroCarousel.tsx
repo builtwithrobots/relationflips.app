@@ -1,9 +1,9 @@
 // File: app/library/components/LibraryHeroCarousel.tsx
 // Created: 2026-01-07
-// Version: 1.8.0
-// Last Version: 1.7.0
-// RelationFlips™ - Library Hero Carousel - Fixed Container
-// CHANGES v1.8.0: Fixed container height (480px) for consistent sizing across all books
+// Version: 2.0.0
+// Last Version: 1.9.0
+// RelationFlips™ - Library Hero Carousel - Complete Summaries Fixed
+// CHANGES v2.0.0: Fixed summary scrolling (flex-1), increased container (560px), book covers (460px), proper flexbox hierarchy, border separator for badges
 
 'use client';
 
@@ -99,30 +99,30 @@ export function LibraryHeroCarousel({ books }: LibraryHeroCarouselProps) {
 
   return (
     <div 
-      className="bg-white rounded-2xl shadow-xl p-6 border border-gray-100 h-[480px]"
+      className="bg-white rounded-2xl shadow-xl p-6 border border-gray-100 h-[560px]"
       onMouseEnter={() => setIsPaused(true)}
       onMouseLeave={() => setIsPaused(false)}
     >
       {/* Book Display with Slide Animation - Internal Grid Layout */}
       <div 
-        className={`transition-all duration-500 ${
+        className={`h-full transition-all duration-500 ${
           isTransitioning 
             ? 'opacity-0 translate-x-8' 
             : 'opacity-100 translate-x-0'
         }`}
       >
-        <div className="grid grid-cols-5 gap-6 items-start">
-          {/* LEFT: Book Cover (2 cols) - Taller */}
-          <div className="col-span-2">
-            <div className="relative">
+        <div className="grid grid-cols-5 gap-6 h-full">
+          {/* LEFT: Book Cover (2 cols) - Fixed Height */}
+          <div className="col-span-2 flex items-center justify-center">
+            <div className="relative w-full max-w-[280px]">
               {currentBook.cover_image_url ? (
                 <img
                   src={currentBook.cover_image_url}
                   alt={`${currentBook.title} by ${currentBook.author}`}
-                  className="w-full aspect-[3/5] object-cover rounded-lg shadow-lg"
+                  className="w-full h-[460px] object-cover rounded-lg shadow-lg"
                 />
               ) : (
-                <div className="w-full aspect-[3/5] bg-coral-500 rounded-lg shadow-lg flex items-center justify-center p-4">
+                <div className="w-full h-[460px] bg-coral-500 rounded-lg shadow-lg flex items-center justify-center p-4">
                   <div className="text-center">
                     <h3 className="text-base font-bold text-white mb-2">{currentBook.title}</h3>
                     <p className="text-white/90 text-xs">{currentBook.author}</p>
@@ -140,8 +140,9 @@ export function LibraryHeroCarousel({ books }: LibraryHeroCarouselProps) {
           </div>
 
           {/* RIGHT: Book Info (3 cols) */}
-          <div className="col-span-3 flex flex-col">
-            <div>
+          <div className="col-span-3 flex flex-col h-full min-h-0">
+            {/* Title & Author - Fixed */}
+            <div className="flex-shrink-0">
               <h3 className="text-xl font-bold text-gray-900 leading-tight">
                 {currentBook.title}
               </h3>
@@ -150,9 +151,9 @@ export function LibraryHeroCarousel({ books }: LibraryHeroCarouselProps) {
               </p>
             </div>
 
-            {/* Rating */}
+            {/* Rating - Fixed */}
             {currentBook.rating && (
-              <div className="flex items-center gap-2 mt-3">
+              <div className="flex items-center gap-2 mt-3 flex-shrink-0">
                 <div className="flex items-center">
                   {Array.from({ length: 5 }).map((_, i) => (
                     <Star
@@ -172,35 +173,34 @@ export function LibraryHeroCarousel({ books }: LibraryHeroCarouselProps) {
               </div>
             )}
 
-            {/* Book Summary */}
+            {/* Book Summary - Scrollable, Complete Text */}
             {(currentBook.why_it_matters || currentBook.summary) && (
-              <p className="text-sm text-gray-700 leading-relaxed line-clamp-4 mt-3">
-                {currentBook.why_it_matters || currentBook.summary}
-              </p>
+              <div className="mt-3 overflow-y-auto flex-1 min-h-0 pr-2 scrollbar-thin scrollbar-thumb-gray-300 scrollbar-track-gray-100">
+                <p className="text-sm text-gray-700 leading-relaxed">
+                  {currentBook.why_it_matters || currentBook.summary}
+                </p>
+              </div>
             )}
 
-            {/* Badges - Pushed to bottom with mt-auto */}
-            <div className="flex flex-wrap gap-1.5 mt-auto pt-3">
-              {foundation && (
-                <Badge variant="foundation">
-                  {foundation.name}
-                </Badge>
-              )}
-              {currentBook.audible_available && (
-                <Badge variant="success">
-                  Audible
-                </Badge>
-              )}
-              {currentBook.vibe_level && (
-                <Badge variant="vibe">
-                  {currentBook.vibe_level}
-                </Badge>
-              )}
-              {currentBook.micro_journey_tags?.slice(0, 2).map((tag, i) => (
-                <Badge key={i} variant="tag">
-                  {tag}
-                </Badge>
-              ))}
+            {/* Badges - Single line at bottom, no Audible, no wrapping */}
+            <div className="flex gap-1.5 mt-4 pt-3 border-t border-gray-100 overflow-x-auto flex-shrink-0">
+              <div className="flex gap-1.5 flex-nowrap">
+                {foundation && (
+                  <Badge variant="foundation">
+                    {foundation.name}
+                  </Badge>
+                )}
+                {currentBook.vibe_level && (
+                  <Badge variant="vibe">
+                    {currentBook.vibe_level}
+                  </Badge>
+                )}
+                {currentBook.micro_journey_tags?.slice(0, 3).map((tag, i) => (
+                  <Badge key={i} variant="tag">
+                    {tag}
+                  </Badge>
+                ))}
+              </div>
             </div>
           </div>
         </div>
