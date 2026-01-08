@@ -1,9 +1,9 @@
 // File: app/library/components/LibraryHeroCarousel.tsx
 // Created: 2026-01-07
-// Version: 3.1.0
-// Last Version: 3.0.0
-// RelationFlips™ - Library Hero Carousel - Balanced Layout
-// CHANGES v3.1.0: Desktop book 360×480px (larger), 50/50 grid split, removed summary on desktop, fixed mobile container (overflow-hidden), shadow removed from images
+// Version: 3.2.0
+// Last Version: 3.1.0
+// RelationFlips™ - Library Hero Carousel - Refined Polish
+// CHANGES v3.2.0: Container pop (shadow-2xl, border-gray-200, ring-1), desktop top alignment (removed justify-center), reduced desktop book height (420px from 480px)
 
 'use client';
 
@@ -99,7 +99,7 @@ export function LibraryHeroCarousel({ books }: LibraryHeroCarouselProps) {
 
   return (
     <div 
-      className="bg-white rounded-2xl shadow-xl p-4 md:p-6 border border-gray-100"
+      className="bg-white rounded-2xl shadow-2xl p-4 md:p-6 border border-gray-200 ring-1 ring-gray-100"
       onMouseEnter={() => setIsPaused(true)}
       onMouseLeave={() => setIsPaused(false)}
     >
@@ -193,9 +193,9 @@ export function LibraryHeroCarousel({ books }: LibraryHeroCarouselProps) {
 
         {/* DESKTOP/TABLET: Side-by-Side (≥768px) - Larger Book, No Summary */}
         <div className="hidden md:grid md:grid-cols-2 md:gap-8 md:items-start">
-          {/* Book Cover - Desktop - Larger, Centered */}
+          {/* Book Cover - Desktop - Larger, Top Aligned */}
           <div className="flex items-start justify-center">
-            <div className="relative w-[360px] h-[480px] bg-gray-50 rounded-lg overflow-hidden flex items-center justify-center">
+            <div className="relative w-[360px] h-[420px] bg-gray-50 rounded-lg overflow-hidden flex items-center justify-center">
               {currentBook.cover_image_url ? (
                 <img
                   src={currentBook.cover_image_url}
@@ -220,8 +220,8 @@ export function LibraryHeroCarousel({ books }: LibraryHeroCarouselProps) {
             </div>
           </div>
 
-          {/* Book Info - Desktop (No Summary, Just Metadata) */}
-          <div className="flex flex-col justify-center space-y-4">
+          {/* Book Info - Desktop (No Summary, Just Metadata) - Top Aligned */}
+          <div className="flex flex-col space-y-4">
             <div>
               <h3 className="text-2xl font-bold text-gray-900 leading-tight">
                 {currentBook.title}
