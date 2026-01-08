@@ -1,9 +1,9 @@
 // File: app/library/components/LibraryHeroCarousel.tsx
 // Created: 2026-01-07
-// Version: 1.5.0
-// Last Version: 1.4.0
-// RelationFlips™ - Library Hero Carousel - Refined Layout
-// CHANGES v1.5.0: Removed book counter, taller book covers (aspect-[3/5]), equal button spacing
+// Version: 1.7.0
+// Last Version: 1.6.0
+// RelationFlips™ - Library Hero Carousel - Badges at Bottom
+// CHANGES v1.7.0: Badges pushed to flush bottom using flexbox layout
 
 'use client';
 
@@ -39,7 +39,6 @@ export function LibraryHeroCarousel({ books }: LibraryHeroCarouselProps) {
 
   const currentBook = shuffledBooks[currentIndex];
   const foundation = getFoundationById(currentBook?.foundation);
-  const amazonUrl = currentBook ? `https://www.amazon.com/dp/${currentBook.asin}?tag=YOUR_AFFILIATE_TAG` : '';
 
   // Navigate to next/previous book
   const goToNext = useCallback(() => {
@@ -141,7 +140,7 @@ export function LibraryHeroCarousel({ books }: LibraryHeroCarouselProps) {
           </div>
 
           {/* RIGHT: Book Info (3 cols) */}
-          <div className="col-span-3 space-y-3">
+          <div className="col-span-3 flex flex-col">
             <div>
               <h3 className="text-xl font-bold text-gray-900 leading-tight">
                 {currentBook.title}
@@ -153,7 +152,7 @@ export function LibraryHeroCarousel({ books }: LibraryHeroCarouselProps) {
 
             {/* Rating */}
             {currentBook.rating && (
-              <div className="flex items-center gap-2">
+              <div className="flex items-center gap-2 mt-3">
                 <div className="flex items-center">
                   {Array.from({ length: 5 }).map((_, i) => (
                     <Star
@@ -175,13 +174,13 @@ export function LibraryHeroCarousel({ books }: LibraryHeroCarouselProps) {
 
             {/* Book Summary */}
             {(currentBook.why_it_matters || currentBook.summary) && (
-              <p className="text-sm text-gray-700 leading-relaxed line-clamp-4">
+              <p className="text-sm text-gray-700 leading-relaxed line-clamp-4 mt-3">
                 {currentBook.why_it_matters || currentBook.summary}
               </p>
             )}
 
-            {/* Badges - Foundation, Audible, Vibe, Tags */}
-            <div className="flex flex-wrap gap-1.5">
+            {/* Badges - Pushed to bottom with mt-auto */}
+            <div className="flex flex-wrap gap-1.5 mt-auto pt-3">
               {foundation && (
                 <Badge variant="foundation">
                   {foundation.name}
@@ -202,25 +201,6 @@ export function LibraryHeroCarousel({ books }: LibraryHeroCarouselProps) {
                   {tag}
                 </Badge>
               ))}
-            </div>
-
-            {/* CTA Button - Equal spacing top and bottom */}
-            <div className="pt-3">
-              <a
-                href={amazonUrl}
-                target="_blank"
-                rel="noopener noreferrer"
-                className="
-                  block w-full text-center
-                  rounded-full bg-gradient-to-r from-coral-500 to-coral-600 
-                  px-5 py-3 text-sm font-semibold text-white shadow-md 
-                  hover:from-coral-600 hover:to-coral-700 
-                  transition-all duration-200
-                "
-                onClick={(e) => e.stopPropagation()}
-              >
-                Buy on Amazon
-              </a>
             </div>
           </div>
         </div>
