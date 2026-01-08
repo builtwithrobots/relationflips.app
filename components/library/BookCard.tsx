@@ -1,9 +1,9 @@
 // File: components/library/BookCard.tsx
 // Created: 2026-01-05
-// Version: 3.5.0
-// Last Version: 3.4.1
-// RelationFlips™ - Book Card with Conditional Status Display
-// CHANGES v3.5.0: Status dropdown only shows when onStatusChange handler exists (hides on public library)
+// Version: 3.6.0
+// Last Version: 3.5.0
+// RelationFlips™ - Book Card with Modal Integration
+// CHANGES v3.6.0: Added BookDetailModal integration, Details button opens modal, added modal state management
 
 'use client';
 
@@ -11,6 +11,7 @@ import React, { useState } from 'react';
 import { Lock, Star, Info, BookOpen, BookMarked, CheckCircle2, ChevronDown } from 'lucide-react';
 import { Listbox, ListboxButton, ListboxOptions, ListboxOption } from '@headlessui/react';
 import type { BookWithUnlockStatus, ReadingStatus } from '@/lib/books/types';
+import { BookDetailModal } from './BookDetailModal';
 
 interface BookCardProps {
   book: BookWithUnlockStatus;
@@ -63,6 +64,7 @@ export function BookCard({
 }: BookCardProps) {
   const [hover, setHover] = useState(false);
   const [isLoadingAction, setIsLoadingAction] = useState(false);
+  const [isModalOpen, setIsModalOpen] = useState(false);
 
   // Get current status config
   const currentStatusValue = book.readingStatus || 'next';
@@ -194,7 +196,7 @@ export function BookCard({
             {book.author}
           </p>
 
-          {/* Line 4: Rating with Info Icon (always present) */}
+          {/* Line 4: Rating with Details Button (always present) */}
           {book.rating ? (
             <div className="flex items-center gap-2 mt-1">
               <div className="flex items-center gap-1">
@@ -202,6 +204,7 @@ export function BookCard({
                 <span className="text-xs font-medium">{book.rating}</span>
               </div>
               <button
+                onClick={() => setIsModalOpen(true)}
                 className="
                   flex items-center gap-1
                   text-xs text-gray-500 hover:text-coral-500
@@ -293,6 +296,13 @@ export function BookCard({
           )}
         </div>
       )}
+
+      {/* Book Detail Modal */}
+      <BookDetailModal 
+        book={book}
+        isOpen={isModalOpen}
+        onClose={() => setIsModalOpen(false)}
+      />
     </div>
   );
 }
