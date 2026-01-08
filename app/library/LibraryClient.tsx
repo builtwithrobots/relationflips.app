@@ -1,9 +1,9 @@
 // File: app/library/LibraryClient.tsx
 // Created: 2026-01-07
-// Version: 1.0.1
-// Last Version: 1.0.0
+// Version: 1.1.0
+// Last Version: 1.0.1
 // RelationFlips™ - Public Library Client Component
-// CHANGES v1.0.1: Changed grid to 5 columns on XL screens, reduced gap from 6 to 4
+// CHANGES v1.1.0: Added justify-items-center to grid for mobile centering
 
 'use client';
 
@@ -174,9 +174,9 @@ export function LibraryClient({ books }: LibraryClientProps) {
         </p>
       </div>
 
-      {/* Books Grid - 5 Columns on XL */}
+      {/* Books Grid - 5 Columns on XL, Centered on Mobile */}
       {filteredAndSortedBooks.length > 0 ? (
-        <div className="grid grid-cols-1 md:grid-cols-3 lg:grid-cols-4 xl:grid-cols-5 gap-4">
+        <div className="grid grid-cols-1 md:grid-cols-3 lg:grid-cols-4 xl:grid-cols-5 gap-4 justify-items-center">
           {filteredAndSortedBooks.map(book => (
             <BookCard
               key={book.id}
