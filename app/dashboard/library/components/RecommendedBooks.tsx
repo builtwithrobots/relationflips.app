@@ -1,9 +1,9 @@
 // File: app/dashboard/library/components/RecommendedBooks.tsx
 // Created: 2026-01-06
-// Version: 3.1.0
-// Last Version: 3.0.0
+// Version: 3.2.0
+// Last Version: 3.1.0
 // RelationFlips™ - FOMO-Driven Recommended Books Section
-// CHANGES v3.1.0: Added "Discover & Unlock" FOMO messaging to drive activity
+// CHANGES v3.2.0: Updated grid to match FoundationProgress layout (5 cols XL, gap-4)
 
 'use client';
 
@@ -19,9 +19,9 @@ interface RecommendedBooksProps {
 
 export function RecommendedBooks({ books, onStatusChange }: RecommendedBooksProps) {
   const [isExpanded, setIsExpanded] = useState(false);
-
+  
   if (books.length === 0) return null;
-
+  
   return (
     <section className="bg-gradient-to-br from-coral-50 via-peach-50 to-white rounded-2xl shadow-sm border-2 border-coral-200 overflow-hidden">
       {/* Collapsible Header with FOMO */}
@@ -82,8 +82,8 @@ export function RecommendedBooks({ books, onStatusChange }: RecommendedBooksProp
             </div>
           </div>
 
-          {/* Books Grid */}
-          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+          {/* Books Grid - Match Foundation Progress Layout */}
+          <div className="grid grid-cols-1 md:grid-cols-3 lg:grid-cols-4 xl:grid-cols-5 gap-4">
             {books.map(book => (
               <BookCard
                 key={book.id}
