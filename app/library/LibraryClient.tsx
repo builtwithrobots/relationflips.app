@@ -1,9 +1,9 @@
 // File: app/library/LibraryClient.tsx
 // Created: 2026-01-07
-// Version: 1.0.0
-// Last Version: N/A
+// Version: 1.0.1
+// Last Version: 1.0.0
 // RelationFlips™ - Public Library Client Component
-// CHANGES v1.0.0: Initial creation - search, filter, sort with BookCard grid
+// CHANGES v1.0.1: Changed grid to 5 columns on XL screens, reduced gap from 6 to 4
 
 'use client';
 
@@ -174,9 +174,9 @@ export function LibraryClient({ books }: LibraryClientProps) {
         </p>
       </div>
 
-      {/* Books Grid */}
+      {/* Books Grid - 5 Columns on XL */}
       {filteredAndSortedBooks.length > 0 ? (
-        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-6">
+        <div className="grid grid-cols-1 md:grid-cols-3 lg:grid-cols-4 xl:grid-cols-5 gap-4">
           {filteredAndSortedBooks.map(book => (
             <BookCard
               key={book.id}
