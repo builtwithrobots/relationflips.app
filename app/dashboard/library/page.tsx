@@ -1,11 +1,11 @@
 // File: app/dashboard/library/page.tsx
 // Created: 2026-01-06
-// Version: 2.1.1
-// Last Version: 2.1.0
-// RelationFlips™ - Elite Dashboard Library Experience with Stats + Orange CTA
-// CHANGES v2.1.1: Fixed - passes stats to LibraryHeader (stats tracker at top, orange CTA at bottom)
+// Version: 2.2.0
+// Last Version: 2.1.1
+// RelationFlips™ - Elite Dashboard Library with Personalized Title
+// CHANGES v2.2.0: Fetches user firstName, passes to LibraryHeader for "[Name]'s Library", removed LibraryFilters (moved to FoundationProgressList)
 
-import { auth } from '@clerk/nextjs/server';
+import { auth, currentUser } from '@clerk/nextjs/server';
 import { redirect } from 'next/navigation';
 import { Suspense } from 'react';
 import Link from 'next/link';
@@ -25,7 +25,7 @@ import { LibraryClientWrapper } from './LibraryClientWrapper';
 
 export const metadata = {
   title: 'My Library | RelationFlips Dashboard',
-  description: 'Your personalized relationship book library with expert recommendations'
+  description: 'Your personalized relationship intelligence hub with expert recommendations'
 };
 
 export default async function DashboardLibraryPage() {
@@ -34,6 +34,10 @@ export default async function DashboardLibraryPage() {
   if (!userId) {
     redirect('/sign-in');
   }
+
+  // Fetch user data for personalized title
+  const user = await currentUser();
+  const userName = user?.firstName || 'My';
 
   // Parallel data fetching with error handling
   try {
@@ -64,7 +68,7 @@ export default async function DashboardLibraryPage() {
     const lockedBooks = booksWithStatus.filter(b => !b.isUnlocked);
     const recommendedBooks = lockedBooks
       .sort((a, b) => (b.rating || 0) - (a.rating || 0))
-      .slice(0, 6); // Increased from 3 to 6 for carousel
+      .slice(0, 6);
 
     // Create foundation stats map
     const statsMap = new Map(
@@ -108,13 +112,14 @@ export default async function DashboardLibraryPage() {
       <div className="min-h-screen bg-gradient-to-br from-peach-50 via-coral-50 to-white py-8 px-4 sm:px-6 lg:px-8">
         <div className="max-w-7xl mx-auto space-y-8">
           
-          {/* Header WITH Stats Tracker */}
+          {/* Header WITH Personalized Title & Stats Tracker */}
           <LibraryHeader 
+            userName={userName}
             totalBooks={totalBooks}
             stats={readingStats}
           />
 
-          {/* Client-side Interactive Wrapper */}
+          {/* Client-side Interactive Wrapper (Search/Filter moved to FoundationProgressList) */}
           <LibraryClientWrapper
             recentUnlock={recentUnlock}
             recommendedBooks={recommendedBooks}
