@@ -1,9 +1,9 @@
 // File: app/library/components/LibraryHeroCarousel.tsx
 // Created: 2026-01-07
-// Version: 2.3.1
-// Last Version: 2.3.0
-// RelationFlips™ - Library Hero Carousel - Fixed Book Sizes
-// CHANGES v2.3.1: All books now use fixed 380px height container with object-contain, ensuring identical sizing with no distortion
+// Version: 2.4.0
+// Last Version: 2.3.1
+// RelationFlips™ - Library Hero Carousel - Industry Standard Sizing
+// CHANGES v2.4.0: Expert-recommended approach - fixed 280×380px container, object-contain, subtle bg-gray-50 background, all books identical size
 
 'use client';
 
@@ -112,17 +112,15 @@ export function LibraryHeroCarousel({ books }: LibraryHeroCarouselProps) {
         }`}
       >
         <div className="grid grid-cols-5 gap-6 h-full">
-          {/* LEFT: Book Cover (3 cols) - Fixed Size Container, No Distortion */}
-          <div className="col-span-3">
-            <div className="relative w-full h-[380px] flex items-start justify-start">
+          {/* LEFT: Book Cover (3 cols) - Fixed Container, Expert-Recommended Approach */}
+          <div className="col-span-3 flex items-start justify-start">
+            <div className="relative w-[280px] h-[380px] bg-gray-50 rounded-lg flex items-center justify-center">
               {currentBook.cover_image_url ? (
-                <div className="w-full h-full flex items-start justify-start">
-                  <img
-                    src={currentBook.cover_image_url}
-                    alt={`${currentBook.title} by ${currentBook.author}`}
-                    className="max-w-full max-h-full w-auto h-auto object-contain rounded-lg shadow-lg"
-                  />
-                </div>
+                <img
+                  src={currentBook.cover_image_url}
+                  alt={`${currentBook.title} by ${currentBook.author}`}
+                  className="w-full h-full object-contain rounded-lg shadow-lg"
+                />
               ) : (
                 <div className="w-full h-full bg-coral-500 rounded-lg shadow-lg flex items-center justify-center p-4">
                   <div className="text-center">
@@ -134,7 +132,7 @@ export function LibraryHeroCarousel({ books }: LibraryHeroCarouselProps) {
 
               {/* Pause Indicator */}
               {isPaused && (
-                <div className="absolute top-2 right-2 bg-black/70 backdrop-blur-sm rounded-full p-1.5">
+                <div className="absolute top-2 right-2 bg-black/70 backdrop-blur-sm rounded-full p-1.5 z-10">
                   <Pause className="w-3 h-3 text-white" />
                 </div>
               )}
