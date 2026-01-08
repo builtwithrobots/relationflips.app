@@ -28,7 +28,7 @@ export default async function LibraryPage() {
             </h1>
             <p className="mt-6 text-lg leading-8 text-gray-600">
               Explore our curated collection of {books.length}+ expert-selected books across 12 relationship foundations. 
-              From trust-building to communication mastery, find the perfect resource for your journey.
+              From trust-building to communication mastery, find the perfect resource for your relationship journey.
             </p>
             <div className="mt-10 flex items-center justify-center gap-x-6">
               <a
