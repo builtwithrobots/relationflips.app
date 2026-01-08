@@ -1,9 +1,9 @@
 // File: app/library/components/LibraryHeroCarousel.tsx
 // Created: 2026-01-07
-// Version: 2.2.2
-// Last Version: 2.2.1
-// RelationFlips™ - Library Hero Carousel - Reduced Height
-// CHANGES v2.2.2: Reduced container height by 25px (455px total), book max-height adjusted to 335px
+// Version: 2.3.1
+// Last Version: 2.3.0
+// RelationFlips™ - Library Hero Carousel - Fixed Book Sizes
+// CHANGES v2.3.1: All books now use fixed 380px height container with object-contain, ensuring identical sizing with no distortion
 
 'use client';
 
@@ -112,17 +112,19 @@ export function LibraryHeroCarousel({ books }: LibraryHeroCarouselProps) {
         }`}
       >
         <div className="grid grid-cols-5 gap-6 h-full">
-          {/* LEFT: Book Cover (2 cols) - Top Aligned, Flush Left, Natural Proportions */}
-          <div className="col-span-2">
-            <div className="relative">
+          {/* LEFT: Book Cover (3 cols) - Fixed Size Container, No Distortion */}
+          <div className="col-span-3">
+            <div className="relative w-full h-[380px] flex items-start justify-start">
               {currentBook.cover_image_url ? (
-                <img
-                  src={currentBook.cover_image_url}
-                  alt={`${currentBook.title} by ${currentBook.author}`}
-                  className="w-full max-h-[335px] object-contain object-left-top rounded-lg shadow-lg"
-                />
+                <div className="w-full h-full flex items-start justify-start">
+                  <img
+                    src={currentBook.cover_image_url}
+                    alt={`${currentBook.title} by ${currentBook.author}`}
+                    className="max-w-full max-h-full w-auto h-auto object-contain rounded-lg shadow-lg"
+                  />
+                </div>
               ) : (
-                <div className="w-full h-[335px] bg-coral-500 rounded-lg shadow-lg flex items-center justify-center p-4">
+                <div className="w-full h-full bg-coral-500 rounded-lg shadow-lg flex items-center justify-center p-4">
                   <div className="text-center">
                     <h3 className="text-base font-bold text-white mb-2">{currentBook.title}</h3>
                     <p className="text-white/90 text-xs">{currentBook.author}</p>
@@ -139,8 +141,8 @@ export function LibraryHeroCarousel({ books }: LibraryHeroCarouselProps) {
             </div>
           </div>
 
-          {/* RIGHT: Book Info (3 cols) */}
-          <div className="col-span-3 flex flex-col h-full min-h-0">
+          {/* RIGHT: Book Info (2 cols) - Narrower */}
+          <div className="col-span-2 flex flex-col h-full min-h-0">
             {/* Title & Author - Fixed */}
             <div className="flex-shrink-0">
               <h3 className="text-xl font-bold text-gray-900 leading-tight">
