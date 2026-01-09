@@ -1,13 +1,13 @@
 // File: app/rfadmin/link-health/page.tsx
 // Created: 2026-01-02
-// Version: 2.3.0
-// Last Version: 2.2.0
-// RelationFlips™ - Client-Side Link Health Checking
-// CHANGES v2.3.0: Moved link checking to browser (client-side) to bypass Amazon bot detection using admin's legitimate session
+// Version: 2.5.0
+// Last Version: 2.4.0
+// RelationFlips™ - Link Health with Inline ASIN Editing
+// CHANGES v2.5.0: Added ability to edit ASINs directly, fix broken links on the spot, test updated links
 
 'use client';
 
-import { useState, useEffect } from 'react';
+import { useState, useEffect, useCallback } from 'react';
 import Link from 'next/link';
 import { Button } from '@/components/ui/Button';
 import { 
@@ -19,8 +19,14 @@ import {
   Calendar,
   TrendingUp,
   Zap,
-  Pause,
-  Play
+  Play,
+  Check,
+  X as XIcon,
+  ChevronRight,
+  AlertTriangle,
+  Edit2,
+  Save,
+  RotateCcw
 } from 'lucide-react';
 
 interface Book {
@@ -46,15 +52,8 @@ interface Stats {
   lastCheckDate: string | null;
 }
 
-interface CheckResult {
-  bookId: string;
-  title: string;
-  amazonStatus: 'active' | 'broken' | 'unavailable';
-  audibleStatus: 'active' | 'broken' | 'unavailable' | 'not_applicable';
-  overallStatus: 'active' | 'broken' | 'unavailable';
-}
-
-type FilterTab = 'all' | 'active' | 'broken' | 'unavailable';
+type FilterTab = 'all' | 'active' | 'broken' | 'unavailable' | 'never_checked';
+type VerifyMode = 'off' | 'active';
 
 export default function LinkHealthPage() {
   const [stats, setStats] = useState<Stats>({
@@ -68,15 +67,66 @@ export default function LinkHealthPage() {
   const [isLoading, setIsLoading] = useState(true);
   const [activeFilter, setActiveFilter] = useState<FilterTab>('all');
   const [updatingBook, setUpdatingBook] = useState<string | null>(null);
-  const [isCheckingLinks, setIsCheckingLinks] = useState(false);
-  const [isPaused, setIsPaused] = useState(false);
-  const [checkProgress, setCheckProgress] = useState({ current: 0, total: 0 });
-  const [checkResults, setCheckResults] = useState<CheckResult[]>([]);
-  const [currentBookTitle, setCurrentBookTitle] = useState('');
+  
+  // Quick Verify mode
+  const [verifyMode, setVerifyMode] = useState<VerifyMode>('off');
+  const [currentBookIndex, setCurrentBookIndex] = useState(0);
+  const [verifiedCount, setVerifiedCount] = useState(0);
+  const [verifyQueue, setVerifyQueue] = useState<Book[]>([]);
+
+  // ASIN editing
+  const [editingBook, setEditingBook] = useState<string | null>(null);
+  const [editedAsin, setEditedAsin] = useState('');
+  const [editedAudibleAsin, setEditedAudibleAsin] = useState('');
 
   useEffect(() => {
     fetchLinkHealth();
   }, []);
+
+  // Keyboard shortcuts for Quick Verify mode
+  useEffect(() => {
+    if (verifyMode !== 'active' || verifyQueue.length === 0) return;
+
+    const handleKeyPress = (e: KeyboardEvent) => {
+      // Prevent if typing in an input
+      if ((e.target as HTMLElement).tagName === 'INPUT' || 
+          (e.target as HTMLElement).tagName === 'SELECT') return;
+
+      const currentBook = verifyQueue[currentBookIndex];
+      if (!currentBook) return;
+
+      switch(e.key.toLowerCase()) {
+        case ' ': // Space = Active
+        case 'a': // A = Active
+          e.preventDefault();
+          markBookStatus(currentBook.id, 'active');
+          break;
+        case 'x': // X = Broken
+        case 'b': // B = Broken
+          e.preventDefault();
+          markBookStatus(currentBook.id, 'broken');
+          break;
+        case 'u': // U = Unavailable
+          e.preventDefault();
+          markBookStatus(currentBook.id, 'unavailable');
+          break;
+        case 'e': // E = Edit ASIN
+          e.preventDefault();
+          startEditingAsin(currentBook);
+          break;
+        case 'escape': // ESC = Exit verify mode or cancel edit
+          if (editingBook) {
+            cancelEditingAsin();
+          } else {
+            exitVerifyMode();
+          }
+          break;
+      }
+    };
+
+    window.addEventListener('keydown', handleKeyPress);
+    return () => window.removeEventListener('keydown', handleKeyPress);
+  }, [verifyMode, currentBookIndex, verifyQueue, editingBook]);
 
   const fetchLinkHealth = async () => {
     setIsLoading(true);
@@ -90,210 +140,6 @@ export default function LinkHealthPage() {
     } finally {
       setIsLoading(false);
     }
-  };
-
-  // Client-side link checker - runs in browser
-  const checkUrlInBrowser = async (url: string): Promise<'active' | 'broken' | 'unavailable'> => {
-    try {
-      const controller = new AbortController();
-      const timeoutId = setTimeout(() => controller.abort(), 15000); // 15 second timeout
-
-      // Use fetch with no-cors mode to avoid CORS issues
-      // We can't read the response, but we can detect network errors
-      const response = await fetch(url, {
-        method: 'HEAD',
-        mode: 'no-cors', // Bypass CORS restrictions
-        signal: controller.signal,
-        credentials: 'include', // Use browser's cookies
-        cache: 'no-cache'
-      });
-
-      clearTimeout(timeoutId);
-
-      // With no-cors, we can't read status codes
-      // But if fetch succeeds without error, the URL is probably valid
-      return 'active';
-
-    } catch (error: any) {
-      console.error(`Error checking ${url}:`, error);
-
-      // Network error or timeout = unavailable (might be temporary)
-      if (error.name === 'AbortError') {
-        return 'unavailable';
-      }
-
-      // Other fetch errors = broken
-      return 'broken';
-    }
-  };
-
-  // Alternative: Try to load in hidden iframe (more reliable for Amazon)
-  const checkUrlViaIframe = (url: string): Promise<'active' | 'broken' | 'unavailable'> => {
-    return new Promise((resolve) => {
-      const iframe = document.createElement('iframe');
-      iframe.style.display = 'none';
-      iframe.style.position = 'absolute';
-      iframe.style.width = '0';
-      iframe.style.height = '0';
-      
-      const timeout = setTimeout(() => {
-        cleanup();
-        resolve('unavailable'); // Timeout = unavailable
-      }, 15000);
-
-      const cleanup = () => {
-        clearTimeout(timeout);
-        if (iframe.parentNode) {
-          document.body.removeChild(iframe);
-        }
-      };
-
-      iframe.onload = () => {
-        cleanup();
-        resolve('active'); // Successfully loaded
-      };
-
-      iframe.onerror = () => {
-        cleanup();
-        resolve('broken'); // Failed to load
-      };
-
-      document.body.appendChild(iframe);
-      iframe.src = url;
-    });
-  };
-
-  const delay = (ms: number) => new Promise(resolve => setTimeout(resolve, ms));
-
-  const checkAllLinks = async () => {
-    if (isCheckingLinks) {
-      setIsPaused(!isPaused);
-      return;
-    }
-    
-    const confirmed = confirm(
-      `This will check ${stats.total} books in your browser and may take ${Math.ceil(stats.total * 2 / 60)} minutes.\n\n` +
-      `Keep this tab open and active. Continue?`
-    );
-    
-    if (!confirmed) return;
-
-    setIsCheckingLinks(true);
-    setIsPaused(false);
-    setCheckProgress({ current: 0, total: stats.total });
-    setCheckResults([]);
-
-    const results: CheckResult[] = [];
-
-    for (let i = 0; i < allBooks.length; i++) {
-      // Check if paused
-      while (isPaused && isCheckingLinks) {
-        await delay(500);
-      }
-
-      if (!isCheckingLinks) break; // User cancelled
-
-      const book = allBooks[i];
-      setCurrentBookTitle(book.title);
-      setCheckProgress({ current: i + 1, total: stats.total });
-
-      try {
-        // Check Amazon link using iframe method (more reliable)
-        const amazonUrl = `https://www.amazon.com/dp/${book.asin}`;
-        const amazonStatus = await checkUrlViaIframe(amazonUrl);
-
-        // Check Audible link (if applicable)
-        let audibleStatus: 'active' | 'broken' | 'unavailable' | 'not_applicable' = 'not_applicable';
-        if (book.audible_available && book.audible_asin) {
-          const audibleUrl = `https://www.audible.com/pd/${book.audible_asin}`;
-          audibleStatus = await checkUrlViaIframe(audibleUrl);
-        }
-
-        // Calculate overall status (worst case wins)
-        let overallStatus: 'active' | 'broken' | 'unavailable' = 'active';
-        if (amazonStatus === 'broken' || audibleStatus === 'broken') {
-          overallStatus = 'broken';
-        } else if (amazonStatus === 'unavailable' || audibleStatus === 'unavailable') {
-          overallStatus = 'unavailable';
-        }
-
-        // Update database via API
-        await fetch('/api/admin/books/update-link-status', {
-          method: 'PUT',
-          headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({ 
-            bookId: book.id, 
-            linkType: 'amazon', 
-            status: amazonStatus 
-          })
-        });
-
-        if (audibleStatus !== 'not_applicable') {
-          await fetch('/api/admin/books/update-link-status', {
-            method: 'PUT',
-            headers: { 'Content-Type': 'application/json' },
-            body: JSON.stringify({ 
-              bookId: book.id, 
-              linkType: 'audible', 
-              status: audibleStatus 
-            })
-          });
-        }
-
-        const result: CheckResult = {
-          bookId: book.id,
-          title: book.title,
-          amazonStatus,
-          audibleStatus,
-          overallStatus
-        };
-
-        results.push(result);
-        setCheckResults([...results]);
-
-        // Delay between checks (2 seconds)
-        if (i < allBooks.length - 1) {
-          await delay(2000);
-        }
-
-      } catch (error) {
-        console.error(`Error checking book ${book.id}:`, error);
-        results.push({
-          bookId: book.id,
-          title: book.title,
-          amazonStatus: 'unavailable',
-          audibleStatus: 'not_applicable',
-          overallStatus: 'unavailable'
-        });
-      }
-    }
-
-    // Calculate summary
-    const summary = {
-      totalChecked: results.length,
-      active: results.filter(r => r.overallStatus === 'active').length,
-      broken: results.filter(r => r.overallStatus === 'broken').length,
-      unavailable: results.filter(r => r.overallStatus === 'unavailable').length
-    };
-
-    alert(
-      `Link check complete!\n\n` +
-      `✅ Active: ${summary.active}\n` +
-      `❌ Broken: ${summary.broken}\n` +
-      `⚠️ Unavailable: ${summary.unavailable}`
-    );
-
-    setIsCheckingLinks(false);
-    setIsPaused(false);
-    setCurrentBookTitle('');
-    await fetchLinkHealth(); // Refresh data
-  };
-
-  const cancelCheck = () => {
-    setIsCheckingLinks(false);
-    setIsPaused(false);
-    setCurrentBookTitle('');
-    fetchLinkHealth();
   };
 
   const updateLinkStatus = async (bookId: string, linkType: 'amazon' | 'audible', status: string) => {
@@ -318,10 +164,194 @@ export default function LinkHealthPage() {
     }
   };
 
+  // ASIN editing functions
+  const startEditingAsin = (book: Book) => {
+    setEditingBook(book.id);
+    setEditedAsin(book.asin);
+    setEditedAudibleAsin(book.audible_asin || '');
+  };
+
+  const cancelEditingAsin = () => {
+    setEditingBook(null);
+    setEditedAsin('');
+    setEditedAudibleAsin('');
+  };
+
+  const saveAsinChanges = async (bookId: string) => {
+    if (!editedAsin.trim()) {
+      alert('Amazon ASIN cannot be empty');
+      return;
+    }
+
+    setUpdatingBook(bookId);
+    try {
+      const response = await fetch('/api/admin/books/update-asins', {
+        method: 'PUT',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ 
+          bookId, 
+          asin: editedAsin.trim(),
+          audibleAsin: editedAudibleAsin.trim() || null
+        })
+      });
+
+      if (response.ok) {
+        await fetchLinkHealth();
+        cancelEditingAsin();
+        
+        // If in verify mode, update the queue
+        if (verifyMode === 'active') {
+          const updatedQueue = [...verifyQueue];
+          updatedQueue[currentBookIndex] = {
+            ...updatedQueue[currentBookIndex],
+            asin: editedAsin.trim(),
+            audible_asin: editedAudibleAsin.trim() || undefined
+          };
+          setVerifyQueue(updatedQueue);
+        }
+      } else {
+        const data = await response.json();
+        alert(data.error || 'Failed to update ASINs');
+      }
+    } catch (error) {
+      console.error('Failed to update ASINs:', error);
+      alert('Failed to update ASINs');
+    } finally {
+      setUpdatingBook(null);
+    }
+  };
+
+  const testUpdatedLinks = (book: Book) => {
+    const amazonUrl = `https://www.amazon.com/dp/${editedAsin.trim()}`;
+    window.open(amazonUrl, '_blank');
+
+    if (editedAudibleAsin.trim()) {
+      const audibleUrl = `https://www.audible.com/pd/${editedAudibleAsin.trim()}`;
+      setTimeout(() => {
+        window.open(audibleUrl, '_blank');
+      }, 500);
+    }
+  };
+
+  // Quick Verify functions
+  const startQuickVerify = () => {
+    // Create prioritized queue
+    const queue = [...allBooks].sort((a, b) => {
+      // Never checked books first
+      const aChecked = a.last_checked ? new Date(a.last_checked).getTime() : 0;
+      const bChecked = b.last_checked ? new Date(b.last_checked).getTime() : 0;
+      
+      if (aChecked === 0 && bChecked > 0) return -1;
+      if (bChecked === 0 && aChecked > 0) return 1;
+      
+      // Then by oldest checked
+      return aChecked - bChecked;
+    });
+
+    setVerifyQueue(queue);
+    setCurrentBookIndex(0);
+    setVerifiedCount(0);
+    setVerifyMode('active');
+
+    // Auto-open first book links
+    if (queue.length > 0) {
+      openBookLinks(queue[0]);
+    }
+  };
+
+  const openBookLinks = (book: Book) => {
+    const amazonUrl = `https://www.amazon.com/dp/${book.asin}`;
+    window.open(amazonUrl, '_blank');
+
+    if (book.audible_available && book.audible_asin) {
+      const audibleUrl = `https://www.audible.com/pd/${book.audible_asin}`;
+      setTimeout(() => {
+        window.open(audibleUrl, '_blank');
+      }, 500);
+    }
+  };
+
+  const markBookStatus = async (bookId: string, overallStatus: 'active' | 'broken' | 'unavailable') => {
+    const book = verifyQueue[currentBookIndex];
+    if (!book || book.id !== bookId) return;
+
+    setUpdatingBook(bookId);
+
+    try {
+      // Update Amazon status
+      await fetch('/api/admin/books/update-link-status', {
+        method: 'PUT',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ 
+          bookId, 
+          linkType: 'amazon', 
+          status: overallStatus 
+        })
+      });
+
+      // Update Audible status (if applicable)
+      if (book.audible_available && book.audible_asin) {
+        await fetch('/api/admin/books/update-link-status', {
+          method: 'PUT',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ 
+            bookId, 
+            linkType: 'audible', 
+            status: overallStatus 
+          })
+        });
+      }
+
+      setVerifiedCount(prev => prev + 1);
+
+      // Auto-advance to next book
+      const nextIndex = currentBookIndex + 1;
+      if (nextIndex < verifyQueue.length) {
+        setCurrentBookIndex(nextIndex);
+        // Auto-open next book links after short delay
+        setTimeout(() => {
+          openBookLinks(verifyQueue[nextIndex]);
+        }, 800);
+      } else {
+        // Queue complete
+        alert(`✅ Verification complete!\n\nVerified ${verifiedCount + 1} books.`);
+        exitVerifyMode();
+        await fetchLinkHealth();
+      }
+
+    } catch (error) {
+      console.error('Failed to update status:', error);
+      alert('Failed to update status');
+    } finally {
+      setUpdatingBook(null);
+    }
+  };
+
+  const skipCurrentBook = () => {
+    const nextIndex = currentBookIndex + 1;
+    if (nextIndex < verifyQueue.length) {
+      setCurrentBookIndex(nextIndex);
+      openBookLinks(verifyQueue[nextIndex]);
+    } else {
+      exitVerifyMode();
+    }
+  };
+
+  const exitVerifyMode = async () => {
+    setVerifyMode('off');
+    setVerifyQueue([]);
+    setCurrentBookIndex(0);
+    cancelEditingAsin();
+    await fetchLinkHealth();
+  };
+
   const filteredBooks = allBooks.filter(book => {
     if (activeFilter === 'all') return true;
+    if (activeFilter === 'never_checked') return !book.last_checked;
     return book.link_status === activeFilter;
   });
+
+  const neverCheckedCount = allBooks.filter(b => !b.last_checked).length;
 
   const formatDate = (dateString: string | null) => {
     if (!dateString) return 'Never';
@@ -353,6 +383,247 @@ export default function LinkHealthPage() {
     );
   }
 
+  // Quick Verify Mode UI
+  if (verifyMode === 'active' && verifyQueue.length > 0) {
+    const currentBook = verifyQueue[currentBookIndex];
+    const progress = ((currentBookIndex + 1) / verifyQueue.length) * 100;
+    const remaining = verifyQueue.length - currentBookIndex - 1;
+    const isEditing = editingBook === currentBook.id;
+
+    return (
+      <div className="min-h-screen bg-gradient-to-br from-coral-50 to-peach-50 p-8">
+        <div className="max-w-4xl mx-auto">
+          {/* Header */}
+          <div className="flex items-center justify-between mb-6">
+            <div>
+              <h1 className="text-3xl font-bold text-gray-900">Quick Verify Mode</h1>
+              <p className="text-sm text-gray-600 mt-1">
+                {verifiedCount} verified • {remaining} remaining
+              </p>
+            </div>
+            <Button
+              onClick={exitVerifyMode}
+              variant="outline"
+              className="text-red-600 hover:text-red-700"
+            >
+              Exit (ESC)
+            </Button>
+          </div>
+
+          {/* Progress Bar */}
+          <div className="bg-white rounded-xl shadow-sm border border-gray-200 p-6 mb-6">
+            <div className="flex items-center justify-between mb-2">
+              <span className="text-sm font-medium text-gray-700">
+                Book {currentBookIndex + 1} of {verifyQueue.length}
+              </span>
+              <span className="text-sm text-gray-600">{Math.round(progress)}%</span>
+            </div>
+            <div className="w-full bg-gray-200 rounded-full h-3 overflow-hidden">
+              <div
+                className="h-full bg-gradient-to-r from-coral-400 to-coral-500 rounded-full transition-all duration-300"
+                style={{ width: `${progress}%` }}
+              />
+            </div>
+          </div>
+
+          {/* Current Book Card */}
+          <div className="bg-white rounded-2xl shadow-lg border-2 border-coral-200 p-8">
+            <div className="text-center mb-6">
+              <h2 className="text-2xl font-bold text-gray-900 mb-2">
+                {currentBook.title}
+              </h2>
+              <p className="text-lg text-gray-600">by {currentBook.author}</p>
+              <div className="flex items-center justify-center gap-2 mt-3">
+                <span className="px-3 py-1 bg-gray-100 rounded-full text-sm">
+                  {capitalizeFoundation(currentBook.foundation)}
+                </span>
+              </div>
+            </div>
+
+            {/* ASIN Editing Section */}
+            {isEditing ? (
+              <div className="bg-blue-50 border border-blue-200 rounded-lg p-6 mb-6">
+                <h3 className="text-sm font-semibold text-blue-900 mb-4">Edit ASINs</h3>
+                
+                <div className="space-y-4">
+                  {/* Amazon ASIN */}
+                  <div>
+                    <label className="block text-sm font-medium text-gray-700 mb-1">
+                      Amazon ASIN *
+                    </label>
+                    <input
+                      type="text"
+                      value={editedAsin}
+                      onChange={(e) => setEditedAsin(e.target.value)}
+                      className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-coral-500 focus:border-transparent"
+                      placeholder="B07EXAMPLE"
+                    />
+                  </div>
+
+                  {/* Audible ASIN */}
+                  {currentBook.audible_available && (
+                    <div>
+                      <label className="block text-sm font-medium text-gray-700 mb-1">
+                        Audible ASIN (optional)
+                      </label>
+                      <input
+                        type="text"
+                        value={editedAudibleAsin}
+                        onChange={(e) => setEditedAudibleAsin(e.target.value)}
+                        className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-coral-500 focus:border-transparent"
+                        placeholder="B07EXAMPLE"
+                      />
+                    </div>
+                  )}
+
+                  {/* Action Buttons */}
+                  <div className="flex gap-2 pt-2">
+                    <Button
+                      onClick={() => testUpdatedLinks(currentBook)}
+                      variant="outline"
+                      className="flex items-center gap-2"
+                    >
+                      <ExternalLink className="w-4 h-4" />
+                      Test New Links
+                    </Button>
+                    <Button
+                      onClick={() => saveAsinChanges(currentBook.id)}
+                      disabled={updatingBook === currentBook.id}
+                      className="flex items-center gap-2 bg-green-500 hover:bg-green-600 text-white"
+                    >
+                      <Save className="w-4 h-4" />
+                      Save & Continue
+                    </Button>
+                    <Button
+                      onClick={cancelEditingAsin}
+                      variant="outline"
+                      className="flex items-center gap-2"
+                    >
+                      <RotateCcw className="w-4 h-4" />
+                      Cancel
+                    </Button>
+                  </div>
+                </div>
+              </div>
+            ) : (
+              <>
+                {/* Links opened notification */}
+                <div className="bg-blue-50 border border-blue-200 rounded-lg p-4 mb-6 text-center">
+                  <p className="text-sm text-blue-800">
+                    ✓ Links opened in new tabs. Check if they work, then mark status below.
+                  </p>
+                  {currentBook.audible_available && currentBook.audible_asin && (
+                    <p className="text-xs text-blue-600 mt-1">
+                      (Both Amazon and Audible opened)
+                    </p>
+                  )}
+                  <div className="flex items-center justify-center gap-2 mt-3 text-xs text-gray-600">
+                    <span>Amazon: {currentBook.asin}</span>
+                    {currentBook.audible_asin && (
+                      <span>• Audible: {currentBook.audible_asin}</span>
+                    )}
+                  </div>
+                </div>
+
+                {/* Action Buttons - Large and Clear */}
+                <div className="grid grid-cols-3 gap-4 mb-6">
+                  <button
+                    onClick={() => markBookStatus(currentBook.id, 'active')}
+                    disabled={updatingBook === currentBook.id}
+                    className="
+                      flex flex-col items-center justify-center
+                      p-6 rounded-xl
+                      bg-green-500 hover:bg-green-600
+                      text-white
+                      transition-all
+                      disabled:opacity-50
+                      transform hover:scale-105
+                    "
+                  >
+                    <CheckCircle className="w-12 h-12 mb-2" />
+                    <span className="text-lg font-bold">Active</span>
+                    <span className="text-xs opacity-90 mt-1">(Space or A)</span>
+                  </button>
+
+                  <button
+                    onClick={() => markBookStatus(currentBook.id, 'broken')}
+                    disabled={updatingBook === currentBook.id}
+                    className="
+                      flex flex-col items-center justify-center
+                      p-6 rounded-xl
+                      bg-red-500 hover:bg-red-600
+                      text-white
+                      transition-all
+                      disabled:opacity-50
+                      transform hover:scale-105
+                    "
+                  >
+                    <XCircle className="w-12 h-12 mb-2" />
+                    <span className="text-lg font-bold">Broken</span>
+                    <span className="text-xs opacity-90 mt-1">(X or B)</span>
+                  </button>
+
+                  <button
+                    onClick={() => markBookStatus(currentBook.id, 'unavailable')}
+                    disabled={updatingBook === currentBook.id}
+                    className="
+                      flex flex-col items-center justify-center
+                      p-6 rounded-xl
+                      bg-orange-500 hover:bg-orange-600
+                      text-white
+                      transition-all
+                      disabled:opacity-50
+                      transform hover:scale-105
+                    "
+                  >
+                    <AlertCircle className="w-12 h-12 mb-2" />
+                    <span className="text-lg font-bold">Unavailable</span>
+                    <span className="text-xs opacity-90 mt-1">(U)</span>
+                  </button>
+                </div>
+              </>
+            )}
+
+            {/* Secondary Actions */}
+            <div className="flex items-center justify-between pt-4 border-t border-gray-200">
+              <button
+                onClick={() => openBookLinks(currentBook)}
+                className="text-sm text-blue-600 hover:text-blue-700 flex items-center gap-1"
+              >
+                <ExternalLink className="w-4 h-4" />
+                Reopen Links
+              </button>
+              <div className="flex items-center gap-3">
+                <button
+                  onClick={() => startEditingAsin(currentBook)}
+                  className="text-sm text-coral-600 hover:text-coral-700 flex items-center gap-1"
+                >
+                  <Edit2 className="w-4 h-4" />
+                  Edit ASIN (E)
+                </button>
+                <button
+                  onClick={skipCurrentBook}
+                  className="text-sm text-gray-600 hover:text-gray-700 flex items-center gap-1"
+                >
+                  Skip
+                  <ChevronRight className="w-4 h-4" />
+                </button>
+              </div>
+            </div>
+          </div>
+
+          {/* Keyboard Shortcuts Help */}
+          <div className="mt-6 text-center">
+            <p className="text-sm text-gray-600">
+              💡 <strong>Shortcuts:</strong> Space = Active • X = Broken • U = Unavailable • E = Edit ASIN • ESC = Exit
+            </p>
+          </div>
+        </div>
+      </div>
+    );
+  }
+
+  // Normal List View
   return (
     <div className="space-y-6">
       {/* Header */}
@@ -360,7 +631,7 @@ export default function LinkHealthPage() {
         <div>
           <h1 className="text-2xl font-bold text-gray-900">Link Health Monitor</h1>
           <p className="text-sm text-gray-600 mt-1">
-            Client-side verification using your browser session
+            Manual verification with inline ASIN editing
           </p>
         </div>
         <div className="flex gap-2">
@@ -368,101 +639,38 @@ export default function LinkHealthPage() {
             onClick={fetchLinkHealth}
             variant="outline"
             className="flex items-center gap-2"
-            disabled={isCheckingLinks}
           >
             <RefreshCw className="w-4 h-4" />
             Refresh
           </Button>
-          {isCheckingLinks ? (
-            <>
-              <Button
-                onClick={() => setIsPaused(!isPaused)}
-                variant="outline"
-                className="flex items-center gap-2"
-              >
-                {isPaused ? (
-                  <>
-                    <Play className="w-4 h-4" />
-                    Resume
-                  </>
-                ) : (
-                  <>
-                    <Pause className="w-4 h-4" />
-                    Pause
-                  </>
-                )}
-              </Button>
-              <Button
-                onClick={cancelCheck}
-                variant="outline"
-                className="flex items-center gap-2 text-red-600 hover:text-red-700"
-              >
-                Cancel
-              </Button>
-            </>
-          ) : (
-            <Button
-              onClick={checkAllLinks}
-              className="flex items-center gap-2 bg-coral-500 hover:bg-coral-600 text-white"
-            >
-              <Zap className="w-4 h-4" />
-              Check All Links
-            </Button>
-          )}
+          <Button
+            onClick={startQuickVerify}
+            className="flex items-center gap-2 bg-coral-500 hover:bg-coral-600 text-white"
+          >
+            <Zap className="w-4 h-4" />
+            Quick Verify ({verifyQueue.length || allBooks.length})
+          </Button>
         </div>
       </div>
 
-      {/* Progress Bar (shown during checking) */}
-      {isCheckingLinks && (
-        <div className="bg-white rounded-lg border border-gray-200 p-6">
-          <div className="flex items-center justify-between mb-2">
-            <span className="text-sm font-medium text-gray-700">
-              {isPaused ? '⏸️ Paused' : `Checking: ${currentBookTitle}`}
-            </span>
-            <span className="text-sm text-gray-600">
-              {checkProgress.current} / {checkProgress.total} books
-            </span>
-          </div>
-          <div className="w-full bg-gray-200 rounded-full h-3 overflow-hidden">
-            <div
-              className="h-full bg-gradient-to-r from-coral-400 to-coral-500 rounded-full transition-all duration-500"
-              style={{ width: `${(checkProgress.current / checkProgress.total) * 100}%` }}
-            />
-          </div>
-          <div className="flex items-center justify-between mt-2">
-            <p className="text-xs text-gray-500">
-              ⚠️ Keep this tab open and active • 2 second delay between checks
+      {/* Never Checked Alert */}
+      {neverCheckedCount > 0 && (
+        <div className="bg-orange-50 border border-orange-200 rounded-lg p-4 flex items-start gap-3">
+          <AlertTriangle className="w-5 h-5 text-orange-600 flex-shrink-0 mt-0.5" />
+          <div className="flex-1">
+            <p className="text-sm font-semibold text-orange-900">
+              {neverCheckedCount} books have never been verified
             </p>
-            <p className="text-xs text-gray-600">
-              ~{Math.ceil(((checkProgress.total - checkProgress.current) * 2) / 60)} min remaining
+            <p className="text-xs text-orange-700 mt-1">
+              Use Quick Verify mode to efficiently check all books. Fix broken links with inline ASIN editing.
             </p>
           </div>
-          
-          {/* Live Results Summary */}
-          {checkResults.length > 0 && (
-            <div className="mt-4 pt-4 border-t border-gray-200">
-              <div className="grid grid-cols-3 gap-4 text-center">
-                <div>
-                  <p className="text-2xl font-bold text-green-600">
-                    {checkResults.filter(r => r.overallStatus === 'active').length}
-                  </p>
-                  <p className="text-xs text-gray-600">Active</p>
-                </div>
-                <div>
-                  <p className="text-2xl font-bold text-red-600">
-                    {checkResults.filter(r => r.overallStatus === 'broken').length}
-                  </p>
-                  <p className="text-xs text-gray-600">Broken</p>
-                </div>
-                <div>
-                  <p className="text-2xl font-bold text-orange-600">
-                    {checkResults.filter(r => r.overallStatus === 'unavailable').length}
-                  </p>
-                  <p className="text-xs text-gray-600">Unavailable</p>
-                </div>
-              </div>
-            </div>
-          )}
+          <button
+            onClick={() => setActiveFilter('never_checked')}
+            className="text-sm text-orange-600 hover:text-orange-700 font-medium underline"
+          >
+            View
+          </button>
         </div>
       )}
 
@@ -511,15 +719,10 @@ export default function LinkHealthPage() {
         <div className="bg-white rounded-lg border border-gray-200 p-6">
           <div className="flex items-center justify-between">
             <div>
-              <p className="text-sm text-gray-600">Last Updated</p>
-              <p className="text-xs font-medium text-gray-900 mt-1">
-                {stats.lastCheckDate ? new Date(stats.lastCheckDate).toLocaleDateString() : 'Never'}
-              </p>
-              <p className="text-xs text-gray-500">
-                {stats.lastCheckDate ? new Date(stats.lastCheckDate).toLocaleTimeString() : ''}
-              </p>
+              <p className="text-sm text-gray-600">Never Checked</p>
+              <p className="text-3xl font-bold text-gray-900 mt-1">{neverCheckedCount}</p>
             </div>
-            <Calendar className="w-8 h-8 text-gray-400" />
+            <AlertTriangle className="w-8 h-8 text-orange-400" />
           </div>
         </div>
       </div>
@@ -527,10 +730,10 @@ export default function LinkHealthPage() {
       {/* Filter Tabs */}
       <div className="bg-white rounded-lg border border-gray-200">
         <div className="border-b border-gray-200">
-          <div className="flex gap-1 p-2">
+          <div className="flex gap-1 p-2 overflow-x-auto">
             <button
               onClick={() => setActiveFilter('all')}
-              className={`px-4 py-2 text-sm font-medium rounded-md transition-colors ${
+              className={`px-4 py-2 text-sm font-medium rounded-md transition-colors whitespace-nowrap ${
                 activeFilter === 'all'
                   ? 'bg-coral-50 text-coral-700'
                   : 'text-gray-600 hover:bg-gray-50'
@@ -539,8 +742,18 @@ export default function LinkHealthPage() {
               All ({stats.total})
             </button>
             <button
+              onClick={() => setActiveFilter('never_checked')}
+              className={`px-4 py-2 text-sm font-medium rounded-md transition-colors whitespace-nowrap ${
+                activeFilter === 'never_checked'
+                  ? 'bg-orange-50 text-orange-700'
+                  : 'text-gray-600 hover:bg-gray-50'
+              }`}
+            >
+              Never Checked ({neverCheckedCount})
+            </button>
+            <button
               onClick={() => setActiveFilter('active')}
-              className={`px-4 py-2 text-sm font-medium rounded-md transition-colors ${
+              className={`px-4 py-2 text-sm font-medium rounded-md transition-colors whitespace-nowrap ${
                 activeFilter === 'active'
                   ? 'bg-green-50 text-green-700'
                   : 'text-gray-600 hover:bg-gray-50'
@@ -550,7 +763,7 @@ export default function LinkHealthPage() {
             </button>
             <button
               onClick={() => setActiveFilter('broken')}
-              className={`px-4 py-2 text-sm font-medium rounded-md transition-colors ${
+              className={`px-4 py-2 text-sm font-medium rounded-md transition-colors whitespace-nowrap ${
                 activeFilter === 'broken'
                   ? 'bg-red-50 text-red-700'
                   : 'text-gray-600 hover:bg-gray-50'
@@ -560,7 +773,7 @@ export default function LinkHealthPage() {
             </button>
             <button
               onClick={() => setActiveFilter('unavailable')}
-              className={`px-4 py-2 text-sm font-medium rounded-md transition-colors ${
+              className={`px-4 py-2 text-sm font-medium rounded-md transition-colors whitespace-nowrap ${
                 activeFilter === 'unavailable'
                   ? 'bg-orange-50 text-orange-700'
                   : 'text-gray-600 hover:bg-gray-50'
@@ -578,94 +791,165 @@ export default function LinkHealthPage() {
               <p>No books found for this filter.</p>
             </div>
           ) : (
-            filteredBooks.map((book) => (
-              <div key={book.id} className="p-6 hover:bg-gray-50">
-                <div className="flex items-start justify-between gap-4">
-                  <div className="flex-1 min-w-0">
-                    <div className="flex items-center gap-3 mb-2">
-                      <Link
-                        href={`/rfadmin/books?bookId=${book.id}&tab=browse`}
-                        className="font-semibold text-gray-900 hover:text-coral-600 transition-colors"
-                      >
-                        {book.title}
-                      </Link>
-                      <span className={`px-2 py-0.5 text-xs font-medium rounded ${getStatusBadge(book.link_status)}`}>
-                        {book.link_status}
-                      </span>
-                    </div>
-                    <p className="text-sm text-gray-600 mb-3">by {book.author}</p>
-                    
-                    {/* Manual Status Controls */}
-                    <div className="space-y-2">
-                      {/* Amazon */}
-                      <div className="flex items-center gap-3">
-                        <span className="text-sm font-medium text-gray-700 w-20">Amazon:</span>
-                        <a
-                          href={`https://www.amazon.com/dp/${book.asin}`}
-                          target="_blank"
-                          rel="noopener noreferrer"
-                          className="flex items-center gap-1 px-3 py-1 text-sm text-blue-600 hover:bg-blue-50 rounded transition-colors"
+            filteredBooks.map((book) => {
+              const isEditing = editingBook === book.id;
+              
+              return (
+                <div key={book.id} className="p-6 hover:bg-gray-50">
+                  <div className="flex items-start justify-between gap-4">
+                    <div className="flex-1 min-w-0">
+                      <div className="flex items-center gap-3 mb-2">
+                        <Link
+                          href={`/rfadmin/books?bookId=${book.id}&tab=browse`}
+                          className="font-semibold text-gray-900 hover:text-coral-600 transition-colors"
                         >
-                          <ExternalLink className="w-3.5 h-3.5" />
-                          Test Link
-                        </a>
-                        <select
-                          value={book.amazon_link_status}
-                          onChange={(e) => updateLinkStatus(book.id, 'amazon', e.target.value)}
-                          disabled={updatingBook === book.id}
-                          className="px-3 py-1 text-sm border border-gray-300 rounded focus:ring-2 focus:ring-coral-500 disabled:opacity-50"
-                        >
-                          <option value="active">Active</option>
-                          <option value="broken">Broken</option>
-                          <option value="unavailable">Unavailable</option>
-                        </select>
+                          {book.title}
+                        </Link>
+                        <span className={`px-2 py-0.5 text-xs font-medium rounded ${getStatusBadge(book.link_status)}`}>
+                          {book.link_status}
+                        </span>
+                        {!book.last_checked && (
+                          <span className="px-2 py-0.5 text-xs font-medium rounded bg-orange-100 text-orange-700">
+                            Never Checked
+                          </span>
+                        )}
                       </div>
+                      <p className="text-sm text-gray-600 mb-3">by {book.author}</p>
+                      
+                      {/* ASIN Editing Mode */}
+                      {isEditing ? (
+                        <div className="bg-blue-50 border border-blue-200 rounded-lg p-4 mb-3">
+                          <div className="space-y-3">
+                            <div>
+                              <label className="block text-xs font-medium text-gray-700 mb-1">
+                                Amazon ASIN
+                              </label>
+                              <input
+                                type="text"
+                                value={editedAsin}
+                                onChange={(e) => setEditedAsin(e.target.value)}
+                                className="w-full px-3 py-1.5 text-sm border border-gray-300 rounded focus:ring-2 focus:ring-coral-500 focus:border-transparent"
+                              />
+                            </div>
+                            {book.audible_available && (
+                              <div>
+                                <label className="block text-xs font-medium text-gray-700 mb-1">
+                                  Audible ASIN
+                                </label>
+                                <input
+                                  type="text"
+                                  value={editedAudibleAsin}
+                                  onChange={(e) => setEditedAudibleAsin(e.target.value)}
+                                  className="w-full px-3 py-1.5 text-sm border border-gray-300 rounded focus:ring-2 focus:ring-coral-500 focus:border-transparent"
+                                />
+                              </div>
+                            )}
+                            <div className="flex gap-2">
+                              <button
+                                onClick={() => testUpdatedLinks(book)}
+                                className="px-3 py-1.5 text-xs bg-white border border-gray-300 rounded hover:bg-gray-50 flex items-center gap-1"
+                              >
+                                <ExternalLink className="w-3 h-3" />
+                                Test
+                              </button>
+                              <button
+                                onClick={() => saveAsinChanges(book.id)}
+                                disabled={updatingBook === book.id}
+                                className="px-3 py-1.5 text-xs bg-green-500 text-white rounded hover:bg-green-600 disabled:opacity-50 flex items-center gap-1"
+                              >
+                                <Save className="w-3 h-3" />
+                                Save
+                              </button>
+                              <button
+                                onClick={cancelEditingAsin}
+                                className="px-3 py-1.5 text-xs bg-white border border-gray-300 rounded hover:bg-gray-50 flex items-center gap-1"
+                              >
+                                <RotateCcw className="w-3 h-3" />
+                                Cancel
+                              </button>
+                            </div>
+                          </div>
+                        </div>
+                      ) : (
+                        /* Normal View with Status Controls */
+                        <div className="space-y-2">
+                          {/* Amazon */}
+                          <div className="flex items-center gap-3">
+                            <span className="text-sm font-medium text-gray-700 w-20">Amazon:</span>
+                            <code className="text-xs bg-gray-100 px-2 py-1 rounded">{book.asin}</code>
+                            <a
+                              href={`https://www.amazon.com/dp/${book.asin}`}
+                              target="_blank"
+                              rel="noopener noreferrer"
+                              className="flex items-center gap-1 px-3 py-1 text-sm text-blue-600 hover:bg-blue-50 rounded transition-colors"
+                            >
+                              <ExternalLink className="w-3.5 h-3.5" />
+                              Test
+                            </a>
+                            <select
+                              value={book.amazon_link_status}
+                              onChange={(e) => updateLinkStatus(book.id, 'amazon', e.target.value)}
+                              disabled={updatingBook === book.id}
+                              className="px-3 py-1 text-sm border border-gray-300 rounded focus:ring-2 focus:ring-coral-500 disabled:opacity-50"
+                            >
+                              <option value="active">Active</option>
+                              <option value="broken">Broken</option>
+                              <option value="unavailable">Unavailable</option>
+                            </select>
+                            <button
+                              onClick={() => startEditingAsin(book)}
+                              className="p-1 text-coral-600 hover:bg-coral-50 rounded transition-colors"
+                              title="Edit ASIN"
+                            >
+                              <Edit2 className="w-4 h-4" />
+                            </button>
+                          </div>
 
-                      {/* Audible */}
-                      {book.audible_available && book.audible_asin && (
-                        <div className="flex items-center gap-3">
-                          <span className="text-sm font-medium text-gray-700 w-20">Audible:</span>
-                          <a
-                            href={`https://www.audible.com/pd/${book.audible_asin}`}
-                            target="_blank"
-                            rel="noopener noreferrer"
-                            className="flex items-center gap-1 px-3 py-1 text-sm text-blue-600 hover:bg-blue-50 rounded transition-colors"
-                          >
-                            <ExternalLink className="w-3.5 h-3.5" />
-                            Test Link
-                          </a>
-                          <select
-                            value={book.audible_link_status}
-                            onChange={(e) => updateLinkStatus(book.id, 'audible', e.target.value)}
-                            disabled={updatingBook === book.id}
-                            className="px-3 py-1 text-sm border border-gray-300 rounded focus:ring-2 focus:ring-coral-500 disabled:opacity-50"
-                          >
-                            <option value="active">Active</option>
-                            <option value="broken">Broken</option>
-                            <option value="unavailable">Unavailable</option>
-                          </select>
+                          {/* Audible */}
+                          {book.audible_available && book.audible_asin && (
+                            <div className="flex items-center gap-3">
+                              <span className="text-sm font-medium text-gray-700 w-20">Audible:</span>
+                              <code className="text-xs bg-gray-100 px-2 py-1 rounded">{book.audible_asin}</code>
+                              <a
+                                href={`https://www.audible.com/pd/${book.audible_asin}`}
+                                target="_blank"
+                                rel="noopener noreferrer"
+                                className="flex items-center gap-1 px-3 py-1 text-sm text-blue-600 hover:bg-blue-50 rounded transition-colors"
+                              >
+                                <ExternalLink className="w-3.5 h-3.5" />
+                                Test
+                              </a>
+                              <select
+                                value={book.audible_link_status}
+                                onChange={(e) => updateLinkStatus(book.id, 'audible', e.target.value)}
+                                disabled={updatingBook === book.id}
+                                className="px-3 py-1 text-sm border border-gray-300 rounded focus:ring-2 focus:ring-coral-500 disabled:opacity-50"
+                              >
+                                <option value="active">Active</option>
+                                <option value="broken">Broken</option>
+                                <option value="unavailable">Unavailable</option>
+                              </select>
+                            </div>
+                          )}
                         </div>
                       )}
-                    </div>
 
-                    <div className="flex flex-wrap gap-2 text-xs text-gray-500 mt-3">
-                      <span className="px-2 py-1 bg-gray-100 rounded">
-                        {capitalizeFoundation(book.foundation)}
-                      </span>
-                      <span className="px-2 py-1 bg-gray-100 rounded capitalize">
-                        {book.vibe_level}
-                      </span>
-                      <span className="px-2 py-1 bg-gray-100 rounded">
-                        ASIN: {book.asin}
-                      </span>
-                      <span className="px-2 py-1 bg-gray-100 rounded">
-                        Last checked: {formatDate(book.last_checked)}
-                      </span>
+                      <div className="flex flex-wrap gap-2 text-xs text-gray-500 mt-3">
+                        <span className="px-2 py-1 bg-gray-100 rounded">
+                          {capitalizeFoundation(book.foundation)}
+                        </span>
+                        <span className="px-2 py-1 bg-gray-100 rounded capitalize">
+                          {book.vibe_level}
+                        </span>
+                        <span className="px-2 py-1 bg-gray-100 rounded">
+                          Last checked: {formatDate(book.last_checked)}
+                        </span>
+                      </div>
                     </div>
                   </div>
                 </div>
-              </div>
-            ))
+              );
+            })
           )}
         </div>
       </div>
