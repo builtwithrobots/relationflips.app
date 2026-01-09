@@ -1,14 +1,15 @@
 // File: app/posthog-test/page.tsx
-// Created: 2026-01-09--
-// Version: 1.0.0
-// Last Version: N/A
+// Created: 2026-01-09
+// Version: 1.0.1
+// Last Version: 1.0.0
 // RelationFlips™ - PostHog Debug Test Page
 // PURPOSE: Verify PostHog is initializing and capturing events
+// CHANGES v1.0.1: Fixed import to use correct provider (app/providers.tsx)
 
 'use client';
 
 import { useEffect, useState } from 'react';
-import { posthog } from '../providers/posthog-provider';
+import { posthog } from '../providers';
 
 export default function PostHogTestPage() {
   const [debugInfo, setDebugInfo] = useState<any>({

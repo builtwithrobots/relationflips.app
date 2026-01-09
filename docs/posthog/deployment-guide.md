@@ -89,7 +89,7 @@ NEXT_PUBLIC_POSTHOG_HOST=https://us.i.posthog.com
 
 ```typescript
 // File: app/layout.tsx
-import { PostHogProvider } from './providers/posthog-provider'
+import { PostHogProvider } from './providers'
 import { CookieConsent } from '@/components/cookie-consent'
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
