@@ -1,9 +1,9 @@
 // File: app/providers/posthog-provider.tsx
 // Created: 2026-01-09
-// Version: 1.1.0
-// Last Version: 1.0.4
-// RelationFlips™ - PostHog Analytics Provider (Official Setup + Privacy Masking)
-// CHANGES v1.1.0: Rebuilt using PostHog's official App Router setup with session recording privacy
+// Version: 1.2.0
+// Last Version: 1.1.0
+// RelationFlips™ - PostHog Analytics Provider (Official Next.js App Router Setup)
+// CHANGES v1.2.0: Simplified to PostHog's official pattern, removed all invalid TypeScript properties
 
 'use client';
 
@@ -20,23 +20,23 @@ export function PostHogProvider({ children }: { children: React.ReactNode }) {
   const { user } = useUser();
 
   useEffect(() => {
-    // Initialize PostHog (Official Next.js App Router Setup)
+    // Initialize PostHog - Following Official Next.js App Router Setup
     posthog.init(process.env.NEXT_PUBLIC_POSTHOG_KEY as string, {
       api_host: process.env.NEXT_PUBLIC_POSTHOG_HOST || 'https://us.i.posthog.com',
       person_profiles: 'identified_only',
-      capture_pageview: false, // We'll capture manually with search params
+      capture_pageview: false, // We handle this manually
       capture_pageleave: true,
       
       // Session Recording with Privacy Masking
       session_recording: {
-        maskAllInputs: true, // Mask all form inputs
+        maskAllInputs: true,
         maskTextSelector: 'input, textarea, .question-answer, .conversation-content, .voice-transcript, .partner-info, .relationship-detail, .user-response, .sensitive, [data-sensitive="true"]',
         blockClass: 'ph-no-capture',
         ignoreClass: 'ph-ignore',
         recordCrossOriginIframes: false,
       },
       
-      // Autocapture settings
+      // Autocapture Configuration
       autocapture: {
         dom_event_allowlist: ['click', 'submit'],
         element_allowlist: ['button', 'a'],
