@@ -1,9 +1,9 @@
 // File: app/providers/posthog-provider.tsx
 // Created: 2026-01-09
-// Version: 1.0.1
-// Last Version: 1.0.0
+// Version: 1.0.2
+// Last Version: 1.0.1
 // RelationFlips™ - PostHog Analytics Provider with Session Recordings
-// CHANGES v1.0.1: Fixed TypeScript type error for maskTextSelector (accepts string or string[])
+// CHANGES v1.0.2: Removed maskAllText (invalid property), kept maskAllInputs and maskTextSelector
 
 'use client';
 
@@ -30,10 +30,9 @@ export function PostHogProvider({ children }: { children: React.ReactNode }) {
       // Session Recording Configuration - BALANCED MASKING
       session_recording: {
         maskAllInputs: true,
-        maskAllText: false,
         
         // CRITICAL: Mask relationship-specific content
-        // Join array into comma-separated string for TypeScript compatibility
+        // Comma-separated CSS selectors for elements to mask
         maskTextSelector: [
           'input',
           'textarea',
@@ -51,7 +50,8 @@ export function PostHogProvider({ children }: { children: React.ReactNode }) {
         ignoreClass: 'ph-ignore',
         recordCrossOriginIframes: false,
         
-        recordConsole: {
+        // Console recording settings
+        console: {
           log: false,
           debug: false,
           info: false,
@@ -59,7 +59,8 @@ export function PostHogProvider({ children }: { children: React.ReactNode }) {
           error: true,
         },
         
-        recordNetwork: {
+        // Network recording settings
+        network: {
           recordHeaders: false,
           recordBody: false,
           recordPerformance: true,
