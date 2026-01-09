@@ -1,9 +1,9 @@
 // File: app/providers/posthog-provider.tsx
 // Created: 2026-01-09
-// Version: 1.0.3
-// Last Version: 1.0.2
-// RelationFlips™ - PostHog Analytics Provider with Session Recordings
-// CHANGES v1.0.3: Moved console/network recording settings to top-level (TypeScript type error fix)
+// Version: 1.1.0
+// Last Version: 1.0.4
+// RelationFlips™ - PostHog Analytics Provider (Official Setup + Privacy Masking)
+// CHANGES v1.1.0: Rebuilt using PostHog's official App Router setup with session recording privacy
 
 'use client';
 
@@ -20,61 +20,26 @@ export function PostHogProvider({ children }: { children: React.ReactNode }) {
   const { user } = useUser();
 
   useEffect(() => {
-    // Initialize PostHog
-    posthog.init(process.env.NEXT_PUBLIC_POSTHOG_KEY!, {
-      api_host: process.env.NEXT_PUBLIC_POSTHOG_HOST,
+    // Initialize PostHog (Official Next.js App Router Setup)
+    posthog.init(process.env.NEXT_PUBLIC_POSTHOG_KEY as string, {
+      api_host: process.env.NEXT_PUBLIC_POSTHOG_HOST || 'https://us.i.posthog.com',
       person_profiles: 'identified_only',
-      capture_pageview: false,
+      capture_pageview: false, // We'll capture manually with search params
       capture_pageleave: true,
       
-      // Session Recording Configuration - BALANCED MASKING
+      // Session Recording with Privacy Masking
       session_recording: {
-        maskAllInputs: true,
-        
-        // CRITICAL: Mask relationship-specific content
-        // Comma-separated CSS selectors for elements to mask
-        maskTextSelector: [
-          'input',
-          'textarea',
-          '.question-answer',
-          '.conversation-content',
-          '.voice-transcript',
-          '.partner-info',
-          '.relationship-detail',
-          '.user-response',
-          '.sensitive',
-          '[data-sensitive="true"]',
-        ].join(', '),
-        
+        maskAllInputs: true, // Mask all form inputs
+        maskTextSelector: 'input, textarea, .question-answer, .conversation-content, .voice-transcript, .partner-info, .relationship-detail, .user-response, .sensitive, [data-sensitive="true"]',
         blockClass: 'ph-no-capture',
         ignoreClass: 'ph-ignore',
         recordCrossOriginIframes: false,
       },
       
-      // Console recording settings (TOP-LEVEL, not in session_recording)
-      disable_session_recording: false,
-      session_recording_console_capture: {
-        log: false,
-        debug: false,
-        info: false,
-        warn: true,
-        error: true,
-      },
-      
-      // Network recording settings (TOP-LEVEL, not in session_recording)
-      session_recording_network_capture: {
-        recordHeaders: false,
-        recordBody: false,
-        recordPerformance: true,
-      },
-      
+      // Autocapture settings
       autocapture: {
         dom_event_allowlist: ['click', 'submit'],
         element_allowlist: ['button', 'a'],
-        css_selector_allowlist: [
-          '[data-ph-capture]',
-          '.ph-capture',
-        ],
       },
       
       capture_performance: true,
