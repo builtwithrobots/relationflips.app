@@ -1,9 +1,9 @@
 // File: app/providers/posthog-provider.tsx
 // Created: 2026-01-09
-// Version: 1.0.1
-// Last Version: 1.0.0
-// RelationFlips™ - PostHog Analytics Provider (Type-Safe Version)
-// CHANGES v1.0.1: Fixed maskTextSelector TypeScript error - must be string, not array
+// Version: 1.0.2
+// Last Version: 1.0.1
+// RelationFlips™ - PostHog Analytics Provider (Cookie Consent Integration Fix)
+// CHANGES v1.0.2: Check cookie consent on init, force opt-in if accepted, DNT only blocks if declined
 
 'use client';
 
@@ -44,11 +44,28 @@ export function PostHogProvider({ children }: { children: React.ReactNode }) {
       
       capture_performance: true,
       opt_out_capturing_by_default: false,
-      respect_dnt: true,
+      respect_dnt: false, // Don't respect DNT - use cookie consent instead
       
       loaded: (posthog) => {
         if (process.env.NODE_ENV === 'development') {
           // posthog.debug()
+        }
+        
+        // CRITICAL: Check cookie consent and opt-in if accepted
+        const cookieConsent = localStorage.getItem('rf-cookie-consent');
+        
+        if (cookieConsent === 'accepted') {
+          // User has accepted cookies - force opt-in
+          posthog.opt_in_capturing();
+          console.log('✅ PostHog: Cookie consent accepted - capturing enabled');
+        } else if (cookieConsent === 'declined') {
+          // User declined - opt out
+          posthog.opt_out_capturing();
+          console.log('❌ PostHog: Cookie consent declined - capturing disabled');
+        } else {
+          // No consent yet - default to opted in (banner will show)
+          posthog.opt_in_capturing();
+          console.log('⏳ PostHog: No consent yet - capturing enabled (banner pending)');
         }
       },
     });
