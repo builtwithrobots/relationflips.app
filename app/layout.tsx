@@ -1,10 +1,9 @@
 // File: app/layout.tsx
 // Created: 2024-11-30
-// Version: 3.2.0
-// Last Version: 3.1.0
+// Version: 3.2.1
+// Last Version: 3.2.0
 // RelationFlips™ - Root Layout with PostHog Analytics & Cookie Consent
-// CHANGES v3.2.0: Added PostHogProvider and CookieConsent for analytics with session recordings
-
+// CHANGES v3.2.1: Updated PostHogProvider import to use new providers.tsx location (PostHog official pattern)
 import type { Metadata } from "next";
 import { ClerkProvider } from "@clerk/nextjs";
 import { auth } from "@clerk/nextjs/server";
@@ -13,7 +12,7 @@ import "./globals.css";
 import { ConditionalHeader } from "@/components/ConditionalHeader";
 import { ConditionalFooter } from "@/components/ConditionalFooter";
 import { CartProvider } from "@/contexts/CartContext";
-import { PostHogProvider } from "./providers/posthog-provider";
+import { PostHogProvider } from "./providers";
 import { CookieConsent } from "@/components/cookie-consent";
 
 const inter = Inter({ 
