@@ -1,9 +1,9 @@
 // File: app/providers/posthog-provider.tsx
 // Created: 2026-01-09
-// Version: 1.0.2
-// Last Version: 1.0.1
-// RelationFlips™ - PostHog Analytics Provider (Cookie Consent Integration Fix)
-// CHANGES v1.0.2: Check cookie consent on init, force opt-in if accepted, DNT disabled
+// Version: 1.0.3
+// Last Version: 1.0.2
+// RelationFlips™ - PostHog Analytics Provider (Multiple Init Fix)
+// CHANGES v1.0.3: Moved opt-in enforcement outside init to handle multiple initialization attempts
 
 'use client';
 
@@ -20,7 +20,7 @@ export function PostHogProvider({ children }: { children: React.ReactNode }) {
   const { user } = useUser();
 
   useEffect(() => {
-    // Initialize PostHog - Following Official Next.js App Router Setup
+    // Initialize PostHog (only runs once even if called multiple times)
     posthog.init(process.env.NEXT_PUBLIC_POSTHOG_KEY as string, {
       api_host: process.env.NEXT_PUBLIC_POSTHOG_HOST || 'https://us.i.posthog.com',
       person_profiles: 'identified_only',
@@ -44,31 +44,32 @@ export function PostHogProvider({ children }: { children: React.ReactNode }) {
       
       capture_performance: true,
       opt_out_capturing_by_default: false,
-      respect_dnt: false, // Don't respect DNT - use cookie consent instead
+      respect_dnt: false,
       
       loaded: (posthog) => {
         if (process.env.NODE_ENV === 'development') {
           // posthog.debug()
         }
-        
-        // CRITICAL: Check cookie consent and opt-in if accepted
-        const cookieConsent = localStorage.getItem('rf-cookie-consent');
-        
-        if (cookieConsent === 'accepted') {
-          // User has accepted cookies - force opt-in
-          posthog.opt_in_capturing();
-          console.log('✅ PostHog: Cookie consent accepted - capturing enabled');
-        } else if (cookieConsent === 'declined') {
-          // User declined - opt out
-          posthog.opt_out_capturing();
-          console.log('❌ PostHog: Cookie consent declined - capturing disabled');
-        } else {
-          // No consent yet - default to opted in (banner will show)
-          posthog.opt_in_capturing();
-          console.log('⏳ PostHog: No consent yet - capturing enabled (banner pending)');
-        }
       },
     });
+
+    // CRITICAL: Enforce opt-in EVERY time useEffect runs (not just on init)
+    // This handles multiple initialization attempts and ensures cookie consent is respected
+    const cookieConsent = localStorage.getItem('rf-cookie-consent');
+    
+    if (cookieConsent === 'accepted') {
+      // User has accepted cookies - force opt-in
+      posthog.opt_in_capturing();
+      console.log('✅ PostHog: Cookie consent accepted - capturing enabled');
+    } else if (cookieConsent === 'declined') {
+      // User declined - opt out
+      posthog.opt_out_capturing();
+      console.log('❌ PostHog: Cookie consent declined - capturing disabled');
+    } else {
+      // No consent yet - default to opted in (banner will show)
+      posthog.opt_in_capturing();
+      console.log('⏳ PostHog: No consent yet - capturing enabled (banner pending)');
+    }
 
     // Identify user when logged in
     if (isLoaded && userId && user) {
