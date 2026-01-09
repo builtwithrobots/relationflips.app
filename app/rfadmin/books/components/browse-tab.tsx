@@ -1,15 +1,15 @@
 // File: app/rfadmin/books/components/browse-tab.tsx
 // Created: 2024-12-29
-// Version: 1.4.0
-// Last Version: 1.3.0
+// Version: 1.5.0
+// Last Version: 1.4.0
 // RelationFlips™ - Book Library Browser
-// CHANGES v1.4.0: Replaced hardcoded badge classes with Badge component for site-wide consistency
+// CHANGES v1.5.0: Fixed card layout - bottom-aligned rating/links/buttons, collapsible tags dropdown
 
 'use client';
 
 import { useState, useEffect, useMemo, useRef } from 'react';
 import { useSearchParams } from 'next/navigation';
-import { Search, Edit2, Trash2, RefreshCw, ExternalLink, Star, Headphones, Eye, EyeOff, Tag, Church, AlertTriangle, Heart, Flame, BookOpen } from 'lucide-react';
+import { Search, Edit2, Trash2, RefreshCw, ExternalLink, Star, Headphones, Eye, EyeOff, Tag, Church, AlertTriangle, Heart, Flame, BookOpen, ChevronDown, ChevronRight } from 'lucide-react';
 import { Button } from '@/components/ui/Button';
 import { Badge } from '@/components/ui/Badge';
 import { BookEditorModal } from './book-editor-modal';
@@ -64,6 +64,7 @@ export function BrowseTab({ onBookCountChange }: BrowseTabProps) {
   const [isLoading, setIsLoading] = useState(true);
   const [editingBook, setEditingBook] = useState<Book | null>(null);
   const [visibleCovers, setVisibleCovers] = useState<Set<string>>(new Set());
+  const [expandedTags, setExpandedTags] = useState<Set<string>>(new Set());
   const [affiliateConfig, setAffiliateConfig] = useState<AffiliateConfig | null>(null);
   const [highlightedBookId, setHighlightedBookId] = useState<string | null>(null);
   const bookRefs = useRef<{ [key: string]: HTMLDivElement | null }>({});
@@ -177,6 +178,18 @@ export function BrowseTab({ onBookCountChange }: BrowseTabProps) {
 
   const toggleCoverVisibility = (bookId: string) => {
     setVisibleCovers(prev => {
+      const newSet = new Set(prev);
+      if (newSet.has(bookId)) {
+        newSet.delete(bookId);
+      } else {
+        newSet.add(bookId);
+      }
+      return newSet;
+    });
+  };
+
+  const toggleTagsExpanded = (bookId: string) => {
+    setExpandedTags(prev => {
       const newSet = new Set(prev);
       if (newSet.has(bookId)) {
         newSet.delete(bookId);
@@ -330,19 +343,22 @@ export function BrowseTab({ onBookCountChange }: BrowseTabProps) {
           {filteredBooks.map((book) => {
             const isCoverVisible = visibleCovers.has(book.id);
             const isHighlighted = highlightedBookId === book.id;
+            const tagsExpanded = expandedTags.has(book.id);
+            const hasTags = book.micro_journey_tags && book.micro_journey_tags.length > 0;
             
             return (
               <div
                 key={book.id}
                 ref={(el) => { bookRefs.current[book.id] = el; }}
-                className={`bg-white rounded-lg border shadow-sm hover:shadow-md transition-all overflow-hidden ${
+                className={`bg-white rounded-lg border shadow-sm hover:shadow-md transition-all overflow-hidden flex flex-col ${
                   isHighlighted 
                     ? 'border-coral-500 ring-4 ring-coral-100' 
                     : 'border-gray-200'
                 }`}
               >
+                {/* Cover Image (optional) */}
                 {book.cover_image_url && isCoverVisible && (
-                  <div className="aspect-[3/4] bg-gray-100 relative">
+                  <div className="aspect-[3/4] bg-gray-100 relative flex-shrink-0">
                     <img
                       src={book.cover_image_url}
                       alt={book.title}
@@ -351,8 +367,9 @@ export function BrowseTab({ onBookCountChange }: BrowseTabProps) {
                   </div>
                 )}
 
-                <div className="p-4">
-                  {/* UPDATED: Using Badge component instead of hardcoded classes */}
+                {/* Content Area - Grows to fill space */}
+                <div className="flex-1 flex flex-col p-4">
+                  {/* Top Badges */}
                   <div className="flex flex-wrap gap-1 mb-3">
                     <Badge variant="foundation">
                       {book.foundation}
@@ -363,19 +380,15 @@ export function BrowseTab({ onBookCountChange }: BrowseTabProps) {
                     <Badge variant="priority">
                       {book.priority_level}
                     </Badge>
-                    {book.audible_available && (
-                      <Badge variant="success" className="flex items-center gap-1">
-                        <Headphones className="w-3 h-3" />
-                        Audible
-                      </Badge>
-                    )}
                   </div>
 
+                  {/* Title & Author */}
                   <h3 className="font-semibold text-gray-900 mb-1 line-clamp-2">
                     {book.title}
                   </h3>
                   <p className="text-sm text-gray-600 mb-3">by {book.author}</p>
 
+                  {/* Content Badges */}
                   {book.content_badges && book.content_badges.length > 0 && (
                     <div className="flex flex-wrap gap-1 mb-3">
                       {book.content_badges.map((badgeValue) => {
@@ -395,18 +408,41 @@ export function BrowseTab({ onBookCountChange }: BrowseTabProps) {
                     </div>
                   )}
 
-                  {/* UPDATED: Using Badge component for micro journey tags */}
-                  {book.micro_journey_tags && book.micro_journey_tags.length > 0 && (
-                    <div className="flex flex-wrap gap-1 mb-3">
-                      {book.micro_journey_tags.map((tag) => (
-                        <Badge key={tag} variant="tag" className="flex items-center gap-1">
-                          <Tag className="w-2.5 h-2.5" />
-                          {tag}
-                        </Badge>
-                      ))}
+                  {/* Micro-Journey Tags - COLLAPSIBLE DROPDOWN */}
+                  {hasTags && (
+                    <div className="mb-3">
+                      <button
+                        onClick={() => toggleTagsExpanded(book.id)}
+                        className="flex items-center gap-1.5 text-xs font-medium text-gray-700 hover:text-coral-600 transition-colors"
+                      >
+                        <Tag className="w-3.5 h-3.5" />
+                        <span>{book.micro_journey_tags.length} tag{book.micro_journey_tags.length !== 1 ? 's' : ''}</span>
+                        {tagsExpanded ? (
+                          <ChevronDown className="w-3.5 h-3.5" />
+                        ) : (
+                          <ChevronRight className="w-3.5 h-3.5" />
+                        )}
+                      </button>
+                      
+                      {tagsExpanded && (
+                        <div className="flex flex-wrap gap-1 mt-2 pl-5">
+                          {book.micro_journey_tags.map((tag) => (
+                            <Badge key={tag} variant="tag" className="text-xs">
+                              {tag}
+                            </Badge>
+                          ))}
+                        </div>
+                      )}
                     </div>
                   )}
 
+                  {/* Spacer - pushes bottom section down */}
+                  <div className="flex-1"></div>
+                </div>
+
+                {/* Bottom Section - Always at bottom */}
+                <div className="mt-auto border-t border-gray-200 p-4">
+                  {/* Rating */}
                   <div className="flex items-center justify-between mb-3">
                     {book.rating ? (
                       <div className="flex items-center gap-2">
@@ -424,6 +460,7 @@ export function BrowseTab({ onBookCountChange }: BrowseTabProps) {
                       <div></div>
                     )}
 
+                    {/* Links */}
                     <div className="flex items-center gap-2">
                       <a
                         href={affiliateConfig ? generateAffiliateLink('amazon', book.asin) : `https://www.amazon.com/dp/${book.asin}`}
@@ -448,6 +485,7 @@ export function BrowseTab({ onBookCountChange }: BrowseTabProps) {
                     </div>
                   </div>
 
+                  {/* Action Buttons */}
                   <div className="flex gap-2">
                     {book.cover_image_url && (
                       <Button
