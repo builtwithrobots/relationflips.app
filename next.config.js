@@ -1,9 +1,9 @@
 // File: next.config.js
 // Created: 2024-12-01
-// Version: 1.2.0
-// Last Version: 1.1.0
-// RelationFlips™ - Next.js Configuration with Security Headers + Clerk Workers
-// CHANGES v1.2.0: Added worker-src to CSP for Clerk web workers
+// Version: 1.3.0
+// Last Version: 1.2.0
+// RelationFlips™ - Next.js Configuration with Security Headers + PostHog CSP
+// CHANGES v1.3.0: Added PostHog domains to CSP for analytics and session recordings
 
 /** @type {import('next').NextConfig} */
 const nextConfig = {
@@ -42,11 +42,11 @@ const nextConfig = {
             key: 'Content-Security-Policy',
             value: [
               "default-src 'self'",
-              "script-src 'self' 'unsafe-eval' 'unsafe-inline' https://cdn.jsdelivr.net https://challenges.cloudflare.com https://*.relationflips.app",
+              "script-src 'self' 'unsafe-eval' 'unsafe-inline' https://cdn.jsdelivr.net https://challenges.cloudflare.com https://*.relationflips.app https://us-assets.i.posthog.com",
               "style-src 'self' 'unsafe-inline'",
               "img-src 'self' data: https: blob:",
               "font-src 'self' data:",
-              "connect-src 'self' https://*.clerk.accounts.dev https://*.relationflips.app https://*.supabase.co https://api.anthropic.com https://api.stripe.com",
+              "connect-src 'self' https://*.clerk.accounts.dev https://*.relationflips.app https://*.supabase.co https://api.anthropic.com https://api.stripe.com https://us.i.posthog.com https://us-assets.i.posthog.com",
               "frame-src 'self' https://challenges.cloudflare.com https://js.stripe.com https://*.relationflips.app",
               "worker-src 'self' blob:",
               "media-src 'self' blob:",
