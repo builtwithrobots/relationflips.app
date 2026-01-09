@@ -3,7 +3,7 @@
 // Version: 1.0.2
 // Last Version: 1.0.1
 // RelationFlips™ - PostHog Analytics Provider (Cookie Consent Integration Fix)
-// CHANGES v1.0.2: Check cookie consent on init, force opt-in if accepted, DNT only blocks if declined
+// CHANGES v1.0.2: Check cookie consent on init, force opt-in if accepted, DNT disabled
 
 'use client';
 
