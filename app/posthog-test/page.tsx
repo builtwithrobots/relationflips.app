@@ -23,12 +23,15 @@ export default function PostHogTestPage() {
 
   useEffect(() => {
     // Get debug information
+    const distinctId = posthog.get_distinct_id();
+    const sessionId = posthog.get_session_id();
+    
     const info = {
-      isInitialized: posthog._isInitialized || false,
+      isInitialized: !!(distinctId && sessionId), // If we have IDs, PostHog is initialized
       apiKey: process.env.NEXT_PUBLIC_POSTHOG_KEY?.substring(0, 20) + '...',
       apiHost: process.env.NEXT_PUBLIC_POSTHOG_HOST || 'not set',
-      distinctId: posthog.get_distinct_id() || 'not set',
-      sessionId: posthog.get_session_id() || 'not set',
+      distinctId: distinctId || 'not set',
+      sessionId: sessionId || 'not set',
       isOptedOut: posthog.has_opted_out_capturing(),
       cookieConsent: localStorage.getItem('rf-cookie-consent') || 'not set',
     };
