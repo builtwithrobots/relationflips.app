@@ -1,9 +1,9 @@
 // File: app/rfadmin/link-health/page.tsx
 // Created: 2026-01-02
-// Version: 2.1.0
-// Last Version: 2.0.0
-// RelationFlips™ - Link Health Monitoring Dashboard
-// CHANGES v2.1.0: Book titles link to Books browse tab with highlight
+// Version: 2.2.0
+// Last Version: 2.1.0
+// RelationFlips™ - Link Health Monitoring with Automated Checking
+// CHANGES v2.2.0: Added "Check All Links" button with progress tracking and automated verification
 
 'use client';
 
@@ -17,7 +17,8 @@ import {
   AlertCircle,
   ExternalLink,
   Calendar,
-  TrendingUp
+  TrendingUp,
+  Zap
 } from 'lucide-react';
 
 interface Book {
@@ -57,6 +58,8 @@ export default function LinkHealthPage() {
   const [isLoading, setIsLoading] = useState(true);
   const [activeFilter, setActiveFilter] = useState<FilterTab>('all');
   const [updatingBook, setUpdatingBook] = useState<string | null>(null);
+  const [isCheckingLinks, setIsCheckingLinks] = useState(false);
+  const [checkProgress, setCheckProgress] = useState({ current: 0, total: 0 });
 
   useEffect(() => {
     fetchLinkHealth();
@@ -73,6 +76,49 @@ export default function LinkHealthPage() {
       console.error('Failed to fetch link health:', error);
     } finally {
       setIsLoading(false);
+    }
+  };
+
+  const checkAllLinks = async () => {
+    if (isCheckingLinks) return;
+    
+    const confirmed = confirm(
+      `This will check ${stats.total} books and may take ${Math.ceil(stats.total * 2 / 60)} minutes. ` +
+      `Amazon may rate-limit requests. Continue?`
+    );
+    
+    if (!confirmed) return;
+
+    setIsCheckingLinks(true);
+    setCheckProgress({ current: 0, total: stats.total });
+
+    try {
+      const response = await fetch('/api/admin/books/check-links', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({}) // Empty body = check all books
+      });
+
+      const data = await response.json();
+
+      if (data.success) {
+        alert(
+          `Link check complete!\n\n` +
+          `✅ Active: ${data.summary.active}\n` +
+          `❌ Broken: ${data.summary.broken}\n` +
+          `⚠️ Unavailable: ${data.summary.unavailable}\n` +
+          `${data.summary.errors > 0 ? `⚠️ Errors: ${data.summary.errors}` : ''}`
+        );
+        await fetchLinkHealth(); // Refresh data
+      } else {
+        alert('Failed to check links. Please try again.');
+      }
+    } catch (error) {
+      console.error('Failed to check links:', error);
+      alert('Failed to check links. Please try again.');
+    } finally {
+      setIsCheckingLinks(false);
+      setCheckProgress({ current: 0, total: 0 });
     }
   };
 
@@ -140,18 +186,61 @@ export default function LinkHealthPage() {
         <div>
           <h1 className="text-2xl font-bold text-gray-900">Link Health Monitor</h1>
           <p className="text-sm text-gray-600 mt-1">
-            Manually verify Amazon and Audible link status
+            Automated verification of Amazon and Audible link status
           </p>
         </div>
-        <Button
-          onClick={fetchLinkHealth}
-          variant="outline"
-          className="flex items-center gap-2"
-        >
-          <RefreshCw className="w-4 h-4" />
-          Refresh
-        </Button>
+        <div className="flex gap-2">
+          <Button
+            onClick={fetchLinkHealth}
+            variant="outline"
+            className="flex items-center gap-2"
+            disabled={isCheckingLinks}
+          >
+            <RefreshCw className="w-4 h-4" />
+            Refresh
+          </Button>
+          <Button
+            onClick={checkAllLinks}
+            disabled={isCheckingLinks}
+            className="flex items-center gap-2 bg-coral-500 hover:bg-coral-600 text-white"
+          >
+            {isCheckingLinks ? (
+              <>
+                <RefreshCw className="w-4 h-4 animate-spin" />
+                Checking... {checkProgress.current}/{checkProgress.total}
+              </>
+            ) : (
+              <>
+                <Zap className="w-4 h-4" />
+                Check All Links
+              </>
+            )}
+          </Button>
+        </div>
       </div>
+
+      {/* Progress Bar (shown during checking) */}
+      {isCheckingLinks && (
+        <div className="bg-white rounded-lg border border-gray-200 p-6">
+          <div className="flex items-center justify-between mb-2">
+            <span className="text-sm font-medium text-gray-700">
+              Checking links... This may take several minutes
+            </span>
+            <span className="text-sm text-gray-600">
+              ~{Math.ceil((checkProgress.total * 2) / 60)} minutes remaining
+            </span>
+          </div>
+          <div className="w-full bg-gray-200 rounded-full h-3 overflow-hidden">
+            <div
+              className="h-full bg-gradient-to-r from-coral-400 to-coral-500 rounded-full transition-all duration-500"
+              style={{ width: `${(checkProgress.current / checkProgress.total) * 100}%` }}
+            />
+          </div>
+          <p className="text-xs text-gray-500 mt-2">
+            ⚠️ Rate limiting: 2 seconds delay between each check to avoid Amazon blocking
+          </p>
+        </div>
+      )}
 
       {/* Stats Grid */}
       <div className="grid grid-cols-1 md:grid-cols-5 gap-4">
@@ -346,7 +435,7 @@ export default function LinkHealthPage() {
                         ASIN: {book.asin}
                       </span>
                       <span className="px-2 py-1 bg-gray-100 rounded">
-                        Last updated: {formatDate(book.last_checked)}
+                        Last checked: {formatDate(book.last_checked)}
                       </span>
                     </div>
                   </div>
