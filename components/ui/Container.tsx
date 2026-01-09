@@ -3,7 +3,7 @@
 // Version: 1.0.0
 // RelationFlips™ - Container Component
 
-import { cn } from '@/lib/utils/cn';
+import { cn } from '@/lib/utils';
 
 interface ContainerProps extends React.HTMLAttributes<HTMLDivElement> {
   children: React.ReactNode;

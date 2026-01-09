@@ -3,7 +3,7 @@
 // Version: 1.0.0
 // RelationFlips™ - Card Component System
 
-import { cn } from '@/lib/utils/cn';
+import { cn } from '@/lib/utils';
 
 // Main Card container
 export function Card({
