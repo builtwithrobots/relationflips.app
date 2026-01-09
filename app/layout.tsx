@@ -1,10 +1,10 @@
 // File: app/layout.tsx
 // Created: 2024-11-30
-// Version: 3.1.0
-// Last Version: 3.0.0
-// RelationFlips™ - Root Layout with Conditional Header & Footer
-// CHANGES v3.1.0: Added CartProvider wrapper for cart system functionality
-// CHANGES v3.0.0: Hide header and footer on dashboard, sign-in, and sign-up routes
+// Version: 3.2.0
+// Last Version: 3.1.0
+// RelationFlips™ - Root Layout with PostHog Analytics & Cookie Consent
+// CHANGES v3.2.0: Added PostHogProvider and CookieConsent for analytics with session recordings
+
 import type { Metadata } from "next";
 import { ClerkProvider } from "@clerk/nextjs";
 import { auth } from "@clerk/nextjs/server";
@@ -13,6 +13,8 @@ import "./globals.css";
 import { ConditionalHeader } from "@/components/ConditionalHeader";
 import { ConditionalFooter } from "@/components/ConditionalFooter";
 import { CartProvider } from "@/contexts/CartContext";
+import { PostHogProvider } from "./providers/posthog-provider";
+import { CookieConsent } from "@/components/cookie-consent";
 
 const inter = Inter({ 
   subsets: ["latin"],
@@ -84,11 +86,14 @@ export default async function RootLayout({
     >
       <html lang="en" className={inter.variable}>
         <body className="antialiased">
-          <CartProvider>
-            <ConditionalHeader isAdmin={isAdmin} />
-            {children}
-            <ConditionalFooter />
-          </CartProvider>
+          <PostHogProvider>
+            <CartProvider>
+              <ConditionalHeader isAdmin={isAdmin} />
+              {children}
+              <ConditionalFooter />
+              <CookieConsent />
+            </CartProvider>
+          </PostHogProvider>
         </body>
       </html>
     </ClerkProvider>
