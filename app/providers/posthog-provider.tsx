@@ -1,9 +1,9 @@
 // File: app/providers/posthog-provider.tsx
 // Created: 2026-01-09
-// Version: 1.0.2
-// Last Version: 1.0.1
+// Version: 1.0.3
+// Last Version: 1.0.2
 // RelationFlips™ - PostHog Analytics Provider with Session Recordings
-// CHANGES v1.0.2: Removed maskAllText (invalid property), kept maskAllInputs and maskTextSelector
+// CHANGES v1.0.3: Moved console/network recording settings to top-level (TypeScript type error fix)
 
 'use client';
 
@@ -49,22 +49,23 @@ export function PostHogProvider({ children }: { children: React.ReactNode }) {
         blockClass: 'ph-no-capture',
         ignoreClass: 'ph-ignore',
         recordCrossOriginIframes: false,
-        
-        // Console recording settings
-        console: {
-          log: false,
-          debug: false,
-          info: false,
-          warn: true,
-          error: true,
-        },
-        
-        // Network recording settings
-        network: {
-          recordHeaders: false,
-          recordBody: false,
-          recordPerformance: true,
-        },
+      },
+      
+      // Console recording settings (TOP-LEVEL, not in session_recording)
+      disable_session_recording: false,
+      session_recording_console_capture: {
+        log: false,
+        debug: false,
+        info: false,
+        warn: true,
+        error: true,
+      },
+      
+      // Network recording settings (TOP-LEVEL, not in session_recording)
+      session_recording_network_capture: {
+        recordHeaders: false,
+        recordBody: false,
+        recordPerformance: true,
       },
       
       autocapture: {
