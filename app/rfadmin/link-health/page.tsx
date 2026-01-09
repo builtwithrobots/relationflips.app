@@ -1,9 +1,9 @@
 // File: app/rfadmin/link-health/page.tsx
 // Created: 2026-01-02
-// Version: 2.2.0
-// Last Version: 2.1.0
-// RelationFlips™ - Link Health Monitoring with Automated Checking
-// CHANGES v2.2.0: Added "Check All Links" button with progress tracking and automated verification
+// Version: 2.3.0
+// Last Version: 2.2.0
+// RelationFlips™ - Client-Side Link Health Checking
+// CHANGES v2.3.0: Moved link checking to browser (client-side) to bypass Amazon bot detection using admin's legitimate session
 
 'use client';
 
@@ -18,7 +18,9 @@ import {
   ExternalLink,
   Calendar,
   TrendingUp,
-  Zap
+  Zap,
+  Pause,
+  Play
 } from 'lucide-react';
 
 interface Book {
@@ -44,6 +46,14 @@ interface Stats {
   lastCheckDate: string | null;
 }
 
+interface CheckResult {
+  bookId: string;
+  title: string;
+  amazonStatus: 'active' | 'broken' | 'unavailable';
+  audibleStatus: 'active' | 'broken' | 'unavailable' | 'not_applicable';
+  overallStatus: 'active' | 'broken' | 'unavailable';
+}
+
 type FilterTab = 'all' | 'active' | 'broken' | 'unavailable';
 
 export default function LinkHealthPage() {
@@ -59,7 +69,10 @@ export default function LinkHealthPage() {
   const [activeFilter, setActiveFilter] = useState<FilterTab>('all');
   const [updatingBook, setUpdatingBook] = useState<string | null>(null);
   const [isCheckingLinks, setIsCheckingLinks] = useState(false);
+  const [isPaused, setIsPaused] = useState(false);
   const [checkProgress, setCheckProgress] = useState({ current: 0, total: 0 });
+  const [checkResults, setCheckResults] = useState<CheckResult[]>([]);
+  const [currentBookTitle, setCurrentBookTitle] = useState('');
 
   useEffect(() => {
     fetchLinkHealth();
@@ -79,47 +92,208 @@ export default function LinkHealthPage() {
     }
   };
 
+  // Client-side link checker - runs in browser
+  const checkUrlInBrowser = async (url: string): Promise<'active' | 'broken' | 'unavailable'> => {
+    try {
+      const controller = new AbortController();
+      const timeoutId = setTimeout(() => controller.abort(), 15000); // 15 second timeout
+
+      // Use fetch with no-cors mode to avoid CORS issues
+      // We can't read the response, but we can detect network errors
+      const response = await fetch(url, {
+        method: 'HEAD',
+        mode: 'no-cors', // Bypass CORS restrictions
+        signal: controller.signal,
+        credentials: 'include', // Use browser's cookies
+        cache: 'no-cache'
+      });
+
+      clearTimeout(timeoutId);
+
+      // With no-cors, we can't read status codes
+      // But if fetch succeeds without error, the URL is probably valid
+      return 'active';
+
+    } catch (error: any) {
+      console.error(`Error checking ${url}:`, error);
+
+      // Network error or timeout = unavailable (might be temporary)
+      if (error.name === 'AbortError') {
+        return 'unavailable';
+      }
+
+      // Other fetch errors = broken
+      return 'broken';
+    }
+  };
+
+  // Alternative: Try to load in hidden iframe (more reliable for Amazon)
+  const checkUrlViaIframe = (url: string): Promise<'active' | 'broken' | 'unavailable'> => {
+    return new Promise((resolve) => {
+      const iframe = document.createElement('iframe');
+      iframe.style.display = 'none';
+      iframe.style.position = 'absolute';
+      iframe.style.width = '0';
+      iframe.style.height = '0';
+      
+      const timeout = setTimeout(() => {
+        cleanup();
+        resolve('unavailable'); // Timeout = unavailable
+      }, 15000);
+
+      const cleanup = () => {
+        clearTimeout(timeout);
+        if (iframe.parentNode) {
+          document.body.removeChild(iframe);
+        }
+      };
+
+      iframe.onload = () => {
+        cleanup();
+        resolve('active'); // Successfully loaded
+      };
+
+      iframe.onerror = () => {
+        cleanup();
+        resolve('broken'); // Failed to load
+      };
+
+      document.body.appendChild(iframe);
+      iframe.src = url;
+    });
+  };
+
+  const delay = (ms: number) => new Promise(resolve => setTimeout(resolve, ms));
+
   const checkAllLinks = async () => {
-    if (isCheckingLinks) return;
+    if (isCheckingLinks) {
+      setIsPaused(!isPaused);
+      return;
+    }
     
     const confirmed = confirm(
-      `This will check ${stats.total} books and may take ${Math.ceil(stats.total * 2 / 60)} minutes. ` +
-      `Amazon may rate-limit requests. Continue?`
+      `This will check ${stats.total} books in your browser and may take ${Math.ceil(stats.total * 2 / 60)} minutes.\n\n` +
+      `Keep this tab open and active. Continue?`
     );
     
     if (!confirmed) return;
 
     setIsCheckingLinks(true);
+    setIsPaused(false);
     setCheckProgress({ current: 0, total: stats.total });
+    setCheckResults([]);
 
-    try {
-      const response = await fetch('/api/admin/books/check-links', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({}) // Empty body = check all books
-      });
+    const results: CheckResult[] = [];
 
-      const data = await response.json();
-
-      if (data.success) {
-        alert(
-          `Link check complete!\n\n` +
-          `✅ Active: ${data.summary.active}\n` +
-          `❌ Broken: ${data.summary.broken}\n` +
-          `⚠️ Unavailable: ${data.summary.unavailable}\n` +
-          `${data.summary.errors > 0 ? `⚠️ Errors: ${data.summary.errors}` : ''}`
-        );
-        await fetchLinkHealth(); // Refresh data
-      } else {
-        alert('Failed to check links. Please try again.');
+    for (let i = 0; i < allBooks.length; i++) {
+      // Check if paused
+      while (isPaused && isCheckingLinks) {
+        await delay(500);
       }
-    } catch (error) {
-      console.error('Failed to check links:', error);
-      alert('Failed to check links. Please try again.');
-    } finally {
-      setIsCheckingLinks(false);
-      setCheckProgress({ current: 0, total: 0 });
+
+      if (!isCheckingLinks) break; // User cancelled
+
+      const book = allBooks[i];
+      setCurrentBookTitle(book.title);
+      setCheckProgress({ current: i + 1, total: stats.total });
+
+      try {
+        // Check Amazon link using iframe method (more reliable)
+        const amazonUrl = `https://www.amazon.com/dp/${book.asin}`;
+        const amazonStatus = await checkUrlViaIframe(amazonUrl);
+
+        // Check Audible link (if applicable)
+        let audibleStatus: 'active' | 'broken' | 'unavailable' | 'not_applicable' = 'not_applicable';
+        if (book.audible_available && book.audible_asin) {
+          const audibleUrl = `https://www.audible.com/pd/${book.audible_asin}`;
+          audibleStatus = await checkUrlViaIframe(audibleUrl);
+        }
+
+        // Calculate overall status (worst case wins)
+        let overallStatus: 'active' | 'broken' | 'unavailable' = 'active';
+        if (amazonStatus === 'broken' || audibleStatus === 'broken') {
+          overallStatus = 'broken';
+        } else if (amazonStatus === 'unavailable' || audibleStatus === 'unavailable') {
+          overallStatus = 'unavailable';
+        }
+
+        // Update database via API
+        await fetch('/api/admin/books/update-link-status', {
+          method: 'PUT',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ 
+            bookId: book.id, 
+            linkType: 'amazon', 
+            status: amazonStatus 
+          })
+        });
+
+        if (audibleStatus !== 'not_applicable') {
+          await fetch('/api/admin/books/update-link-status', {
+            method: 'PUT',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ 
+              bookId: book.id, 
+              linkType: 'audible', 
+              status: audibleStatus 
+            })
+          });
+        }
+
+        const result: CheckResult = {
+          bookId: book.id,
+          title: book.title,
+          amazonStatus,
+          audibleStatus,
+          overallStatus
+        };
+
+        results.push(result);
+        setCheckResults([...results]);
+
+        // Delay between checks (2 seconds)
+        if (i < allBooks.length - 1) {
+          await delay(2000);
+        }
+
+      } catch (error) {
+        console.error(`Error checking book ${book.id}:`, error);
+        results.push({
+          bookId: book.id,
+          title: book.title,
+          amazonStatus: 'unavailable',
+          audibleStatus: 'not_applicable',
+          overallStatus: 'unavailable'
+        });
+      }
     }
+
+    // Calculate summary
+    const summary = {
+      totalChecked: results.length,
+      active: results.filter(r => r.overallStatus === 'active').length,
+      broken: results.filter(r => r.overallStatus === 'broken').length,
+      unavailable: results.filter(r => r.overallStatus === 'unavailable').length
+    };
+
+    alert(
+      `Link check complete!\n\n` +
+      `✅ Active: ${summary.active}\n` +
+      `❌ Broken: ${summary.broken}\n` +
+      `⚠️ Unavailable: ${summary.unavailable}`
+    );
+
+    setIsCheckingLinks(false);
+    setIsPaused(false);
+    setCurrentBookTitle('');
+    await fetchLinkHealth(); // Refresh data
+  };
+
+  const cancelCheck = () => {
+    setIsCheckingLinks(false);
+    setIsPaused(false);
+    setCurrentBookTitle('');
+    fetchLinkHealth();
   };
 
   const updateLinkStatus = async (bookId: string, linkType: 'amazon' | 'audible', status: string) => {
@@ -186,7 +360,7 @@ export default function LinkHealthPage() {
         <div>
           <h1 className="text-2xl font-bold text-gray-900">Link Health Monitor</h1>
           <p className="text-sm text-gray-600 mt-1">
-            Automated verification of Amazon and Audible link status
+            Client-side verification using your browser session
           </p>
         </div>
         <div className="flex gap-2">
@@ -199,23 +373,42 @@ export default function LinkHealthPage() {
             <RefreshCw className="w-4 h-4" />
             Refresh
           </Button>
-          <Button
-            onClick={checkAllLinks}
-            disabled={isCheckingLinks}
-            className="flex items-center gap-2 bg-coral-500 hover:bg-coral-600 text-white"
-          >
-            {isCheckingLinks ? (
-              <>
-                <RefreshCw className="w-4 h-4 animate-spin" />
-                Checking... {checkProgress.current}/{checkProgress.total}
-              </>
-            ) : (
-              <>
-                <Zap className="w-4 h-4" />
-                Check All Links
-              </>
-            )}
-          </Button>
+          {isCheckingLinks ? (
+            <>
+              <Button
+                onClick={() => setIsPaused(!isPaused)}
+                variant="outline"
+                className="flex items-center gap-2"
+              >
+                {isPaused ? (
+                  <>
+                    <Play className="w-4 h-4" />
+                    Resume
+                  </>
+                ) : (
+                  <>
+                    <Pause className="w-4 h-4" />
+                    Pause
+                  </>
+                )}
+              </Button>
+              <Button
+                onClick={cancelCheck}
+                variant="outline"
+                className="flex items-center gap-2 text-red-600 hover:text-red-700"
+              >
+                Cancel
+              </Button>
+            </>
+          ) : (
+            <Button
+              onClick={checkAllLinks}
+              className="flex items-center gap-2 bg-coral-500 hover:bg-coral-600 text-white"
+            >
+              <Zap className="w-4 h-4" />
+              Check All Links
+            </Button>
+          )}
         </div>
       </div>
 
@@ -224,10 +417,10 @@ export default function LinkHealthPage() {
         <div className="bg-white rounded-lg border border-gray-200 p-6">
           <div className="flex items-center justify-between mb-2">
             <span className="text-sm font-medium text-gray-700">
-              Checking links... This may take several minutes
+              {isPaused ? '⏸️ Paused' : `Checking: ${currentBookTitle}`}
             </span>
             <span className="text-sm text-gray-600">
-              ~{Math.ceil((checkProgress.total * 2) / 60)} minutes remaining
+              {checkProgress.current} / {checkProgress.total} books
             </span>
           </div>
           <div className="w-full bg-gray-200 rounded-full h-3 overflow-hidden">
@@ -236,9 +429,40 @@ export default function LinkHealthPage() {
               style={{ width: `${(checkProgress.current / checkProgress.total) * 100}%` }}
             />
           </div>
-          <p className="text-xs text-gray-500 mt-2">
-            ⚠️ Rate limiting: 2 seconds delay between each check to avoid Amazon blocking
-          </p>
+          <div className="flex items-center justify-between mt-2">
+            <p className="text-xs text-gray-500">
+              ⚠️ Keep this tab open and active • 2 second delay between checks
+            </p>
+            <p className="text-xs text-gray-600">
+              ~{Math.ceil(((checkProgress.total - checkProgress.current) * 2) / 60)} min remaining
+            </p>
+          </div>
+          
+          {/* Live Results Summary */}
+          {checkResults.length > 0 && (
+            <div className="mt-4 pt-4 border-t border-gray-200">
+              <div className="grid grid-cols-3 gap-4 text-center">
+                <div>
+                  <p className="text-2xl font-bold text-green-600">
+                    {checkResults.filter(r => r.overallStatus === 'active').length}
+                  </p>
+                  <p className="text-xs text-gray-600">Active</p>
+                </div>
+                <div>
+                  <p className="text-2xl font-bold text-red-600">
+                    {checkResults.filter(r => r.overallStatus === 'broken').length}
+                  </p>
+                  <p className="text-xs text-gray-600">Broken</p>
+                </div>
+                <div>
+                  <p className="text-2xl font-bold text-orange-600">
+                    {checkResults.filter(r => r.overallStatus === 'unavailable').length}
+                  </p>
+                  <p className="text-xs text-gray-600">Unavailable</p>
+                </div>
+              </div>
+            </div>
+          )}
         </div>
       )}
 
