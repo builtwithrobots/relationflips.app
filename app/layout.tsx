@@ -1,9 +1,10 @@
 // File: app/layout.tsx
 // Created: 2024-11-30
-// Version: 3.2.1
-// Last Version: 3.2.0
+// Version: 3.3.0
+// Last Version: 3.2.1
 // RelationFlips™ - Root Layout with PostHog Analytics & Cookie Consent
-// CHANGES v3.2.1: Updated PostHogProvider import to use new providers.tsx location (PostHog official pattern)
+// CHANGES v3.3.0: Updated to use PHProvider from PostHog v2.0.0 (clean setup, official pattern)
+
 import type { Metadata } from "next";
 import { ClerkProvider } from "@clerk/nextjs";
 import { auth } from "@clerk/nextjs/server";
@@ -12,7 +13,7 @@ import "./globals.css";
 import { ConditionalHeader } from "@/components/ConditionalHeader";
 import { ConditionalFooter } from "@/components/ConditionalFooter";
 import { CartProvider } from "@/contexts/CartContext";
-import { PostHogProvider } from "./providers";
+import { PHProvider } from "./providers/posthog";
 import { CookieConsent } from "@/components/cookie-consent";
 
 const inter = Inter({ 
@@ -85,14 +86,14 @@ export default async function RootLayout({
     >
       <html lang="en" className={inter.variable}>
         <body className="antialiased">
-          <PostHogProvider>
+          <PHProvider>
             <CartProvider>
               <ConditionalHeader isAdmin={isAdmin} />
               {children}
               <ConditionalFooter />
               <CookieConsent />
             </CartProvider>
-          </PostHogProvider>
+          </PHProvider>
         </body>
       </html>
     </ClerkProvider>
