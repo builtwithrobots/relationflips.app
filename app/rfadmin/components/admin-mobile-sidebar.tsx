@@ -1,9 +1,9 @@
 // File: app/rfadmin/components/admin-mobile-sidebar.tsx
 // Created: 2024-12-22
-// Version: 1.7.0
-// Last Version: 1.6.1
+// Version: 1.8.0
+// Last Version: 1.7.0
 // RelationFlips™ - Admin Mobile Sidebar Overlay
-// CHANGES v1.7.0: Added Relationship Stages link
+// CHANGES v1.8.0: Added PostHog test page link with Activity icon
 
 'use client';
 
@@ -25,7 +25,8 @@ import {
   Home,
   User,
   Link as LinkIcon,
-  Heart // NEW ICON for Relationship Stages
+  Heart,
+  Activity // NEW ICON for PostHog
 } from 'lucide-react';
 import { SignOutButton } from '@clerk/nextjs';
 import { cn } from '@/lib/utils';
@@ -37,8 +38,9 @@ const navigation = [
   { name: 'Content', href: '/rfadmin/content', icon: FileText },
   { name: 'Questions', href: '/rfadmin/question-mgmt', icon: MessageSquare },
   { name: 'Books', href: '/rfadmin/books', icon: BookOpen },
-  { name: 'Stages', href: '/rfadmin/relationship-stages', icon: Heart }, // NEW
+  { name: 'Stages', href: '/rfadmin/relationship-stages', icon: Heart },
   { name: 'Link Health', href: '/rfadmin/link-health', icon: LinkIcon },
+  { name: 'PostHog', href: '/rfadmin/posthog-test', icon: Activity }, // NEW
   { name: 'InsightEngine', href: '/rfadmin/insightengine-tester', icon: Sparkles },
   { name: 'System', href: '/rfadmin/system', icon: Settings },
 ];
