@@ -1,9 +1,9 @@
 // File: app/api/admin/book-research/route.ts
 // Created: 2024-12-29
-// Version: 1.8.0
-// Last Version: 1.7.5
+// Version: 1.9.0
+// Last Version: 1.8.0
 // RelationFlips™ - AI Book Research Assistant API
-// CHANGES v1.8.0: Integrated MICRO-JOURNEYS learning framework into system prompt for tier-aware book recommendations
+// CHANGES v1.9.0: Added comprehensive tag selection guidelines to prevent tag proliferation
 
 import { NextRequest, NextResponse } from 'next/server';
 import { auth, currentUser } from '@clerk/nextjs/server';
@@ -124,7 +124,7 @@ When recommending books, provide tier-appropriate selections:
 
 **Micro-Journey Tags (2 words max, select 1-3 most relevant):**
 
-Trust: Self-Trust, Vulnerability Basics, Trust Repair, After Betrayal, Trusting Others, Earned Security
+Trust: Self-Trust, Vulnerability Basics, Trust Repair, After Betrayal, Trusting Others, Earned Security, Difficult Conversations
 
 Communication: Active Listening, Conflict Basics, Expressing Needs, Difficult Conversations, Listening Skills, Speaking Authentically
 
@@ -132,7 +132,7 @@ Intimacy: Emotional Intimacy, Physical Connection, Overcoming Fear, Deepening Cl
 
 Safety: Emotional Safety, Creating Security, Trauma-Informed, System Regulation, Safe Attachment, Safety Building
 
-Boundaries: Setting Boundaries, Boundary Basics, Saying No, Respecting Limits, Healthy Boundaries, Boundary Repair, Assertiveness
+Boundaries: Setting Boundaries, Boundary Basics, Saying No, Respecting Limits, Healthy Boundaries, Boundary Repair, Assertiveness, Guilt Navigation
 
 Respect: Mutual Respect, Showing Appreciation, Respectful Conflict, Honoring Differences, Respect Foundations
 
@@ -147,6 +147,40 @@ Humor: Laughter Together, Comic Relief, Crisis Humor, Playful Teasing, Finding L
 Emotional Intelligence: Self-Awareness, Emotion Regulation, Empathy Building, Reading Emotions, Emotional Literacy, Processing Feelings
 
 Integrity: Living Values, Keeping Promises, Moral Alignment, Character Building, Living Integrity, Authentic Living
+
+**TAG SELECTION GUIDELINES:**
+
+**CRITICAL: Check existing tags FIRST before suggesting new tags.**
+
+**14 Universal Tags (available in ALL foundations):**
+Beginner Friendly, Best Seller, Clinical, Exercises Included, Professional Level, Research-based, Science-based, Couples Focus, Attachment Theory, Gottman Method, Relationship Patterns, Trauma-informed, Client Examples, Self-tests
+
+**70+ Foundation-Specific Tags:** Listed above by foundation
+
+**Tag Selection Process:**
+1. Review universal tags - use if applicable (e.g., "Research-based", "Exercises Included", "Beginner Friendly")
+2. Review foundation-specific tags for the target foundation
+3. Only suggest NEW tags if:
+   - Concept not covered by existing tags
+   - Tag adds meaningful searchability for users
+   - Follows 2-word-max rule
+   - Represents a distinct learning path within the foundation
+
+**New Tag Decision:**
+- **Universal:** Book methodology/approach used across foundations (e.g., "Gottman Method", "Research-based", "Attachment Theory", "Clinical")
+- **Foundation-specific:** Content specific to that foundation's work only (e.g., "Boundary Basics" for boundaries, "Trust Repair" for trust)
+
+**When in doubt:** Use existing tags. Tag proliferation reduces discoverability.
+
+**Example Good Tagging:**
+- Trust book with exercises → Use "Exercises Included" (universal) + "Self-Trust" (foundation-specific)
+- Research-heavy intimacy book → Use "Research-based" (universal) + "Emotional Intimacy" (foundation-specific)
+- Beginner boundaries book → Use "Beginner Friendly" (universal) + "Boundary Basics" (foundation-specific)
+
+**Example Bad Tagging:**
+- Creating "Exercise-Based" when "Exercises Included" already exists
+- Creating "Evidence-Based" when "Research-based" and "Science-based" already exist
+- Creating "For Beginners" when "Beginner Friendly" already exists
 
 **Content Advisories (select all that apply):**
 - **faith_informed:** Book explicitly incorporates religious/spiritual perspectives
@@ -172,6 +206,7 @@ Integrity: Living Values, Keeping Promises, Moral Alignment, Character Building,
 - Create awkward line breaks mid-sentence
 - Add extra blank lines anywhere
 - Recommend books from the AVOID list above
+- Create new tags when existing tags already cover the concept
 
 **Response structure:**
 
@@ -222,7 +257,7 @@ Integrity: Living Values, Keeping Promises, Moral Alignment, Character Building,
 }
 \`\`\`
 
-Remember: Clean, tight formatting. One blank line between sections. No extra spaces. NEVER recommend books from AVOID list. Consider tier progression in all recommendations.`;
+Remember: Clean, tight formatting. One blank line between sections. No extra spaces. NEVER recommend books from AVOID list. Consider tier progression in all recommendations. ALWAYS use existing tags before creating new ones.`;
 }
 
 function cleanResponseFormatting(text: string): string {
