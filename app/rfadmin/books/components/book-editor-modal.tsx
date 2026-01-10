@@ -1,9 +1,9 @@
 // File: app/rfadmin/books/components/book-editor-modal.tsx
 // Created: 2024-12-29
-// Version: 1.4.0
-// Last Version: 1.3.0
+// Version: 1.5.0
+// Last Version: 1.4.0
 // RelationFlips™ - Book Editor Modal
-// CHANGES v1.4.0: Made vibe_level optional for flexible book library
+// CHANGES v1.5.0: Added universal tag creation checkbox
 
 'use client';
 
@@ -25,6 +25,7 @@ interface Tag {
   foundation: string;
   usage_count: number;
   is_custom: boolean;
+  is_universal?: boolean;
 }
 
 const FOUNDATIONS = [
@@ -87,6 +88,7 @@ export function BookEditorModal({ initialData, onClose, onSave, mode = 'create' 
   const [isSaving, setIsSaving] = useState(false);
   const [imagePreview, setImagePreview] = useState(formData.cover_image_url);
   const [customTagInput, setCustomTagInput] = useState('');
+  const [makeUniversal, setMakeUniversal] = useState(false);
   const [availableTags, setAvailableTags] = useState<Tag[]>([]);
   const [isLoadingTags, setIsLoadingTags] = useState(false);
 
@@ -141,7 +143,7 @@ export function BookEditorModal({ initialData, onClose, onSave, mode = 'create' 
     }
   };
 
-  const addTag = async (tagName: string) => {
+  const addTag = async (tagName: string, isUniversal: boolean = false) => {
     const capitalizedTag = capitalizeTag(tagName);
     
     if (!isValidTag(capitalizedTag)) {
@@ -164,7 +166,8 @@ export function BookEditorModal({ initialData, onClose, onSave, mode = 'create' 
           headers: { 'Content-Type': 'application/json' },
           body: JSON.stringify({
             tag_name: capitalizedTag,
-            foundation: formData.foundation
+            foundation: formData.foundation,
+            is_universal: isUniversal
           })
         });
 
@@ -227,8 +230,9 @@ export function BookEditorModal({ initialData, onClose, onSave, mode = 'create' 
   const handleCustomTagKeyDown = (e: React.KeyboardEvent<HTMLInputElement>) => {
     if (e.key === 'Enter' && customTagInput.trim()) {
       e.preventDefault();
-      addTag(customTagInput);
+      addTag(customTagInput, makeUniversal);
       setCustomTagInput('');
+      setMakeUniversal(false);
     }
   };
 
@@ -536,13 +540,16 @@ export function BookEditorModal({ initialData, onClose, onSave, mode = 'create' 
                         type="button"
                         onClick={() => addTag(tag.tag_name)}
                         className={`inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-sm font-medium transition-all ${
-                          tag.is_custom
+                          tag.is_universal
+                            ? 'bg-teal-100 text-teal-700 hover:bg-teal-200'
+                            : tag.is_custom
                             ? 'bg-purple-100 text-purple-700 hover:bg-purple-200'
                             : 'bg-gray-100 text-gray-700 hover:bg-gray-200'
                         }`}
                       >
                         + {tag.tag_name}
-                        {tag.is_custom && tag.usage_count === 0 && (
+                        {tag.is_universal && <span className="text-xs">🌐</span>}
+                        {tag.is_custom && tag.usage_count === 0 && !tag.is_universal && (
                           <button
                             type="button"
                             onClick={(e) => {
@@ -567,34 +574,49 @@ export function BookEditorModal({ initialData, onClose, onSave, mode = 'create' 
             {/* Add Custom Tag */}
             <div>
               <div className="text-xs font-medium text-gray-500 mb-2">Add Custom Tag</div>
-              <div className="flex gap-2">
-                <input
-                  type="text"
-                  value={customTagInput}
-                  onChange={(e) => setCustomTagInput(e.target.value)}
-                  onKeyDown={handleCustomTagKeyDown}
-                  placeholder={formData.foundation ? "Type custom tag (2 words max)..." : "Select foundation first..."}
-                  disabled={!formData.foundation}
-                  className="flex-1 px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-coral-500 focus:border-transparent disabled:bg-gray-50 disabled:text-gray-500 text-sm"
-                />
-                <button
-                  type="button"
-                  onClick={() => {
-                    if (customTagInput.trim()) {
-                      addTag(customTagInput);
-                      setCustomTagInput('');
-                    }
-                  }}
-                  disabled={!formData.foundation || !customTagInput.trim()}
-                  className="w-10 h-10 flex items-center justify-center border border-gray-300 rounded-lg hover:bg-gray-50 disabled:opacity-50 disabled:cursor-not-allowed transition-colors"
-                >
-                  <svg className="w-4 h-4 text-gray-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 4v16m8-8H4" />
-                  </svg>
-                </button>
+              <div className="space-y-2">
+                <div className="flex gap-2">
+                  <input
+                    type="text"
+                    value={customTagInput}
+                    onChange={(e) => setCustomTagInput(e.target.value)}
+                    onKeyDown={handleCustomTagKeyDown}
+                    placeholder={formData.foundation ? "Type custom tag (2 words max)..." : "Select foundation first..."}
+                    disabled={!formData.foundation}
+                    className="flex-1 px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-coral-500 focus:border-transparent disabled:bg-gray-50 disabled:text-gray-500 text-sm"
+                  />
+                  <button
+                    type="button"
+                    onClick={() => {
+                      if (customTagInput.trim()) {
+                        addTag(customTagInput, makeUniversal);
+                        setCustomTagInput('');
+                        setMakeUniversal(false);
+                      }
+                    }}
+                    disabled={!formData.foundation || !customTagInput.trim()}
+                    className="w-10 h-10 flex items-center justify-center border border-gray-300 rounded-lg hover:bg-gray-50 disabled:opacity-50 disabled:cursor-not-allowed transition-colors"
+                  >
+                    <svg className="w-4 h-4 text-gray-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                      <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 4v16m8-8H4" />
+                    </svg>
+                  </button>
+                </div>
+                <label className="flex items-center gap-2">
+                  <input
+                    type="checkbox"
+                    checked={makeUniversal}
+                    onChange={(e) => setMakeUniversal(e.target.checked)}
+                    disabled={!formData.foundation}
+                    className="w-4 h-4 text-teal-600 border-gray-300 rounded focus:ring-teal-500 disabled:opacity-50"
+                  />
+                  <span className="text-xs text-gray-600">
+                    Make universal (available across all foundations)
+                  </span>
+                </label>
               </div>
-              <p className="text-xs text-gray-500 mt-1">
-                Press Enter or click + to create • Custom tags show in purple
+              <p className="text-xs text-gray-500 mt-2">
+                Press Enter or click + to create • Universal = teal 🌐 • Custom = purple
               </p>
             </div>
           </div>
