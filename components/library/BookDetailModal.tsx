@@ -1,9 +1,9 @@
 // File: components/library/BookDetailModal.tsx
 // Created: 2026-01-08
-// Version: 1.3.1
-// Last Version: 1.3.0
+// Version: 1.4.0
+// Last Version: 1.3.1
 // RelationFlips™ - Elite Book Detail Modal (Headless UI)
-// CHANGES v1.3.1: Mobile optimizations - reduced padding (p-6 mobile), smaller close button, better spacing
+// CHANGES v1.4.0: Reverted to smaller modal (max-w-4xl), sticky book cover, proper scrollbar, added Audible badge, removed Audible button, added gradient dividers between sections
 
 'use client';
 
@@ -62,37 +62,37 @@ export function BookDetailModal({ book, isOpen, onClose }: BookDetailModalProps)
               leaveFrom="opacity-100 scale-100"
               leaveTo="opacity-0 scale-95"
             >
-              <Dialog.Panel className="w-full max-w-5xl transform overflow-hidden rounded-3xl bg-white shadow-2xl transition-all">
-                {/* Close Button - Mobile optimized */}
+              <Dialog.Panel className="w-full max-w-4xl transform overflow-hidden rounded-2xl bg-white shadow-2xl transition-all">
+                {/* Close Button */}
                 <button
                   onClick={onClose}
                   className="
-                    absolute top-4 right-4 lg:top-6 lg:right-6 z-10
-                    rounded-full bg-white/95 p-2 lg:p-2.5
+                    absolute top-4 right-4 z-10
+                    rounded-full bg-white/90 p-2
                     text-gray-400 hover:text-gray-600 hover:bg-white
                     transition-all duration-200
                     shadow-lg hover:shadow-xl
-                    focus:outline-none focus:ring-2 focus:ring-coral-500/50 focus:ring-offset-2
+                    focus:outline-none focus:ring-2 focus:ring-coral-500/50
                   "
                   aria-label="Close modal"
                 >
-                  <X className="w-4 h-4 lg:w-5 lg:h-5" />
+                  <X className="w-5 h-5" />
                 </button>
 
-                {/* Two-Column Layout */}
-                <div className="grid grid-cols-1 lg:grid-cols-5">
+                {/* Two-Column Layout - Book stays visible while scrolling */}
+                <div className="grid grid-cols-1 md:grid-cols-5 max-h-[90vh]">
                   
-                  {/* LEFT: Book Cover - Mobile optimized spacing */}
-                  <div className="lg:col-span-2 bg-gradient-to-br from-gray-50 to-gray-100/50 flex items-start justify-center pt-8 lg:pt-12 pb-6 lg:pb-8 px-6 lg:px-10">
-                    <div className="w-full max-w-[280px]">
+                  {/* LEFT: Book Cover - Sticky */}
+                  <div className="md:col-span-2 bg-gradient-to-br from-gray-50 to-gray-100/50 flex items-start justify-center pt-8 pb-8 px-8 md:sticky md:top-0 md:h-[90vh]">
+                    <div className="w-full max-w-[280px] md:mt-8">
                       {book.cover_image_url ? (
                         <img
                           src={book.cover_image_url}
                           alt={`${book.title} by ${book.author}`}
-                          className="w-full aspect-[2/3] object-contain rounded-xl shadow-2xl ring-1 ring-black/5"
+                          className="w-full aspect-[2/3] object-contain rounded-lg shadow-2xl"
                         />
                       ) : (
-                        <div className="w-full aspect-[2/3] bg-gradient-to-br from-coral-500 to-coral-600 rounded-xl shadow-2xl flex items-center justify-center p-6 ring-1 ring-black/5">
+                        <div className="w-full aspect-[2/3] bg-gradient-to-br from-coral-500 to-coral-600 rounded-lg shadow-2xl flex items-center justify-center p-6">
                           <div className="text-center">
                             <h3 className="text-xl font-bold text-white mb-2">
                               {book.title}
@@ -106,40 +106,45 @@ export function BookDetailModal({ book, isOpen, onClose }: BookDetailModalProps)
                     </div>
                   </div>
 
-                  {/* RIGHT: Book Details - Mobile optimized */}
-                  <div className="lg:col-span-3 p-6 lg:p-12 overflow-y-auto max-h-[calc(100vh-8rem)]">
+                  {/* RIGHT: Book Details - Scrollable with proper scrollbar */}
+                  <div className="md:col-span-3 p-6 md:p-8 overflow-y-auto scrollbar-thin scrollbar-thumb-gray-300 scrollbar-track-gray-100">
                     
                     {/* Title & Author */}
-                    <div className="mb-6">
-                      <Dialog.Title className="text-3xl lg:text-4xl font-bold text-gray-900 leading-tight mb-3">
+                    <div className="mb-4">
+                      <Dialog.Title className="text-2xl md:text-3xl font-bold text-gray-900 leading-tight">
                         {book.title}
                       </Dialog.Title>
-                      <p className="text-lg text-gray-600">
+                      <p className="text-base md:text-lg text-gray-600 mt-2">
                         by {book.author}
                       </p>
                     </div>
 
-                    {/* Rating */}
+                    {/* Rating & Badges */}
                     {book.rating && (
-                      <div className="flex items-center gap-3 mb-8 pb-8 border-b border-gray-100">
-                        <div className="flex items-center gap-1">
+                      <div className="flex items-center gap-2 mb-6">
+                        <div className="flex items-center">
                           {Array.from({ length: 5 }).map((_, i) => (
                             <Star
                               key={i}
                               className={`w-5 h-5 ${
                                 i < Math.floor(book.rating || 0)
-                                  ? 'fill-amber-400 text-amber-400'
-                                  : 'fill-gray-200 text-gray-200'
+                                  ? 'fill-yellow-400 text-yellow-400'
+                                  : 'text-gray-300'
                               }`}
                             />
                           ))}
                         </div>
-                        <span className="text-base font-semibold text-gray-900">
+                        <span className="text-base font-medium text-gray-900">
                           {book.rating}/5
                         </span>
                         {book.review_count && (
                           <span className="text-sm text-gray-500">
                             ({book.review_count.toLocaleString()} reviews)
+                          </span>
+                        )}
+                        {book.audible_asin && (
+                          <span className="ml-auto px-2.5 py-1 rounded-full text-xs font-medium bg-orange-100 text-orange-700 border border-orange-200">
+                            Audible Available
                           </span>
                         )}
                       </div>
@@ -200,6 +205,9 @@ export function BookDetailModal({ book, isOpen, onClose }: BookDetailModalProps)
                           </div>
                         )}
 
+                        {/* Divider */}
+                        <div className="h-px bg-gradient-to-r from-coral-200 via-coral-100 to-transparent"></div>
+
                         {/* Vibe */}
                         {book.vibe_level && (
                           <div>
@@ -208,6 +216,11 @@ export function BookDetailModal({ book, isOpen, onClose }: BookDetailModalProps)
                               {book.vibe_level}
                             </Badge>
                           </div>
+                        )}
+
+                        {/* Divider */}
+                        {book.micro_journey_tags && book.micro_journey_tags.length > 0 && (
+                          <div className="h-px bg-gradient-to-r from-coral-200 via-coral-100 to-transparent"></div>
                         )}
 
                         {/* Tags */}
@@ -226,8 +239,11 @@ export function BookDetailModal({ book, isOpen, onClose }: BookDetailModalProps)
                       </div>
                     </div>
 
-                    {/* CTAs - Refined Buttons */}
-                    <div className="space-y-3 pt-6 border-t border-gray-100">
+                    {/* CTA - Single Button with Divider Above */}
+                    <div className="space-y-4 pt-6">
+                      {/* Divider */}
+                      <div className="h-px bg-gradient-to-r from-coral-200 via-coral-100 to-transparent"></div>
+                      
                       {/* Amazon CTA */}
                       <a
                         href={amazonUrl}
@@ -237,7 +253,7 @@ export function BookDetailModal({ book, isOpen, onClose }: BookDetailModalProps)
                           flex items-center justify-center gap-2
                           w-full rounded-full 
                           bg-gradient-to-r from-coral-500 to-coral-600 
-                          px-6 py-3.5 text-base font-semibold text-white 
+                          px-6 py-3 text-base font-semibold text-white 
                           shadow-lg hover:shadow-xl
                           hover:from-coral-600 hover:to-coral-700 
                           transition-all duration-200
@@ -247,28 +263,6 @@ export function BookDetailModal({ book, isOpen, onClose }: BookDetailModalProps)
                         <ExternalLink className="w-5 h-5" />
                         <span>Buy on Amazon</span>
                       </a>
-
-                      {/* Audible CTA */}
-                      {audibleUrl && (
-                        <a
-                          href={audibleUrl}
-                          target="_blank"
-                          rel="noopener noreferrer"
-                          className="
-                            flex items-center justify-center gap-2
-                            w-full rounded-full 
-                            bg-white border-2 border-gray-300
-                            px-6 py-3.5 text-base font-semibold text-gray-700 
-                            shadow-md hover:shadow-lg
-                            hover:border-gray-400 hover:bg-gray-50
-                            transition-all duration-200
-                            focus:outline-none focus:ring-2 focus:ring-gray-400/50 focus:ring-offset-2
-                          "
-                        >
-                          <ExternalLink className="w-5 h-5" />
-                          <span>Listen on Audible</span>
-                        </a>
-                      )}
                     </div>
                   </div>
                 </div>
