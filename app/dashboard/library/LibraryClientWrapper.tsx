@@ -1,9 +1,9 @@
 // File: app/dashboard/library/LibraryClientWrapper.tsx
 // Created: 2026-01-06
-// Version: 3.2.0
-// Last Version: 3.1.1
+// Version: 3.3.0
+// Last Version: 3.2.0
 // RelationFlips™ - Client-Side Library with Integrated Search in Progress Section
-// CHANGES v3.2.0: Removed LibraryFilters component, passes search/filter props directly to FoundationProgressList
+// CHANGES v3.3.0: Updated foundation filter to search primary OR related_foundations array
 
 'use client';
 
@@ -73,9 +73,16 @@ export function LibraryClientWrapper({
       .map(foundation => {
         if (!foundation) return null;
 
-        // If foundations are selected, only show those
-        if (selectedFoundations.length > 0 && !selectedFoundations.includes(foundation.id)) {
-          return null;
+        // If foundations are selected, check if this foundation matches (primary OR related)
+        if (selectedFoundations.length > 0) {
+          const hasMatchingBook = foundation.books.some(book => 
+            selectedFoundations.includes(book.foundation) ||
+            book.related_foundations?.some(rf => selectedFoundations.includes(rf))
+          );
+          
+          if (!hasMatchingBook) {
+            return null;
+          }
         }
 
         // If search query exists, filter books within foundation and count matches
@@ -148,7 +155,7 @@ export function LibraryClientWrapper({
         />
       )}
 
-      {/* 3. Your Progress - With Integrated Search & Filter (LibraryFilters removed) */}
+      {/* 3. Your Progress - With Integrated Search & Filter */}
       <FoundationProgressList
         foundations={filteredFoundations as any}
         onStatusChange={handleStatusChange}
