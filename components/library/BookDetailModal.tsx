@@ -1,9 +1,9 @@
 // File: components/library/BookDetailModal.tsx
 // Created: 2026-01-08
-// Version: 1.3.0
-// Last Version: 1.2.2
+// Version: 1.3.1
+// Last Version: 1.3.0
 // RelationFlips™ - Elite Book Detail Modal (Headless UI)
-// CHANGES v1.3.0: Complete elegant redesign - fixed book cover spacing (items-start), refined typography, softer shadows, gradient dividers, improved CTAs
+// CHANGES v1.3.1: Mobile optimizations - reduced padding (p-6 mobile), smaller close button, better spacing
 
 'use client';
 
@@ -63,12 +63,12 @@ export function BookDetailModal({ book, isOpen, onClose }: BookDetailModalProps)
               leaveTo="opacity-0 scale-95"
             >
               <Dialog.Panel className="w-full max-w-5xl transform overflow-hidden rounded-3xl bg-white shadow-2xl transition-all">
-                {/* Close Button */}
+                {/* Close Button - Mobile optimized */}
                 <button
                   onClick={onClose}
                   className="
-                    absolute top-6 right-6 z-10
-                    rounded-full bg-white/95 p-2.5
+                    absolute top-4 right-4 lg:top-6 lg:right-6 z-10
+                    rounded-full bg-white/95 p-2 lg:p-2.5
                     text-gray-400 hover:text-gray-600 hover:bg-white
                     transition-all duration-200
                     shadow-lg hover:shadow-xl
@@ -76,14 +76,14 @@ export function BookDetailModal({ book, isOpen, onClose }: BookDetailModalProps)
                   "
                   aria-label="Close modal"
                 >
-                  <X className="w-5 h-5" />
+                  <X className="w-4 h-4 lg:w-5 lg:h-5" />
                 </button>
 
                 {/* Two-Column Layout */}
                 <div className="grid grid-cols-1 lg:grid-cols-5">
                   
-                  {/* LEFT: Book Cover - Fixed spacing with items-start */}
-                  <div className="lg:col-span-2 bg-gradient-to-br from-gray-50 to-gray-100/50 flex items-start justify-center pt-12 pb-8 px-8 lg:px-10">
+                  {/* LEFT: Book Cover - Mobile optimized spacing */}
+                  <div className="lg:col-span-2 bg-gradient-to-br from-gray-50 to-gray-100/50 flex items-start justify-center pt-8 lg:pt-12 pb-6 lg:pb-8 px-6 lg:px-10">
                     <div className="w-full max-w-[280px]">
                       {book.cover_image_url ? (
                         <img
@@ -106,8 +106,8 @@ export function BookDetailModal({ book, isOpen, onClose }: BookDetailModalProps)
                     </div>
                   </div>
 
-                  {/* RIGHT: Book Details */}
-                  <div className="lg:col-span-3 p-8 lg:p-12 overflow-y-auto max-h-[calc(100vh-8rem)]">
+                  {/* RIGHT: Book Details - Mobile optimized */}
+                  <div className="lg:col-span-3 p-6 lg:p-12 overflow-y-auto max-h-[calc(100vh-8rem)]">
                     
                     {/* Title & Author */}
                     <div className="mb-6">
