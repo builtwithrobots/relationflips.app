@@ -1,15 +1,15 @@
 // File: components/library/BookDetailModal.tsx
 // Created: 2026-01-08
-// Version: 1.0.0
-// Last Version: N/A
+// Version: 1.1.0
+// Last Version: 1.0.0
 // RelationFlips™ - Elite Book Detail Modal (Headless UI)
-// Purpose: Immersive book details with responsive layout, full accessibility, smooth animations
+// CHANGES v1.1.0: Added related foundations display with 🔗 teal badges in Topics & Categories
 
 'use client';
 
 import React, { Fragment } from 'react';
 import { Dialog, Transition } from '@headlessui/react';
-import { X, Star, ExternalLink } from 'lucide-react';
+import { X, Star, ExternalLink, Target, Link2 } from 'lucide-react';
 import { Badge } from '@/components/ui/Badge';
 import { getFoundationById } from '@/lib/constants/foundations';
 import type { BookWithUnlockStatus } from '@/lib/books/types';
@@ -24,6 +24,8 @@ export function BookDetailModal({ book, isOpen, onClose }: BookDetailModalProps)
   if (!book) return null;
 
   const foundation = getFoundationById(book.foundation);
+  const relatedFoundations = book.related_foundations?.map(rf => getFoundationById(rf)).filter(Boolean) || [];
+  
   const amazonUrl = `https://www.amazon.com/dp/${book.asin}?tag=YOUR_AFFILIATE_TAG`;
   const audibleUrl = book.audible_asin 
     ? `https://www.audible.com/pd/${book.audible_asin}?tag=YOUR_AFFILIATE_TAG`
@@ -158,27 +160,46 @@ export function BookDetailModal({ book, isOpen, onClose }: BookDetailModalProps)
                       </Dialog.Description>
                     </div>
 
-                    {/* Badges - Foundation, Vibe, Tags */}
+                    {/* Badges - Foundation, Related Foundations, Vibe, Tags */}
                     <div className="mb-6">
                       <h3 className="text-sm font-semibold text-gray-900 uppercase tracking-wide mb-3">
                         Topics & Categories
                       </h3>
                       <div className="flex flex-wrap gap-2">
+                        {/* Primary Foundation - Coral with Target Icon */}
                         {foundation && (
-                          <Badge variant="foundation">
-                            {foundation.name}
-                          </Badge>
+                          <div className="flex items-center gap-1.5 px-3 py-1.5 rounded-full text-xs font-medium bg-coral-500 text-white border-2 border-coral-500">
+                            <Target className="w-3.5 h-3.5" />
+                            <span>{foundation.name}</span>
+                          </div>
                         )}
+                        
+                        {/* Related Foundations - Teal with Link Icon */}
+                        {relatedFoundations.map((relatedFoundation, i) => (
+                          <div 
+                            key={i}
+                            className="flex items-center gap-1.5 px-3 py-1.5 rounded-full text-xs font-medium bg-white text-teal-700 border-2 border-teal-500"
+                          >
+                            <Link2 className="w-3.5 h-3.5" />
+                            <span>{relatedFoundation.name}</span>
+                          </div>
+                        ))}
+
+                        {/* Vibe Level */}
                         {book.vibe_level && (
                           <Badge variant="vibe">
                             {book.vibe_level}
                           </Badge>
                         )}
+
+                        {/* Audible Available */}
                         {book.audible_available && (
                           <Badge variant="success">
                             Audible Available
                           </Badge>
                         )}
+
+                        {/* Micro Journey Tags */}
                         {book.micro_journey_tags?.map((tag, i) => (
                           <Badge key={i} variant="tag">
                             {tag}
