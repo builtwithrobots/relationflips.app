@@ -1,9 +1,9 @@
 // File: lib/books/types.ts
 // Created: 2026-01-05
-// Version: 2.2.0
-// Last Version: 2.1.0
+// Version: 2.3.0
+// Last Version: 2.2.0
 // RelationFlips™ - Book Library Type Definitions (Reading Status System)
-// CHANGES v2.2.0: Added ReadingStatus type, updated BookWithUnlockStatus to use readingStatus field
+// CHANGES v2.3.0: Added related_foundations field to FoundationBook interface
 
 import type { Foundation } from '@/lib/constants/foundations';
 
@@ -20,6 +20,7 @@ export type ReadingStatus = 'next' | 'reading' | 'read';
 export interface FoundationBook {
   id: string;
   foundation: string;
+  related_foundations: string[] | null; // Additional foundations this book covers
   vibe_level: 'chill' | 'spicy' | 'wild' | null;
   priority_level: 'primary' | 'secondary' | 'tertiary';
   title: string;
