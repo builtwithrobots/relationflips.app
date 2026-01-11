@@ -1,9 +1,9 @@
 // File: components/library/BookDetailModal.tsx
 // Created: 2026-01-08
-// Version: 1.1.0
-// Last Version: 1.0.0
+// Version: 1.1.1
+// Last Version: 1.1.0
 // RelationFlips™ - Elite Book Detail Modal (Headless UI)
-// CHANGES v1.1.0: Added related foundations display with 🔗 teal badges in Topics & Categories
+// CHANGES v1.1.1: Removed "Audible Available" badge and "Ideal For" section per user request
 
 'use client';
 
@@ -195,13 +195,6 @@ export function BookDetailModal({ book, isOpen, onClose }: BookDetailModalProps)
                           </Badge>
                         )}
 
-                        {/* Audible Available */}
-                        {book.audible_available && (
-                          <Badge variant="success">
-                            Audible Available
-                          </Badge>
-                        )}
-
                         {/* Micro Journey Tags */}
                         {book.micro_journey_tags?.map((tag, i) => (
                           <Badge key={i} variant="tag">
@@ -253,18 +246,6 @@ export function BookDetailModal({ book, isOpen, onClose }: BookDetailModalProps)
                         </a>
                       )}
                     </div>
-
-                    {/* Additional Info */}
-                    {book.relationship_stage && book.relationship_stage.length > 0 && (
-                      <div className="mt-6 pt-6 border-t border-gray-200">
-                        <h3 className="text-sm font-semibold text-gray-900 uppercase tracking-wide mb-2">
-                          Ideal For
-                        </h3>
-                        <p className="text-sm text-gray-600">
-                          {book.relationship_stage.join(', ')}
-                        </p>
-                      </div>
-                    )}
                   </div>
                 </div>
               </Dialog.Panel>
