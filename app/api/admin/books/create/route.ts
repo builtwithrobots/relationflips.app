@@ -1,9 +1,9 @@
 // File: app/api/admin/books/create/route.ts
 // Created: 2024-12-29
-// Version: 1.1.0
-// Last Version: 1.0.7
+// Version: 1.2.0
+// Last Version: 1.1.0
 // RelationFlips™ - Create Book API
-// CHANGES v1.1.0: Allow null vibe_level for flexible book library
+// CHANGES v1.2.0: Added related_foundations array support for multi-foundation books
 
 import { NextRequest, NextResponse } from 'next/server';
 import { auth, currentUser } from '@clerk/nextjs/server';
@@ -39,6 +39,11 @@ export async function POST(request: NextRequest) {
 
     // Map fields for insert
     const insertData = mapBookFieldsForInsert(body);
+    
+    // Add related_foundations if provided
+    if (body.related_foundations) {
+      insertData.related_foundations = body.related_foundations;
+    }
 
     // Insert book
     const { data, error } = await supabase
@@ -62,7 +67,11 @@ export async function POST(request: NextRequest) {
       }
     }
 
-    console.log(`[Create Book] Created: ${data.title} (${data.foundation}${data.vibe_level ? ' × ' + data.vibe_level : ''})`);
+    const relatedInfo = data.related_foundations && data.related_foundations.length > 0 
+      ? ` + ${data.related_foundations.join(', ')}`
+      : '';
+
+    console.log(`[Create Book] Created: ${data.title} (${data.foundation}${data.vibe_level ? ' × ' + data.vibe_level : ''}${relatedInfo})`);
     
     return NextResponse.json({ success: true, book: data }, { status: 201 });
 
