@@ -1,9 +1,9 @@
 // File: app/rfadmin/books/components/browse-tab.tsx
 // Created: 2024-12-29
-// Version: 1.5.0
-// Last Version: 1.4.0
+// Version: 1.6.0
+// Last Version: 1.5.0
 // RelationFlips™ - Book Library Browser
-// CHANGES v1.5.0: Fixed card layout - bottom-aligned rating/links/buttons, collapsible tags dropdown
+// CHANGES v1.6.0: Added related_foundations display and filtering support
 
 'use client';
 
@@ -25,6 +25,7 @@ const CONTENT_BADGES = [
 interface Book {
   id: string;
   foundation: string;
+  related_foundations: string[];
   vibe_level: string;
   priority_level: string;
   title: string;
@@ -53,7 +54,7 @@ interface AffiliateConfig {
 
 const capitalizeFoundation = (foundation: string): string => {
   return foundation
-    .split(' ')
+    .split('_')
     .map(word => word.charAt(0).toUpperCase() + word.slice(1))
     .join(' ');
 };
@@ -89,17 +90,14 @@ export function BrowseTab({ onBookCountChange }: BrowseTabProps) {
   useEffect(() => {
     const bookId = searchParams?.get('bookId');
     if (bookId && books.length > 0 && bookRefs.current[bookId]) {
-      // Scroll to book
       setTimeout(() => {
         bookRefs.current[bookId]?.scrollIntoView({ 
           behavior: 'smooth', 
           block: 'center' 
         });
         
-        // Add highlight
         setHighlightedBookId(bookId);
         
-        // Remove highlight after 3 seconds
         setTimeout(() => {
           setHighlightedBookId(null);
         }, 3000);
@@ -156,9 +154,16 @@ export function BrowseTab({ onBookCountChange }: BrowseTabProps) {
           !book.author.toLowerCase().includes(searchTerm.toLowerCase())) {
         return false;
       }
-      if (foundationFilter !== 'all' && book.foundation !== foundationFilter) {
-        return false;
+      
+      // Foundation filter includes primary OR related foundations
+      if (foundationFilter !== 'all') {
+        const hasFoundation = book.foundation === foundationFilter || 
+          (book.related_foundations && book.related_foundations.includes(foundationFilter));
+        if (!hasFoundation) {
+          return false;
+        }
       }
+      
       if (vibeFilter !== 'all' && book.vibe_level !== vibeFilter) {
         return false;
       }
@@ -173,7 +178,12 @@ export function BrowseTab({ onBookCountChange }: BrowseTabProps) {
   }, [books, searchTerm, foundationFilter, vibeFilter, priorityFilter, tagFilter]);
 
   const foundations = useMemo(() => {
-    return Array.from(new Set(books.map(b => b.foundation))).sort();
+    const foundationSet = new Set<string>();
+    books.forEach(book => {
+      foundationSet.add(book.foundation);
+      (book.related_foundations || []).forEach(f => foundationSet.add(f));
+    });
+    return Array.from(foundationSet).sort();
   }, [books]);
 
   const toggleCoverVisibility = (bookId: string) => {
@@ -345,6 +355,7 @@ export function BrowseTab({ onBookCountChange }: BrowseTabProps) {
             const isHighlighted = highlightedBookId === book.id;
             const tagsExpanded = expandedTags.has(book.id);
             const hasTags = book.micro_journey_tags && book.micro_journey_tags.length > 0;
+            const hasRelated = book.related_foundations && book.related_foundations.length > 0;
             
             return (
               <div
@@ -369,11 +380,20 @@ export function BrowseTab({ onBookCountChange }: BrowseTabProps) {
 
                 {/* Content Area - Grows to fill space */}
                 <div className="flex-1 flex flex-col p-4">
-                  {/* Top Badges */}
+                  {/* Foundation Badges - Primary + Related */}
                   <div className="flex flex-wrap gap-1 mb-3">
                     <Badge variant="foundation">
-                      {book.foundation}
+                      🎯 {book.foundation}
                     </Badge>
+                    {hasRelated && book.related_foundations.map(relatedFoundation => (
+                      <Badge 
+                        key={relatedFoundation} 
+                        variant="outline"
+                        className="text-xs border-teal-300 text-teal-700"
+                      >
+                        🔗 {relatedFoundation}
+                      </Badge>
+                    ))}
                     <Badge variant="vibe">
                       {book.vibe_level}
                     </Badge>
