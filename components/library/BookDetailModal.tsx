@@ -1,9 +1,9 @@
 // File: components/library/BookDetailModal.tsx
 // Created: 2026-01-08
-// Version: 1.4.2
-// Last Version: 1.4.1
+// Version: 1.4.3
+// Last Version: 1.4.2
 // RelationFlips™ - Elite Book Detail Modal (Headless UI)
-// CHANGES v1.4.2: Fixed JSX parsing error - removed extra closing div tag (line 285)
+// CHANGES v1.4.3: Removed styled-jsx (not supported in Next.js 16), using inline styles for scrollbar instead
 
 'use client';
 
@@ -107,23 +107,18 @@ export function BookDetailModal({ book, isOpen, onClose }: BookDetailModalProps)
                   </div>
 
                   {/* RIGHT: Book Details - Scrollable with elegant scrollbar */}
-                  <div className="md:col-span-3 overflow-y-auto overflow-x-hidden">
-                    <div className="p-6 md:p-8 pr-4 md:pr-6">
-                      <style jsx>{`
-                        div::-webkit-scrollbar {
-                          width: 8px;
-                        }
-                        div::-webkit-scrollbar-track {
-                          background: transparent;
-                        }
-                        div::-webkit-scrollbar-thumb {
-                          background: #cbd5e1;
-                          border-radius: 4px;
-                        }
-                        div::-webkit-scrollbar-thumb:hover {
-                          background: #94a3b8;
-                        }
-                      `}</style>
+                  <div 
+                    className="md:col-span-3 overflow-y-auto overflow-x-hidden"
+                    style={{
+                      scrollbarWidth: 'thin',
+                      scrollbarColor: '#cbd5e1 transparent'
+                    }}
+                  >
+                    <div className="p-6 md:p-8 pr-4 md:pr-6"
+                      style={{
+                        WebkitOverflowScrolling: 'touch'
+                      }}
+                    >
                     
                     {/* Title & Author */}
                     <div className="mb-4">
