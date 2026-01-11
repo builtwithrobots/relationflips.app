@@ -1,9 +1,9 @@
 // File: app/rfadmin/books/components/book-editor-modal.tsx
 // Created: 2024-12-29
-// Version: 1.5.0
-// Last Version: 1.4.0
+// Version: 1.6.0
+// Last Version: 1.5.0
 // RelationFlips™ - Book Editor Modal
-// CHANGES v1.5.0: Added universal tag creation checkbox
+// CHANGES v1.6.0: Added related_foundations multi-select for cross-foundation books
 
 'use client';
 
@@ -54,17 +54,10 @@ function isValidTag(tag: string): boolean {
   return words.length <= 2 && words.length > 0;
 }
 
-function capitalizeTag(tag: string): string {
-  return tag
-    .trim()
-    .split(/\s+/)
-    .map(word => word.charAt(0).toUpperCase() + word.slice(1).toLowerCase())
-    .join(' ');
-}
-
 export function BookEditorModal({ initialData, onClose, onSave, mode = 'create' }: BookEditorModalProps) {
   const [formData, setFormData] = useState({
     foundation: initialData?.foundation || initialData?.suggestedFoundation || '',
+    related_foundations: initialData?.related_foundations || [],
     vibe_level: initialData?.vibe_level || initialData?.suggestedVibe || '',
     priority_level: initialData?.priority_level || 'primary',
     title: initialData?.title || '',
@@ -143,36 +136,42 @@ export function BookEditorModal({ initialData, onClose, onSave, mode = 'create' 
     }
   };
 
+  const toggleRelatedFoundation = (foundation: string) => {
+    const current = formData.related_foundations || [];
+    if (current.includes(foundation)) {
+      handleChange('related_foundations', current.filter((f: string) => f !== foundation));
+    } else {
+      handleChange('related_foundations', [...current, foundation]);
+    }
+  };
+
   const addTag = async (tagName: string, isUniversal: boolean = false) => {
-    const capitalizedTag = capitalizeTag(tagName);
+    const trimmedTag = tagName.trim();
     
-    if (!isValidTag(capitalizedTag)) {
+    if (!isValidTag(trimmedTag)) {
       alert('Tags must be 2 words or less');
       return;
     }
     
-    if (formData.micro_journey_tags.includes(capitalizedTag)) {
-      return; // Already selected
+    if (formData.micro_journey_tags.includes(trimmedTag)) {
+      return;
     }
 
-    // Check if tag exists in available tags
-    const existingTag = availableTags.find(t => t.tag_name === capitalizedTag);
+    const existingTag = availableTags.find(t => t.tag_name === trimmedTag);
     
     if (!existingTag) {
-      // Create custom tag in database
       try {
         const response = await fetch('/api/admin/tags/create', {
           method: 'POST',
           headers: { 'Content-Type': 'application/json' },
           body: JSON.stringify({
-            tag_name: capitalizedTag,
+            tag_name: trimmedTag,
             foundation: formData.foundation,
             is_universal: isUniversal
           })
         });
 
         if (response.ok) {
-          // Reload tags to include new custom tag
           await loadTags(formData.foundation);
         } else {
           const error = await response.json();
@@ -186,8 +185,7 @@ export function BookEditorModal({ initialData, onClose, onSave, mode = 'create' 
       }
     }
 
-    // Add to selected tags
-    handleChange('micro_journey_tags', [...formData.micro_journey_tags, capitalizedTag]);
+    handleChange('micro_journey_tags', [...formData.micro_journey_tags, trimmedTag]);
   };
 
   const removeTag = (tagToRemove: string) => {
@@ -215,7 +213,6 @@ export function BookEditorModal({ initialData, onClose, onSave, mode = 'create' 
       });
 
       if (response.ok) {
-        // Reload tags
         await loadTags(formData.foundation);
       } else {
         const error = await response.json();
@@ -239,7 +236,6 @@ export function BookEditorModal({ initialData, onClose, onSave, mode = 'create' 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     
-    // Validation
     if (formData.relationship_stage.length === 0) {
       alert('Please select at least one relationship stage');
       return;
@@ -250,7 +246,7 @@ export function BookEditorModal({ initialData, onClose, onSave, mode = 'create' 
     try {
       const submitData = {
         ...formData,
-        vibe_level: formData.vibe_level || null, // Allow null vibe
+        vibe_level: formData.vibe_level || null,
         rating: formData.rating ? parseFloat(formData.rating as string) : null,
         review_count: formData.review_count ? parseInt(formData.review_count as string) : null,
       };
@@ -264,12 +260,12 @@ export function BookEditorModal({ initialData, onClose, onSave, mode = 'create' 
     }
   };
 
-  // Filter available tags (not already selected)
   const unselectedTags = availableTags.filter(tag => 
     !formData.micro_journey_tags.includes(tag.tag_name)
   );
 
-  // Check if should show progression note field
+  const availableRelatedFoundations = FOUNDATIONS.filter(f => f !== formData.foundation);
+
   const showProgressionNote = formData.priority_level === 'secondary' || formData.priority_level === 'tertiary';
 
   return (
@@ -294,7 +290,7 @@ export function BookEditorModal({ initialData, onClose, onSave, mode = 'create' 
           <div className="grid grid-cols-3 gap-4">
             <div>
               <label className="block text-sm font-medium text-gray-700 mb-1">
-                Foundation *
+                Primary Foundation *
               </label>
               <select
                 required
@@ -340,6 +336,42 @@ export function BookEditorModal({ initialData, onClose, onSave, mode = 'create' 
                 <option value="tertiary">Tertiary</option>
               </select>
             </div>
+          </div>
+
+          {/* Related Foundations - NEW */}
+          <div>
+            <label className="block text-sm font-medium text-gray-700 mb-2">
+              Related Foundations (Optional)
+              <span className="text-xs text-gray-500 font-normal ml-2">
+                Other foundations this book significantly covers
+              </span>
+            </label>
+            {formData.foundation ? (
+              <div className="flex flex-wrap gap-2">
+                {availableRelatedFoundations.map(foundation => (
+                  <button
+                    key={foundation}
+                    type="button"
+                    onClick={() => toggleRelatedFoundation(foundation)}
+                    className={`px-3 py-1.5 rounded-lg text-sm font-medium transition-all ${
+                      formData.related_foundations.includes(foundation)
+                        ? 'bg-teal-100 text-teal-700 border-2 border-teal-400'
+                        : 'bg-gray-100 text-gray-600 hover:bg-gray-200 border-2 border-transparent'
+                    }`}
+                  >
+                    {formatFoundationLabel(foundation)}
+                  </button>
+                ))}
+              </div>
+            ) : (
+              <p className="text-sm text-gray-400 italic">Select primary foundation first</p>
+            )}
+            {formData.related_foundations.length > 0 && (
+              <p className="text-xs text-gray-600 mt-2">
+                🎯 Primary: {formatFoundationLabel(formData.foundation)} • 
+                🔗 Also covers: {formData.related_foundations.map(formatFoundationLabel).join(', ')}
+              </p>
+            )}
           </div>
 
           {/* Book Details */}
@@ -485,7 +517,7 @@ export function BookEditorModal({ initialData, onClose, onSave, mode = 'create' 
             )}
           </div>
 
-          {/* RELATIONSHIP STAGES - NEW COMPONENT */}
+          {/* RELATIONSHIP STAGES */}
           <RelationshipStageSelector
             selectedStages={formData.relationship_stage}
             onChange={(stages) => handleChange('relationship_stage', stages)}
@@ -493,7 +525,7 @@ export function BookEditorModal({ initialData, onClose, onSave, mode = 'create' 
             helpText="Select all life stages where this book is relevant"
           />
 
-          {/* Micro-Journey Tags - DATABASE BACKED */}
+          {/* Micro-Journey Tags */}
           <div>
             <label className="block text-sm font-medium text-gray-700 mb-2">
               Micro-Journey Tags (2 words max)
@@ -616,7 +648,7 @@ export function BookEditorModal({ initialData, onClose, onSave, mode = 'create' 
                 </label>
               </div>
               <p className="text-xs text-gray-500 mt-2">
-                Press Enter or click + to create • Universal = teal 🌐 • Custom = purple
+                Press Enter or click + to create • Capitalization preserved
               </p>
             </div>
           </div>
