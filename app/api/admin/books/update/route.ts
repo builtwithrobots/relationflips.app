@@ -1,9 +1,9 @@
 // File: app/api/admin/books/update/route.ts
 // Created: 2024-12-30
-// Version: 1.0.5
-// Last Version: 1.0.4
+// Version: 1.0.6
+// Last Version: 1.0.5
 // RelationFlips™ - Update Book API with Tag Usage Tracking
-// CHANGES v1.0.5: Added related_foundations array support for multi-foundation books
+// CHANGES v1.0.6: Simplified - mapper now handles related_foundations
 
 import { NextRequest, NextResponse } from 'next/server';
 import { auth, currentUser } from '@clerk/nextjs/server';
@@ -40,13 +40,8 @@ export async function PUT(request: NextRequest) {
       .eq('id', body.id)
       .single();
 
-    // Map only provided fields for update
+    // Map fields for update (includes related_foundations)
     const updateData = mapBookFieldsForUpdate(body);
-    
-    // Add related_foundations if provided
-    if (body.related_foundations !== undefined) {
-      updateData.related_foundations = body.related_foundations;
-    }
 
     // Update book
     const { data, error } = await supabase
