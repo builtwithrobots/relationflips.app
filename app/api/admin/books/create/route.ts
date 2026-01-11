@@ -1,9 +1,9 @@
 // File: app/api/admin/books/create/route.ts
 // Created: 2024-12-29
-// Version: 1.2.0
-// Last Version: 1.1.0
+// Version: 1.2.1
+// Last Version: 1.2.0
 // RelationFlips™ - Create Book API
-// CHANGES v1.2.0: Added related_foundations array support for multi-foundation books
+// CHANGES v1.2.1: Simplified - mapper now handles related_foundations
 
 import { NextRequest, NextResponse } from 'next/server';
 import { auth, currentUser } from '@clerk/nextjs/server';
@@ -29,7 +29,7 @@ export async function POST(request: NextRequest) {
 
     const body = await request.json();
     
-    // Validate required fields (vibe_level now optional)
+    // Validate required fields
     if (!body.foundation || !body.title || !body.author || !body.asin) {
       return NextResponse.json(
         { error: 'Missing required fields: foundation, title, author, asin' },
@@ -37,13 +37,8 @@ export async function POST(request: NextRequest) {
       );
     }
 
-    // Map fields for insert
+    // Map fields for insert (includes related_foundations)
     const insertData = mapBookFieldsForInsert(body);
-    
-    // Add related_foundations if provided
-    if (body.related_foundations) {
-      insertData.related_foundations = body.related_foundations;
-    }
 
     // Insert book
     const { data, error } = await supabase
