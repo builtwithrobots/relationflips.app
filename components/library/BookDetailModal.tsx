@@ -1,9 +1,9 @@
 // File: components/library/BookDetailModal.tsx
 // Created: 2026-01-08
-// Version: 1.1.1
-// Last Version: 1.1.0
+// Version: 1.2.1
+// Last Version: 1.2.0
 // RelationFlips™ - Elite Book Detail Modal (Headless UI)
-// CHANGES v1.1.1: Removed "Audible Available" badge and "Ideal For" section per user request
+// CHANGES v1.2.1: Made section labels more prominent (semibold + uppercase) for better visual hierarchy
 
 'use client';
 
@@ -163,45 +163,64 @@ export function BookDetailModal({ book, isOpen, onClose }: BookDetailModalProps)
                       </Dialog.Description>
                     </div>
 
-                    {/* Badges - Foundation, Related Foundations, Vibe, Tags */}
+                    {/* Badges - Organized by Type */}
                     <div className="mb-6">
                       <h3 className="text-sm font-semibold text-gray-900 uppercase tracking-wide mb-3">
                         Topics & Categories
                       </h3>
-                      <div className="flex flex-wrap gap-2">
-                        {/* Primary Foundation - Coral with Target Icon */}
-                        {foundation && (
-                          <div className="flex items-center gap-1.5 px-3 py-1.5 rounded-full text-xs font-medium bg-coral-500 text-white border-2 border-coral-500">
+                      
+                      {/* Primary Foundation */}
+                      {foundation && (
+                        <div className="mb-3">
+                          <p className="text-xs font-semibold text-gray-600 uppercase tracking-wide mb-1.5">Primary Foundation</p>
+                          <div className="flex items-center gap-1.5 px-3 py-1.5 rounded-full text-xs font-medium bg-coral-500 text-white border-2 border-coral-500 w-fit">
                             <Target className="w-3.5 h-3.5" />
                             <span>{foundation.name}</span>
                           </div>
-                        )}
-                        
-                        {/* Related Foundations - Teal with Link Icon */}
-                        {relatedFoundations.map((relatedFoundation, i) => (
-                          <div 
-                            key={i}
-                            className="flex items-center gap-1.5 px-3 py-1.5 rounded-full text-xs font-medium bg-white text-teal-700 border-2 border-teal-500"
-                          >
-                            <Link2 className="w-3.5 h-3.5" />
-                            <span>{relatedFoundation.name}</span>
+                        </div>
+                      )}
+                      
+                      {/* Related Foundations */}
+                      {relatedFoundations.length > 0 && (
+                        <div className="mb-3">
+                          <p className="text-xs font-semibold text-gray-600 uppercase tracking-wide mb-1.5">Also Covers</p>
+                          <div className="flex flex-wrap gap-2">
+                            {relatedFoundations.map((relatedFoundation, i) => (
+                              <div 
+                                key={i}
+                                className="flex items-center gap-1.5 px-3 py-1.5 rounded-full text-xs font-medium bg-white text-teal-700 border-2 border-teal-500"
+                              >
+                                <Link2 className="w-3.5 h-3.5" />
+                                <span>{relatedFoundation.name}</span>
+                              </div>
+                            ))}
                           </div>
-                        ))}
+                        </div>
+                      )}
 
-                        {/* Vibe Level */}
-                        {book.vibe_level && (
+                      {/* Vibe Level */}
+                      {book.vibe_level && (
+                        <div className="mb-3">
+                          <p className="text-xs font-semibold text-gray-600 uppercase tracking-wide mb-1.5">Vibe</p>
                           <Badge variant="vibe">
                             {book.vibe_level}
                           </Badge>
-                        )}
+                        </div>
+                      )}
 
-                        {/* Micro Journey Tags */}
-                        {book.micro_journey_tags?.map((tag, i) => (
-                          <Badge key={i} variant="tag">
-                            {tag}
-                          </Badge>
-                        ))}
-                      </div>
+                      {/* Micro Journey Tags */}
+                      {book.micro_journey_tags && book.micro_journey_tags.length > 0 && (
+                        <div>
+                          <p className="text-xs font-semibold text-gray-600 uppercase tracking-wide mb-1.5">Tags</p>
+                          <div className="flex flex-wrap gap-2">
+                            {book.micro_journey_tags.map((tag, i) => (
+                              <Badge key={i} variant="tag">
+                                {tag}
+                              </Badge>
+                            ))}
+                          </div>
+                        </div>
+                      )}
                     </div>
 
                     {/* CTAs */}
