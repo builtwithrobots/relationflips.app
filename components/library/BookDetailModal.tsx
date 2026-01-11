@@ -1,9 +1,9 @@
 // File: components/library/BookDetailModal.tsx
 // Created: 2026-01-08
-// Version: 1.2.1
-// Last Version: 1.2.0
+// Version: 1.2.2
+// Last Version: 1.2.1
 // RelationFlips™ - Elite Book Detail Modal (Headless UI)
-// CHANGES v1.2.1: Made section labels more prominent (semibold + uppercase) for better visual hierarchy
+// CHANGES v1.2.2: Consolidated into single "Foundation(s)" section showing primary + related together
 
 'use client';
 
@@ -169,22 +169,20 @@ export function BookDetailModal({ book, isOpen, onClose }: BookDetailModalProps)
                         Topics & Categories
                       </h3>
                       
-                      {/* Primary Foundation */}
-                      {foundation && (
+                      {/* Foundation(s) - Primary + Related */}
+                      {(foundation || relatedFoundations.length > 0) && (
                         <div className="mb-3">
-                          <p className="text-xs font-semibold text-gray-600 uppercase tracking-wide mb-1.5">Primary Foundation</p>
-                          <div className="flex items-center gap-1.5 px-3 py-1.5 rounded-full text-xs font-medium bg-coral-500 text-white border-2 border-coral-500 w-fit">
-                            <Target className="w-3.5 h-3.5" />
-                            <span>{foundation.name}</span>
-                          </div>
-                        </div>
-                      )}
-                      
-                      {/* Related Foundations */}
-                      {relatedFoundations.length > 0 && (
-                        <div className="mb-3">
-                          <p className="text-xs font-semibold text-gray-600 uppercase tracking-wide mb-1.5">Also Covers</p>
+                          <p className="text-xs font-semibold text-gray-600 uppercase tracking-wide mb-1.5">Foundation(s)</p>
                           <div className="flex flex-wrap gap-2">
+                            {/* Primary Foundation */}
+                            {foundation && (
+                              <div className="flex items-center gap-1.5 px-3 py-1.5 rounded-full text-xs font-medium bg-coral-500 text-white border-2 border-coral-500">
+                                <Target className="w-3.5 h-3.5" />
+                                <span>{foundation.name}</span>
+                              </div>
+                            )}
+                            
+                            {/* Related Foundations */}
                             {relatedFoundations.map((relatedFoundation, i) => (
                               <div 
                                 key={i}
