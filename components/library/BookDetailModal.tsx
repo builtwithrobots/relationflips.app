@@ -24,7 +24,9 @@ export function BookDetailModal({ book, isOpen, onClose }: BookDetailModalProps)
   if (!book) return null;
 
   const foundation = getFoundationById(book.foundation);
-  const relatedFoundations = book.related_foundations?.map(rf => getFoundationById(rf)).filter(Boolean) || [];
+  const relatedFoundations = book.related_foundations
+    ?.map(rf => getFoundationById(rf))
+    .filter((f): f is Foundation => f !== undefined) || [];
   
   const amazonUrl = `https://www.amazon.com/dp/${book.asin}?tag=YOUR_AFFILIATE_TAG`;
   const audibleUrl = book.audible_asin 
