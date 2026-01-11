@@ -1,9 +1,9 @@
 // File: components/library/BookDetailModal.tsx
 // Created: 2026-01-08
-// Version: 1.2.2
-// Last Version: 1.2.1
+// Version: 1.3.0
+// Last Version: 1.2.2
 // RelationFlips™ - Elite Book Detail Modal (Headless UI)
-// CHANGES v1.2.2: Consolidated into single "Foundation(s)" section showing primary + related together
+// CHANGES v1.3.0: Complete elegant redesign - fixed book cover spacing (items-start), refined typography, softer shadows, gradient dividers, improved CTAs
 
 'use client';
 
@@ -37,61 +37,62 @@ export function BookDetailModal({ book, isOpen, onClose }: BookDetailModalProps)
   return (
     <Transition appear show={isOpen} as={Fragment}>
       <Dialog as="div" className="relative z-50" onClose={onClose}>
-        {/* Backdrop */}
+        {/* Elegant Backdrop */}
         <Transition.Child
           as={Fragment}
-          enter="ease-out duration-200"
+          enter="ease-out duration-300"
           enterFrom="opacity-0"
           enterTo="opacity-100"
-          leave="ease-in duration-150"
+          leave="ease-in duration-200"
           leaveFrom="opacity-100"
           leaveTo="opacity-0"
         >
-          <div className="fixed inset-0 bg-black/60 backdrop-blur-sm" />
+          <div className="fixed inset-0 bg-gradient-to-br from-black/70 via-black/60 to-black/70 backdrop-blur-md" />
         </Transition.Child>
 
         {/* Modal Container */}
         <div className="fixed inset-0 overflow-y-auto">
-          <div className="flex min-h-full items-center justify-center p-4 md:p-6">
+          <div className="flex min-h-full items-center justify-center p-4">
             <Transition.Child
               as={Fragment}
-              enter="ease-out duration-200"
+              enter="ease-out duration-300"
               enterFrom="opacity-0 scale-95"
               enterTo="opacity-100 scale-100"
-              leave="ease-in duration-150"
+              leave="ease-in duration-200"
               leaveFrom="opacity-100 scale-100"
               leaveTo="opacity-0 scale-95"
             >
-              <Dialog.Panel className="w-full max-w-4xl transform overflow-hidden rounded-2xl bg-white shadow-2xl transition-all">
-                {/* Close Button - Fixed Top Right */}
+              <Dialog.Panel className="w-full max-w-5xl transform overflow-hidden rounded-3xl bg-white shadow-2xl transition-all">
+                {/* Close Button */}
                 <button
                   onClick={onClose}
                   className="
-                    absolute top-4 right-4 z-10
-                    rounded-full bg-white/90 p-2
+                    absolute top-6 right-6 z-10
+                    rounded-full bg-white/95 p-2.5
                     text-gray-400 hover:text-gray-600 hover:bg-white
                     transition-all duration-200
                     shadow-lg hover:shadow-xl
-                    focus:outline-none focus:ring-2 focus:ring-coral-500
+                    focus:outline-none focus:ring-2 focus:ring-coral-500/50 focus:ring-offset-2
                   "
                   aria-label="Close modal"
                 >
                   <X className="w-5 h-5" />
                 </button>
 
-                {/* Content Layout - Responsive */}
-                <div className="grid grid-cols-1 md:grid-cols-5 gap-0 md:gap-8">
-                  {/* LEFT: Book Cover (Mobile: Full Width, Desktop: 2 cols) */}
-                  <div className="md:col-span-2 bg-gray-50 flex items-center justify-center p-8 md:p-6">
-                    <div className="w-full max-w-[300px] md:max-w-none">
+                {/* Two-Column Layout */}
+                <div className="grid grid-cols-1 lg:grid-cols-5">
+                  
+                  {/* LEFT: Book Cover - Fixed spacing with items-start */}
+                  <div className="lg:col-span-2 bg-gradient-to-br from-gray-50 to-gray-100/50 flex items-start justify-center pt-12 pb-8 px-8 lg:px-10">
+                    <div className="w-full max-w-[280px]">
                       {book.cover_image_url ? (
                         <img
                           src={book.cover_image_url}
                           alt={`${book.title} by ${book.author}`}
-                          className="w-full aspect-[2/3] object-contain rounded-lg shadow-xl"
+                          className="w-full aspect-[2/3] object-contain rounded-xl shadow-2xl ring-1 ring-black/5"
                         />
                       ) : (
-                        <div className="w-full aspect-[2/3] bg-coral-500 rounded-lg shadow-xl flex items-center justify-center p-6">
+                        <div className="w-full aspect-[2/3] bg-gradient-to-br from-coral-500 to-coral-600 rounded-xl shadow-2xl flex items-center justify-center p-6 ring-1 ring-black/5">
                           <div className="text-center">
                             <h3 className="text-xl font-bold text-white mb-2">
                               {book.title}
@@ -105,34 +106,35 @@ export function BookDetailModal({ book, isOpen, onClose }: BookDetailModalProps)
                     </div>
                   </div>
 
-                  {/* RIGHT: Book Details (Mobile: Full Width, Desktop: 3 cols) */}
-                  <div className="md:col-span-3 p-6 md:p-8 md:pr-12 overflow-y-auto max-h-[calc(100vh-8rem)] md:max-h-[600px]">
+                  {/* RIGHT: Book Details */}
+                  <div className="lg:col-span-3 p-8 lg:p-12 overflow-y-auto max-h-[calc(100vh-8rem)]">
+                    
                     {/* Title & Author */}
-                    <div className="mb-4">
-                      <Dialog.Title className="text-2xl md:text-3xl font-bold text-gray-900 leading-tight">
+                    <div className="mb-6">
+                      <Dialog.Title className="text-3xl lg:text-4xl font-bold text-gray-900 leading-tight mb-3">
                         {book.title}
                       </Dialog.Title>
-                      <p className="text-base md:text-lg text-gray-600 mt-2">
+                      <p className="text-lg text-gray-600">
                         by {book.author}
                       </p>
                     </div>
 
                     {/* Rating */}
                     {book.rating && (
-                      <div className="flex items-center gap-2 mb-6">
-                        <div className="flex items-center">
+                      <div className="flex items-center gap-3 mb-8 pb-8 border-b border-gray-100">
+                        <div className="flex items-center gap-1">
                           {Array.from({ length: 5 }).map((_, i) => (
                             <Star
                               key={i}
                               className={`w-5 h-5 ${
                                 i < Math.floor(book.rating || 0)
-                                  ? 'fill-yellow-400 text-yellow-400'
-                                  : 'text-gray-300'
+                                  ? 'fill-amber-400 text-amber-400'
+                                  : 'fill-gray-200 text-gray-200'
                               }`}
                             />
                           ))}
                         </div>
-                        <span className="text-base font-medium text-gray-900">
+                        <span className="text-base font-semibold text-gray-900">
                           {book.rating}/5
                         </span>
                         {book.review_count && (
@@ -143,12 +145,14 @@ export function BookDetailModal({ book, isOpen, onClose }: BookDetailModalProps)
                       </div>
                     )}
 
-                    {/* Summary/Description */}
-                    <div className="mb-6">
-                      <h3 className="text-sm font-semibold text-gray-900 uppercase tracking-wide mb-3">
-                        About This Book
+                    {/* About This Book */}
+                    <div className="mb-8">
+                      <h3 className="text-xs font-bold text-gray-900 uppercase tracking-wider mb-4 flex items-center gap-2">
+                        <div className="h-px flex-1 bg-gradient-to-r from-coral-200 to-transparent"></div>
+                        <span>About This Book</span>
+                        <div className="h-px flex-1 bg-gradient-to-l from-coral-200 to-transparent"></div>
                       </h3>
-                      <Dialog.Description className="text-sm md:text-base text-gray-700 leading-relaxed space-y-3">
+                      <Dialog.Description className="text-base text-gray-700 leading-relaxed space-y-4">
                         {book.why_it_matters && (
                           <p>{book.why_it_matters}</p>
                         )}
@@ -163,67 +167,68 @@ export function BookDetailModal({ book, isOpen, onClose }: BookDetailModalProps)
                       </Dialog.Description>
                     </div>
 
-                    {/* Badges - Organized by Type */}
-                    <div className="mb-6">
-                      <h3 className="text-sm font-semibold text-gray-900 uppercase tracking-wide mb-3">
-                        Topics & Categories
+                    {/* Topics & Categories */}
+                    <div className="mb-8">
+                      <h3 className="text-xs font-bold text-gray-900 uppercase tracking-wider mb-4 flex items-center gap-2">
+                        <div className="h-px flex-1 bg-gradient-to-r from-coral-200 to-transparent"></div>
+                        <span>Topics & Categories</span>
+                        <div className="h-px flex-1 bg-gradient-to-l from-coral-200 to-transparent"></div>
                       </h3>
                       
-                      {/* Foundation(s) - Primary + Related */}
-                      {(foundation || relatedFoundations.length > 0) && (
-                        <div className="mb-3">
-                          <p className="text-xs font-semibold text-gray-600 uppercase tracking-wide mb-1.5">Foundation(s)</p>
-                          <div className="flex flex-wrap gap-2">
-                            {/* Primary Foundation */}
-                            {foundation && (
-                              <div className="flex items-center gap-1.5 px-3 py-1.5 rounded-full text-xs font-medium bg-coral-500 text-white border-2 border-coral-500">
-                                <Target className="w-3.5 h-3.5" />
-                                <span>{foundation.name}</span>
-                              </div>
-                            )}
-                            
-                            {/* Related Foundations */}
-                            {relatedFoundations.map((relatedFoundation, i) => (
-                              <div 
-                                key={i}
-                                className="flex items-center gap-1.5 px-3 py-1.5 rounded-full text-xs font-medium bg-white text-teal-700 border-2 border-teal-500"
-                              >
-                                <Link2 className="w-3.5 h-3.5" />
-                                <span>{relatedFoundation.name}</span>
-                              </div>
-                            ))}
+                      <div className="space-y-5">
+                        {/* Foundation(s) */}
+                        {(foundation || relatedFoundations.length > 0) && (
+                          <div>
+                            <p className="text-xs font-semibold text-gray-500 uppercase tracking-wider mb-2">Foundation(s)</p>
+                            <div className="flex flex-wrap gap-2">
+                              {foundation && (
+                                <div className="flex items-center gap-1.5 px-3 py-1.5 rounded-full text-xs font-medium bg-coral-500 text-white border border-coral-600 shadow-sm">
+                                  <Target className="w-3.5 h-3.5" />
+                                  <span>{foundation.name}</span>
+                                </div>
+                              )}
+                              {relatedFoundations.map((relatedFoundation, i) => (
+                                <div 
+                                  key={i}
+                                  className="flex items-center gap-1.5 px-3 py-1.5 rounded-full text-xs font-medium bg-white text-teal-700 border-2 border-teal-400 shadow-sm"
+                                >
+                                  <Link2 className="w-3.5 h-3.5" />
+                                  <span>{relatedFoundation.name}</span>
+                                </div>
+                              ))}
+                            </div>
                           </div>
-                        </div>
-                      )}
+                        )}
 
-                      {/* Vibe Level */}
-                      {book.vibe_level && (
-                        <div className="mb-3">
-                          <p className="text-xs font-semibold text-gray-600 uppercase tracking-wide mb-1.5">Vibe</p>
-                          <Badge variant="vibe">
-                            {book.vibe_level}
-                          </Badge>
-                        </div>
-                      )}
-
-                      {/* Micro Journey Tags */}
-                      {book.micro_journey_tags && book.micro_journey_tags.length > 0 && (
-                        <div>
-                          <p className="text-xs font-semibold text-gray-600 uppercase tracking-wide mb-1.5">Tags</p>
-                          <div className="flex flex-wrap gap-2">
-                            {book.micro_journey_tags.map((tag, i) => (
-                              <Badge key={i} variant="tag">
-                                {tag}
-                              </Badge>
-                            ))}
+                        {/* Vibe */}
+                        {book.vibe_level && (
+                          <div>
+                            <p className="text-xs font-semibold text-gray-500 uppercase tracking-wider mb-2">Vibe</p>
+                            <Badge variant="vibe">
+                              {book.vibe_level}
+                            </Badge>
                           </div>
-                        </div>
-                      )}
+                        )}
+
+                        {/* Tags */}
+                        {book.micro_journey_tags && book.micro_journey_tags.length > 0 && (
+                          <div>
+                            <p className="text-xs font-semibold text-gray-500 uppercase tracking-wider mb-2">Tags</p>
+                            <div className="flex flex-wrap gap-2">
+                              {book.micro_journey_tags.map((tag, i) => (
+                                <Badge key={i} variant="tag">
+                                  {tag}
+                                </Badge>
+                              ))}
+                            </div>
+                          </div>
+                        )}
+                      </div>
                     </div>
 
-                    {/* CTAs */}
-                    <div className="space-y-3 pt-4 border-t border-gray-200">
-                      {/* Amazon CTA - Primary */}
+                    {/* CTAs - Refined Buttons */}
+                    <div className="space-y-3 pt-6 border-t border-gray-100">
+                      {/* Amazon CTA */}
                       <a
                         href={amazonUrl}
                         target="_blank"
@@ -232,17 +237,18 @@ export function BookDetailModal({ book, isOpen, onClose }: BookDetailModalProps)
                           flex items-center justify-center gap-2
                           w-full rounded-full 
                           bg-gradient-to-r from-coral-500 to-coral-600 
-                          px-6 py-3 text-base font-semibold text-white 
-                          shadow-lg hover:from-coral-600 hover:to-coral-700 
+                          px-6 py-3.5 text-base font-semibold text-white 
+                          shadow-lg hover:shadow-xl
+                          hover:from-coral-600 hover:to-coral-700 
                           transition-all duration-200
-                          focus:outline-none focus:ring-2 focus:ring-coral-500 focus:ring-offset-2
+                          focus:outline-none focus:ring-2 focus:ring-coral-500/50 focus:ring-offset-2
                         "
                       >
                         <ExternalLink className="w-5 h-5" />
-                        Buy on Amazon
+                        <span>Buy on Amazon</span>
                       </a>
 
-                      {/* Audible CTA - Secondary */}
+                      {/* Audible CTA */}
                       {audibleUrl && (
                         <a
                           href={audibleUrl}
@@ -252,14 +258,15 @@ export function BookDetailModal({ book, isOpen, onClose }: BookDetailModalProps)
                             flex items-center justify-center gap-2
                             w-full rounded-full 
                             bg-white border-2 border-gray-300
-                            px-6 py-3 text-base font-semibold text-gray-700
+                            px-6 py-3.5 text-base font-semibold text-gray-700 
+                            shadow-md hover:shadow-lg
                             hover:border-gray-400 hover:bg-gray-50
                             transition-all duration-200
-                            focus:outline-none focus:ring-2 focus:ring-gray-400 focus:ring-offset-2
+                            focus:outline-none focus:ring-2 focus:ring-gray-400/50 focus:ring-offset-2
                           "
                         >
                           <ExternalLink className="w-5 h-5" />
-                          Listen on Audible
+                          <span>Listen on Audible</span>
                         </a>
                       )}
                     </div>
