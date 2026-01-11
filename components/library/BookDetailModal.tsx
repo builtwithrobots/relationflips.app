@@ -12,6 +12,7 @@ import { Dialog, Transition } from '@headlessui/react';
 import { X, Star, ExternalLink, Target, Link2 } from 'lucide-react';
 import { Badge } from '@/components/ui/Badge';
 import { getFoundationById } from '@/lib/constants/foundations';
+import type { Foundation } from '@/lib/constants/foundations';
 import type { BookWithUnlockStatus } from '@/lib/books/types';
 
 interface BookDetailModalProps {
