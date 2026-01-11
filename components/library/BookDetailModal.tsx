@@ -1,9 +1,9 @@
 // File: components/library/BookDetailModal.tsx
 // Created: 2026-01-08
-// Version: 1.4.0
-// Last Version: 1.3.1
+// Version: 1.4.1
+// Last Version: 1.4.0
 // RelationFlips™ - Elite Book Detail Modal (Headless UI)
-// CHANGES v1.4.0: Reverted to smaller modal (max-w-4xl), sticky book cover, proper scrollbar, added Audible badge, removed Audible button, added gradient dividers between sections
+// CHANGES v1.4.1: Reduced height (85vh), fixed scrolling on right panel only, elegant custom scrollbar, smaller book cover (240px)
 
 'use client';
 
@@ -62,7 +62,7 @@ export function BookDetailModal({ book, isOpen, onClose }: BookDetailModalProps)
               leaveFrom="opacity-100 scale-100"
               leaveTo="opacity-0 scale-95"
             >
-              <Dialog.Panel className="w-full max-w-4xl transform overflow-hidden rounded-2xl bg-white shadow-2xl transition-all">
+              <Dialog.Panel className="w-full max-w-4xl max-h-[85vh] transform overflow-hidden rounded-2xl bg-white shadow-2xl transition-all flex flex-col">
                 {/* Close Button */}
                 <button
                   onClick={onClose}
@@ -79,12 +79,12 @@ export function BookDetailModal({ book, isOpen, onClose }: BookDetailModalProps)
                   <X className="w-5 h-5" />
                 </button>
 
-                {/* Two-Column Layout - Book stays visible while scrolling */}
-                <div className="grid grid-cols-1 md:grid-cols-5 max-h-[90vh]">
+                {/* Two-Column Layout */}
+                <div className="grid grid-cols-1 md:grid-cols-5 flex-1 overflow-hidden">
                   
-                  {/* LEFT: Book Cover - Sticky */}
-                  <div className="md:col-span-2 bg-gradient-to-br from-gray-50 to-gray-100/50 flex items-start justify-center pt-8 pb-8 px-8 md:sticky md:top-0 md:h-[90vh]">
-                    <div className="w-full max-w-[280px] md:mt-8">
+                  {/* LEFT: Book Cover - Fixed, no scroll */}
+                  <div className="md:col-span-2 bg-gradient-to-br from-gray-50 to-gray-100/50 flex items-start justify-center pt-8 pb-8 px-8 overflow-hidden">
+                    <div className="w-full max-w-[240px] mt-8">
                       {book.cover_image_url ? (
                         <img
                           src={book.cover_image_url}
@@ -106,8 +106,24 @@ export function BookDetailModal({ book, isOpen, onClose }: BookDetailModalProps)
                     </div>
                   </div>
 
-                  {/* RIGHT: Book Details - Scrollable with proper scrollbar */}
-                  <div className="md:col-span-3 p-6 md:p-8 overflow-y-auto scrollbar-thin scrollbar-thumb-gray-300 scrollbar-track-gray-100">
+                  {/* RIGHT: Book Details - Scrollable with elegant scrollbar */}
+                  <div className="md:col-span-3 overflow-y-auto overflow-x-hidden">
+                    <div className="p-6 md:p-8 pr-4 md:pr-6">
+                      <style jsx>{`
+                        div::-webkit-scrollbar {
+                          width: 8px;
+                        }
+                        div::-webkit-scrollbar-track {
+                          background: transparent;
+                        }
+                        div::-webkit-scrollbar-thumb {
+                          background: #cbd5e1;
+                          border-radius: 4px;
+                        }
+                        div::-webkit-scrollbar-thumb:hover {
+                          background: #94a3b8;
+                        }
+                      `}</style>
                     
                     {/* Title & Author */}
                     <div className="mb-4">
@@ -264,6 +280,8 @@ export function BookDetailModal({ book, isOpen, onClose }: BookDetailModalProps)
                         <span>Buy on Amazon</span>
                       </a>
                     </div>
+                    </div>
+                  </div>
                   </div>
                 </div>
               </Dialog.Panel>
