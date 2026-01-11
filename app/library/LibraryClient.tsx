@@ -1,9 +1,9 @@
 // File: app/library/LibraryClient.tsx
 // Created: 2026-01-07
-// Version: 1.1.0
-// Last Version: 1.0.1
+// Version: 1.2.0
+// Last Version: 1.1.0
 // RelationFlips™ - Public Library Client Component
-// CHANGES v1.1.0: Added justify-items-center to grid for mobile centering
+// CHANGES v1.2.0: Updated foundation filter to search primary OR related_foundations array
 
 'use client';
 
@@ -24,9 +24,20 @@ export function LibraryClient({ books }: LibraryClientProps) {
   const [selectedFoundations, setSelectedFoundations] = useState<string[]>([]);
   const [sortBy, setSortBy] = useState<SortOption>('foundation');
 
-  // Get unique foundations that have books
+  // Get unique foundations that have books (primary OR related)
   const foundationsWithBooks = useMemo(() => {
-    const foundationIds = new Set(books.map(b => b.foundation));
+    const foundationIds = new Set<string>();
+    
+    books.forEach(book => {
+      // Add primary foundation
+      foundationIds.add(book.foundation);
+      
+      // Add related foundations
+      if (book.related_foundations && Array.isArray(book.related_foundations)) {
+        book.related_foundations.forEach(rf => foundationIds.add(rf));
+      }
+    });
+    
     return FOUNDATIONS_ARRAY.filter(f => foundationIds.has(f.id));
   }, [books]);
 
@@ -46,10 +57,11 @@ export function LibraryClient({ books }: LibraryClientProps) {
       );
     }
 
-    // Apply foundation filter
+    // Apply foundation filter (primary OR related)
     if (selectedFoundations.length > 0) {
       filtered = filtered.filter(book => 
-        selectedFoundations.includes(book.foundation)
+        selectedFoundations.includes(book.foundation) ||
+        book.related_foundations?.some(rf => selectedFoundations.includes(rf))
       );
     }
 
