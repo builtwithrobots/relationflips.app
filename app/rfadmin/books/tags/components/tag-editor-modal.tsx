@@ -1,9 +1,9 @@
 // File: app/rfadmin/books/tags/components/tag-editor-modal.tsx
 // Created: 2026-01-11
-// Version: 1.0.0
-// Last Version: N/A
+// Version: 1.0.1
+// Last Version: 1.0.0
 // RelationFlips™ - Tag Editor Modal
-// CHANGES: Initial creation - rename tags and toggle universal scope
+// CHANGES: Removed auto-capitalization - preserves user's exact input
 
 'use client';
 
@@ -40,22 +40,13 @@ export function TagEditorModal({ tag, onClose, onSave }: TagEditorModalProps) {
     return null;
   };
 
-  const capitalizeTag = (name: string): string => {
-    return name
-      .trim()
-      .split(/\s+/)
-      .map(word => word.charAt(0).toUpperCase() + word.slice(1).toLowerCase())
-      .join(' ');
-  };
-
   const handleSave = async () => {
-    const error = validateTagName(tagName);
+    const trimmedName = tagName.trim();
+    const error = validateTagName(trimmedName);
     if (error) {
       alert(error);
       return;
     }
-
-    const capitalizedName = capitalizeTag(tagName);
 
     setSaving(true);
     try {
@@ -64,7 +55,7 @@ export function TagEditorModal({ tag, onClose, onSave }: TagEditorModalProps) {
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
           id: tag.id,
-          tag_name: capitalizedName,
+          tag_name: trimmedName,
           is_universal: isUniversal
         })
       });
@@ -113,12 +104,12 @@ export function TagEditorModal({ tag, onClose, onSave }: TagEditorModalProps) {
               type="text"
               value={tagName}
               onChange={(e) => setTagName(e.target.value)}
-              placeholder="e.g., Beginner Friendly"
+              placeholder="e.g., EFT Framework, Self-Awareness"
               className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-coral-500 focus:border-transparent"
               maxLength={50}
             />
             <p className="mt-1 text-xs text-gray-500">
-              Maximum 2 words, automatically capitalized
+              Maximum 2 words (capitalization preserved)
             </p>
           </div>
 
