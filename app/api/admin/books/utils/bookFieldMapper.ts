@@ -1,8 +1,9 @@
-// File: app/api/admin/books/utils/bookFieldMapper.ts-1
+// File: app/api/admin/books/utils/bookFieldMapper.ts
 // Created: 2026-01-01
-// Version: 1.0.0
+// Version: 1.1.0
+// Last Version: 1.0.0
 // RelationFlips™ - Book Field Mapper Utility
-// Single source of truth for book field mapping across create/update operations
+// CHANGES v1.1.0: Added related_foundations and relationship_stage fields
 
 /**
  * Maps request body to database insert format
@@ -18,10 +19,12 @@ export function mapBookFieldsForInsert(body: any) {
     content_badges: body.content_badges || [],
     cover_image_url: body.cover_image_url || null,
     foundation: body.foundation,
+    related_foundations: body.related_foundations || [],
     micro_journey_tags: body.micro_journey_tags || [],
     positioning_notes: body.positioning_notes || null,
     priority_level: body.priority_level || 'primary',
     rating: body.rating || null,
+    relationship_stage: body.relationship_stage || ['universal'],
     review_count: body.review_count || null,
     review_summary: body.review_summary || null,
     summary: body.summary || null,
@@ -37,7 +40,7 @@ export function mapBookFieldsForInsert(body: any) {
  */
 export function mapBookFieldsForUpdate(updates: any) {
   const updateData: any = {};
-
+  
   // Alphabetically ordered field mapping
   if (updates.asin !== undefined) updateData.asin = updates.asin;
   if (updates.audible_asin !== undefined) updateData.audible_asin = updates.audible_asin;
@@ -47,20 +50,22 @@ export function mapBookFieldsForUpdate(updates: any) {
   if (updates.content_badges !== undefined) updateData.content_badges = updates.content_badges;
   if (updates.cover_image_url !== undefined) updateData.cover_image_url = updates.cover_image_url;
   if (updates.foundation !== undefined) updateData.foundation = updates.foundation;
+  if (updates.related_foundations !== undefined) updateData.related_foundations = updates.related_foundations;
   if (updates.micro_journey_tags !== undefined) updateData.micro_journey_tags = updates.micro_journey_tags;
   if (updates.positioning_notes !== undefined) updateData.positioning_notes = updates.positioning_notes;
   if (updates.priority_level !== undefined) updateData.priority_level = updates.priority_level;
   if (updates.rating !== undefined) updateData.rating = updates.rating;
+  if (updates.relationship_stage !== undefined) updateData.relationship_stage = updates.relationship_stage;
   if (updates.review_count !== undefined) updateData.review_count = updates.review_count;
   if (updates.review_summary !== undefined) updateData.review_summary = updates.review_summary;
   if (updates.summary !== undefined) updateData.summary = updates.summary;
   if (updates.title !== undefined) updateData.title = updates.title;
   if (updates.vibe_level !== undefined) updateData.vibe_level = updates.vibe_level;
   if (updates.why_it_matters !== undefined) updateData.why_it_matters = updates.why_it_matters;
-
+  
   // Always update timestamp
   updateData.updated_at = new Date().toISOString();
-
+  
   return updateData;
 }
 
