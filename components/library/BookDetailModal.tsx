@@ -1,9 +1,9 @@
 // File: components/library/BookDetailModal.tsx
 // Created: 2026-01-08
-// Version: 1.4.1
-// Last Version: 1.4.0
+// Version: 1.4.2
+// Last Version: 1.4.1
 // RelationFlips™ - Elite Book Detail Modal (Headless UI)
-// CHANGES v1.4.1: Reduced height (85vh), fixed scrolling on right panel only, elegant custom scrollbar, smaller book cover (240px)
+// CHANGES v1.4.2: Fixed JSX parsing error - removed extra closing div tag (line 285)
 
 'use client';
 
@@ -281,7 +281,6 @@ export function BookDetailModal({ book, isOpen, onClose }: BookDetailModalProps)
                       </a>
                     </div>
                     </div>
-                  </div>
                   </div>
                 </div>
               </Dialog.Panel>
