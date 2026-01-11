@@ -1,9 +1,9 @@
 // File: app/rfadmin/books/components/browse-tab.tsx
 // Created: 2024-12-29
-// Version: 1.6.0
-// Last Version: 1.5.0
+// Version: 1.6.1
+// Last Version: 1.6.0
 // RelationFlips™ - Book Library Browser
-// CHANGES v1.6.0: Added related_foundations display and filtering support
+// CHANGES v1.6.1: Fixed Badge variant error - removed unsupported "outline" variant
 
 'use client';
 
@@ -388,8 +388,7 @@ export function BrowseTab({ onBookCountChange }: BrowseTabProps) {
                     {hasRelated && book.related_foundations.map(relatedFoundation => (
                       <Badge 
                         key={relatedFoundation} 
-                        variant="outline"
-                        className="text-xs border-teal-300 text-teal-700"
+                        className="text-xs border-2 border-teal-300 bg-teal-50 text-teal-700"
                       >
                         🔗 {relatedFoundation}
                       </Badge>
