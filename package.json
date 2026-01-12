@@ -6,7 +6,7 @@
     "dev": "next dev --turbopack",
     "build": "next build",
     "start": "next start",
-    "lint": "next lint",
+    "lint": "eslint .",
     "test": "vitest",
     "test:ui": "vitest --ui",
     "test:coverage": "vitest --coverage",
@@ -31,8 +31,8 @@
     "framer-motion": "^11.18.2",
     "lucide-react": "^0.462.0",
     "next": "16.1.1",
-    "posthog-js": "^1.316.1",
     "postcss": "^8.5.6",
+    "posthog-js": "^1.316.1",
     "react": "^19.2.3",
     "react-dom": "^19.2.3",
     "react-hook-form": "^7.70.0",
@@ -48,6 +48,7 @@
     "happy-dom": "^20.0.0"
   },
   "devDependencies": {
+    "@eslint/eslintrc": "^3.3.3",
     "@playwright/test": "^1.48.2",
     "@testing-library/jest-dom": "^6.6.3",
     "@testing-library/react": "^16.1.0",
@@ -56,8 +57,12 @@
     "@types/react": "^19.2.2",
     "@types/react-dom": "^19.2.2",
     "@types/react-syntax-highlighter": "^15.5.13",
+    "@typescript-eslint/eslint-plugin": "^8.52.0",
+    "@typescript-eslint/parser": "^8.52.0",
     "@vitejs/plugin-react": "^4.3.4",
     "@vitest/ui": "^2.1.8",
+    "eslint": "^9.39.2",
+    "eslint-config-next": "^16.1.1",
     "jsdom": "^25.0.1",
     "vitest": "^2.1.8"
   }

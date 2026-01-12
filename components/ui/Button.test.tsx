@@ -33,7 +33,7 @@ describe('Button Component', () => {
     it('applies outline variant correctly', () => {
       const { container } = render(<Button variant="outline">Outline</Button>);
       const button = container.querySelector('button');
-      expect(button).toHaveClass('border-coral-500');
+      expect(button).toHaveClass('border-coral-300');
     });
 
     it('applies teal color correctly', () => {

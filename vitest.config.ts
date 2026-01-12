@@ -42,6 +42,7 @@ export default defineConfig({
       '.next',
       'coverage',
       'playwright-report',
+      'tests/e2e',
     ],
   },
   
