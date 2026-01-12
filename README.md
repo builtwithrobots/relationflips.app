@@ -44,6 +44,7 @@ Styling:    Tailwind CSS v4 + Framer Motion
 Auth:       Clerk (premium developer experience)
 Database:   Supabase PostgreSQL (15 tables, 1,500+ questions)
 AI:         Claude AI (Anthropic) + Assembly AI (voice transcription)
+Analytics:  PostHog (product analytics, session replay)
 Deploy:     Vercel Edge Network (auto-scaling)
 Payments:   Stripe (one-time + subscriptions)
 ```
@@ -60,10 +61,9 @@ Payments:   Stripe (one-time + subscriptions)
 | **Database** | Supabase PostgreSQL | Relational data, real-time subscriptions |
 | **AI Analysis** | Claude AI (Sonnet 4) | Relationship insights, pattern detection |
 | **Voice** | Assembly AI | Speech-to-text, speaker identification |
-| **CMS** | Airtable | Question library management |
-| **Automation** | N8N | Content sync workflows |
 | **Deploy** | Vercel | Edge deployment, auto-scaling |
 | **Payments** | Stripe | Subscription + one-time payments |
+| **Analytics** | PostHog | Product analytics, user behavior tracking |
 | **Icons** | Lucide React | Consistent iconography |
 
 ---
@@ -141,60 +141,18 @@ relationflips.app/
 ### Prerequisites
 
 - Node.js 20+
-- npm or pnpm
-- Vercel CLI (optional, for deployment)
+- Vercel account
 - Git
-
-### Quick Start
-
-```bash
-# Clone the repository
-git clone https://github.com/VibeIQ/relationflips.app.git
-cd relationflips.app
-
-# Install dependencies
-npm install
-
-# Set up environment variables
-cp .env.example .env.local
-# Edit .env.local with your API keys
-
-# Run development server
-npm run dev
-
-# Open browser
-open http://localhost:3000
-```
 
 ### Environment Variables
 
-Create `.env.local` with:
-
-```bash
-# Clerk Authentication
-NEXT_PUBLIC_CLERK_PUBLISHABLE_KEY=pk_test_...
-CLERK_SECRET_KEY=sk_test_...
-
-# Supabase Database
-NEXT_PUBLIC_SUPABASE_URL=https://...supabase.co
-NEXT_PUBLIC_SUPABASE_ANON_KEY=eyJ...
-SUPABASE_SERVICE_ROLE_KEY=eyJ...
-
-# Anthropic AI
-ANTHROPIC_API_KEY=sk-ant-...
-
-# Assembly AI
-ASSEMBLY_AI_API_KEY=...
-
-# Stripe Payments
-STRIPE_SECRET_KEY=sk_test_...
-NEXT_PUBLIC_STRIPE_PUBLISHABLE_KEY=pk_test_...
-STRIPE_WEBHOOK_SECRET=whsec_...
-
-# Airtable CMS (optional)
-AIRTABLE_API_KEY=key...
-AIRTABLE_BASE_ID=app...
-```
+**Managed via Vercel Environment Variables dashboard** - includes:
+- Clerk Authentication (NEXT_PUBLIC_CLERK_PUBLISHABLE_KEY, CLERK_SECRET_KEY)
+- Supabase Database (NEXT_PUBLIC_SUPABASE_URL, SUPABASE_SERVICE_ROLE_KEY)
+- Anthropic AI (ANTHROPIC_API_KEY)
+- Assembly AI (ASSEMBLY_AI_API_KEY)
+- Stripe Payments (STRIPE_SECRET_KEY, STRIPE_WEBHOOK_SECRET)
+- PostHog Analytics (NEXT_PUBLIC_POSTHOG_KEY, NEXT_PUBLIC_POSTHOG_HOST)
 
 ---
 
@@ -202,24 +160,13 @@ AIRTABLE_BASE_ID=app...
 
 ### Cloud-First Development
 
-RelationFlips follows a **cloud-native workflow** (no localhost required):
+RelationFlips follows a **cloud-native workflow**:
 
 1. **Edit**: GitHub Web Editor
 2. **Commit**: Push to `main` branch
 3. **Deploy**: Vercel auto-deploys
 4. **Test**: Production testing
-5. **Monitor**: Vercel Analytics
-
-### Scripts
-
-```bash
-npm run dev          # Local development server (Turbopack)
-npm run build        # Production build
-npm run start        # Start production server
-npm run lint         # Run ESLint (skipped in CI - Vercel handles)
-npm run type-check   # TypeScript validation
-npm run test:e2e     # Playwright E2E tests
-```
+5. **Monitor**: Vercel Analytics + PostHog
 
 ### Code Standards
 
@@ -324,6 +271,11 @@ Each relationship foundation has a unique color and icon:
 - Lighthouse Score: 95+
 - Animation: 60fps consistently
 
+### Analytics Stack
+- **PostHog**: Product analytics, session replay, feature flags
+- **Vercel Analytics**: Performance monitoring, web vitals
+- **Supabase Dashboard**: Database metrics, query performance
+
 ### Business Metrics
 - User Retention: 60%+ at 30 days
 - Session Completion: 80%+
@@ -412,7 +364,7 @@ This project is licensed under the MIT License - see [LICENSE.md](LICENSE.md) fo
 
 - **Psychology Research**: Gottman Institute, Attachment Theory pioneers
 - **Design Inspiration**: Tailwind UI, Linear, Stripe
-- **Technology Partners**: Vercel, Anthropic, Supabase, Clerk
+- **Technology Partners**: Vercel, Anthropic, Supabase, Clerk, PostHog
 - **Community**: Early adopters and beta testers
 
 ---
