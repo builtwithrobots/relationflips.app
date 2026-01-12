@@ -1,9 +1,9 @@
 // File: components/library/BookDetailModal.tsx
 // Created: 2026-01-08
-// Version: 1.4.3
-// Last Version: 1.4.2
+// Version: 1.4.4
+// Last Version: 1.4.3
 // RelationFlips™ - Elite Book Detail Modal (Headless UI)
-// CHANGES v1.4.3: Removed styled-jsx (not supported in Next.js 16), using inline styles for scrollbar instead
+// CHANGES v1.4.4: Added ">" prefix to review count (e.g., ">12,000 reviews")
 
 'use client';
 
@@ -150,7 +150,8 @@ export function BookDetailModal({ book, isOpen, onClose }: BookDetailModalProps)
                         </span>
                         {book.review_count && (
                           <span className="text-sm text-gray-500">
-                            ({book.review_count.toLocaleString()} reviews)
+                            ({'>'}
+{book.review_count.toLocaleString()} reviews)
                           </span>
                         )}
                         {book.audible_asin && (
