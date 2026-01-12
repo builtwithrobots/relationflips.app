@@ -1,9 +1,9 @@
 # File: .github/workflows/ci.yml
 # Created: 2024-12-01
-# Version: 1.1.0
-# Last Version: 1.0.0
+# Version: 1.2.0
+# Last Version: 1.1.0
 # RelationFlips™ - CI/CD Pipeline with automated testing
-# CHANGES v1.1.0: Removed ESLint step (redundant - Vercel handles linting during build)
+# CHANGES v1.2.0: Removed Vitest step (no unit tests exist)
 
 name: CI/CD Pipeline
 
@@ -33,9 +33,6 @@ jobs:
         
       - name: TypeScript type check
         run: npm run type-check
-        
-      - name: Run Vitest tests
-        run: npm run test
         
       - name: Install Playwright browsers
         run: npx playwright install --with-deps
