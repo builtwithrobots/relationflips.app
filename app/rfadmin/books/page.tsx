@@ -1,18 +1,19 @@
 // File: app/rfadmin/books/page.tsx
 // Created: 2024-12-29
-// Version: 1.0.0
-// Last Version: N/A
+// Version: 1.1.0
+// Last Version: 1.0.0
 // RelationFlips™ - Book Management Hub
-// CHANGES: Initial creation - AI-powered book curation system
+// CHANGES: Added Tags tab for tag management
 
 'use client';
 
 import { useState } from 'react';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
-import { BookOpen, Sparkles, Settings } from 'lucide-react';
+import { BookOpen, Sparkles, Settings, Tags } from 'lucide-react';
 import { BrowseTab } from './components/browse-tab';
 import { BuildAITab } from './components/build-ai-tab';
 import { SettingsTab } from './components/settings-tab';
+import { TagsManagement } from './components/tags-management';
 
 export default function BooksManagementPage() {
   const [activeTab, setActiveTab] = useState('browse');
@@ -33,7 +34,6 @@ export default function BooksManagementPage() {
                 Curate foundation books with AI research assistant
               </p>
             </div>
-
             {/* Right: Stats */}
             <div className="flex items-center gap-4">
               <div className="px-4 py-2 bg-coral-50 border border-coral-200 rounded-lg">
@@ -52,7 +52,7 @@ export default function BooksManagementPage() {
       {/* Main Content */}
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
         <Tabs value={activeTab} onValueChange={setActiveTab} className="w-full">
-          <TabsList className="grid w-full grid-cols-3 mb-8">
+          <TabsList className="grid w-full grid-cols-2 sm:grid-cols-4 mb-8">
             <TabsTrigger value="browse" className="flex items-center gap-2">
               <BookOpen className="w-4 h-4" />
               <span>Browse</span>
@@ -61,6 +61,11 @@ export default function BooksManagementPage() {
             <TabsTrigger value="build" className="flex items-center gap-2">
               <Sparkles className="w-4 h-4" />
               <span>Build AI</span>
+            </TabsTrigger>
+
+            <TabsTrigger value="tags" className="flex items-center gap-2">
+              <Tags className="w-4 h-4" />
+              <span>Tags</span>
             </TabsTrigger>
             
             <TabsTrigger value="settings" className="flex items-center gap-2">
@@ -75,6 +80,10 @@ export default function BooksManagementPage() {
 
           <TabsContent value="build" className="mt-0">
             <BuildAITab />
+          </TabsContent>
+
+          <TabsContent value="tags" className="mt-0">
+            <TagsManagement />
           </TabsContent>
 
           <TabsContent value="settings" className="mt-0">

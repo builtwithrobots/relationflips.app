@@ -1,8 +1,9 @@
 // File: app/api/admin/tags/create/route.ts
 // Created: 2026-01-02
-// Version: 1.0.0
-// Last Version: N/A
+// Version: 1.1.0
+// Last Version: 1.0.0
 // RelationFlips™ - Create Custom Micro-Journey Tag API
+// CHANGES v1.1.0: Added is_universal support for cross-foundation tags
 
 import { NextRequest, NextResponse } from 'next/server';
 import { auth, currentUser } from '@clerk/nextjs/server';
@@ -26,7 +27,7 @@ export async function POST(request: NextRequest) {
     }
 
     const body = await request.json();
-    const { tag_name, foundation } = body;
+    const { tag_name, foundation, is_universal = false } = body;
 
     if (!tag_name || !foundation) {
       return NextResponse.json(
@@ -52,6 +53,7 @@ export async function POST(request: NextRequest) {
         foundation: foundation.toLowerCase(),
         usage_count: 0,
         is_custom: true,
+        is_universal: is_universal,
         created_by: userId
       })
       .select()
@@ -68,7 +70,7 @@ export async function POST(request: NextRequest) {
       return NextResponse.json({ error: 'Failed to create tag' }, { status: 500 });
     }
 
-    console.log(`[Create Tag] Created: ${data.tag_name} (${data.foundation})`);
+    console.log(`[Create Tag] Created: ${data.tag_name} (${data.foundation}) - Universal: ${data.is_universal}`);
 
     return NextResponse.json({ success: true, tag: data }, { status: 201 });
 

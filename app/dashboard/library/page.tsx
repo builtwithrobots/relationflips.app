@@ -1,9 +1,9 @@
 // File: app/dashboard/library/page.tsx
 // Created: 2026-01-06
-// Version: 2.2.0
-// Last Version: 2.1.1
+// Version: 2.2.2
+// Last Version: 2.2.1
 // RelationFlips™ - Elite Dashboard Library with Personalized Title
-// CHANGES v2.2.0: Fetches user firstName, passes to LibraryHeader for "[Name]'s Library", removed LibraryFilters (moved to FoundationProgressList)
+// CHANGES v2.2.2: Capitalize first letter of userName (robmeister → Robmeister)
 
 import { auth, currentUser } from '@clerk/nextjs/server';
 import { redirect } from 'next/navigation';
@@ -35,9 +35,13 @@ export default async function DashboardLibraryPage() {
     redirect('/sign-in');
   }
 
-  // Fetch user data for personalized title
+  // Fetch user data for personalized title with proper fallback chain
   const user = await currentUser();
-  const userName = user?.firstName || 'My';
+  const rawName = user?.firstName || 
+                  user?.fullName?.split(' ')[0] || 
+                  user?.username || 
+                  'Your';
+  const userName = rawName.charAt(0).toUpperCase() + rawName.slice(1);
 
   // Parallel data fetching with error handling
   try {

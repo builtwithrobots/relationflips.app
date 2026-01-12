@@ -1,12 +1,14 @@
 // File: app/error.tsx
 // Created: 2024-12-01
-// Version: 1.1.0
-// Last Version: 1.0.0
+// Version: 1.2.0
+// Last Version: 1.1.0
 // RelationFlips™ - Elite route-level error boundary with comprehensive logging
+// CHANGES v1.2.0: Added PostHog exception tracking
 
 'use client';
 
 import { useEffect } from 'react';
+import { usePostHog } from 'posthog-js/react';
 import { AlertTriangle, RefreshCw, Home } from 'lucide-react';
 import { logError, incrementRetryCount } from '@/lib/error-utils';
 
@@ -16,12 +18,17 @@ interface ErrorProps {
 }
 
 export default function Error({ error, reset }: ErrorProps) {
+  const posthog = usePostHog();
+
   useEffect(() => {
     // ELITE ERROR LOGGING with full context
     logError(error, 'route-error', {
       digest: error.digest,
     });
-  }, [error]);
+
+    // PostHog exception tracking
+    posthog?.captureException(error);
+  }, [error, posthog]);
 
   const handleReset = () => {
     incrementRetryCount();
@@ -38,6 +45,7 @@ export default function Error({ error, reset }: ErrorProps) {
         <h1 className="text-2xl font-bold text-gray-900 mb-3">
           Something went wrong
         </h1>
+
         <p className="text-gray-600 mb-8">
           Don't worry - this happens sometimes. We've logged the issue and will look into it.
         </p>
@@ -50,6 +58,7 @@ export default function Error({ error, reset }: ErrorProps) {
             <RefreshCw className="w-4 h-4" />
             Try again
           </button>
+
           <a
             href="/"
             className="flex-1 inline-flex items-center justify-center gap-2 px-6 py-3 bg-gray-100 hover:bg-gray-200 text-gray-900 font-medium rounded-lg transition-colors"

@@ -1,12 +1,14 @@
 // File: app/global-error.tsx
 // Created: 2024-12-01
-// Version: 1.1.0
-// Last Version: 1.0.0
+// Version: 1.2.0
+// Last Version: 1.1.0
 // RelationFlips™ - Elite global error boundary with comprehensive logging
+// CHANGES v1.2.0: Added PostHog exception tracking
 
 'use client';
 
 import { useEffect } from 'react';
+import { usePostHog } from 'posthog-js/react';
 import { AlertTriangle, RefreshCw } from 'lucide-react';
 import { logError, incrementRetryCount } from '@/lib/error-utils';
 
@@ -16,13 +18,18 @@ interface GlobalErrorProps {
 }
 
 export default function GlobalError({ error, reset }: GlobalErrorProps) {
+  const posthog = usePostHog();
+
   useEffect(() => {
     // ELITE CRITICAL ERROR LOGGING with full system context
     logError(error, 'route-error', {
       digest: error.digest,
       critical: true,
     });
-  }, [error]);
+
+    // PostHog exception tracking
+    posthog?.captureException(error);
+  }, [error, posthog]);
 
   const handleReset = () => {
     incrementRetryCount();
@@ -41,6 +48,7 @@ export default function GlobalError({ error, reset }: GlobalErrorProps) {
             <h1 className="text-3xl font-bold text-gray-900 mb-4">
               Oops! Something went wrong
             </h1>
+
             <p className="text-gray-600 mb-8">
               We encountered an unexpected error. Please refresh the page to continue.
             </p>

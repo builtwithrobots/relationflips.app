@@ -1,9 +1,9 @@
 // File: app/api/admin/books/update/route.ts
 // Created: 2024-12-30
-// Version: 1.0.4
-// Last Version: 1.0.3
+// Version: 1.0.6
+// Last Version: 1.0.5
 // RelationFlips™ - Update Book API with Tag Usage Tracking
-// CHANGES v1.0.4: Recalculate usage_count when tags change
+// CHANGES v1.0.6: Simplified - mapper now handles related_foundations
 
 import { NextRequest, NextResponse } from 'next/server';
 import { auth, currentUser } from '@clerk/nextjs/server';
@@ -40,7 +40,7 @@ export async function PUT(request: NextRequest) {
       .eq('id', body.id)
       .single();
 
-    // Map only provided fields for update
+    // Map fields for update (includes related_foundations)
     const updateData = mapBookFieldsForUpdate(body);
 
     // Update book
@@ -67,13 +67,13 @@ export async function PUT(request: NextRequest) {
     if (body.micro_journey_tags && currentBook) {
       const oldTags = currentBook.micro_journey_tags || [];
       const newTags = body.micro_journey_tags || [];
-
+      
       // Decrement removed tags
       const removedTags = oldTags.filter((tag: string) => !newTags.includes(tag));
       for (const tagName of removedTags) {
         await supabase.rpc('decrement_tag_usage', { tag_name_param: tagName });
       }
-
+      
       // Increment added tags
       const addedTags = newTags.filter((tag: string) => !oldTags.includes(tag));
       for (const tagName of addedTags) {
@@ -82,7 +82,7 @@ export async function PUT(request: NextRequest) {
     }
 
     console.log(`[Update Book] Updated: ${data.title} (ID: ${data.id})`);
-
+    
     return NextResponse.json({ success: true, book: data }, { status: 200 });
 
   } catch (error: any) {

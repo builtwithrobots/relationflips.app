@@ -1,8 +1,9 @@
 // File: app/api/admin/tags/list/route.ts
 // Created: 2026-01-02
-// Version: 1.0.0
-// Last Version: N/A
+// Version: 1.1.0
+// Last Version: 1.0.0
 // RelationFlips™ - List Micro-Journey Tags API
+// CHANGES v1.1.0: Returns foundation-specific + universal tags
 
 import { NextRequest, NextResponse } from 'next/server';
 import { auth, currentUser } from '@clerk/nextjs/server';
@@ -34,7 +35,8 @@ export async function GET(request: NextRequest) {
       .order('tag_name', { ascending: true });
 
     if (foundation) {
-      query = query.eq('foundation', foundation);
+      // Return foundation-specific tags + universal tags
+      query = query.or(`foundation.eq.${foundation},is_universal.eq.true`);
     }
 
     const { data, error } = await query;

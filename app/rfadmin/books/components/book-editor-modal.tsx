@@ -1,9 +1,9 @@
 // File: app/rfadmin/books/components/book-editor-modal.tsx
 // Created: 2024-12-29
-// Version: 1.4.0
-// Last Version: 1.3.0
+// Version: 1.6.0
+// Last Version: 1.5.0
 // RelationFlips™ - Book Editor Modal
-// CHANGES v1.4.0: Made vibe_level optional for flexible book library
+// CHANGES v1.6.0: Added related_foundations multi-select for cross-foundation books
 
 'use client';
 
@@ -25,6 +25,7 @@ interface Tag {
   foundation: string;
   usage_count: number;
   is_custom: boolean;
+  is_universal?: boolean;
 }
 
 const FOUNDATIONS = [
@@ -53,17 +54,10 @@ function isValidTag(tag: string): boolean {
   return words.length <= 2 && words.length > 0;
 }
 
-function capitalizeTag(tag: string): string {
-  return tag
-    .trim()
-    .split(/\s+/)
-    .map(word => word.charAt(0).toUpperCase() + word.slice(1).toLowerCase())
-    .join(' ');
-}
-
 export function BookEditorModal({ initialData, onClose, onSave, mode = 'create' }: BookEditorModalProps) {
   const [formData, setFormData] = useState({
     foundation: initialData?.foundation || initialData?.suggestedFoundation || '',
+    related_foundations: initialData?.related_foundations || [],
     vibe_level: initialData?.vibe_level || initialData?.suggestedVibe || '',
     priority_level: initialData?.priority_level || 'primary',
     title: initialData?.title || '',
@@ -87,6 +81,7 @@ export function BookEditorModal({ initialData, onClose, onSave, mode = 'create' 
   const [isSaving, setIsSaving] = useState(false);
   const [imagePreview, setImagePreview] = useState(formData.cover_image_url);
   const [customTagInput, setCustomTagInput] = useState('');
+  const [makeUniversal, setMakeUniversal] = useState(false);
   const [availableTags, setAvailableTags] = useState<Tag[]>([]);
   const [isLoadingTags, setIsLoadingTags] = useState(false);
 
@@ -141,35 +136,42 @@ export function BookEditorModal({ initialData, onClose, onSave, mode = 'create' 
     }
   };
 
-  const addTag = async (tagName: string) => {
-    const capitalizedTag = capitalizeTag(tagName);
+  const toggleRelatedFoundation = (foundation: string) => {
+    const current = formData.related_foundations || [];
+    if (current.includes(foundation)) {
+      handleChange('related_foundations', current.filter((f: string) => f !== foundation));
+    } else {
+      handleChange('related_foundations', [...current, foundation]);
+    }
+  };
+
+  const addTag = async (tagName: string, isUniversal: boolean = false) => {
+    const trimmedTag = tagName.trim();
     
-    if (!isValidTag(capitalizedTag)) {
+    if (!isValidTag(trimmedTag)) {
       alert('Tags must be 2 words or less');
       return;
     }
     
-    if (formData.micro_journey_tags.includes(capitalizedTag)) {
-      return; // Already selected
+    if (formData.micro_journey_tags.includes(trimmedTag)) {
+      return;
     }
 
-    // Check if tag exists in available tags
-    const existingTag = availableTags.find(t => t.tag_name === capitalizedTag);
+    const existingTag = availableTags.find(t => t.tag_name === trimmedTag);
     
     if (!existingTag) {
-      // Create custom tag in database
       try {
         const response = await fetch('/api/admin/tags/create', {
           method: 'POST',
           headers: { 'Content-Type': 'application/json' },
           body: JSON.stringify({
-            tag_name: capitalizedTag,
-            foundation: formData.foundation
+            tag_name: trimmedTag,
+            foundation: formData.foundation,
+            is_universal: isUniversal
           })
         });
 
         if (response.ok) {
-          // Reload tags to include new custom tag
           await loadTags(formData.foundation);
         } else {
           const error = await response.json();
@@ -183,8 +185,7 @@ export function BookEditorModal({ initialData, onClose, onSave, mode = 'create' 
       }
     }
 
-    // Add to selected tags
-    handleChange('micro_journey_tags', [...formData.micro_journey_tags, capitalizedTag]);
+    handleChange('micro_journey_tags', [...formData.micro_journey_tags, trimmedTag]);
   };
 
   const removeTag = (tagToRemove: string) => {
@@ -212,7 +213,6 @@ export function BookEditorModal({ initialData, onClose, onSave, mode = 'create' 
       });
 
       if (response.ok) {
-        // Reload tags
         await loadTags(formData.foundation);
       } else {
         const error = await response.json();
@@ -227,15 +227,15 @@ export function BookEditorModal({ initialData, onClose, onSave, mode = 'create' 
   const handleCustomTagKeyDown = (e: React.KeyboardEvent<HTMLInputElement>) => {
     if (e.key === 'Enter' && customTagInput.trim()) {
       e.preventDefault();
-      addTag(customTagInput);
+      addTag(customTagInput, makeUniversal);
       setCustomTagInput('');
+      setMakeUniversal(false);
     }
   };
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     
-    // Validation
     if (formData.relationship_stage.length === 0) {
       alert('Please select at least one relationship stage');
       return;
@@ -246,7 +246,7 @@ export function BookEditorModal({ initialData, onClose, onSave, mode = 'create' 
     try {
       const submitData = {
         ...formData,
-        vibe_level: formData.vibe_level || null, // Allow null vibe
+        vibe_level: formData.vibe_level || null,
         rating: formData.rating ? parseFloat(formData.rating as string) : null,
         review_count: formData.review_count ? parseInt(formData.review_count as string) : null,
       };
@@ -260,12 +260,12 @@ export function BookEditorModal({ initialData, onClose, onSave, mode = 'create' 
     }
   };
 
-  // Filter available tags (not already selected)
   const unselectedTags = availableTags.filter(tag => 
     !formData.micro_journey_tags.includes(tag.tag_name)
   );
 
-  // Check if should show progression note field
+  const availableRelatedFoundations = FOUNDATIONS.filter(f => f !== formData.foundation);
+
   const showProgressionNote = formData.priority_level === 'secondary' || formData.priority_level === 'tertiary';
 
   return (
@@ -290,7 +290,7 @@ export function BookEditorModal({ initialData, onClose, onSave, mode = 'create' 
           <div className="grid grid-cols-3 gap-4">
             <div>
               <label className="block text-sm font-medium text-gray-700 mb-1">
-                Foundation *
+                Primary Foundation *
               </label>
               <select
                 required
@@ -336,6 +336,42 @@ export function BookEditorModal({ initialData, onClose, onSave, mode = 'create' 
                 <option value="tertiary">Tertiary</option>
               </select>
             </div>
+          </div>
+
+          {/* Related Foundations - NEW */}
+          <div>
+            <label className="block text-sm font-medium text-gray-700 mb-2">
+              Related Foundations (Optional)
+              <span className="text-xs text-gray-500 font-normal ml-2">
+                Other foundations this book significantly covers
+              </span>
+            </label>
+            {formData.foundation ? (
+              <div className="flex flex-wrap gap-2">
+                {availableRelatedFoundations.map(foundation => (
+                  <button
+                    key={foundation}
+                    type="button"
+                    onClick={() => toggleRelatedFoundation(foundation)}
+                    className={`px-3 py-1.5 rounded-lg text-sm font-medium transition-all ${
+                      formData.related_foundations.includes(foundation)
+                        ? 'bg-teal-100 text-teal-700 border-2 border-teal-400'
+                        : 'bg-gray-100 text-gray-600 hover:bg-gray-200 border-2 border-transparent'
+                    }`}
+                  >
+                    {formatFoundationLabel(foundation)}
+                  </button>
+                ))}
+              </div>
+            ) : (
+              <p className="text-sm text-gray-400 italic">Select primary foundation first</p>
+            )}
+            {formData.related_foundations.length > 0 && (
+              <p className="text-xs text-gray-600 mt-2">
+                🎯 Primary: {formatFoundationLabel(formData.foundation)} • 
+                🔗 Also covers: {formData.related_foundations.map(formatFoundationLabel).join(', ')}
+              </p>
+            )}
           </div>
 
           {/* Book Details */}
@@ -481,7 +517,7 @@ export function BookEditorModal({ initialData, onClose, onSave, mode = 'create' 
             )}
           </div>
 
-          {/* RELATIONSHIP STAGES - NEW COMPONENT */}
+          {/* RELATIONSHIP STAGES */}
           <RelationshipStageSelector
             selectedStages={formData.relationship_stage}
             onChange={(stages) => handleChange('relationship_stage', stages)}
@@ -489,7 +525,7 @@ export function BookEditorModal({ initialData, onClose, onSave, mode = 'create' 
             helpText="Select all life stages where this book is relevant"
           />
 
-          {/* Micro-Journey Tags - DATABASE BACKED */}
+          {/* Micro-Journey Tags */}
           <div>
             <label className="block text-sm font-medium text-gray-700 mb-2">
               Micro-Journey Tags (2 words max)
@@ -536,13 +572,16 @@ export function BookEditorModal({ initialData, onClose, onSave, mode = 'create' 
                         type="button"
                         onClick={() => addTag(tag.tag_name)}
                         className={`inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-sm font-medium transition-all ${
-                          tag.is_custom
+                          tag.is_universal
+                            ? 'bg-teal-100 text-teal-700 hover:bg-teal-200'
+                            : tag.is_custom
                             ? 'bg-purple-100 text-purple-700 hover:bg-purple-200'
                             : 'bg-gray-100 text-gray-700 hover:bg-gray-200'
                         }`}
                       >
                         + {tag.tag_name}
-                        {tag.is_custom && tag.usage_count === 0 && (
+                        {tag.is_universal && <span className="text-xs">🌐</span>}
+                        {tag.is_custom && tag.usage_count === 0 && !tag.is_universal && (
                           <button
                             type="button"
                             onClick={(e) => {
@@ -567,34 +606,49 @@ export function BookEditorModal({ initialData, onClose, onSave, mode = 'create' 
             {/* Add Custom Tag */}
             <div>
               <div className="text-xs font-medium text-gray-500 mb-2">Add Custom Tag</div>
-              <div className="flex gap-2">
-                <input
-                  type="text"
-                  value={customTagInput}
-                  onChange={(e) => setCustomTagInput(e.target.value)}
-                  onKeyDown={handleCustomTagKeyDown}
-                  placeholder={formData.foundation ? "Type custom tag (2 words max)..." : "Select foundation first..."}
-                  disabled={!formData.foundation}
-                  className="flex-1 px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-coral-500 focus:border-transparent disabled:bg-gray-50 disabled:text-gray-500 text-sm"
-                />
-                <button
-                  type="button"
-                  onClick={() => {
-                    if (customTagInput.trim()) {
-                      addTag(customTagInput);
-                      setCustomTagInput('');
-                    }
-                  }}
-                  disabled={!formData.foundation || !customTagInput.trim()}
-                  className="w-10 h-10 flex items-center justify-center border border-gray-300 rounded-lg hover:bg-gray-50 disabled:opacity-50 disabled:cursor-not-allowed transition-colors"
-                >
-                  <svg className="w-4 h-4 text-gray-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 4v16m8-8H4" />
-                  </svg>
-                </button>
+              <div className="space-y-2">
+                <div className="flex gap-2">
+                  <input
+                    type="text"
+                    value={customTagInput}
+                    onChange={(e) => setCustomTagInput(e.target.value)}
+                    onKeyDown={handleCustomTagKeyDown}
+                    placeholder={formData.foundation ? "Type custom tag (2 words max)..." : "Select foundation first..."}
+                    disabled={!formData.foundation}
+                    className="flex-1 px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-coral-500 focus:border-transparent disabled:bg-gray-50 disabled:text-gray-500 text-sm"
+                  />
+                  <button
+                    type="button"
+                    onClick={() => {
+                      if (customTagInput.trim()) {
+                        addTag(customTagInput, makeUniversal);
+                        setCustomTagInput('');
+                        setMakeUniversal(false);
+                      }
+                    }}
+                    disabled={!formData.foundation || !customTagInput.trim()}
+                    className="w-10 h-10 flex items-center justify-center border border-gray-300 rounded-lg hover:bg-gray-50 disabled:opacity-50 disabled:cursor-not-allowed transition-colors"
+                  >
+                    <svg className="w-4 h-4 text-gray-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                      <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 4v16m8-8H4" />
+                    </svg>
+                  </button>
+                </div>
+                <label className="flex items-center gap-2">
+                  <input
+                    type="checkbox"
+                    checked={makeUniversal}
+                    onChange={(e) => setMakeUniversal(e.target.checked)}
+                    disabled={!formData.foundation}
+                    className="w-4 h-4 text-teal-600 border-gray-300 rounded focus:ring-teal-500 disabled:opacity-50"
+                  />
+                  <span className="text-xs text-gray-600">
+                    Make universal (available across all foundations)
+                  </span>
+                </label>
               </div>
-              <p className="text-xs text-gray-500 mt-1">
-                Press Enter or click + to create • Custom tags show in purple
+              <p className="text-xs text-gray-500 mt-2">
+                Press Enter or click + to create • Capitalization preserved
               </p>
             </div>
           </div>

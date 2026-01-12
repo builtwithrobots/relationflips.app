@@ -1,10 +1,12 @@
 // File: lib/analytics/events.ts
 // Created: 2026-01-09
-// Version: 1.0.0
+// Version: 1.0.1
+// Last Version: 1.0.0
 // RelationFlips™ - PostHog Event Tracking Utilities
 // Usage: Import trackEvent and call with event name + properties
+// CHANGES v1.0.1: Fixed import to use correct provider (app/providers.tsx)
 
-import { posthog } from '@/app/providers/posthog-provider'
+import { posthog } from '@/app/providers'
 
 /**
  * Track a custom event in PostHog

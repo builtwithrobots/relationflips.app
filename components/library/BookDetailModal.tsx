@@ -1,17 +1,18 @@
 // File: components/library/BookDetailModal.tsx
 // Created: 2026-01-08
-// Version: 1.0.0
-// Last Version: N/A
+// Version: 1.4.3
+// Last Version: 1.4.2
 // RelationFlips™ - Elite Book Detail Modal (Headless UI)
-// Purpose: Immersive book details with responsive layout, full accessibility, smooth animations
+// CHANGES v1.4.3: Removed styled-jsx (not supported in Next.js 16), using inline styles for scrollbar instead
 
 'use client';
 
 import React, { Fragment } from 'react';
 import { Dialog, Transition } from '@headlessui/react';
-import { X, Star, ExternalLink } from 'lucide-react';
+import { X, Star, ExternalLink, Target, Link2 } from 'lucide-react';
 import { Badge } from '@/components/ui/Badge';
 import { getFoundationById } from '@/lib/constants/foundations';
+import type { Foundation } from '@/lib/constants/foundations';
 import type { BookWithUnlockStatus } from '@/lib/books/types';
 
 interface BookDetailModalProps {
@@ -24,6 +25,10 @@ export function BookDetailModal({ book, isOpen, onClose }: BookDetailModalProps)
   if (!book) return null;
 
   const foundation = getFoundationById(book.foundation);
+  const relatedFoundations = book.related_foundations
+    ?.map(rf => getFoundationById(rf))
+    .filter((f): f is Foundation => f !== undefined) || [];
+  
   const amazonUrl = `https://www.amazon.com/dp/${book.asin}?tag=YOUR_AFFILIATE_TAG`;
   const audibleUrl = book.audible_asin 
     ? `https://www.audible.com/pd/${book.audible_asin}?tag=YOUR_AFFILIATE_TAG`
@@ -32,33 +37,33 @@ export function BookDetailModal({ book, isOpen, onClose }: BookDetailModalProps)
   return (
     <Transition appear show={isOpen} as={Fragment}>
       <Dialog as="div" className="relative z-50" onClose={onClose}>
-        {/* Backdrop */}
+        {/* Elegant Backdrop */}
         <Transition.Child
           as={Fragment}
-          enter="ease-out duration-200"
+          enter="ease-out duration-300"
           enterFrom="opacity-0"
           enterTo="opacity-100"
-          leave="ease-in duration-150"
+          leave="ease-in duration-200"
           leaveFrom="opacity-100"
           leaveTo="opacity-0"
         >
-          <div className="fixed inset-0 bg-black/60 backdrop-blur-sm" />
+          <div className="fixed inset-0 bg-gradient-to-br from-black/70 via-black/60 to-black/70 backdrop-blur-md" />
         </Transition.Child>
 
         {/* Modal Container */}
         <div className="fixed inset-0 overflow-y-auto">
-          <div className="flex min-h-full items-center justify-center p-4 md:p-6">
+          <div className="flex min-h-full items-center justify-center p-4">
             <Transition.Child
               as={Fragment}
-              enter="ease-out duration-200"
+              enter="ease-out duration-300"
               enterFrom="opacity-0 scale-95"
               enterTo="opacity-100 scale-100"
-              leave="ease-in duration-150"
+              leave="ease-in duration-200"
               leaveFrom="opacity-100 scale-100"
               leaveTo="opacity-0 scale-95"
             >
-              <Dialog.Panel className="w-full max-w-4xl transform overflow-hidden rounded-2xl bg-white shadow-2xl transition-all">
-                {/* Close Button - Fixed Top Right */}
+              <Dialog.Panel className="w-full max-w-4xl max-h-[85vh] transform overflow-hidden rounded-2xl bg-white shadow-2xl transition-all flex flex-col">
+                {/* Close Button */}
                 <button
                   onClick={onClose}
                   className="
@@ -67,26 +72,27 @@ export function BookDetailModal({ book, isOpen, onClose }: BookDetailModalProps)
                     text-gray-400 hover:text-gray-600 hover:bg-white
                     transition-all duration-200
                     shadow-lg hover:shadow-xl
-                    focus:outline-none focus:ring-2 focus:ring-coral-500
+                    focus:outline-none focus:ring-2 focus:ring-coral-500/50
                   "
                   aria-label="Close modal"
                 >
                   <X className="w-5 h-5" />
                 </button>
 
-                {/* Content Layout - Responsive */}
-                <div className="grid grid-cols-1 md:grid-cols-5 gap-0 md:gap-8">
-                  {/* LEFT: Book Cover (Mobile: Full Width, Desktop: 2 cols) */}
-                  <div className="md:col-span-2 bg-gray-50 flex items-center justify-center p-8 md:p-6">
-                    <div className="w-full max-w-[300px] md:max-w-none">
+                {/* Two-Column Layout */}
+                <div className="grid grid-cols-1 md:grid-cols-5 flex-1 overflow-hidden">
+                  
+                  {/* LEFT: Book Cover - Fixed, no scroll */}
+                  <div className="md:col-span-2 bg-gradient-to-br from-gray-50 to-gray-100/50 flex items-start justify-center pt-8 pb-8 px-8 overflow-hidden">
+                    <div className="w-full max-w-[240px] mt-8">
                       {book.cover_image_url ? (
                         <img
                           src={book.cover_image_url}
                           alt={`${book.title} by ${book.author}`}
-                          className="w-full aspect-[2/3] object-contain rounded-lg shadow-xl"
+                          className="w-full aspect-[2/3] object-contain rounded-lg shadow-2xl"
                         />
                       ) : (
-                        <div className="w-full aspect-[2/3] bg-coral-500 rounded-lg shadow-xl flex items-center justify-center p-6">
+                        <div className="w-full aspect-[2/3] bg-gradient-to-br from-coral-500 to-coral-600 rounded-lg shadow-2xl flex items-center justify-center p-6">
                           <div className="text-center">
                             <h3 className="text-xl font-bold text-white mb-2">
                               {book.title}
@@ -100,8 +106,20 @@ export function BookDetailModal({ book, isOpen, onClose }: BookDetailModalProps)
                     </div>
                   </div>
 
-                  {/* RIGHT: Book Details (Mobile: Full Width, Desktop: 3 cols) */}
-                  <div className="md:col-span-3 p-6 md:p-8 md:pr-12 overflow-y-auto max-h-[calc(100vh-8rem)] md:max-h-[600px]">
+                  {/* RIGHT: Book Details - Scrollable with elegant scrollbar */}
+                  <div 
+                    className="md:col-span-3 overflow-y-auto overflow-x-hidden"
+                    style={{
+                      scrollbarWidth: 'thin',
+                      scrollbarColor: '#cbd5e1 transparent'
+                    }}
+                  >
+                    <div className="p-6 md:p-8 pr-4 md:pr-6"
+                      style={{
+                        WebkitOverflowScrolling: 'touch'
+                      }}
+                    >
+                    
                     {/* Title & Author */}
                     <div className="mb-4">
                       <Dialog.Title className="text-2xl md:text-3xl font-bold text-gray-900 leading-tight">
@@ -112,7 +130,7 @@ export function BookDetailModal({ book, isOpen, onClose }: BookDetailModalProps)
                       </p>
                     </div>
 
-                    {/* Rating */}
+                    {/* Rating & Badges */}
                     {book.rating && (
                       <div className="flex items-center gap-2 mb-6">
                         <div className="flex items-center">
@@ -135,15 +153,22 @@ export function BookDetailModal({ book, isOpen, onClose }: BookDetailModalProps)
                             ({book.review_count.toLocaleString()} reviews)
                           </span>
                         )}
+                        {book.audible_asin && (
+                          <span className="ml-auto px-2.5 py-1 rounded-full text-xs font-medium bg-orange-100 text-orange-700 border border-orange-200">
+                            Audible Available
+                          </span>
+                        )}
                       </div>
                     )}
 
-                    {/* Summary/Description */}
-                    <div className="mb-6">
-                      <h3 className="text-sm font-semibold text-gray-900 uppercase tracking-wide mb-3">
-                        About This Book
+                    {/* About This Book */}
+                    <div className="mb-8">
+                      <h3 className="text-xs font-bold text-gray-900 uppercase tracking-wider mb-4 flex items-center gap-2">
+                        <div className="h-px flex-1 bg-gradient-to-r from-coral-200 to-transparent"></div>
+                        <span>About This Book</span>
+                        <div className="h-px flex-1 bg-gradient-to-l from-coral-200 to-transparent"></div>
                       </h3>
-                      <Dialog.Description className="text-sm md:text-base text-gray-700 leading-relaxed space-y-3">
+                      <Dialog.Description className="text-base text-gray-700 leading-relaxed space-y-4">
                         {book.why_it_matters && (
                           <p>{book.why_it_matters}</p>
                         )}
@@ -158,38 +183,79 @@ export function BookDetailModal({ book, isOpen, onClose }: BookDetailModalProps)
                       </Dialog.Description>
                     </div>
 
-                    {/* Badges - Foundation, Vibe, Tags */}
-                    <div className="mb-6">
-                      <h3 className="text-sm font-semibold text-gray-900 uppercase tracking-wide mb-3">
-                        Topics & Categories
+                    {/* Topics & Categories */}
+                    <div className="mb-8">
+                      <h3 className="text-xs font-bold text-gray-900 uppercase tracking-wider mb-4 flex items-center gap-2">
+                        <div className="h-px flex-1 bg-gradient-to-r from-coral-200 to-transparent"></div>
+                        <span>Topics & Categories</span>
+                        <div className="h-px flex-1 bg-gradient-to-l from-coral-200 to-transparent"></div>
                       </h3>
-                      <div className="flex flex-wrap gap-2">
-                        {foundation && (
-                          <Badge variant="foundation">
-                            {foundation.name}
-                          </Badge>
+                      
+                      <div className="space-y-5">
+                        {/* Foundation(s) */}
+                        {(foundation || relatedFoundations.length > 0) && (
+                          <div>
+                            <p className="text-xs font-semibold text-gray-500 uppercase tracking-wider mb-2">Foundation(s)</p>
+                            <div className="flex flex-wrap gap-2">
+                              {foundation && (
+                                <div className="flex items-center gap-1.5 px-3 py-1.5 rounded-full text-xs font-medium bg-coral-500 text-white border border-coral-600 shadow-sm">
+                                  <Target className="w-3.5 h-3.5" />
+                                  <span>{foundation.name}</span>
+                                </div>
+                              )}
+                              {relatedFoundations.map((relatedFoundation, i) => (
+                                <div 
+                                  key={i}
+                                  className="flex items-center gap-1.5 px-3 py-1.5 rounded-full text-xs font-medium bg-white text-teal-700 border-2 border-teal-400 shadow-sm"
+                                >
+                                  <Link2 className="w-3.5 h-3.5" />
+                                  <span>{relatedFoundation.name}</span>
+                                </div>
+                              ))}
+                            </div>
+                          </div>
                         )}
+
+                        {/* Divider */}
+                        <div className="h-px bg-gradient-to-r from-coral-200 via-coral-100 to-transparent"></div>
+
+                        {/* Vibe */}
                         {book.vibe_level && (
-                          <Badge variant="vibe">
-                            {book.vibe_level}
-                          </Badge>
+                          <div>
+                            <p className="text-xs font-semibold text-gray-500 uppercase tracking-wider mb-2">Vibe</p>
+                            <Badge variant="vibe">
+                              {book.vibe_level}
+                            </Badge>
+                          </div>
                         )}
-                        {book.audible_available && (
-                          <Badge variant="success">
-                            Audible Available
-                          </Badge>
+
+                        {/* Divider */}
+                        {book.micro_journey_tags && book.micro_journey_tags.length > 0 && (
+                          <div className="h-px bg-gradient-to-r from-coral-200 via-coral-100 to-transparent"></div>
                         )}
-                        {book.micro_journey_tags?.map((tag, i) => (
-                          <Badge key={i} variant="tag">
-                            {tag}
-                          </Badge>
-                        ))}
+
+                        {/* Tags */}
+                        {book.micro_journey_tags && book.micro_journey_tags.length > 0 && (
+                          <div>
+                            <p className="text-xs font-semibold text-gray-500 uppercase tracking-wider mb-2">Tags</p>
+                            <div className="flex flex-wrap gap-2">
+                              {book.micro_journey_tags.map((tag, i) => (
+                                <Badge key={i} variant="tag">
+                                  {tag}
+                                </Badge>
+                              ))}
+                            </div>
+                          </div>
+                        )}
                       </div>
                     </div>
 
-                    {/* CTAs */}
-                    <div className="space-y-3 pt-4 border-t border-gray-200">
-                      {/* Amazon CTA - Primary */}
+                    {/* CTA - Single Button with Divider Above */}
+                    <div className="space-y-4 pt-6">
+                      {/* Divider */}
+                      <div className="h-px bg-gradient-to-r from-coral-200 via-coral-100 to-transparent"></div>
+                      
+                      {/* Amazon CTA */}
                       <a
                         href={amazonUrl}
                         target="_blank"
@@ -199,48 +265,17 @@ export function BookDetailModal({ book, isOpen, onClose }: BookDetailModalProps)
                           w-full rounded-full 
                           bg-gradient-to-r from-coral-500 to-coral-600 
                           px-6 py-3 text-base font-semibold text-white 
-                          shadow-lg hover:from-coral-600 hover:to-coral-700 
+                          shadow-lg hover:shadow-xl
+                          hover:from-coral-600 hover:to-coral-700 
                           transition-all duration-200
-                          focus:outline-none focus:ring-2 focus:ring-coral-500 focus:ring-offset-2
+                          focus:outline-none focus:ring-2 focus:ring-coral-500/50 focus:ring-offset-2
                         "
                       >
                         <ExternalLink className="w-5 h-5" />
-                        Buy on Amazon
+                        <span>Buy on Amazon</span>
                       </a>
-
-                      {/* Audible CTA - Secondary */}
-                      {audibleUrl && (
-                        <a
-                          href={audibleUrl}
-                          target="_blank"
-                          rel="noopener noreferrer"
-                          className="
-                            flex items-center justify-center gap-2
-                            w-full rounded-full 
-                            bg-white border-2 border-gray-300
-                            px-6 py-3 text-base font-semibold text-gray-700
-                            hover:border-gray-400 hover:bg-gray-50
-                            transition-all duration-200
-                            focus:outline-none focus:ring-2 focus:ring-gray-400 focus:ring-offset-2
-                          "
-                        >
-                          <ExternalLink className="w-5 h-5" />
-                          Listen on Audible
-                        </a>
-                      )}
                     </div>
-
-                    {/* Additional Info */}
-                    {book.relationship_stage && book.relationship_stage.length > 0 && (
-                      <div className="mt-6 pt-6 border-t border-gray-200">
-                        <h3 className="text-sm font-semibold text-gray-900 uppercase tracking-wide mb-2">
-                          Ideal For
-                        </h3>
-                        <p className="text-sm text-gray-600">
-                          {book.relationship_stage.join(', ')}
-                        </p>
-                      </div>
-                    )}
+                    </div>
                   </div>
                 </div>
               </Dialog.Panel>
