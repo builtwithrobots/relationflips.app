@@ -1,7 +1,9 @@
 // File: vitest.config.ts
 // Created: 2024-12-01
-// Version: 1.0.0
+// Version: 1.1.0
+// Last Version: 1.0.0
 // RelationFlips™ - Vitest Testing Configuration
+// CHANGES v1.1.0: Exclude E2E tests (tests/e2e/**, *.spec.ts) - run via Playwright instead
 
 import { defineConfig } from 'vitest/config';
 import react from '@vitejs/plugin-react';
@@ -42,6 +44,8 @@ export default defineConfig({
       '.next',
       'coverage',
       'playwright-report',
+      'tests/e2e/**',
+      '**/*.spec.ts',
     ],
   },
   
