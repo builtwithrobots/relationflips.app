@@ -1,18 +1,17 @@
 // File: app/(features)/flip-session/components/session/StandardActiveSession.tsx
 // Created: 2026-01-13
-// Version: 1.0.0
-// Last Version: N/A
-// RelationFlips™ - Standard Session (20 questions, voting, navigation)
-// Purpose: Standard tier FlipSession experience with UniversalFlipCard
+// Version: 1.1.0
+// Last Version: 1.0.0
+// RelationFlips™ - Standard Session (Simple Card Animation)
+// CHANGES: Removed UniversalFlipCard dependency, using basic flip animation
 
 'use client';
 
 import React, { useState, useEffect } from 'react';
-import { motion } from 'framer-motion';
+import { motion, AnimatePresence } from 'framer-motion';
 import { useRouter } from 'next/navigation';
 import { Loader2, Heart, Meh, X as Skip, ChevronLeft, ChevronRight, AlertCircle, Users } from 'lucide-react';
 import { getStandardSessionQuestions, personalizeQuestion, type DatabaseQuestion } from '@/lib/supabase/questions';
-import { UniversalFlipCard } from '@/components/universal-flip-card';
 
 const QUESTIONS_PER_SESSION = 20;
 
@@ -42,7 +41,7 @@ export const StandardActiveSession: React.FC<StandardActiveSessionProps> = ({
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
   
-  const [cardRotation, setCardRotation] = useState(0);
+  const [isFlipped, setIsFlipped] = useState(false);
   const [votes, setVotes] = useState<Record<number, VoteType>>({});
   const [isVoting, setIsVoting] = useState(false);
 
@@ -82,7 +81,7 @@ export const StandardActiveSession: React.FC<StandardActiveSessionProps> = ({
 
   // Auto-flip card after 2 seconds
   useEffect(() => {
-    const timer = setTimeout(() => setCardRotation(180), 2000);
+    const timer = setTimeout(() => setIsFlipped(true), 2000);
     return () => clearTimeout(timer);
   }, [currentIndex]);
 
@@ -112,14 +111,14 @@ export const StandardActiveSession: React.FC<StandardActiveSessionProps> = ({
       onComplete();
     } else {
       setCurrentIndex(prev => prev + 1);
-      setCardRotation(0);
+      setIsFlipped(false);
     }
   };
 
   const handlePrevious = () => {
     if (currentIndex > 0) {
       setCurrentIndex(prev => prev - 1);
-      setCardRotation(0);
+      setIsFlipped(false);
     }
   };
 
@@ -127,6 +126,10 @@ export const StandardActiveSession: React.FC<StandardActiveSessionProps> = ({
     if (confirm('Exit session? Progress will be saved.')) {
       router.push('/dashboard');
     }
+  };
+
+  const handleFlip = () => {
+    setIsFlipped(prev => !prev);
   };
 
   if (loading) {
@@ -179,18 +182,49 @@ export const StandardActiveSession: React.FC<StandardActiveSessionProps> = ({
         </div>
       </div>
 
-      {/* Card */}
+      {/* Card with Simple Flip Animation */}
       <div className="pt-24 pb-32 px-4">
         <div className="max-w-2xl mx-auto" style={{ aspectRatio: '5/7', maxHeight: '70vh' }}>
-          <UniversalFlipCard
-            question={getCurrentQuestion()}
-            foundation={currentQuestion.foundation}
-            vibe={currentQuestion.vibe}
-            cardRotation={cardRotation}
-            animationState="showing"
-            onFlip={() => setCardRotation(prev => prev === 0 ? 180 : 0)}
-            className="w-full h-full"
-          />
+          <motion.div
+            className="relative w-full h-full cursor-pointer"
+            style={{ perspective: 1000 }}
+            onClick={handleFlip}
+          >
+            <motion.div
+              className="relative w-full h-full"
+              style={{ transformStyle: 'preserve-3d' }}
+              animate={{ rotateY: isFlipped ? 180 : 0 }}
+              transition={{ duration: 0.6, ease: 'easeInOut' }}
+            >
+              {/* Front - Logo */}
+              <div
+                className="absolute inset-0 bg-gradient-to-br from-primary-500 to-primary-600 rounded-3xl shadow-2xl flex items-center justify-center"
+                style={{ backfaceVisibility: 'hidden' }}
+              >
+                <div className="text-center">
+                  <h1 className="text-6xl font-bold text-white mb-2">RF</h1>
+                  <p className="text-white/90 text-lg">RelationFlips</p>
+                </div>
+              </div>
+
+              {/* Back - Question */}
+              <div
+                className="absolute inset-0 bg-white rounded-3xl shadow-2xl p-8 flex items-center justify-center"
+                style={{ backfaceVisibility: 'hidden', transform: 'rotateY(180deg)' }}
+              >
+                <div className="text-center">
+                  <p className="text-2xl md:text-3xl font-semibold text-gray-900 leading-relaxed">
+                    {getCurrentQuestion()}
+                  </p>
+                  <div className="mt-6">
+                    <span className="inline-block px-4 py-2 bg-primary-100 text-primary-700 rounded-full text-sm font-medium">
+                      {currentQuestion.foundation}
+                    </span>
+                  </div>
+                </div>
+              </div>
+            </motion.div>
+          </motion.div>
         </div>
       </div>
 
@@ -198,25 +232,50 @@ export const StandardActiveSession: React.FC<StandardActiveSessionProps> = ({
       <div className="fixed bottom-0 left-0 right-0 bg-white border-t border-gray-200 p-4 pb-8">
         <div className="max-w-2xl mx-auto">
           <div className="flex items-center justify-center gap-3 mb-4">
-            <motion.button onClick={() => handleVote('love')} disabled={isVoting} className={`flex items-center justify-center gap-2 px-6 py-3 rounded-xl font-semibold transition-all ${currentVote === 'love' ? 'bg-primary-500 text-white' : 'bg-white border-2 border-gray-300 text-gray-700 hover:border-primary-500'}`} whileHover={{ scale: 1.05 }} whileTap={{ scale: 0.95 }}>
+            <motion.button 
+              onClick={() => handleVote('love')} 
+              disabled={isVoting} 
+              className={`flex items-center justify-center gap-2 px-6 py-3 rounded-xl font-semibold transition-all ${currentVote === 'love' ? 'bg-primary-500 text-white' : 'bg-white border-2 border-gray-300 text-gray-700 hover:border-primary-500'}`} 
+              whileHover={{ scale: 1.05 }} 
+              whileTap={{ scale: 0.95 }}
+            >
               <Heart className={`w-5 h-5 ${currentVote === 'love' ? 'fill-white' : ''}`} />
               <span>Love</span>
             </motion.button>
-            <motion.button onClick={() => handleVote('meh')} disabled={isVoting} className={`flex items-center justify-center gap-2 px-6 py-3 rounded-xl font-semibold transition-all ${currentVote === 'meh' ? 'bg-gray-500 text-white' : 'bg-white border-2 border-gray-300 text-gray-700 hover:border-gray-500'}`} whileHover={{ scale: 1.05 }} whileTap={{ scale: 0.95 }}>
+            <motion.button 
+              onClick={() => handleVote('meh')} 
+              disabled={isVoting} 
+              className={`flex items-center justify-center gap-2 px-6 py-3 rounded-xl font-semibold transition-all ${currentVote === 'meh' ? 'bg-gray-500 text-white' : 'bg-white border-2 border-gray-300 text-gray-700 hover:border-gray-500'}`} 
+              whileHover={{ scale: 1.05 }} 
+              whileTap={{ scale: 0.95 }}
+            >
               <Meh className="w-5 h-5" />
               <span>Meh</span>
             </motion.button>
-            <motion.button onClick={() => handleVote('skip')} disabled={isVoting} className={`flex items-center justify-center gap-2 px-6 py-3 rounded-xl font-semibold transition-all ${currentVote === 'skip' ? 'bg-red-500 text-white' : 'bg-white border-2 border-gray-300 text-gray-700 hover:border-red-500'}`} whileHover={{ scale: 1.05 }} whileTap={{ scale: 0.95 }}>
+            <motion.button 
+              onClick={() => handleVote('skip')} 
+              disabled={isVoting} 
+              className={`flex items-center justify-center gap-2 px-6 py-3 rounded-xl font-semibold transition-all ${currentVote === 'skip' ? 'bg-red-500 text-white' : 'bg-white border-2 border-gray-300 text-gray-700 hover:border-red-500'}`} 
+              whileHover={{ scale: 1.05 }} 
+              whileTap={{ scale: 0.95 }}
+            >
               <Skip className="w-5 h-5" />
               <span>Pass</span>
             </motion.button>
           </div>
           <div className="flex items-center justify-between">
-            <button onClick={handlePrevious} disabled={currentIndex === 0} className={`flex items-center gap-2 px-4 py-2 rounded-lg font-medium transition-colors ${currentIndex === 0 ? 'text-gray-400 cursor-not-allowed' : 'text-gray-700 hover:bg-gray-100'}`}>
+            <button 
+              onClick={handlePrevious} 
+              disabled={currentIndex === 0} 
+              className={`flex items-center gap-2 px-4 py-2 rounded-lg font-medium transition-colors ${currentIndex === 0 ? 'text-gray-400 cursor-not-allowed' : 'text-gray-700 hover:bg-gray-100'}`}
+            >
               <ChevronLeft className="w-5 h-5" />
               <span>Previous</span>
             </button>
-            <button onClick={handleNext} className="flex items-center gap-2 px-4 py-2 rounded-lg font-medium text-gray-700 hover:bg-gray-100 transition-colors">
+            <button 
+              onClick={handleNext} 
+              className="flex items-center gap-2 px-4 py-2 rounded-lg font-medium text-gray-700 hover:bg-gray-100 transition-colors"
+            >
               <span>Next</span>
               <ChevronRight className="w-5 h-5" />
             </button>
