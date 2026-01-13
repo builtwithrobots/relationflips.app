@@ -1,9 +1,9 @@
 // File: app/(features)/flip-session/page.tsx
 // Created: 2024-12-13
-// Version: 9.0.0
-// Last Version: 8.0.0
-// RelationFlips™ - Complete intake flow with session integration
-// CHANGES: Integrated StandardSessionWrapper and PlusSessionWrapper with proper props
+// Version: 10.0.0
+// Last Version: 9.0.0
+// RelationFlips™ - Complete intake flow (Standard Only)
+// CHANGES: Commented out Plus routing for Standard-only deployment
 
 'use client';
 
@@ -15,8 +15,8 @@ import { SessionTypeSelector } from './components/intake/SessionTypeSelector';
 import { ParticipantInput } from './components/intake/ParticipantInput';
 import { VibeSelector } from './components/intake/VibeSelector';
 import { StandardSessionWrapper } from './components/session/StandardSessionWrapper';
-import { PlusSessionWrapper } from './components/session/PlusSessionWrapper';
-import { JournalSessionWrapper } from './components/session/JournalSessionWrapper';
+// import { PlusSessionWrapper } from './components/session/PlusSessionWrapper'; // DISABLED - Missing dependencies
+// import { JournalSessionWrapper } from './components/session/JournalSessionWrapper'; // DISABLED - Not implemented yet
 
 type TierSelection = 'trial' | 'standard' | 'plus' | 'journal' | null;
 type IntakeStep = 'tier' | 'path' | 'deck' | 'type' | 'participants' | 'vibe' | 'session';
@@ -200,6 +200,10 @@ export default function FlipSessionPage() {
       );
     }
 
+    // PLUS TIER - TEMPORARILY DISABLED
+    // Missing dependencies: PrivacyTransition, VoiceRecorder, TextResponseInput
+    // Will re-enable after creating missing Plus components
+    /*
     if (sessionData.tier === 'plus') {
       return (
         <PlusSessionWrapper
@@ -210,9 +214,49 @@ export default function FlipSessionPage() {
         />
       );
     }
+    */
+    
+    // TEMPORARY: Redirect Plus users to Standard for now
+    if (sessionData.tier === 'plus') {
+      return (
+        <div className="min-h-screen flex items-center justify-center bg-gradient-to-br from-[#ffd9c0] via-white to-[#ff6f61] p-4">
+          <div className="bg-white rounded-3xl shadow-2xl p-8 max-w-md w-full text-center">
+            <h2 className="text-2xl font-bold text-gray-900 mb-4">Plus Tier Coming Soon</h2>
+            <p className="text-gray-600 mb-6">Plus tier with voice features is being finalized. Try Standard tier for now!</p>
+            <button 
+              onClick={() => {
+                setSessionData(prev => ({ ...prev, tier: 'standard' }));
+                setCurrentStep('path');
+              }} 
+              className="w-full bg-primary-500 text-white py-3 rounded-xl font-semibold hover:bg-primary-600 transition-colors"
+            >
+              Try Standard Tier
+            </button>
+          </div>
+        </div>
+      );
+    }
 
+    // JOURNAL TIER - TEMPORARILY DISABLED
+    // Will re-enable after implementing journal-specific features
     if (sessionData.tier === 'journal') {
-      return <JournalSessionWrapper onExit={handleSessionExit} />;
+      return (
+        <div className="min-h-screen flex items-center justify-center bg-gradient-to-br from-[#ffd9c0] via-white to-[#ff6f61] p-4">
+          <div className="bg-white rounded-3xl shadow-2xl p-8 max-w-md w-full text-center">
+            <h2 className="text-2xl font-bold text-gray-900 mb-4">Journal Tier Coming Soon</h2>
+            <p className="text-gray-600 mb-6">Journal tier with personal reflection features is being finalized. Try Standard tier for now!</p>
+            <button 
+              onClick={() => {
+                setSessionData(prev => ({ ...prev, tier: 'standard' }));
+                setCurrentStep('path');
+              }} 
+              className="w-full bg-primary-500 text-white py-3 rounded-xl font-semibold hover:bg-primary-600 transition-colors"
+            >
+              Try Standard Tier
+            </button>
+          </div>
+        </div>
+      );
     }
   }
 
