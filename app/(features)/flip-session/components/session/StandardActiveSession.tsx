@@ -1,17 +1,17 @@
 // File: app/(features)/flip-session/components/session/StandardActiveSession.tsx
 // Created: 2026-01-13
-// Version: 1.1.0
-// Last Version: 1.0.0
+// Version: 1.2.0
+// Last Version: 1.1.0
 // RelationFlips™ - Standard Session (Simple Card Animation)
-// CHANGES: Removed UniversalFlipCard dependency, using basic flip animation
+// CHANGES: Fetches questions from API route instead of direct server import
 
 'use client';
 
 import React, { useState, useEffect } from 'react';
-import { motion, AnimatePresence } from 'framer-motion';
+import { motion } from 'framer-motion';
 import { useRouter } from 'next/navigation';
 import { Loader2, Heart, Meh, X as Skip, ChevronLeft, ChevronRight, AlertCircle, Users } from 'lucide-react';
-import { getStandardSessionQuestions, personalizeQuestion, type DatabaseQuestion } from '@/lib/supabase/questions';
+import { personalizeQuestion, type DatabaseQuestion } from '@/lib/supabase/questions';
 
 const QUESTIONS_PER_SESSION = 20;
 
@@ -49,21 +49,32 @@ export const StandardActiveSession: React.FC<StandardActiveSessionProps> = ({
   const currentQuestion = questions[currentIndex];
   const currentVote = votes[currentIndex];
 
-  // Load questions
+  // Load questions from API
   useEffect(() => {
     async function loadQuestions() {
       setLoading(true);
       setError(null);
 
       try {
-        const questionsData = await getStandardSessionQuestions(
-          foundations.length > 0 ? foundations : null,
-          initialVibe,
-          participantCount,
-          QUESTIONS_PER_SESSION
-        );
+        const response = await fetch('/api/questions/standard', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            foundations: foundations.length > 0 ? foundations : null,
+            vibe: initialVibe,
+            participantCount,
+            count: QUESTIONS_PER_SESSION
+          })
+        });
 
-        if (questionsData.length === 0) {
+        if (!response.ok) {
+          const error = await response.json();
+          throw new Error(error.error || 'Failed to load questions');
+        }
+
+        const { questions: questionsData } = await response.json();
+
+        if (!questionsData || questionsData.length === 0) {
           throw new Error('No questions found');
         }
 
