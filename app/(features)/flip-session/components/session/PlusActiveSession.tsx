@@ -14,9 +14,6 @@ import { AlertCircle } from 'lucide-react';
 
 interface PlusActiveSessionProps {
   sessionId: string;
-  participantNames: string[];
-  foundations: string[];
-  initialVibe: 'chill' | 'bold' | 'wild';
   onComplete: () => void;
 }
 
