@@ -1,9 +1,9 @@
-// File: app/(features)/flip-session/components/session/StandardSessionWrapper.tsx
+// File: app/(features)/flip-session/components/session/PlusSessionWrapper.tsx
 // Created: 2026-01-13
 // Version: 2.1.0
 // Last Version: 2.0.0
-// RelationFlips™ - Standard Session Wrapper (FIXED: Client-safe imports)
-// CHANGES: Removed server-only imports, use API route for session creation
+// RelationFlips™ - Plus Session Wrapper (FIXED: Client-safe API route)
+// CHANGES: Use API route instead of direct database call
 
 'use client';
 
@@ -11,19 +11,17 @@ import React, { useState, useEffect } from 'react';
 import { motion } from 'framer-motion';
 import { Loader2, AlertCircle } from 'lucide-react';
 import { useUser } from '@clerk/nextjs';
-import { StandardActiveSession } from './StandardActiveSession';
+import { PlusActiveSession } from './PlusActiveSession';
 
-interface StandardSessionWrapperProps {
+interface PlusSessionWrapperProps {
   participantNames: string[];
-  participantCount: number;
   foundations: string[];
   initialVibe: 'chill' | 'bold' | 'wild';
   onExit: () => void;
 }
 
-export const StandardSessionWrapper: React.FC<StandardSessionWrapperProps> = ({
+export const PlusSessionWrapper: React.FC<PlusSessionWrapperProps> = ({
   participantNames,
-  participantCount,
   foundations,
   initialVibe,
   onExit
@@ -42,13 +40,12 @@ export const StandardSessionWrapper: React.FC<StandardSessionWrapperProps> = ({
       }
 
       try {
-        const response = await fetch('/api/sessions/create-standard', {
+        const response = await fetch('/api/sessions/create-plus', {
           method: 'POST',
           headers: { 'Content-Type': 'application/json' },
           body: JSON.stringify({
             userId: user.id,
             participantNames,
-            participantCount,
             foundations,
             initialVibe
           })
@@ -70,15 +67,15 @@ export const StandardSessionWrapper: React.FC<StandardSessionWrapperProps> = ({
     }
 
     initSession();
-  }, [user, participantNames, participantCount, foundations, initialVibe]);
+  }, [user, participantNames, foundations, initialVibe]);
 
   if (creating) {
     return (
       <div className="min-h-screen flex items-center justify-center bg-gradient-to-br from-[#ffd9c0] via-white to-[#ff6f61]">
         <motion.div initial={{ opacity: 0, scale: 0.9 }} animate={{ opacity: 1, scale: 1 }} className="text-center">
           <Loader2 className="w-16 h-16 mx-auto mb-4 text-primary-500 animate-spin" />
-          <h2 className="text-2xl font-bold text-gray-900 mb-2">Creating Session</h2>
-          <p className="text-gray-600">Setting up your FlipSession...</p>
+          <h2 className="text-2xl font-bold text-gray-900 mb-2">Creating Plus Session</h2>
+          <p className="text-gray-600">Setting up your experience...</p>
         </motion.div>
       </div>
     );
@@ -100,12 +97,8 @@ export const StandardSessionWrapper: React.FC<StandardSessionWrapperProps> = ({
   }
 
   return (
-    <StandardActiveSession
+    <PlusActiveSession
       sessionId={sessionId}
-      participantNames={participantNames}
-      participantCount={participantCount}
-      foundations={foundations}
-      initialVibe={initialVibe}
       onComplete={onExit}
     />
   );
