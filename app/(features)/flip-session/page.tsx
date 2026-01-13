@@ -1,9 +1,9 @@
 // File: app/(features)/flip-session/page.tsx
 // Created: 2024-12-13
-// Version: 8.0.0
-// Last Version: 7.1.0
-// RelationFlips™ - Complete intake flow with all components
-// CHANGES: Added full intake pipeline (Path → Deck → Type → Participants → Vibe → Session)
+// Version: 9.0.0
+// Last Version: 8.0.0
+// RelationFlips™ - Complete intake flow with session integration
+// CHANGES: Integrated StandardSessionWrapper and PlusSessionWrapper with proper props
 
 'use client';
 
@@ -189,11 +189,26 @@ export default function FlipSessionPage() {
   if (currentStep === 'session') {
     // Route to appropriate wrapper based on tier
     if (sessionData.tier === 'standard' || sessionData.tier === 'trial') {
-      return <StandardSessionWrapper onExit={handleSessionExit} />;
+      return (
+        <StandardSessionWrapper
+          participantNames={sessionData.participantNames}
+          participantCount={sessionData.participantCount}
+          foundations={sessionData.foundations}
+          initialVibe={sessionData.vibe!}
+          onExit={handleSessionExit}
+        />
+      );
     }
 
     if (sessionData.tier === 'plus') {
-      return <PlusSessionWrapper onExit={handleSessionExit} />;
+      return (
+        <PlusSessionWrapper
+          participantNames={sessionData.participantNames}
+          foundations={sessionData.foundations}
+          initialVibe={sessionData.vibe!}
+          onExit={handleSessionExit}
+        />
+      );
     }
 
     if (sessionData.tier === 'journal') {
