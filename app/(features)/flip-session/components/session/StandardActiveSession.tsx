@@ -1,9 +1,9 @@
 // File: app/(features)/flip-session/components/session/StandardActiveSession.tsx
 // Created: 2026-01-13
-// Version: 1.2.0
-// Last Version: 1.1.0
+// Version: 1.3.0
+// Last Version: 1.2.0
 // RelationFlips™ - Standard Session (Simple Card Animation)
-// CHANGES: Fetches questions from API route instead of direct server import
+// CHANGES: Import personalizeQuestion from client-safe utility
 
 'use client';
 
@@ -11,7 +11,7 @@ import React, { useState, useEffect } from 'react';
 import { motion } from 'framer-motion';
 import { useRouter } from 'next/navigation';
 import { Loader2, Heart, Meh, X as Skip, ChevronLeft, ChevronRight, AlertCircle, Users } from 'lucide-react';
-import { personalizeQuestion, type DatabaseQuestion } from '@/lib/supabase/questions';
+import { personalizeQuestion, type DatabaseQuestion } from '@/lib/utils/question-helpers';
 
 const QUESTIONS_PER_SESSION = 20;
 
