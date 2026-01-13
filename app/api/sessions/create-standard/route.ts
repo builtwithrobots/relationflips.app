@@ -1,7 +1,9 @@
 // File: app/api/sessions/create-standard/route.ts
 // Created: 2026-01-13
-// Version: 1.0.0
+// Version: 1.1.0
+// Last Version: 1.0.0
 // RelationFlips™ - Standard Session Creation API
+// CHANGES: Removed clerk_user_id column (doesn't exist in schema)
 
 import { NextRequest, NextResponse } from 'next/server';
 import { createServerSupabaseClient } from '@/lib/supabase/server';
@@ -21,7 +23,6 @@ export async function POST(request: NextRequest) {
       .from('user_sessions')
       .insert({
         user_id: userId,
-        clerk_user_id: userId,
         session_name: `${participantNames.join(', ')} FlipSession`,
         session_type: 'standard',
         participant_count: participantCount,
