@@ -1,9 +1,9 @@
-// File: app/(features)/flip-session/components/session/PlusSessionWrapper.tsx
+// File: app/(features)/flip-session/components/session/StandardSessionWrapper.tsx
 // Created: 2026-01-13
-// Version: 2.0.0
-// Last Version: 1.0.0
-// RelationFlips™ - Plus Session Wrapper with Database Integration
-// CHANGES: Creates Plus session, routes to PlusActiveSession
+// Version: 2.1.0
+// Last Version: 2.0.0
+// RelationFlips™ - Standard Session Wrapper (FIXED: Client-safe imports)
+// CHANGES: Removed server-only imports, use API route for session creation
 
 'use client';
 
@@ -11,25 +11,24 @@ import React, { useState, useEffect } from 'react';
 import { motion } from 'framer-motion';
 import { Loader2, AlertCircle } from 'lucide-react';
 import { useUser } from '@clerk/nextjs';
-import { useRouter } from 'next/navigation';
-import { createPlusSession } from '@/lib/plus-session-manager';
-import { PlusActiveSession } from './PlusActiveSession';
+import { StandardActiveSession } from './StandardActiveSession';
 
-interface PlusSessionWrapperProps {
+interface StandardSessionWrapperProps {
   participantNames: string[];
+  participantCount: number;
   foundations: string[];
   initialVibe: 'chill' | 'bold' | 'wild';
   onExit: () => void;
 }
 
-export const PlusSessionWrapper: React.FC<PlusSessionWrapperProps> = ({
+export const StandardSessionWrapper: React.FC<StandardSessionWrapperProps> = ({
   participantNames,
+  participantCount,
   foundations,
   initialVibe,
   onExit
 }) => {
   const { user } = useUser();
-  const router = useRouter();
   const [sessionId, setSessionId] = useState<string | null>(null);
   const [creating, setCreating] = useState(true);
   const [error, setError] = useState<string | null>(null);
@@ -43,19 +42,25 @@ export const PlusSessionWrapper: React.FC<PlusSessionWrapperProps> = ({
       }
 
       try {
-        const session = await createPlusSession(user.id, {
-          sessionTitle: `${participantNames.join(' & ')} Session`,
-          foundationFocus: foundations,
-          hostName: participantNames[0],
-          guestName: participantNames[1],
-          initialVibe
+        const response = await fetch('/api/sessions/create-standard', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            userId: user.id,
+            participantNames,
+            participantCount,
+            foundations,
+            initialVibe
+          })
         });
 
-        if (!session) {
-          throw new Error('Failed to create session');
+        const data = await response.json();
+
+        if (!response.ok || !data.sessionId) {
+          throw new Error(data.error || 'Failed to create session');
         }
 
-        setSessionId(session.id);
+        setSessionId(data.sessionId);
         setCreating(false);
       } catch (err: any) {
         console.error('❌ Session creation failed:', err);
@@ -65,15 +70,15 @@ export const PlusSessionWrapper: React.FC<PlusSessionWrapperProps> = ({
     }
 
     initSession();
-  }, [user, participantNames, foundations, initialVibe]);
+  }, [user, participantNames, participantCount, foundations, initialVibe]);
 
   if (creating) {
     return (
       <div className="min-h-screen flex items-center justify-center bg-gradient-to-br from-[#ffd9c0] via-white to-[#ff6f61]">
         <motion.div initial={{ opacity: 0, scale: 0.9 }} animate={{ opacity: 1, scale: 1 }} className="text-center">
           <Loader2 className="w-16 h-16 mx-auto mb-4 text-primary-500 animate-spin" />
-          <h2 className="text-2xl font-bold text-gray-900 mb-2">Creating Your Plus Session</h2>
-          <p className="text-gray-600">Setting up your experience...</p>
+          <h2 className="text-2xl font-bold text-gray-900 mb-2">Creating Session</h2>
+          <p className="text-gray-600">Setting up your FlipSession...</p>
         </motion.div>
       </div>
     );
@@ -95,9 +100,10 @@ export const PlusSessionWrapper: React.FC<PlusSessionWrapperProps> = ({
   }
 
   return (
-    <PlusActiveSession
+    <StandardActiveSession
       sessionId={sessionId}
       participantNames={participantNames}
+      participantCount={participantCount}
       foundations={foundations}
       initialVibe={initialVibe}
       onComplete={onExit}
