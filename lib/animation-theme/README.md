@@ -82,6 +82,53 @@ export default function RootLayout({ children }) {
 
 ---
 
+## Workflow: Requesting Animated Components from Claude
+
+### Step 1: Register in Admin UI
+
+Go to `/rfadmin/deck-animation` → **Components tab** → **Add Component**
+
+| Field | Example Value |
+|-------|---------------|
+| Component Key | `landing-hero-card` |
+| Display Name | `Landing Hero Card` |
+| Category | `Banners` |
+| Scale Factor | `1.2` |
+
+### Step 2: Prompt Claude
+
+Use this format:
+
+```
+Build a [component type] for [location/purpose].
+
+- Component key: `[the-key-you-registered]`
+- File location: `[where the file should live]`
+- Layout: [describe the layout]
+- Content: [describe what goes in it]
+```
+
+### Example Prompt
+
+```
+Build a hero banner for the landing page.
+
+- Component key: `landing-hero-card`
+- File location: `app/(marketing)/components/HeroBanner.tsx`
+- Layout: Left side has headline, subtext, and CTA. Right side has animated flip card.
+- Content: Headline about connecting with your partner, coral CTA button.
+```
+
+### What Claude Will Do
+
+1. Create the component file at the specified location
+2. Import `useAnimationTheme` from `@/lib/animation-theme`
+3. Call `const { config, isEnabled } = useAnimationTheme('landing-hero-card')`
+4. Apply animation config to framer-motion transitions
+5. Handle `isEnabled` check for when animations are disabled
+
+---
+
 ## Categories
 
 | Category | Use For |
