@@ -1,9 +1,9 @@
 // File: components/universal-flip-card/UniversalFlipCard.tsx
 // Created: 2024-12-05
-// Version: 1.2.1
-// Last Version: 1.2.0
+// Version: 1.3.0
+// Last Version: 1.2.1
 // RelationFlips™ - Universal Flip Card Component
-// CHANGE: Mobile-first responsive (production) + optional isMobile override (testing only)
+// CHANGE: Added optional questionId prop to display database ID in light grey for admin/debug
 
 'use client';
 
@@ -35,6 +35,7 @@ export const UniversalFlipCard = memo(function UniversalFlipCard({
   question,
   foundation,
   vibe,
+  questionId,
   cardRotation = 0,
   animationState = 'showing',
   isMobile,
@@ -118,6 +119,7 @@ export const UniversalFlipCard = memo(function UniversalFlipCard({
             question={question}
             foundation={foundation}
             vibe={vibe}
+            questionId={questionId}
             isMobile={isMobile}
             rotateY={cardRotation}
             isExiting={isExiting}
@@ -134,6 +136,7 @@ interface CardInnerProps {
   question: string;
   foundation: string;
   vibe: string;
+  questionId?: string;
   isMobile?: boolean;
   rotateY: number;
   isExiting: boolean;
@@ -142,12 +145,13 @@ interface CardInnerProps {
   onCardClick: () => void;
 }
 
-const CardInner = memo(function CardInner({ 
+const CardInner = memo(function CardInner({
   question,
   foundation,
   vibe,
+  questionId,
   isMobile,
-  rotateY, 
+  rotateY,
   isExiting,
   foundationColor,
   animConfig,
@@ -173,12 +177,13 @@ const CardInner = memo(function CardInner({
           }
         }}
       >
-        <CardFront 
+        <CardFront
           question={question}
           foundation={foundation}
           vibe={vibe}
+          questionId={questionId}
           isMobile={isMobile}
-          foundationColor={foundationColor} 
+          foundationColor={foundationColor}
         />
 
         <CardBack 
@@ -196,16 +201,18 @@ interface CardFaceProps {
   question: string;
   foundation: string;
   vibe: string;
+  questionId?: string;
   isMobile?: boolean;
   foundationColor: string;
 }
 
-const CardFront = memo(function CardFront({ 
-  question, 
-  foundation, 
+const CardFront = memo(function CardFront({
+  question,
+  foundation,
   vibe,
+  questionId,
   isMobile,
-  foundationColor 
+  foundationColor
 }: CardFaceProps) {
   // Mobile-first responsive (production) with testing override
   const headerBarClass = isMobile === undefined ? "h-3 sm:h-4" : isMobile ? "h-3" : "h-4";
@@ -251,6 +258,11 @@ const CardFront = memo(function CardFront({
           <h2 className={questionClass}>
             {question}
           </h2>
+          {questionId && (
+            <p className="text-xs text-gray-300 mt-2 font-mono">
+              ID: {questionId}
+            </p>
+          )}
         </div>
         
         <div className="flex-grow"></div>

@@ -1,9 +1,9 @@
 // File: app/rfadmin/deck-animation/page.tsx
 // Created: 2025-01-15
-// Version: 1.1.0
-// Last Version: 1.0.0
+// Version: 1.2.0
+// Last Version: 1.1.0
 // RelationFlips™ - Deck Animation Admin Page
-// CHANGE: Added foundation selector to choose which foundations cycle in preview
+// CHANGE: Fetch real questions from database with question ID display
 
 'use client';
 
@@ -124,17 +124,92 @@ export default function DeckAnimationPage() {
   const [currentVibe, setCurrentVibe] = useState<VibeLevel>('chill');
   const [animationOverrides, setAnimationOverrides] = useState<AnimationOverrides>({});
   const [selectedFoundations, setSelectedFoundations] = useState<Set<string>>(new Set(ALL_FOUNDATIONS));
+  const [dbQuestions, setDbQuestions] = useState<Array<{
+    id: string;
+    question_text: string;
+    foundation: string;
+    vibe: VibeLevel;
+  }>>([]);
+  const [isLoadingQuestions, setIsLoadingQuestions] = useState(false);
 
-  // Generate mock cards from selected foundations
+  // Fetch questions from database
+  const fetchQuestions = useCallback(async () => {
+    if (selectedFoundations.size === 0) return;
+
+    setIsLoadingQuestions(true);
+    try {
+      // Fetch questions for all three vibes
+      const vibes: VibeLevel[] = ['chill', 'bold', 'wild'];
+      const allQuestions: Array<{
+        id: string;
+        question_text: string;
+        foundation: string;
+        vibe: VibeLevel;
+      }> = [];
+
+      for (const vibe of vibes) {
+        const response = await fetch('/api/questions/standard', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            foundations: Array.from(selectedFoundations),
+            vibe,
+            participantCount: 2,
+            count: 20 // Get enough questions per vibe
+          })
+        });
+
+        if (response.ok) {
+          const data = await response.json();
+          if (data.questions) {
+            allQuestions.push(...data.questions.map((q: any) => ({
+              id: q.id,
+              question_text: q.question_text,
+              foundation: q.foundation,
+              vibe: vibe as VibeLevel
+            })));
+          }
+        }
+      }
+
+      setDbQuestions(allQuestions);
+    } catch (error) {
+      console.error('Failed to fetch questions:', error);
+    } finally {
+      setIsLoadingQuestions(false);
+    }
+  }, [selectedFoundations]);
+
+  // Fetch questions when foundations change
+  useEffect(() => {
+    fetchQuestions();
+  }, [fetchQuestions]);
+
+  // Use database questions if available, otherwise fall back to generated ones
   const mockCards = useMemo(() => {
+    // Filter dbQuestions by selected foundations
+    const filteredDbQuestions = dbQuestions.filter(q =>
+      selectedFoundations.has(q.foundation)
+    );
+
+    if (filteredDbQuestions.length > 0) {
+      return filteredDbQuestions.map(q => ({
+        id: q.id,
+        question: q.question_text,
+        foundation: q.foundation,
+        vibe: q.vibe
+      }));
+    }
+
+    // Fallback to generated questions
     const vibes: VibeLevel[] = ['chill', 'bold', 'wild'];
     return Array.from(selectedFoundations).map((foundation, index) => ({
-      id: `card-${index}`,
+      id: `generated-${index}`,
       question: FOUNDATION_QUESTIONS[foundation] || "Sample question",
       foundation,
       vibe: vibes[index % 3]
     }));
-  }, [selectedFoundations]);
+  }, [selectedFoundations, dbQuestions]);
 
   // Foundation selection handlers
   const toggleFoundation = useCallback((foundation: string) => {
@@ -872,6 +947,11 @@ export default function DeckAnimationPage() {
                 </div>
                 <p className="text-xs text-gray-500 mt-2">
                   {selectedFoundations.size} of {ALL_FOUNDATIONS.length} selected
+                  {isLoadingQuestions ? (
+                    <span className="ml-2 text-coral-500">• Loading questions...</span>
+                  ) : dbQuestions.length > 0 ? (
+                    <span className="ml-2 text-green-600">• {mockCards.length} questions</span>
+                  ) : null}
                 </p>
               </div>
             </div>
@@ -908,6 +988,7 @@ export default function DeckAnimationPage() {
                         question={currentCard.question}
                         foundation={currentCard.foundation}
                         vibe={currentCard.vibe}
+                        questionId={currentCard.id}
                         isMobile={mobileView}
                         cardRotation={cardRotation}
                         animationState={animationState}

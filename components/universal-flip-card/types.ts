@@ -1,9 +1,9 @@
 // File: components/universal-flip-card/types.ts
 // Created: 2024-12-05
-// Version: 1.0.2
-// Last Version: 1.0.1
+// Version: 1.0.3
+// Last Version: 1.0.2
 // RelationFlips™ - Universal Flip Card Type Definitions
-// CHANGE: Added isMobile prop to UniversalCardProps for explicit mobile/desktop sizing control
+// CHANGE: Added questionId prop for admin/debug display of database IDs
 
 // ================================================================
 // CORE CARD TYPES
@@ -57,6 +57,9 @@ export interface UniversalCardProps {
   question: string;
   foundation: string;
   vibe: VibeLevel;
+
+  // Optional metadata
+  questionId?: string;  // Database ID for debugging/admin display
   
   // Animation state
   cardRotation?: number;
