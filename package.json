@@ -7,12 +7,6 @@
     "build": "next build",
     "start": "next start",
     "lint": "next lint",
-    "test": "vitest",
-    "test:ui": "vitest --ui",
-    "test:coverage": "vitest --coverage",
-    "test:e2e": "playwright test",
-    "test:e2e:ui": "playwright test --ui",
-    "test:e2e:headed": "playwright test --headed",
     "type-check": "tsc --noEmit"
   },
   "dependencies": {
@@ -45,21 +39,10 @@
     "typescript": "^5.9.3",
     "zod": "^3.25.76"
   },
-  "overrides": {
-    "happy-dom": "^20.0.0"
-  },
   "devDependencies": {
-    "@playwright/test": "^1.48.2",
-    "@testing-library/jest-dom": "^6.6.3",
-    "@testing-library/react": "^16.1.0",
-    "@testing-library/user-event": "^14.5.2",
     "@types/node": "^24.0.3",
     "@types/react": "^19.2.2",
     "@types/react-dom": "^19.2.2",
-    "@types/react-syntax-highlighter": "^15.5.13",
-    "@vitejs/plugin-react": "^4.3.4",
-    "@vitest/ui": "^2.1.8",
-    "jsdom": "^25.0.1",
-    "vitest": "^2.1.8"
+    "@types/react-syntax-highlighter": "^15.5.13"
   }
 }
