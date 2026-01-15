@@ -95,6 +95,18 @@ export default function DeckAnimationPage() {
   const [isSaving, setIsSaving] = useState(false);
   const [isPublishing, setIsPublishing] = useState(false);
 
+  // Component modal state
+  const [showAddComponentModal, setShowAddComponentModal] = useState(false);
+  const [showDeleteModal, setShowDeleteModal] = useState<ComponentEntry | null>(null);
+  const [deleteConfirmText, setDeleteConfirmText] = useState('');
+  const [newComponentData, setNewComponentData] = useState({
+    component_key: '',
+    display_name: '',
+    category: 'uncategorized',
+    scale_factor: 1.0,
+  });
+  const [componentError, setComponentError] = useState('');
+
   // Preview state
   const [mobileView, setMobileView] = useState(false);
   const [currentVibe, setCurrentVibe] = useState<VibeLevel>('chill');
@@ -324,6 +336,67 @@ export default function DeckAnimationPage() {
       }
     } catch (error) {
       console.error('Failed to update scale factor:', error);
+    }
+  };
+
+  // Create new component
+  const handleCreateComponent = async () => {
+    setComponentError('');
+
+    if (!newComponentData.component_key || !newComponentData.display_name) {
+      setComponentError('Component key and display name are required');
+      return;
+    }
+
+    try {
+      const res = await fetch('/api/admin/animation-theme/components', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          action: 'create',
+          ...newComponentData,
+        }),
+      });
+
+      const data = await res.json();
+
+      if (!res.ok) {
+        setComponentError(data.error || 'Failed to create component');
+        return;
+      }
+
+      // Add new component to list
+      setComponents(prev => [...prev, data.component]);
+      setShowAddComponentModal(false);
+      setNewComponentData({
+        component_key: '',
+        display_name: '',
+        category: 'uncategorized',
+        scale_factor: 1.0,
+      });
+    } catch (error) {
+      console.error('Failed to create component:', error);
+      setComponentError('Failed to create component');
+    }
+  };
+
+  // Delete component
+  const handleDeleteComponent = async () => {
+    if (!showDeleteModal) return;
+
+    try {
+      const res = await fetch(
+        `/api/admin/animation-theme/components?id=${showDeleteModal.id}`,
+        { method: 'DELETE' }
+      );
+
+      if (res.ok) {
+        setComponents(prev => prev.filter(c => c.id !== showDeleteModal.id));
+        setShowDeleteModal(null);
+        setDeleteConfirmText('');
+      }
+    } catch (error) {
+      console.error('Failed to delete component:', error);
     }
   };
 
@@ -774,6 +847,17 @@ export default function DeckAnimationPage() {
       {/* Components Tab */}
       {activeTab === 'components' && (
         <div className="space-y-6">
+          {/* Add Component Button */}
+          <div className="flex justify-end">
+            <button
+              onClick={() => setShowAddComponentModal(true)}
+              className="flex items-center gap-2 px-4 py-2 bg-coral-500 text-white rounded-lg hover:bg-coral-600"
+            >
+              <Plus className="w-4 h-4" />
+              Add Component
+            </button>
+          </div>
+
           {Object.entries(componentsByCategory).map(([category, categoryComponents]) => (
             <div key={category} className="bg-white rounded-xl shadow-lg p-6">
               <h2 className="text-lg font-bold text-gray-900 mb-4">
@@ -848,12 +932,192 @@ export default function DeckAnimationPage() {
                           )}
                         </span>
                       </div>
+
+                      {/* Delete Button */}
+                      <button
+                        onClick={() => setShowDeleteModal(component)}
+                        className="p-2 text-gray-400 hover:text-red-600 hover:bg-red-50 rounded-lg transition-colors"
+                        title="Delete component"
+                      >
+                        <Trash2 className="w-4 h-4" />
+                      </button>
                     </div>
                   </div>
                 ))}
               </div>
             </div>
           ))}
+        </div>
+      )}
+
+      {/* Add Component Modal */}
+      {showAddComponentModal && (
+        <div className="fixed inset-0 bg-black/50 flex items-center justify-center z-50">
+          <div className="bg-white rounded-xl shadow-2xl w-full max-w-md p-6 m-4">
+            <div className="flex items-center justify-between mb-6">
+              <h2 className="text-xl font-bold text-gray-900">Add Component</h2>
+              <button
+                onClick={() => {
+                  setShowAddComponentModal(false);
+                  setComponentError('');
+                }}
+                className="p-2 text-gray-400 hover:text-gray-600 rounded"
+              >
+                <X className="w-5 h-5" />
+              </button>
+            </div>
+
+            <div className="space-y-4">
+              <div>
+                <label className="block text-sm font-medium text-gray-700 mb-1">
+                  Component Key <span className="text-red-500">*</span>
+                </label>
+                <input
+                  type="text"
+                  placeholder="e.g., landing-hero-card"
+                  value={newComponentData.component_key}
+                  onChange={(e) =>
+                    setNewComponentData({
+                      ...newComponentData,
+                      component_key: e.target.value.toLowerCase().replace(/[^a-z0-9-]/g, '-'),
+                    })
+                  }
+                  className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-coral-500 focus:border-coral-500 font-mono text-sm"
+                />
+                <p className="text-xs text-gray-500 mt-1">
+                  Kebab-case identifier used in code
+                </p>
+              </div>
+
+              <div>
+                <label className="block text-sm font-medium text-gray-700 mb-1">
+                  Display Name <span className="text-red-500">*</span>
+                </label>
+                <input
+                  type="text"
+                  placeholder="e.g., Landing Hero Card"
+                  value={newComponentData.display_name}
+                  onChange={(e) =>
+                    setNewComponentData({
+                      ...newComponentData,
+                      display_name: e.target.value,
+                    })
+                  }
+                  className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-coral-500 focus:border-coral-500"
+                />
+              </div>
+
+              <div>
+                <label className="block text-sm font-medium text-gray-700 mb-1">
+                  Category
+                </label>
+                <select
+                  value={newComponentData.category}
+                  onChange={(e) =>
+                    setNewComponentData({
+                      ...newComponentData,
+                      category: e.target.value,
+                    })
+                  }
+                  className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-coral-500 focus:border-coral-500"
+                >
+                  {Object.entries(CATEGORY_LABELS).map(([value, label]) => (
+                    <option key={value} value={value}>
+                      {label}
+                    </option>
+                  ))}
+                </select>
+              </div>
+
+              <div>
+                <label className="block text-sm font-medium text-gray-700 mb-1">
+                  Scale Factor
+                </label>
+                <input
+                  type="number"
+                  min="0.1"
+                  max="3"
+                  step="0.1"
+                  value={newComponentData.scale_factor}
+                  onChange={(e) =>
+                    setNewComponentData({
+                      ...newComponentData,
+                      scale_factor: Number(e.target.value),
+                    })
+                  }
+                  className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-coral-500 focus:border-coral-500"
+                />
+                <p className="text-xs text-gray-500 mt-1">
+                  1.0 = normal, 1.5 = 50% slower/larger, 0.7 = 30% faster/smaller
+                </p>
+              </div>
+
+              {componentError && (
+                <div className="p-3 bg-red-50 border border-red-200 rounded-lg text-sm text-red-700">
+                  {componentError}
+                </div>
+              )}
+
+              <button
+                onClick={handleCreateComponent}
+                className="w-full flex items-center justify-center gap-2 px-4 py-3 bg-coral-500 text-white rounded-lg hover:bg-coral-600"
+              >
+                <Plus className="w-4 h-4" />
+                Add Component
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
+
+      {/* Delete Confirmation Modal */}
+      {showDeleteModal && (
+        <div className="fixed inset-0 bg-black/50 flex items-center justify-center z-50">
+          <div className="bg-white rounded-xl shadow-2xl w-full max-w-md p-6 m-4">
+            <div className="flex items-center justify-between mb-4">
+              <h2 className="text-xl font-bold text-gray-900">Delete Component</h2>
+              <button
+                onClick={() => {
+                  setShowDeleteModal(null);
+                  setDeleteConfirmText('');
+                }}
+                className="p-2 text-gray-400 hover:text-gray-600 rounded"
+              >
+                <X className="w-5 h-5" />
+              </button>
+            </div>
+
+            <div className="space-y-4">
+              <div className="p-4 bg-red-50 border border-red-200 rounded-lg">
+                <p className="text-sm text-red-800">
+                  You are about to delete <strong>{showDeleteModal.display_name}</strong>.
+                  This action cannot be undone.
+                </p>
+              </div>
+
+              <div>
+                <label className="block text-sm font-medium text-gray-700 mb-1">
+                  Type <span className="font-mono text-red-600">{showDeleteModal.component_key}</span> to confirm
+                </label>
+                <input
+                  type="text"
+                  placeholder="Type component key to confirm"
+                  value={deleteConfirmText}
+                  onChange={(e) => setDeleteConfirmText(e.target.value)}
+                  className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-red-500 focus:border-red-500 font-mono text-sm"
+                />
+              </div>
+
+              <button
+                onClick={handleDeleteComponent}
+                disabled={deleteConfirmText !== showDeleteModal.component_key}
+                className="w-full flex items-center justify-center gap-2 px-4 py-3 bg-red-600 text-white rounded-lg hover:bg-red-700 disabled:opacity-50 disabled:cursor-not-allowed"
+              >
+                <Trash2 className="w-4 h-4" />
+                Delete Component
+              </button>
+            </div>
+          </div>
         </div>
       )}
     </div>
