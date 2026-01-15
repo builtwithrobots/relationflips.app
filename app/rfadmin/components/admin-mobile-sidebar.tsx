@@ -11,11 +11,11 @@ import Link from 'next/link';
 import { usePathname } from 'next/navigation';
 import { useUser } from '@clerk/nextjs';
 import { useState, useEffect } from 'react';
-import { 
-  LayoutDashboard, 
-  DollarSign, 
-  Users, 
-  FileText, 
+import {
+  LayoutDashboard,
+  DollarSign,
+  Users,
+  FileText,
   MessageSquare,
   BookOpen,
   Sparkles,
@@ -26,7 +26,8 @@ import {
   User,
   Link as LinkIcon,
   Heart,
-  Activity // NEW ICON for PostHog
+  Activity,
+  Wand2 // Icon for Deck Animation
 } from 'lucide-react';
 import { SignOutButton } from '@clerk/nextjs';
 import { cn } from '@/lib/utils';
@@ -40,7 +41,8 @@ const navigation = [
   { name: 'Books', href: '/rfadmin/books', icon: BookOpen },
   { name: 'Stages', href: '/rfadmin/relationship-stages', icon: Heart },
   { name: 'Link Health', href: '/rfadmin/link-health', icon: LinkIcon },
-  { name: 'PostHog', href: '/rfadmin/posthog-test', icon: Activity }, // NEW
+  { name: 'Deck Animation', href: '/rfadmin/deck-animation', icon: Wand2 },
+  { name: 'PostHog', href: '/rfadmin/posthog-test', icon: Activity },
   { name: 'InsightEngine', href: '/rfadmin/insightengine-tester', icon: Sparkles },
   { name: 'System', href: '/rfadmin/system', icon: Settings },
 ];

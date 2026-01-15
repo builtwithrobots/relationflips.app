@@ -1,0 +1,861 @@
+// File: app/rfadmin/deck-animation/page.tsx
+// Created: 2025-01-15
+// Version: 1.0.0
+// RelationFlips™ - Deck Animation Admin Page
+
+'use client';
+
+import { useState, useEffect, useCallback } from 'react';
+import {
+  Play,
+  Pause,
+  RotateCw,
+  Smartphone,
+  Monitor,
+  Save,
+  Upload,
+  Plus,
+  Trash2,
+  Check,
+  X,
+  RefreshCw,
+  Eye,
+  EyeOff,
+  Layers,
+  Settings2
+} from 'lucide-react';
+import { UniversalFlipCard, DiscardPile } from '@/components/universal-flip-card';
+import { useCardAnimation } from '@/components/universal-flip-card/hooks';
+import { foundationColors, getAllFoundations } from '@/components/universal-flip-card/config/foundations';
+import type { VibeLevel, AnimationOverrides } from '@/components/universal-flip-card/types';
+
+// Types
+interface AnimationPreset {
+  id: string;
+  name: string;
+  description: string | null;
+  flip_duration: number;
+  entry_duration: number;
+  entry_distance: number;
+  exit_duration: number;
+  exit_distance: number;
+  rest_duration: number;
+  stagger_delay: number;
+  pile_max_visible: number;
+  pile_spacing: number;
+  pile_y_offset: number;
+  easing_curve: number[];
+  is_default: boolean;
+  is_published: boolean;
+  published_at: string | null;
+}
+
+interface ComponentEntry {
+  id: string;
+  component_key: string;
+  display_name: string;
+  category: string;
+  assigned_preset_id: string | null;
+  scale_factor: number;
+  is_enabled: boolean;
+  preset?: { id: string; name: string; is_default: boolean } | null;
+}
+
+const mockCards = [
+  { id: '1', question: "What's one thing that made you smile today?", foundation: "Communication", vibe: 'chill' as VibeLevel },
+  { id: '2', question: "When do you feel most connected to me?", foundation: "Intimacy", vibe: 'chill' as VibeLevel },
+  { id: '3', question: "What helps you feel safe in our relationship?", foundation: "Trust", vibe: 'bold' as VibeLevel },
+  { id: '4', question: "What's a boundary you'd like us to respect more?", foundation: "Boundaries", vibe: 'bold' as VibeLevel },
+  { id: '5', question: "What's the wildest adventure you'd want us to go on?", foundation: "Playfulness", vibe: 'wild' as VibeLevel },
+  { id: '6', question: "What's something about me that still surprises you?", foundation: "Honesty", vibe: 'wild' as VibeLevel },
+];
+
+const CATEGORY_LABELS: Record<string, string> = {
+  'flip-card': 'Flip Cards',
+  'deck-pile': 'Deck Piles',
+  'selector-card': 'Selector Cards',
+  'product-card': 'Product Cards',
+  'banner': 'Banners',
+  'slideout': 'Slideouts',
+  'uncategorized': 'Uncategorized',
+};
+
+export default function DeckAnimationPage() {
+  // Tab state
+  const [activeTab, setActiveTab] = useState<'presets' | 'components'>('presets');
+
+  // Data state
+  const [presets, setPresets] = useState<AnimationPreset[]>([]);
+  const [components, setComponents] = useState<ComponentEntry[]>([]);
+  const [isLoading, setIsLoading] = useState(true);
+
+  // Edit state
+  const [editingPreset, setEditingPreset] = useState<AnimationPreset | null>(null);
+  const [isCreating, setIsCreating] = useState(false);
+  const [isSaving, setIsSaving] = useState(false);
+  const [isPublishing, setIsPublishing] = useState(false);
+
+  // Preview state
+  const [mobileView, setMobileView] = useState(false);
+  const [currentVibe, setCurrentVibe] = useState<VibeLevel>('chill');
+  const [animationOverrides, setAnimationOverrides] = useState<AnimationOverrides>({});
+
+  // Form state for editing
+  const [formData, setFormData] = useState({
+    name: '',
+    description: '',
+    flip_duration: 0.6,
+    entry_duration: 0.5,
+    entry_distance: 100,
+    exit_duration: 0.4,
+    exit_distance: -150,
+    rest_duration: 1.5,
+    stagger_delay: 0.03,
+    pile_max_visible: 5,
+    pile_spacing: 3,
+    pile_y_offset: 2,
+  });
+
+  // Card animation hook
+  const {
+    currentCard,
+    discardPile,
+    droppingCard,
+    cardRotation,
+    animationState,
+    isAutoPlaying,
+    setIsAutoPlaying,
+    handleNextCard,
+    handleFlip
+  } = useCardAnimation({
+    cards: mockCards,
+    currentVibe,
+    autoPlay: true,
+    initialPileSize: 0
+  });
+
+  // Fetch data
+  const fetchData = useCallback(async () => {
+    setIsLoading(true);
+    try {
+      const [presetsRes, componentsRes] = await Promise.all([
+        fetch('/api/admin/animation-theme/presets'),
+        fetch('/api/admin/animation-theme/components'),
+      ]);
+
+      if (presetsRes.ok) {
+        const data = await presetsRes.json();
+        setPresets(data.presets || []);
+      }
+
+      if (componentsRes.ok) {
+        const data = await componentsRes.json();
+        setComponents(data.components || []);
+      }
+    } catch (error) {
+      console.error('Failed to fetch data:', error);
+    } finally {
+      setIsLoading(false);
+    }
+  }, []);
+
+  useEffect(() => {
+    fetchData();
+  }, [fetchData]);
+
+  // Update animation overrides when form changes
+  useEffect(() => {
+    setAnimationOverrides({
+      flip: { duration: formData.flip_duration },
+      exit: { duration: formData.exit_duration },
+      entry: { duration: formData.entry_duration },
+      rest: formData.rest_duration * 1000, // Convert to ms
+    });
+  }, [formData]);
+
+  // Load preset into form
+  const loadPresetIntoForm = (preset: AnimationPreset) => {
+    setFormData({
+      name: preset.name,
+      description: preset.description || '',
+      flip_duration: Number(preset.flip_duration),
+      entry_duration: Number(preset.entry_duration),
+      entry_distance: preset.entry_distance,
+      exit_duration: Number(preset.exit_duration),
+      exit_distance: preset.exit_distance,
+      rest_duration: Number(preset.rest_duration),
+      stagger_delay: Number(preset.stagger_delay),
+      pile_max_visible: preset.pile_max_visible,
+      pile_spacing: preset.pile_spacing,
+      pile_y_offset: preset.pile_y_offset,
+    });
+    setEditingPreset(preset);
+    setIsCreating(false);
+  };
+
+  // Create new preset
+  const startNewPreset = () => {
+    setFormData({
+      name: 'New Preset',
+      description: '',
+      flip_duration: 0.6,
+      entry_duration: 0.5,
+      entry_distance: 100,
+      exit_duration: 0.4,
+      exit_distance: -150,
+      rest_duration: 1.5,
+      stagger_delay: 0.03,
+      pile_max_visible: 5,
+      pile_spacing: 3,
+      pile_y_offset: 2,
+    });
+    setEditingPreset(null);
+    setIsCreating(true);
+  };
+
+  // Save preset
+  const handleSave = async () => {
+    setIsSaving(true);
+    try {
+      const url = '/api/admin/animation-theme/presets';
+      const method = isCreating ? 'POST' : 'PUT';
+      const body = isCreating
+        ? formData
+        : { id: editingPreset?.id, ...formData };
+
+      const res = await fetch(url, {
+        method,
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(body),
+      });
+
+      if (res.ok) {
+        await fetchData();
+        if (isCreating) {
+          const data = await res.json();
+          setEditingPreset(data.preset);
+          setIsCreating(false);
+        }
+      }
+    } catch (error) {
+      console.error('Failed to save preset:', error);
+    } finally {
+      setIsSaving(false);
+    }
+  };
+
+  // Publish preset
+  const handlePublish = async (presetId: string) => {
+    setIsPublishing(true);
+    try {
+      const res = await fetch('/api/admin/animation-theme/publish', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ presetId }),
+      });
+
+      if (res.ok) {
+        await fetchData();
+      }
+    } catch (error) {
+      console.error('Failed to publish preset:', error);
+    } finally {
+      setIsPublishing(false);
+    }
+  };
+
+  // Delete preset
+  const handleDelete = async (presetId: string) => {
+    if (!confirm('Are you sure you want to delete this preset?')) return;
+
+    try {
+      const res = await fetch(`/api/admin/animation-theme/presets?id=${presetId}`, {
+        method: 'DELETE',
+      });
+
+      if (res.ok) {
+        if (editingPreset?.id === presetId) {
+          setEditingPreset(null);
+          setIsCreating(false);
+        }
+        await fetchData();
+      }
+    } catch (error) {
+      console.error('Failed to delete preset:', error);
+    }
+  };
+
+  // Toggle component enabled
+  const toggleComponent = async (componentId: string, currentState: boolean) => {
+    try {
+      const res = await fetch('/api/admin/animation-theme/components', {
+        method: 'PUT',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ id: componentId, is_enabled: !currentState }),
+      });
+
+      if (res.ok) {
+        setComponents(prev =>
+          prev.map(c =>
+            c.id === componentId ? { ...c, is_enabled: !currentState } : c
+          )
+        );
+      }
+    } catch (error) {
+      console.error('Failed to toggle component:', error);
+    }
+  };
+
+  // Update component scale factor
+  const updateScaleFactor = async (componentId: string, scale_factor: number) => {
+    try {
+      const res = await fetch('/api/admin/animation-theme/components', {
+        method: 'PUT',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ id: componentId, scale_factor }),
+      });
+
+      if (res.ok) {
+        setComponents(prev =>
+          prev.map(c =>
+            c.id === componentId ? { ...c, scale_factor } : c
+          )
+        );
+      }
+    } catch (error) {
+      console.error('Failed to update scale factor:', error);
+    }
+  };
+
+  // Group components by category
+  const componentsByCategory = components.reduce((acc, comp) => {
+    if (!acc[comp.category]) acc[comp.category] = [];
+    acc[comp.category].push(comp);
+    return acc;
+  }, {} as Record<string, ComponentEntry[]>);
+
+  if (isLoading) {
+    return (
+      <div className="flex items-center justify-center min-h-[400px]">
+        <RefreshCw className="w-8 h-8 animate-spin text-coral-500" />
+      </div>
+    );
+  }
+
+  return (
+    <div>
+      {/* Header */}
+      <div className="mb-8">
+        <h1 className="text-3xl font-bold text-gray-900">Deck Animation</h1>
+        <p className="mt-2 text-sm text-gray-600">
+          Configure animation presets and manage component animation settings
+        </p>
+      </div>
+
+      {/* Tabs */}
+      <div className="border-b border-gray-200 mb-6">
+        <nav className="flex space-x-8">
+          <button
+            onClick={() => setActiveTab('presets')}
+            className={`py-4 px-1 border-b-2 font-medium text-sm ${
+              activeTab === 'presets'
+                ? 'border-coral-500 text-coral-600'
+                : 'border-transparent text-gray-500 hover:text-gray-700 hover:border-gray-300'
+            }`}
+          >
+            <Settings2 className="w-4 h-4 inline mr-2" />
+            Presets
+          </button>
+          <button
+            onClick={() => setActiveTab('components')}
+            className={`py-4 px-1 border-b-2 font-medium text-sm ${
+              activeTab === 'components'
+                ? 'border-coral-500 text-coral-600'
+                : 'border-transparent text-gray-500 hover:text-gray-700 hover:border-gray-300'
+            }`}
+          >
+            <Layers className="w-4 h-4 inline mr-2" />
+            Components
+          </button>
+        </nav>
+      </div>
+
+      {/* Presets Tab */}
+      {activeTab === 'presets' && (
+        <div className="grid grid-cols-1 xl:grid-cols-3 gap-8">
+          {/* Presets List & Editor */}
+          <div className="xl:col-span-1 space-y-6">
+            {/* Preset List */}
+            <div className="bg-white rounded-xl shadow-lg p-6">
+              <div className="flex items-center justify-between mb-4">
+                <h2 className="text-xl font-bold text-gray-900">Presets</h2>
+                <button
+                  onClick={startNewPreset}
+                  className="p-2 bg-coral-500 text-white rounded-lg hover:bg-coral-600"
+                >
+                  <Plus className="w-4 h-4" />
+                </button>
+              </div>
+
+              <div className="space-y-2">
+                {presets.map((preset) => (
+                  <div
+                    key={preset.id}
+                    className={`p-3 rounded-lg border cursor-pointer transition-all ${
+                      editingPreset?.id === preset.id
+                        ? 'border-coral-500 bg-coral-50'
+                        : 'border-gray-200 hover:border-gray-300'
+                    }`}
+                    onClick={() => loadPresetIntoForm(preset)}
+                  >
+                    <div className="flex items-center justify-between">
+                      <div>
+                        <span className="font-medium text-gray-900">{preset.name}</span>
+                        {preset.is_default && (
+                          <span className="ml-2 px-2 py-0.5 text-xs bg-green-100 text-green-700 rounded-full">
+                            Active
+                          </span>
+                        )}
+                      </div>
+                      <div className="flex items-center gap-1">
+                        {!preset.is_default && (
+                          <>
+                            <button
+                              onClick={(e) => {
+                                e.stopPropagation();
+                                handlePublish(preset.id);
+                              }}
+                              disabled={isPublishing}
+                              className="p-1.5 text-gray-400 hover:text-green-600 rounded"
+                              title="Publish"
+                            >
+                              <Upload className="w-4 h-4" />
+                            </button>
+                            <button
+                              onClick={(e) => {
+                                e.stopPropagation();
+                                handleDelete(preset.id);
+                              }}
+                              className="p-1.5 text-gray-400 hover:text-red-600 rounded"
+                              title="Delete"
+                            >
+                              <Trash2 className="w-4 h-4" />
+                            </button>
+                          </>
+                        )}
+                      </div>
+                    </div>
+                    {preset.description && (
+                      <p className="text-xs text-gray-500 mt-1">{preset.description}</p>
+                    )}
+                  </div>
+                ))}
+              </div>
+            </div>
+
+            {/* Editor */}
+            {(editingPreset || isCreating) && (
+              <div className="bg-white rounded-xl shadow-lg p-6">
+                <h2 className="text-xl font-bold text-gray-900 mb-4">
+                  {isCreating ? 'New Preset' : 'Edit Preset'}
+                </h2>
+
+                <div className="space-y-4">
+                  {/* Name */}
+                  <div>
+                    <label className="block text-sm font-medium text-gray-700 mb-1">
+                      Name
+                    </label>
+                    <input
+                      type="text"
+                      value={formData.name}
+                      onChange={(e) => setFormData({ ...formData, name: e.target.value })}
+                      className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-coral-500 focus:border-coral-500"
+                    />
+                  </div>
+
+                  {/* Description */}
+                  <div>
+                    <label className="block text-sm font-medium text-gray-700 mb-1">
+                      Description
+                    </label>
+                    <input
+                      type="text"
+                      value={formData.description}
+                      onChange={(e) => setFormData({ ...formData, description: e.target.value })}
+                      className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-coral-500 focus:border-coral-500"
+                    />
+                  </div>
+
+                  {/* Timing Controls */}
+                  <div className="border-t pt-4">
+                    <h3 className="text-sm font-semibold text-gray-900 mb-3">Timing</h3>
+
+                    <div className="space-y-3">
+                      <div>
+                        <label className="block text-xs text-gray-600 mb-1">
+                          Flip Duration: {formData.flip_duration.toFixed(2)}s
+                        </label>
+                        <input
+                          type="range"
+                          min="0.2"
+                          max="1.5"
+                          step="0.05"
+                          value={formData.flip_duration}
+                          onChange={(e) =>
+                            setFormData({ ...formData, flip_duration: Number(e.target.value) })
+                          }
+                          className="w-full"
+                        />
+                      </div>
+
+                      <div>
+                        <label className="block text-xs text-gray-600 mb-1">
+                          Entry Duration: {formData.entry_duration.toFixed(2)}s
+                        </label>
+                        <input
+                          type="range"
+                          min="0.2"
+                          max="1.5"
+                          step="0.05"
+                          value={formData.entry_duration}
+                          onChange={(e) =>
+                            setFormData({ ...formData, entry_duration: Number(e.target.value) })
+                          }
+                          className="w-full"
+                        />
+                      </div>
+
+                      <div>
+                        <label className="block text-xs text-gray-600 mb-1">
+                          Exit Duration: {formData.exit_duration.toFixed(2)}s
+                        </label>
+                        <input
+                          type="range"
+                          min="0.2"
+                          max="1.2"
+                          step="0.05"
+                          value={formData.exit_duration}
+                          onChange={(e) =>
+                            setFormData({ ...formData, exit_duration: Number(e.target.value) })
+                          }
+                          className="w-full"
+                        />
+                      </div>
+
+                      <div>
+                        <label className="block text-xs text-gray-600 mb-1">
+                          Rest Duration: {formData.rest_duration.toFixed(1)}s
+                        </label>
+                        <input
+                          type="range"
+                          min="0.5"
+                          max="5"
+                          step="0.25"
+                          value={formData.rest_duration}
+                          onChange={(e) =>
+                            setFormData({ ...formData, rest_duration: Number(e.target.value) })
+                          }
+                          className="w-full"
+                        />
+                      </div>
+                    </div>
+                  </div>
+
+                  {/* Pile Controls */}
+                  <div className="border-t pt-4">
+                    <h3 className="text-sm font-semibold text-gray-900 mb-3">Pile Settings</h3>
+
+                    <div className="space-y-3">
+                      <div>
+                        <label className="block text-xs text-gray-600 mb-1">
+                          Max Visible: {formData.pile_max_visible}
+                        </label>
+                        <input
+                          type="range"
+                          min="1"
+                          max="20"
+                          step="1"
+                          value={formData.pile_max_visible}
+                          onChange={(e) =>
+                            setFormData({ ...formData, pile_max_visible: Number(e.target.value) })
+                          }
+                          className="w-full"
+                        />
+                      </div>
+
+                      <div>
+                        <label className="block text-xs text-gray-600 mb-1">
+                          Spacing: {formData.pile_spacing}px
+                        </label>
+                        <input
+                          type="range"
+                          min="1"
+                          max="10"
+                          step="1"
+                          value={formData.pile_spacing}
+                          onChange={(e) =>
+                            setFormData({ ...formData, pile_spacing: Number(e.target.value) })
+                          }
+                          className="w-full"
+                        />
+                      </div>
+
+                      <div>
+                        <label className="block text-xs text-gray-600 mb-1">
+                          Y Offset: {formData.pile_y_offset}px
+                        </label>
+                        <input
+                          type="range"
+                          min="0"
+                          max="50"
+                          step="2"
+                          value={formData.pile_y_offset}
+                          onChange={(e) =>
+                            setFormData({ ...formData, pile_y_offset: Number(e.target.value) })
+                          }
+                          className="w-full"
+                        />
+                      </div>
+                    </div>
+                  </div>
+
+                  {/* Save Button */}
+                  <button
+                    onClick={handleSave}
+                    disabled={isSaving}
+                    className="w-full flex items-center justify-center gap-2 px-4 py-3 bg-coral-500 text-white rounded-lg hover:bg-coral-600 disabled:opacity-50"
+                  >
+                    {isSaving ? (
+                      <RefreshCw className="w-4 h-4 animate-spin" />
+                    ) : (
+                      <Save className="w-4 h-4" />
+                    )}
+                    {isSaving ? 'Saving...' : 'Save Preset'}
+                  </button>
+                </div>
+              </div>
+            )}
+
+            {/* Preview Controls */}
+            <div className="bg-white rounded-xl shadow-lg p-6">
+              <h2 className="text-xl font-bold text-gray-900 mb-4">Preview Controls</h2>
+
+              <div className="space-y-3">
+                <button
+                  onClick={() => setIsAutoPlaying(!isAutoPlaying)}
+                  className="w-full flex items-center justify-center gap-2 px-4 py-3 bg-coral-500 text-white rounded-lg hover:bg-coral-600"
+                >
+                  {isAutoPlaying ? (
+                    <>
+                      <Pause className="w-5 h-5" />
+                      Pause
+                    </>
+                  ) : (
+                    <>
+                      <Play className="w-5 h-5" />
+                      Play
+                    </>
+                  )}
+                </button>
+
+                <button
+                  onClick={handleFlip}
+                  className="w-full flex items-center justify-center gap-2 px-4 py-3 bg-gray-500 text-white rounded-lg hover:bg-gray-600"
+                >
+                  <RotateCw className="w-5 h-5" />
+                  Flip
+                </button>
+
+                <button
+                  onClick={() => setMobileView(!mobileView)}
+                  className={`w-full flex items-center justify-center gap-2 px-4 py-3 rounded-lg ${
+                    mobileView
+                      ? 'bg-coral-100 text-coral-700'
+                      : 'bg-gray-100 text-gray-700'
+                  }`}
+                >
+                  {mobileView ? (
+                    <>
+                      <Smartphone className="w-5 h-5" />
+                      Mobile View
+                    </>
+                  ) : (
+                    <>
+                      <Monitor className="w-5 h-5" />
+                      Desktop View
+                    </>
+                  )}
+                </button>
+              </div>
+            </div>
+          </div>
+
+          {/* Preview Area */}
+          <div className="xl:col-span-2">
+            <div className="bg-white rounded-xl shadow-lg p-8">
+              <div className="flex items-center justify-between mb-6">
+                <h2 className="text-xl font-bold text-gray-900">Live Preview</h2>
+                <div className="flex items-center gap-2 px-3 py-1.5 bg-gray-100 rounded-lg">
+                  <div
+                    className="w-2 h-2 rounded-full"
+                    style={{
+                      backgroundColor:
+                        foundationColors[currentCard?.foundation || 'Communication'],
+                    }}
+                  />
+                  <span className="text-sm font-medium text-gray-700">
+                    {currentCard?.foundation}
+                  </span>
+                </div>
+              </div>
+
+              <div className="w-full flex justify-center py-8">
+                <div
+                  className={`relative ${
+                    mobileView ? 'w-[320px] h-[448px]' : 'w-[480px] h-[672px]'
+                  }`}
+                >
+                  {currentCard && (
+                    <>
+                      <UniversalFlipCard
+                        question={currentCard.question}
+                        foundation={currentCard.foundation}
+                        vibe={currentCard.vibe}
+                        isMobile={mobileView}
+                        cardRotation={cardRotation}
+                        animationState={animationState}
+                        animationOverrides={animationOverrides}
+                        onFlip={handleFlip}
+                      />
+                      <DiscardPile
+                        discardPile={discardPile}
+                        droppingCard={droppingCard}
+                        isMobile={mobileView}
+                        maxVisible={formData.pile_max_visible}
+                        spacing={formData.pile_spacing}
+                        yOffset={formData.pile_y_offset}
+                        animationOverrides={animationOverrides}
+                      />
+                    </>
+                  )}
+                </div>
+              </div>
+
+              {/* Current Settings */}
+              <div className="mt-8 p-4 bg-gray-50 rounded-lg">
+                <h3 className="text-sm font-medium text-gray-700 mb-2">
+                  Current Preview Settings
+                </h3>
+                <div className="grid grid-cols-2 sm:grid-cols-4 gap-4 text-sm">
+                  <div>
+                    <span className="text-gray-600">Flip:</span>
+                    <span className="ml-2 font-mono">{formData.flip_duration.toFixed(2)}s</span>
+                  </div>
+                  <div>
+                    <span className="text-gray-600">Entry:</span>
+                    <span className="ml-2 font-mono">{formData.entry_duration.toFixed(2)}s</span>
+                  </div>
+                  <div>
+                    <span className="text-gray-600">Exit:</span>
+                    <span className="ml-2 font-mono">{formData.exit_duration.toFixed(2)}s</span>
+                  </div>
+                  <div>
+                    <span className="text-gray-600">Rest:</span>
+                    <span className="ml-2 font-mono">{formData.rest_duration.toFixed(1)}s</span>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      )}
+
+      {/* Components Tab */}
+      {activeTab === 'components' && (
+        <div className="space-y-6">
+          {Object.entries(componentsByCategory).map(([category, categoryComponents]) => (
+            <div key={category} className="bg-white rounded-xl shadow-lg p-6">
+              <h2 className="text-lg font-bold text-gray-900 mb-4">
+                {CATEGORY_LABELS[category] || category}
+              </h2>
+
+              <div className="space-y-3">
+                {categoryComponents.map((component) => (
+                  <div
+                    key={component.id}
+                    className={`flex items-center justify-between p-4 rounded-lg border ${
+                      component.is_enabled
+                        ? 'border-gray-200 bg-white'
+                        : 'border-gray-100 bg-gray-50'
+                    }`}
+                  >
+                    <div className="flex items-center gap-4">
+                      <button
+                        onClick={() => toggleComponent(component.id, component.is_enabled)}
+                        className={`p-2 rounded-lg transition-colors ${
+                          component.is_enabled
+                            ? 'bg-green-100 text-green-600 hover:bg-green-200'
+                            : 'bg-gray-100 text-gray-400 hover:bg-gray-200'
+                        }`}
+                      >
+                        {component.is_enabled ? (
+                          <Eye className="w-5 h-5" />
+                        ) : (
+                          <EyeOff className="w-5 h-5" />
+                        )}
+                      </button>
+
+                      <div>
+                        <span
+                          className={`font-medium ${
+                            component.is_enabled ? 'text-gray-900' : 'text-gray-400'
+                          }`}
+                        >
+                          {component.display_name}
+                        </span>
+                        <p className="text-xs text-gray-500 font-mono">
+                          {component.component_key}
+                        </p>
+                      </div>
+                    </div>
+
+                    <div className="flex items-center gap-6">
+                      {/* Scale Factor */}
+                      <div className="flex items-center gap-2">
+                        <label className="text-xs text-gray-500">Scale:</label>
+                        <input
+                          type="number"
+                          min="0.1"
+                          max="3"
+                          step="0.1"
+                          value={component.scale_factor}
+                          onChange={(e) =>
+                            updateScaleFactor(component.id, Number(e.target.value))
+                          }
+                          className="w-16 px-2 py-1 text-sm border border-gray-300 rounded"
+                          disabled={!component.is_enabled}
+                        />
+                      </div>
+
+                      {/* Preset Assignment */}
+                      <div className="flex items-center gap-2">
+                        <label className="text-xs text-gray-500">Preset:</label>
+                        <span className="text-sm font-medium text-gray-700">
+                          {component.preset?.name || 'Default'}
+                          {component.preset?.is_default && (
+                            <span className="ml-1 text-green-600">(Active)</span>
+                          )}
+                        </span>
+                      </div>
+                    </div>
+                  </div>
+                ))}
+              </div>
+            </div>
+          ))}
+        </div>
+      )}
+    </div>
+  );
+}
