@@ -133,6 +133,7 @@ export default function DeckAnimationPage() {
     currentCard,
     discardPile,
     droppingCard,
+    droppingCardOffset,
     cardRotation,
     animationState,
     isAutoPlaying,
@@ -824,6 +825,7 @@ export default function DeckAnimationPage() {
                       <DiscardPile
                         discardPile={discardPile}
                         droppingCard={droppingCard}
+                        droppingCardOffset={droppingCardOffset}
                         isMobile={mobileView}
                         maxVisible={formData.pile_max_visible}
                         spacing={formData.pile_spacing}

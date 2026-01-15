@@ -71,6 +71,7 @@ export default function DeckTestingPage() {
     currentCard,
     discardPile,
     droppingCard,
+    droppingCardOffset,
     cardRotation,
     animationState,
     isAutoPlaying,
@@ -438,9 +439,10 @@ export default function DeckTestingPage() {
                       animationOverrides={animationOverrides}
                       onFlip={handleFlip}
                     />
-                    <DiscardPile 
+                    <DiscardPile
                       discardPile={discardPile}
                       droppingCard={droppingCard}
+                      droppingCardOffset={droppingCardOffset}
                       isMobile={mobileView}
                       maxVisible={maxVisible}
                       spacing={cardSpacing}

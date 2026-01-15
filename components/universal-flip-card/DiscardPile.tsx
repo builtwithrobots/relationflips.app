@@ -1,9 +1,9 @@
 // File: components/universal-flip-card/DiscardPile.tsx
 // Created: 2024-12-05
-// Version: 2.0.9
-// Last Version: 2.0.8
+// Version: 2.1.0
+// Last Version: 2.0.9
 // RelationFlips™ - Universal Discard Pile Component
-// CHANGE: Fixed sizing to exactly match UniversalFlipCard back - no size changes on discard
+// CHANGE: DroppingCard now animates TO target skew/rotation for smooth "thrown card" effect
 
 'use client';
 
@@ -14,7 +14,7 @@ import { MessageSquareHeart } from 'lucide-react';
 import { getFoundationColor } from './config/foundations';
 import { ANIMATION_CONFIG } from './config/animations';
 import type { DiscardCard } from './types';
-import type { CardData } from './hooks/useCardAnimation';
+import type { CardData, CardOffset } from './hooks/useCardAnimation';
 
 const pacifico = Pacifico({ 
   weight: '400',
@@ -35,6 +35,7 @@ const vibeFont = {
 interface DiscardPileProps {
   discardPile: DiscardCard[];
   droppingCard?: CardData | null;
+  droppingCardOffset?: CardOffset | null;
   isMobile?: boolean;
   maxVisible?: number;
   spacing?: number;
@@ -44,9 +45,10 @@ interface DiscardPileProps {
   };
 }
 
-export const DiscardPile = memo(function DiscardPile({ 
-  discardPile, 
+export const DiscardPile = memo(function DiscardPile({
+  discardPile,
   droppingCard,
+  droppingCardOffset,
   isMobile,
   maxVisible = 20,
   spacing = 3,
@@ -83,6 +85,7 @@ export const DiscardPile = memo(function DiscardPile({
       {droppingCard && (
         <DroppingCard
           card={droppingCard}
+          targetOffset={droppingCardOffset}
           position={visibleCards.length}
           isMobile={isMobile}
           spacing={spacing}
@@ -113,18 +116,19 @@ const PileCard = memo(function PileCard({
 }: PileCardProps) {
   const foundationColor = getFoundationColor(card.foundation);
   const y = yOffset + (position * spacing);
-  const skewY = card.offset?.skewY || 0;
+  const skewY = card.offset?.skewY ?? 0;
+  const rotation = card.offset?.rotation ?? 0;
 
   return (
     <div
       className="absolute inset-0 w-full h-full rounded-2xl overflow-hidden shadow-lg"
-      style={{ 
+      style={{
         backgroundColor: foundationColor,
-        transform: `translateY(${y}px) skewY(${skewY}deg)`,
+        transform: `translateY(${y}px) rotate(${rotation}deg) skewY(${skewY}deg)`,
         zIndex
       }}
     >
-      <CardContent 
+      <CardContent
         foundation={card.foundation}
         vibe={card.vibe}
         isMobile={isMobile}
@@ -135,6 +139,7 @@ const PileCard = memo(function PileCard({
 
 interface DroppingCardProps {
   card: CardData;
+  targetOffset?: CardOffset | null;
   position: number;
   isMobile?: boolean;
   spacing: number;
@@ -144,6 +149,7 @@ interface DroppingCardProps {
 
 const DroppingCard = memo(function DroppingCard({
   card,
+  targetOffset,
   position,
   isMobile,
   spacing,
@@ -153,28 +159,34 @@ const DroppingCard = memo(function DroppingCard({
   const foundationColor = getFoundationColor(card.foundation);
   const finalY = yOffset + (position * spacing);
 
+  // Get target values from pre-generated offset, or fallback to 0
+  const targetSkewY = targetOffset?.skewY ?? 0;
+  const targetRotation = targetOffset?.rotation ?? 0;
+
   return (
     <motion.div
       className="absolute inset-0 w-full h-full rounded-2xl overflow-hidden shadow-lg"
       initial={{
         y: exitConfig.distance,
-        skewY: 0
+        skewY: 0,
+        rotate: 0
       }}
       animate={{
         y: finalY,
-        skewY: 0
+        skewY: targetSkewY,
+        rotate: targetRotation
       }}
       transition={{
         duration: exitConfig.duration,
         ease: exitConfig.ease
       }}
-      style={{ 
+      style={{
         backgroundColor: foundationColor,
         zIndex: 999,
         willChange: 'transform'
       }}
     >
-      <CardContent 
+      <CardContent
         foundation={card.foundation}
         vibe={card.vibe}
         isMobile={isMobile}
