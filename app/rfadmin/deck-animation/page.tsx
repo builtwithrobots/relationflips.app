@@ -1,11 +1,13 @@
 // File: app/rfadmin/deck-animation/page.tsx
 // Created: 2025-01-15
-// Version: 1.0.0
+// Version: 1.1.0
+// Last Version: 1.0.0
 // RelationFlips™ - Deck Animation Admin Page
+// CHANGE: Added foundation selector to choose which foundations cycle in preview
 
 'use client';
 
-import { useState, useEffect, useCallback } from 'react';
+import { useState, useEffect, useCallback, useMemo } from 'react';
 import {
   Play,
   Pause,
@@ -61,14 +63,24 @@ interface ComponentEntry {
   preset?: { id: string; name: string; is_default: boolean } | null;
 }
 
-const mockCards = [
-  { id: '1', question: "What's one thing that made you smile today?", foundation: "Communication", vibe: 'chill' as VibeLevel },
-  { id: '2', question: "When do you feel most connected to me?", foundation: "Intimacy", vibe: 'chill' as VibeLevel },
-  { id: '3', question: "What helps you feel safe in our relationship?", foundation: "Trust", vibe: 'bold' as VibeLevel },
-  { id: '4', question: "What's a boundary you'd like us to respect more?", foundation: "Boundaries", vibe: 'bold' as VibeLevel },
-  { id: '5', question: "What's the wildest adventure you'd want us to go on?", foundation: "Playfulness", vibe: 'wild' as VibeLevel },
-  { id: '6', question: "What's something about me that still surprises you?", foundation: "Honesty", vibe: 'wild' as VibeLevel },
-];
+// All available foundations
+const ALL_FOUNDATIONS = getAllFoundations();
+
+// Sample questions for each foundation (for preview purposes)
+const FOUNDATION_QUESTIONS: Record<string, string> = {
+  'Trust': "What helps you feel safe in our relationship?",
+  'Safety': "When do you feel most protected?",
+  'Boundaries': "What's a boundary you'd like us to respect more?",
+  'Communication': "What's one thing that made you smile today?",
+  'Respect': "How can I show you more appreciation?",
+  'Intimacy': "When do you feel most connected to me?",
+  'Playfulness': "What's the wildest adventure you'd want us to go on?",
+  'Humor': "What's something that always makes you laugh?",
+  'Vision': "Where do you see us in five years?",
+  'Honesty': "What's something about me that still surprises you?",
+  'Emotional Intelligence': "What emotions have you been feeling lately?",
+  'Integrity': "What values matter most to you in our relationship?"
+};
 
 const CATEGORY_LABELS: Record<string, string> = {
   'flip-card': 'Flip Cards',
@@ -111,6 +123,40 @@ export default function DeckAnimationPage() {
   const [mobileView, setMobileView] = useState(false);
   const [currentVibe, setCurrentVibe] = useState<VibeLevel>('chill');
   const [animationOverrides, setAnimationOverrides] = useState<AnimationOverrides>({});
+  const [selectedFoundations, setSelectedFoundations] = useState<Set<string>>(new Set(ALL_FOUNDATIONS));
+
+  // Generate mock cards from selected foundations
+  const mockCards = useMemo(() => {
+    const vibes: VibeLevel[] = ['chill', 'bold', 'wild'];
+    return Array.from(selectedFoundations).map((foundation, index) => ({
+      id: `card-${index}`,
+      question: FOUNDATION_QUESTIONS[foundation] || "Sample question",
+      foundation,
+      vibe: vibes[index % 3]
+    }));
+  }, [selectedFoundations]);
+
+  // Foundation selection handlers
+  const toggleFoundation = useCallback((foundation: string) => {
+    setSelectedFoundations(prev => {
+      const next = new Set(prev);
+      if (next.has(foundation)) {
+        // Don't allow deselecting the last one
+        if (next.size > 1) {
+          next.delete(foundation);
+        }
+      } else {
+        next.add(foundation);
+      }
+      return next;
+    });
+  }, []);
+
+  const selectAllFoundations = useCallback(() => {
+    setSelectedFoundations(new Set(ALL_FOUNDATIONS));
+  }, []);
+
+  const isAllSelected = selectedFoundations.size === ALL_FOUNDATIONS.length;
 
   // Form state for editing
   const [formData, setFormData] = useState({
@@ -781,6 +827,52 @@ export default function DeckAnimationPage() {
                     </>
                   )}
                 </button>
+              </div>
+
+              {/* Foundation Selector */}
+              <div className="mt-6 pt-6 border-t border-gray-200">
+                <div className="flex items-center justify-between mb-3">
+                  <h3 className="text-sm font-semibold text-gray-700">Foundations</h3>
+                  <button
+                    onClick={selectAllFoundations}
+                    disabled={isAllSelected}
+                    className={`text-xs px-2 py-1 rounded ${
+                      isAllSelected
+                        ? 'text-gray-400 cursor-not-allowed'
+                        : 'text-coral-600 hover:bg-coral-50'
+                    }`}
+                  >
+                    Select All
+                  </button>
+                </div>
+                <div className="grid grid-cols-2 gap-1.5">
+                  {ALL_FOUNDATIONS.map((foundation) => {
+                    const isSelected = selectedFoundations.has(foundation);
+                    const color = foundationColors[foundation];
+                    return (
+                      <button
+                        key={foundation}
+                        onClick={() => toggleFoundation(foundation)}
+                        className={`flex items-center gap-2 px-2 py-1.5 rounded text-left text-xs transition-all ${
+                          isSelected
+                            ? 'bg-gray-100 ring-1 ring-gray-300'
+                            : 'bg-gray-50 opacity-50 hover:opacity-75'
+                        }`}
+                      >
+                        <div
+                          className="w-3 h-3 rounded-sm flex-shrink-0"
+                          style={{ backgroundColor: color }}
+                        />
+                        <span className="truncate text-gray-700">
+                          {foundation}
+                        </span>
+                      </button>
+                    );
+                  })}
+                </div>
+                <p className="text-xs text-gray-500 mt-2">
+                  {selectedFoundations.size} of {ALL_FOUNDATIONS.length} selected
+                </p>
               </div>
             </div>
           </div>
