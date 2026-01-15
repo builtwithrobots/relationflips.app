@@ -158,6 +158,26 @@ export default function DeckAnimationPage() {
       if (presetsRes.ok) {
         const data = await presetsRes.json();
         setPresets(data.presets || []);
+
+        // Auto-select the default preset on load
+        const defaultPreset = data.presets?.find((p: AnimationPreset) => p.is_default);
+        if (defaultPreset && !editingPreset) {
+          setFormData({
+            name: defaultPreset.name,
+            description: defaultPreset.description || '',
+            flip_duration: Number(defaultPreset.flip_duration),
+            entry_duration: Number(defaultPreset.entry_duration),
+            entry_distance: defaultPreset.entry_distance,
+            exit_duration: Number(defaultPreset.exit_duration),
+            exit_distance: defaultPreset.exit_distance,
+            rest_duration: Number(defaultPreset.rest_duration),
+            stagger_delay: Number(defaultPreset.stagger_delay),
+            pile_max_visible: defaultPreset.pile_max_visible,
+            pile_spacing: defaultPreset.pile_spacing,
+            pile_y_offset: defaultPreset.pile_y_offset,
+          });
+          setEditingPreset(defaultPreset);
+        }
       }
 
       if (componentsRes.ok) {
