@@ -1,9 +1,9 @@
 // File: app/(features)/flip-session/components/session/StandardActiveSession.tsx
 // Created: 2026-01-13
-// Version: 2.4.0
-// Last Version: 2.3.0
+// Version: 2.5.0
+// Last Version: 2.4.0
 // RelationFlips™ - Standard Session with UniversalFlipCard
-// CHANGES: Use ref for animationStarted to prevent cleanup from clearing timers
+// CHANGES: Add droppingCard state for proper card back animation during transition
 
 'use client';
 
@@ -16,6 +16,7 @@ import { useAnimationConfig } from '@/hooks/useAnimationConfig';
 import { UniversalFlipCard } from '@/components/universal-flip-card/UniversalFlipCard';
 import { DiscardPile } from '@/components/universal-flip-card/DiscardPile';
 import type { CardAnimationState, DiscardCard, AnimationOverrides } from '@/components/universal-flip-card/types';
+import type { CardData, CardOffset } from '@/components/universal-flip-card/hooks/useCardAnimation';
 import { ANIMATION_CONFIG } from '@/components/universal-flip-card/config/animations';
 
 const QUESTIONS_PER_SESSION = 20;
@@ -88,6 +89,10 @@ export const StandardActiveSession: React.FC<StandardActiveSessionProps> = ({
   const [discardPile, setDiscardPile] = useState<DiscardCard[]>([]);
   const [isTransitioning, setIsTransitioning] = useState(false);
 
+  // Dropping card state - shows card back animation falling into pile
+  const [droppingCard, setDroppingCard] = useState<CardData | null>(null);
+  const [droppingCardOffset, setDroppingCardOffset] = useState<CardOffset | null>(null);
+
   const [votes, setVotes] = useState<Record<number, VoteType>>({});
   const [isVoting, setIsVoting] = useState(false);
 
@@ -98,20 +103,20 @@ export const StandardActiveSession: React.FC<StandardActiveSessionProps> = ({
   const currentQuestion = questions[currentIndex];
   const currentVote = votes[currentIndex];
 
-  // Get current question text with personalization
-  const getCurrentQuestionText = (): string => {
+  // Get current question text with personalization (memoized for stable reference)
+  const getCurrentQuestionText = useCallback((): string => {
     if (!currentQuestion) return '';
     return personalizeQuestion(currentQuestion.question_text, participantNames);
-  };
+  }, [currentQuestion, participantNames]);
 
-  // Get foundation display (Title Case)
-  const getFoundationDisplay = (): string => {
+  // Get foundation display (Title Case) (memoized for stable reference)
+  const getFoundationDisplay = useCallback((): string => {
     if (!currentQuestion?.foundation) return '';
     return currentQuestion.foundation
       .split(' ')
       .map(word => word.charAt(0).toUpperCase() + word.slice(1).toLowerCase())
       .join(' ');
-  };
+  }, [currentQuestion?.foundation]);
 
   // Load questions from API (separate from animation start)
   useEffect(() => {
@@ -219,26 +224,48 @@ export const StandardActiveSession: React.FC<StandardActiveSessionProps> = ({
 
     setIsTransitioning(true);
 
+    // Pre-generate target offset for the dropping card
+    const maxSkew = animConfig?.pile?.maxSkew ?? 2.5;
+    const maxRotation = animConfig?.pile?.maxRotation ?? 2.0;
+    const targetOffset = generateRandomOffset(maxSkew, maxRotation);
+
+    // Store current card data for the dropping animation
+    const exitingCard: CardData = {
+      id: currentQuestion.id,
+      question: getCurrentQuestionText(),
+      foundation: getFoundationDisplay(),
+      vibe: initialVibe
+    };
+
     // Step 1: Flip to back if showing front
     if (cardRotation === 0) {
       setCardRotation(180);
     }
 
-    // Step 2: After flip, start exit animation
+    // Step 2: After flip completes, start the drop animation
     setTimeout(() => {
+      // Set up dropping card BEFORE hiding the active card
+      setDroppingCard(exitingCard);
+      setDroppingCardOffset(targetOffset);
+
+      // Start exit animation (fades out the active UniversalFlipCard)
       setAnimationState('exiting');
 
-      // Step 3: After exit, add to discard pile
+      // Step 3: After drop animation completes
       setTimeout(() => {
-        // Add current card to discard pile (use config randomness values)
-        const maxSkew = animConfig?.pile?.maxSkew ?? 2.5;
-        const maxRotation = animConfig?.pile?.maxRotation ?? 2.0;
+        // Add to discard pile
         setDiscardPile(prev => [...prev, {
           id: `discard-${currentQuestion.id}-${Date.now()}`,
-          foundation: getFoundationDisplay(),
-          vibe: initialVibe,
-          offset: generateRandomOffset(maxSkew, maxRotation)
+          foundation: exitingCard.foundation,
+          vibe: exitingCard.vibe,
+          offset: targetOffset
         }]);
+
+        // Clear dropping card in next frame to ensure pile card renders first
+        requestAnimationFrame(() => {
+          setDroppingCard(null);
+          setDroppingCardOffset(null);
+        });
 
         // Step 4: Check if session complete
         if (currentIndex >= QUESTIONS_PER_SESSION - 1) {
@@ -247,24 +274,27 @@ export const StandardActiveSession: React.FC<StandardActiveSessionProps> = ({
           return;
         }
 
-        // Step 5: Move to next card
-        setCurrentIndex(prev => prev + 1);
-        setAnimationState('entering');
-        setCardRotation(180);
-
-        // Step 6: After entry, show new card
+        // Step 5: Brief pause, then new card enters
         setTimeout(() => {
-          setAnimationState('showing');
+          // Move to next card
+          setCurrentIndex(prev => prev + 1);
+          setAnimationState('entering');
+          setCardRotation(180);
+
+          // Step 6: After entry animation, flip to show question
           setTimeout(() => {
-            setCardRotation(0);
-            setIsTransitioning(false);
-          }, 300);
-        }, entryDuration * 1000);
+            setAnimationState('showing');
+            setTimeout(() => {
+              setCardRotation(0);
+              setIsTransitioning(false);
+            }, 300);
+          }, entryDuration * 1000);
+        }, 50); // Small delay ensures state is set before card mounts
 
       }, exitDuration * 1000);
     }, flipDuration * 1000);
 
-  }, [isTransitioning, currentQuestion, cardRotation, currentIndex, initialVibe, router, onComplete, flipDuration, exitDuration, entryDuration, animConfig]);
+  }, [isTransitioning, currentQuestion, cardRotation, currentIndex, initialVibe, router, onComplete, flipDuration, exitDuration, entryDuration, animConfig, getCurrentQuestionText, getFoundationDisplay]);
 
   const handleVote = async (voteType: VoteType) => {
     if (isVoting || isTransitioning) return;
@@ -361,9 +391,12 @@ export const StandardActiveSession: React.FC<StandardActiveSessionProps> = ({
           {/* Discard Pile (behind active card) */}
           <DiscardPile
             discardPile={discardPile}
+            droppingCard={droppingCard}
+            droppingCardOffset={droppingCardOffset}
             maxVisible={animConfig?.pile?.maxVisible ?? 5}
             spacing={animConfig?.pile?.spacing ?? 3}
             yOffset={animConfig?.pile?.yOffset ?? 2}
+            animationOverrides={cardAnimationOverrides ? { exit: cardAnimationOverrides.exit } : undefined}
           />
 
           {/* Active Card */}
