@@ -54,7 +54,10 @@ export const StandardActiveSession: React.FC<StandardActiveSessionProps> = ({
 
   // Fetch animation config - try component-specific first, fall back to universal-flip-card
   const { config: componentConfig, animationOverrides, isLoading: configLoading } = useAnimationConfig('standard-session');
-  const { config: universalConfig } = useAnimationConfig('universal-flip-card');
+  const { config: universalConfig, isLoading: universalConfigLoading } = useAnimationConfig('universal-flip-card');
+
+  // Wait for BOTH configs to finish loading
+  const isConfigReady = !configLoading && !universalConfigLoading;
 
   // Use component config if available, otherwise universal, otherwise defaults
   const animConfig = componentConfig || universalConfig || null;
@@ -152,20 +155,30 @@ export const StandardActiveSession: React.FC<StandardActiveSessionProps> = ({
   // Start animation only after BOTH questions loaded AND config is ready
   // This prevents jank from config values changing mid-animation
   useEffect(() => {
-    if (questions.length > 0 && !configLoading && !animationStarted) {
+    console.log('[StandardSession] Effect check:', {
+      questionsLoaded: questions.length > 0,
+      isConfigReady,
+      animationStarted,
+      entryDuration
+    });
+
+    if (questions.length > 0 && isConfigReady && !animationStarted) {
+      console.log('[StandardSession] Starting animation sequence...');
       setAnimationStarted(true);
 
       // Capture current entryDuration to avoid closure issues
       const currentEntryDuration = entryDuration;
+      console.log('[StandardSession] Using entry duration:', currentEntryDuration);
 
       // Step 1: After entry animation completes, transition to 'showing' state
       const entryTimer = setTimeout(() => {
+        console.log('[StandardSession] Entry complete, setting state to showing');
         setAnimationState('showing');
       }, currentEntryDuration * 1000);
 
       // Step 2: After entry + small delay, flip to reveal question
       const flipTimer = setTimeout(() => {
-        console.log('[StandardSession] Flipping card to show question');
+        console.log('[StandardSession] Flipping card to show question (rotation -> 0)');
         setCardRotation(0);
       }, (currentEntryDuration * 1000) + 400);
 
@@ -175,7 +188,7 @@ export const StandardActiveSession: React.FC<StandardActiveSessionProps> = ({
       };
     }
   // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [questions.length, configLoading, animationStarted]); // Removed entryDuration - captured in closure
+  }, [questions.length, isConfigReady, animationStarted]); // Removed entryDuration - captured in closure
 
   // Debug: Log discard pile changes
   useEffect(() => {
@@ -280,7 +293,8 @@ export const StandardActiveSession: React.FC<StandardActiveSessionProps> = ({
   };
 
   // Wait for both questions AND config before showing session
-  if (loading || configLoading) {
+  // Wait for both questions AND both config hooks before showing session
+  if (loading || !isConfigReady) {
     return (
       <div className="min-h-screen flex items-center justify-center bg-gradient-to-br from-[#ffd9c0] via-white to-[#ff6f61]">
         <motion.div initial={{ opacity: 0, scale: 0.9 }} animate={{ opacity: 1, scale: 1 }} className="text-center">
