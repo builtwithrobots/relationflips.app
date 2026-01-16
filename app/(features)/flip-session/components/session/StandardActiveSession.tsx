@@ -1,9 +1,9 @@
 // File: app/(features)/flip-session/components/session/StandardActiveSession.tsx
 // Created: 2026-01-13
-// Version: 2.0.0
-// Last Version: 1.4.0
+// Version: 2.1.0
+// Last Version: 2.0.0
 // RelationFlips™ - Standard Session with UniversalFlipCard
-// CHANGES: Replace inline card with UniversalFlipCard + DiscardPile, inherit animation settings
+// CHANGES: Fix session start jank - wait for config before starting animation
 
 'use client';
 
@@ -86,6 +86,7 @@ export const StandardActiveSession: React.FC<StandardActiveSessionProps> = ({
 
   const [votes, setVotes] = useState<Record<number, VoteType>>({});
   const [isVoting, setIsVoting] = useState(false);
+  const [animationStarted, setAnimationStarted] = useState(false);
 
   const progress = ((currentIndex + 1) / QUESTIONS_PER_SESSION) * 100;
   const currentQuestion = questions[currentIndex];
@@ -106,7 +107,7 @@ export const StandardActiveSession: React.FC<StandardActiveSessionProps> = ({
       .join(' ');
   };
 
-  // Load questions from API
+  // Load questions from API (separate from animation start)
   useEffect(() => {
     async function loadQuestions() {
       setLoading(true);
@@ -137,15 +138,6 @@ export const StandardActiveSession: React.FC<StandardActiveSessionProps> = ({
 
         setQuestions(questionsData);
         setLoading(false);
-
-        // Start entry animation after questions load
-        setTimeout(() => {
-          setAnimationState('showing');
-          setTimeout(() => {
-            setCardRotation(0); // Flip to show question
-          }, 300);
-        }, entryDuration * 1000);
-
       } catch (err: any) {
         console.error('❌ Failed to load questions:', err);
         setError(err.message || 'Failed to load questions');
@@ -154,7 +146,25 @@ export const StandardActiveSession: React.FC<StandardActiveSessionProps> = ({
     }
 
     loadQuestions();
-  }, [foundations, initialVibe, participantCount, entryDuration]);
+  }, [foundations, initialVibe, participantCount]);
+
+  // Start animation only after BOTH questions loaded AND config is ready
+  // This prevents jank from config values changing mid-animation
+  useEffect(() => {
+    if (questions.length > 0 && !configLoading && !animationStarted) {
+      setAnimationStarted(true);
+
+      // Small delay to ensure component is mounted and config is applied
+      const timer = setTimeout(() => {
+        setAnimationState('showing');
+        setTimeout(() => {
+          setCardRotation(0); // Flip to show question
+        }, 300);
+      }, entryDuration * 1000);
+
+      return () => clearTimeout(timer);
+    }
+  }, [questions.length, configLoading, animationStarted, entryDuration]);
 
   // Handle card flip
   const handleFlip = useCallback(() => {
@@ -251,7 +261,8 @@ export const StandardActiveSession: React.FC<StandardActiveSessionProps> = ({
     }
   };
 
-  if (loading) {
+  // Wait for both questions AND config before showing session
+  if (loading || configLoading) {
     return (
       <div className="min-h-screen flex items-center justify-center bg-gradient-to-br from-[#ffd9c0] via-white to-[#ff6f61]">
         <motion.div initial={{ opacity: 0, scale: 0.9 }} animate={{ opacity: 1, scale: 1 }} className="text-center">
