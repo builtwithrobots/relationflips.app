@@ -303,6 +303,8 @@ export default function DeckAnimationPage() {
             pile_max_visible: defaultPreset.pile_max_visible,
             pile_spacing: defaultPreset.pile_spacing,
             pile_y_offset: defaultPreset.pile_y_offset,
+            pile_max_skew: 2.5,
+            pile_max_rotation: 2.0,
           });
           setEditingPreset(defaultPreset);
         }
@@ -354,6 +356,8 @@ export default function DeckAnimationPage() {
       pile_max_visible: preset.pile_max_visible,
       pile_spacing: preset.pile_spacing,
       pile_y_offset: preset.pile_y_offset,
+      pile_max_skew: 2.5,
+      pile_max_rotation: 2.0,
     });
     setEditingPreset(preset);
     setIsCreating(false);
@@ -374,6 +378,8 @@ export default function DeckAnimationPage() {
       pile_max_visible: 5,
       pile_spacing: 3,
       pile_y_offset: 2,
+      pile_max_skew: 2.5,
+      pile_max_rotation: 2.0,
     });
     setEditingPreset(null);
     setIsCreating(true);
