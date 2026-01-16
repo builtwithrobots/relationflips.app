@@ -1,9 +1,9 @@
 // File: components/universal-flip-card/DiscardPile.tsx
 // Created: 2024-12-05
-// Version: 2.1.0
-// Last Version: 2.0.9
+// Version: 2.2.0
+// Last Version: 2.1.0
 // RelationFlips™ - Universal Discard Pile Component
-// CHANGE: DroppingCard now animates TO target skew/rotation for smooth "thrown card" effect
+// CHANGE: Fixed position/zIndex stability - only dropping card should animate, existing cards stay put
 
 'use client';
 
@@ -60,15 +60,19 @@ export const DiscardPile = memo(function DiscardPile({
     ...ANIMATION_CONFIG.exit,
     ...animationOverrides?.exit
   };
-  
+
   const visibleCards = discardPile.slice(-maxVisible);
-  
+
   return (
     <div className="absolute inset-0 pointer-events-none">
-      {visibleCards.map((card, index) => {
-        const position = index;
-        const zIndex = 50 - (visibleCards.length - 1 - index);
-        
+      {visibleCards.map((card, arrayIndex) => {
+        // Use stable position: arrayIndex relative to visible window
+        // This doesn't change when new cards are added (until this card gets sliced)
+        const position = arrayIndex;
+        // Stable zIndex: based only on arrayIndex, not total count
+        // Higher index = more recent = higher zIndex = on top
+        const zIndex = 50 + arrayIndex;
+
         return (
           <PileCard
             key={card.id}
@@ -81,12 +85,13 @@ export const DiscardPile = memo(function DiscardPile({
           />
         );
       })}
-      
+
       {droppingCard && (
         <DroppingCard
           card={droppingCard}
           targetOffset={droppingCardOffset}
           position={visibleCards.length}
+          zIndex={50 + visibleCards.length}
           isMobile={isMobile}
           spacing={spacing}
           yOffset={yOffset}
@@ -141,6 +146,7 @@ interface DroppingCardProps {
   card: CardData;
   targetOffset?: CardOffset | null;
   position: number;
+  zIndex: number;
   isMobile?: boolean;
   spacing: number;
   yOffset: number;
@@ -151,6 +157,7 @@ const DroppingCard = memo(function DroppingCard({
   card,
   targetOffset,
   position,
+  zIndex,
   isMobile,
   spacing,
   yOffset,
@@ -182,7 +189,7 @@ const DroppingCard = memo(function DroppingCard({
       }}
       style={{
         backgroundColor: foundationColor,
-        zIndex: 999,
+        zIndex,
         willChange: 'transform'
       }}
     >
