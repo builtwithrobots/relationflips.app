@@ -177,6 +177,11 @@ export const StandardActiveSession: React.FC<StandardActiveSessionProps> = ({
   // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [questions.length, configLoading, animationStarted]); // Removed entryDuration - captured in closure
 
+  // Debug: Log discard pile changes
+  useEffect(() => {
+    console.log('[StandardSession] Discard pile updated:', discardPile.length, 'cards');
+  }, [discardPile.length]);
+
   // Handle card flip
   const handleFlip = useCallback(() => {
     if (!isTransitioning) {
@@ -328,8 +333,7 @@ export const StandardActiveSession: React.FC<StandardActiveSessionProps> = ({
       {/* Card Area with Discard Pile */}
       <div className="pt-24 pb-32 px-4">
         <div className="max-w-md mx-auto relative" style={{ aspectRatio: '5/7', maxHeight: '60vh' }}>
-          {/* Discard Pile (behind active card) - debug info */}
-          {console.log('[StandardSession] Discard pile:', discardPile.length, 'cards')}
+          {/* Discard Pile (behind active card) */}
           <DiscardPile
             discardPile={discardPile}
             maxVisible={animConfig?.pile?.maxVisible ?? 5}
