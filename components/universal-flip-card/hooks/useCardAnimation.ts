@@ -1,9 +1,9 @@
 // File: components/universal-flip-card/hooks/useCardAnimation.ts
 // Created: 2024-12-05
-// Version: 2.0.6
-// Last Version: 2.0.5
+// Version: 2.1.0
+// Last Version: 2.0.6
 // RelationFlips™ - Card Animation Hook
-// CHANGE: Pre-generate card offset before drop so DroppingCard animates TO the skew smoothly
+// CHANGE: Added configurable pileRandomness (maxSkew, maxRotation) via props
 
 import { useState, useEffect, useCallback, useRef } from 'react';
 import type { VibeLevel, CardAnimationState, DiscardCard } from '../types';
@@ -30,26 +30,33 @@ export interface CardOffset {
   skewY: number;
 }
 
+export interface PileRandomnessConfig {
+  maxSkew?: number;      // Max skewY in degrees (default: 2.5)
+  maxRotation?: number;  // Max rotation in degrees (default: 2)
+}
+
 export interface UseCardAnimationProps {
   cards: CardData[];
   currentVibe?: VibeLevel;
   autoPlay?: boolean;
   initialPileSize?: number;
+  pileRandomness?: PileRandomnessConfig;
 }
 
 // Helper to generate random skewY for pile cards
-function generateSkewY(): number {
-  const maxSkew = ANIMATION_CONFIG.pile.randomness.skewY;
-  return (Math.random() - 0.5) * (maxSkew * 2); // ±2.5 degrees skew
+function generateSkewY(maxSkew: number = ANIMATION_CONFIG.pile.randomness.skewY): number {
+  return (Math.random() - 0.5) * (maxSkew * 2);
 }
 
 // Helper to generate random offset for "thrown card" look
-function generateRandomOffset(): CardOffset {
+function generateRandomOffset(config?: PileRandomnessConfig): CardOffset {
+  const maxSkew = config?.maxSkew ?? ANIMATION_CONFIG.pile.randomness.skewY;
+  const maxRotation = config?.maxRotation ?? 2;
   return {
     x: 0,
     y: 0,
-    rotation: (Math.random() - 0.5) * 4, // ±2 degrees rotation
-    skewY: generateSkewY()
+    rotation: (Math.random() - 0.5) * (maxRotation * 2),
+    skewY: generateSkewY(maxSkew)
   };
 }
 
@@ -57,7 +64,8 @@ export function useCardAnimation({
   cards,
   currentVibe,
   autoPlay = false,
-  initialPileSize = 0
+  initialPileSize = 0,
+  pileRandomness
 }: UseCardAnimationProps) {
   const [currentCardIndex, setCurrentCardIndex] = useState(0);
   const [isAutoPlaying, setIsAutoPlaying] = useState(autoPlay);
@@ -85,21 +93,17 @@ export function useCardAnimation({
     const initialCards: DiscardCard[] = [];
 
     for (let i = 0; i < Math.min(initialPileSize, 12); i++) {
+      const offset = generateRandomOffset(pileRandomness);
       initialCards.push({
         id: `init-${i}`,
         foundation: FOUNDATIONS[i],
         vibe: vibes[i % 3],
-        offset: { 
-          x: 0, 
-          y: 0, 
-          rotation: 0,
-          skewY: generateSkewY() // Random skew for each initial card
-        }
+        offset
       });
     }
 
     setDiscardPile(initialCards);
-  }, [initialPileSize]);
+  }, [initialPileSize, pileRandomness]);
 
   // Initial entry
   useEffect(() => {
@@ -133,7 +137,7 @@ export function useCardAnimation({
     const exitingCard = currentCard;
 
     // Pre-generate the target offset - this will be animated TO during drop
-    const targetOffset = generateRandomOffset();
+    const targetOffset = generateRandomOffset(pileRandomness);
 
     // Step 1: Flip to back
     setCardRotation(180);
@@ -181,7 +185,7 @@ export function useCardAnimation({
         
       }, ANIMATION_CONFIG.exit.duration * 1000);
     }, ANIMATION_CONFIG.flip.duration * 1000);
-  }, [currentCard]);
+  }, [currentCard, pileRandomness]);
 
   const handleFlip = useCallback(() => {
     setCardRotation(prev => prev === 0 ? 180 : 0);

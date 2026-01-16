@@ -1,9 +1,9 @@
 // File: components/universal-flip-card/types.ts
 // Created: 2024-12-05
-// Version: 1.0.3
-// Last Version: 1.0.2
+// Version: 1.0.4
+// Last Version: 1.0.3
 // RelationFlips™ - Universal Flip Card Type Definitions
-// CHANGE: Added questionId prop for admin/debug display of database IDs
+// CHANGE: Added pile.randomness (skewY, rotation) to AnimationOverrides
 
 // ================================================================
 // CORE CARD TYPES
@@ -44,6 +44,10 @@ export interface AnimationOverrides {
     duration: number;
     ease: number[];
     stagger: number;
+    randomness?: {
+      skewY?: number;
+      rotation?: number;
+    };
   }>;
   rest?: number;
 }

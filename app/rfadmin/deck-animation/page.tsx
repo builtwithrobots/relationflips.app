@@ -1,9 +1,9 @@
 // File: app/rfadmin/deck-animation/page.tsx
 // Created: 2025-01-15
-// Version: 1.2.0
-// Last Version: 1.1.0
+// Version: 1.3.0
+// Last Version: 1.2.0
 // RelationFlips™ - Deck Animation Admin Page
-// CHANGE: Fetch real questions from database with question ID display
+// CHANGE: Added slider direction indicators and configurable pile skew/rotation
 
 'use client';
 
@@ -247,6 +247,8 @@ export default function DeckAnimationPage() {
     pile_max_visible: 5,
     pile_spacing: 3,
     pile_y_offset: 2,
+    pile_max_skew: 2.5,
+    pile_max_rotation: 2.0,
   });
 
   // Card animation hook
@@ -265,7 +267,11 @@ export default function DeckAnimationPage() {
     cards: mockCards,
     currentVibe,
     autoPlay: true,
-    initialPileSize: 0
+    initialPileSize: 0,
+    pileRandomness: {
+      maxSkew: formData.pile_max_skew,
+      maxRotation: formData.pile_max_rotation,
+    }
   });
 
   // Fetch data
@@ -323,6 +329,12 @@ export default function DeckAnimationPage() {
       flip: { duration: formData.flip_duration },
       exit: { duration: formData.exit_duration },
       entry: { duration: formData.entry_duration },
+      pile: {
+        randomness: {
+          skewY: formData.pile_max_skew,
+          rotation: formData.pile_max_rotation,
+        }
+      },
       rest: formData.rest_duration * 1000, // Convert to ms
     });
   }, [formData]);
@@ -706,7 +718,7 @@ export default function DeckAnimationPage() {
                   <div className="border-t pt-4">
                     <h3 className="text-sm font-semibold text-gray-900 mb-3">Timing</h3>
 
-                    <div className="space-y-3">
+                    <div className="space-y-4">
                       <div>
                         <label className="block text-xs text-gray-600 mb-1">
                           Flip Duration: {formData.flip_duration.toFixed(2)}s
@@ -722,6 +734,10 @@ export default function DeckAnimationPage() {
                           }
                           className="w-full"
                         />
+                        <div className="flex justify-between text-[10px] text-gray-400 mt-0.5">
+                          <span>Faster</span>
+                          <span>Slower</span>
+                        </div>
                       </div>
 
                       <div>
@@ -739,6 +755,10 @@ export default function DeckAnimationPage() {
                           }
                           className="w-full"
                         />
+                        <div className="flex justify-between text-[10px] text-gray-400 mt-0.5">
+                          <span>Faster</span>
+                          <span>Slower</span>
+                        </div>
                       </div>
 
                       <div>
@@ -756,6 +776,10 @@ export default function DeckAnimationPage() {
                           }
                           className="w-full"
                         />
+                        <div className="flex justify-between text-[10px] text-gray-400 mt-0.5">
+                          <span>Faster</span>
+                          <span>Slower</span>
+                        </div>
                       </div>
 
                       <div>
@@ -773,6 +797,10 @@ export default function DeckAnimationPage() {
                           }
                           className="w-full"
                         />
+                        <div className="flex justify-between text-[10px] text-gray-400 mt-0.5">
+                          <span>Shorter</span>
+                          <span>Longer</span>
+                        </div>
                       </div>
                     </div>
                   </div>
@@ -781,7 +809,7 @@ export default function DeckAnimationPage() {
                   <div className="border-t pt-4">
                     <h3 className="text-sm font-semibold text-gray-900 mb-3">Pile Settings</h3>
 
-                    <div className="space-y-3">
+                    <div className="space-y-4">
                       <div>
                         <label className="block text-xs text-gray-600 mb-1">
                           Max Visible: {formData.pile_max_visible}
@@ -797,6 +825,10 @@ export default function DeckAnimationPage() {
                           }
                           className="w-full"
                         />
+                        <div className="flex justify-between text-[10px] text-gray-400 mt-0.5">
+                          <span>Fewer cards</span>
+                          <span>More cards</span>
+                        </div>
                       </div>
 
                       <div>
@@ -814,6 +846,10 @@ export default function DeckAnimationPage() {
                           }
                           className="w-full"
                         />
+                        <div className="flex justify-between text-[10px] text-gray-400 mt-0.5">
+                          <span>Tight stack</span>
+                          <span>Spread out</span>
+                        </div>
                       </div>
 
                       <div>
@@ -831,6 +867,60 @@ export default function DeckAnimationPage() {
                           }
                           className="w-full"
                         />
+                        <div className="flex justify-between text-[10px] text-gray-400 mt-0.5">
+                          <span>Top aligned</span>
+                          <span>Lower</span>
+                        </div>
+                      </div>
+                    </div>
+                  </div>
+
+                  {/* Randomness Controls */}
+                  <div className="border-t pt-4">
+                    <h3 className="text-sm font-semibold text-gray-900 mb-3">Card Randomness</h3>
+                    <p className="text-[10px] text-gray-500 mb-3">Controls the "thrown card" look in the pile</p>
+
+                    <div className="space-y-4">
+                      <div>
+                        <label className="block text-xs text-gray-600 mb-1">
+                          Max Skew: {formData.pile_max_skew.toFixed(1)}°
+                        </label>
+                        <input
+                          type="range"
+                          min="0"
+                          max="8"
+                          step="0.5"
+                          value={formData.pile_max_skew}
+                          onChange={(e) =>
+                            setFormData({ ...formData, pile_max_skew: Number(e.target.value) })
+                          }
+                          className="w-full"
+                        />
+                        <div className="flex justify-between text-[10px] text-gray-400 mt-0.5">
+                          <span>No tilt</span>
+                          <span>More tilted</span>
+                        </div>
+                      </div>
+
+                      <div>
+                        <label className="block text-xs text-gray-600 mb-1">
+                          Max Rotation: {formData.pile_max_rotation.toFixed(1)}°
+                        </label>
+                        <input
+                          type="range"
+                          min="0"
+                          max="8"
+                          step="0.5"
+                          value={formData.pile_max_rotation}
+                          onChange={(e) =>
+                            setFormData({ ...formData, pile_max_rotation: Number(e.target.value) })
+                          }
+                          className="w-full"
+                        />
+                        <div className="flex justify-between text-[10px] text-gray-400 mt-0.5">
+                          <span>Aligned</span>
+                          <span>More twisted</span>
+                        </div>
                       </div>
                     </div>
                   </div>
