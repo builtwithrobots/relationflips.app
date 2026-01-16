@@ -155,22 +155,27 @@ export const StandardActiveSession: React.FC<StandardActiveSessionProps> = ({
     if (questions.length > 0 && !configLoading && !animationStarted) {
       setAnimationStarted(true);
 
+      // Capture current entryDuration to avoid closure issues
+      const currentEntryDuration = entryDuration;
+
       // Step 1: After entry animation completes, transition to 'showing' state
       const entryTimer = setTimeout(() => {
         setAnimationState('showing');
-      }, entryDuration * 1000);
+      }, currentEntryDuration * 1000);
 
       // Step 2: After entry + small delay, flip to reveal question
       const flipTimer = setTimeout(() => {
+        console.log('[StandardSession] Flipping card to show question');
         setCardRotation(0);
-      }, (entryDuration * 1000) + 400);
+      }, (currentEntryDuration * 1000) + 400);
 
       return () => {
         clearTimeout(entryTimer);
         clearTimeout(flipTimer);
       };
     }
-  }, [questions.length, configLoading, animationStarted, entryDuration]);
+  // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [questions.length, configLoading, animationStarted]); // Removed entryDuration - captured in closure
 
   // Handle card flip
   const handleFlip = useCallback(() => {
@@ -323,7 +328,8 @@ export const StandardActiveSession: React.FC<StandardActiveSessionProps> = ({
       {/* Card Area with Discard Pile */}
       <div className="pt-24 pb-32 px-4">
         <div className="max-w-md mx-auto relative" style={{ aspectRatio: '5/7', maxHeight: '60vh' }}>
-          {/* Discard Pile (behind active card) */}
+          {/* Discard Pile (behind active card) - debug info */}
+          {console.log('[StandardSession] Discard pile:', discardPile.length, 'cards')}
           <DiscardPile
             discardPile={discardPile}
             maxVisible={animConfig?.pile?.maxVisible ?? 5}
