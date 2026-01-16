@@ -1,11 +1,13 @@
 // File: app/rfadmin/deck-animation/page.tsx
 // Created: 2025-01-15
-// Version: 1.0.0
+// Version: 1.3.0
+// Last Version: 1.2.0
 // RelationFlips™ - Deck Animation Admin Page
+// CHANGE: Added slider direction indicators and configurable pile skew/rotation
 
 'use client';
 
-import { useState, useEffect, useCallback } from 'react';
+import { useState, useEffect, useCallback, useMemo } from 'react';
 import {
   Play,
   Pause,
@@ -61,14 +63,24 @@ interface ComponentEntry {
   preset?: { id: string; name: string; is_default: boolean } | null;
 }
 
-const mockCards = [
-  { id: '1', question: "What's one thing that made you smile today?", foundation: "Communication", vibe: 'chill' as VibeLevel },
-  { id: '2', question: "When do you feel most connected to me?", foundation: "Intimacy", vibe: 'chill' as VibeLevel },
-  { id: '3', question: "What helps you feel safe in our relationship?", foundation: "Trust", vibe: 'bold' as VibeLevel },
-  { id: '4', question: "What's a boundary you'd like us to respect more?", foundation: "Boundaries", vibe: 'bold' as VibeLevel },
-  { id: '5', question: "What's the wildest adventure you'd want us to go on?", foundation: "Playfulness", vibe: 'wild' as VibeLevel },
-  { id: '6', question: "What's something about me that still surprises you?", foundation: "Honesty", vibe: 'wild' as VibeLevel },
-];
+// All available foundations
+const ALL_FOUNDATIONS = getAllFoundations();
+
+// Sample questions for each foundation (for preview purposes)
+const FOUNDATION_QUESTIONS: Record<string, string> = {
+  'Trust': "What helps you feel safe in our relationship?",
+  'Safety': "When do you feel most protected?",
+  'Boundaries': "What's a boundary you'd like us to respect more?",
+  'Communication': "What's one thing that made you smile today?",
+  'Respect': "How can I show you more appreciation?",
+  'Intimacy': "When do you feel most connected to me?",
+  'Playfulness': "What's the wildest adventure you'd want us to go on?",
+  'Humor': "What's something that always makes you laugh?",
+  'Vision': "Where do you see us in five years?",
+  'Honesty': "What's something about me that still surprises you?",
+  'Emotional Intelligence': "What emotions have you been feeling lately?",
+  'Integrity': "What values matter most to you in our relationship?"
+};
 
 const CATEGORY_LABELS: Record<string, string> = {
   'flip-card': 'Flip Cards',
@@ -111,6 +123,115 @@ export default function DeckAnimationPage() {
   const [mobileView, setMobileView] = useState(false);
   const [currentVibe, setCurrentVibe] = useState<VibeLevel>('chill');
   const [animationOverrides, setAnimationOverrides] = useState<AnimationOverrides>({});
+  const [selectedFoundations, setSelectedFoundations] = useState<Set<string>>(new Set(ALL_FOUNDATIONS));
+  const [dbQuestions, setDbQuestions] = useState<Array<{
+    id: string;
+    question_text: string;
+    foundation: string;
+    vibe: VibeLevel;
+  }>>([]);
+  const [isLoadingQuestions, setIsLoadingQuestions] = useState(false);
+
+  // Fetch questions from database
+  const fetchQuestions = useCallback(async () => {
+    if (selectedFoundations.size === 0) return;
+
+    setIsLoadingQuestions(true);
+    try {
+      // Fetch questions for all three vibes
+      const vibes: VibeLevel[] = ['chill', 'bold', 'wild'];
+      const allQuestions: Array<{
+        id: string;
+        question_text: string;
+        foundation: string;
+        vibe: VibeLevel;
+      }> = [];
+
+      for (const vibe of vibes) {
+        const response = await fetch('/api/questions/standard', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            foundations: Array.from(selectedFoundations),
+            vibe,
+            participantCount: 2,
+            count: 20 // Get enough questions per vibe
+          })
+        });
+
+        if (response.ok) {
+          const data = await response.json();
+          if (data.questions) {
+            allQuestions.push(...data.questions.map((q: any) => ({
+              id: q.id,
+              question_text: q.question_text,
+              foundation: q.foundation,
+              vibe: vibe as VibeLevel
+            })));
+          }
+        }
+      }
+
+      setDbQuestions(allQuestions);
+    } catch (error) {
+      console.error('Failed to fetch questions:', error);
+    } finally {
+      setIsLoadingQuestions(false);
+    }
+  }, [selectedFoundations]);
+
+  // Fetch questions when foundations change
+  useEffect(() => {
+    fetchQuestions();
+  }, [fetchQuestions]);
+
+  // Use database questions if available, otherwise fall back to generated ones
+  const mockCards = useMemo(() => {
+    // Filter dbQuestions by selected foundations
+    const filteredDbQuestions = dbQuestions.filter(q =>
+      selectedFoundations.has(q.foundation)
+    );
+
+    if (filteredDbQuestions.length > 0) {
+      return filteredDbQuestions.map(q => ({
+        id: q.id,
+        question: q.question_text,
+        foundation: q.foundation,
+        vibe: q.vibe
+      }));
+    }
+
+    // Fallback to generated questions
+    const vibes: VibeLevel[] = ['chill', 'bold', 'wild'];
+    return Array.from(selectedFoundations).map((foundation, index) => ({
+      id: `generated-${index}`,
+      question: FOUNDATION_QUESTIONS[foundation] || "Sample question",
+      foundation,
+      vibe: vibes[index % 3]
+    }));
+  }, [selectedFoundations, dbQuestions]);
+
+  // Foundation selection handlers
+  const toggleFoundation = useCallback((foundation: string) => {
+    setSelectedFoundations(prev => {
+      const next = new Set(prev);
+      if (next.has(foundation)) {
+        // Don't allow deselecting the last one
+        if (next.size > 1) {
+          next.delete(foundation);
+        }
+      } else {
+        next.add(foundation);
+      }
+      return next;
+    });
+  }, []);
+
+  const selectAllFoundations = useCallback(() => {
+    setSelectedFoundations(new Set(ALL_FOUNDATIONS));
+  }, []);
+
+  const isAllSelected = selectedFoundations.size === ALL_FOUNDATIONS.length;
 
   // Form state for editing
   const [formData, setFormData] = useState({
@@ -126,6 +247,8 @@ export default function DeckAnimationPage() {
     pile_max_visible: 5,
     pile_spacing: 3,
     pile_y_offset: 2,
+    pile_max_skew: 2.5,
+    pile_max_rotation: 2.0,
   });
 
   // Card animation hook
@@ -144,7 +267,11 @@ export default function DeckAnimationPage() {
     cards: mockCards,
     currentVibe,
     autoPlay: true,
-    initialPileSize: 0
+    initialPileSize: 0,
+    pileRandomness: {
+      maxSkew: formData.pile_max_skew,
+      maxRotation: formData.pile_max_rotation,
+    }
   });
 
   // Fetch data
@@ -202,6 +329,12 @@ export default function DeckAnimationPage() {
       flip: { duration: formData.flip_duration },
       exit: { duration: formData.exit_duration },
       entry: { duration: formData.entry_duration },
+      pile: {
+        randomness: {
+          skewY: formData.pile_max_skew,
+          rotation: formData.pile_max_rotation,
+        }
+      },
       rest: formData.rest_duration * 1000, // Convert to ms
     });
   }, [formData]);
@@ -585,7 +718,7 @@ export default function DeckAnimationPage() {
                   <div className="border-t pt-4">
                     <h3 className="text-sm font-semibold text-gray-900 mb-3">Timing</h3>
 
-                    <div className="space-y-3">
+                    <div className="space-y-4">
                       <div>
                         <label className="block text-xs text-gray-600 mb-1">
                           Flip Duration: {formData.flip_duration.toFixed(2)}s
@@ -601,6 +734,10 @@ export default function DeckAnimationPage() {
                           }
                           className="w-full"
                         />
+                        <div className="flex justify-between text-[10px] text-gray-400 mt-0.5">
+                          <span>Faster</span>
+                          <span>Slower</span>
+                        </div>
                       </div>
 
                       <div>
@@ -618,6 +755,10 @@ export default function DeckAnimationPage() {
                           }
                           className="w-full"
                         />
+                        <div className="flex justify-between text-[10px] text-gray-400 mt-0.5">
+                          <span>Faster</span>
+                          <span>Slower</span>
+                        </div>
                       </div>
 
                       <div>
@@ -635,6 +776,10 @@ export default function DeckAnimationPage() {
                           }
                           className="w-full"
                         />
+                        <div className="flex justify-between text-[10px] text-gray-400 mt-0.5">
+                          <span>Faster</span>
+                          <span>Slower</span>
+                        </div>
                       </div>
 
                       <div>
@@ -652,6 +797,10 @@ export default function DeckAnimationPage() {
                           }
                           className="w-full"
                         />
+                        <div className="flex justify-between text-[10px] text-gray-400 mt-0.5">
+                          <span>Shorter</span>
+                          <span>Longer</span>
+                        </div>
                       </div>
                     </div>
                   </div>
@@ -660,7 +809,7 @@ export default function DeckAnimationPage() {
                   <div className="border-t pt-4">
                     <h3 className="text-sm font-semibold text-gray-900 mb-3">Pile Settings</h3>
 
-                    <div className="space-y-3">
+                    <div className="space-y-4">
                       <div>
                         <label className="block text-xs text-gray-600 mb-1">
                           Max Visible: {formData.pile_max_visible}
@@ -676,6 +825,10 @@ export default function DeckAnimationPage() {
                           }
                           className="w-full"
                         />
+                        <div className="flex justify-between text-[10px] text-gray-400 mt-0.5">
+                          <span>Fewer cards</span>
+                          <span>More cards</span>
+                        </div>
                       </div>
 
                       <div>
@@ -693,6 +846,10 @@ export default function DeckAnimationPage() {
                           }
                           className="w-full"
                         />
+                        <div className="flex justify-between text-[10px] text-gray-400 mt-0.5">
+                          <span>Tight stack</span>
+                          <span>Spread out</span>
+                        </div>
                       </div>
 
                       <div>
@@ -710,6 +867,60 @@ export default function DeckAnimationPage() {
                           }
                           className="w-full"
                         />
+                        <div className="flex justify-between text-[10px] text-gray-400 mt-0.5">
+                          <span>Top aligned</span>
+                          <span>Lower</span>
+                        </div>
+                      </div>
+                    </div>
+                  </div>
+
+                  {/* Randomness Controls */}
+                  <div className="border-t pt-4">
+                    <h3 className="text-sm font-semibold text-gray-900 mb-3">Card Randomness</h3>
+                    <p className="text-[10px] text-gray-500 mb-3">Controls the "thrown card" look in the pile</p>
+
+                    <div className="space-y-4">
+                      <div>
+                        <label className="block text-xs text-gray-600 mb-1">
+                          Max Skew: {formData.pile_max_skew.toFixed(1)}°
+                        </label>
+                        <input
+                          type="range"
+                          min="0"
+                          max="8"
+                          step="0.5"
+                          value={formData.pile_max_skew}
+                          onChange={(e) =>
+                            setFormData({ ...formData, pile_max_skew: Number(e.target.value) })
+                          }
+                          className="w-full"
+                        />
+                        <div className="flex justify-between text-[10px] text-gray-400 mt-0.5">
+                          <span>No tilt</span>
+                          <span>More tilted</span>
+                        </div>
+                      </div>
+
+                      <div>
+                        <label className="block text-xs text-gray-600 mb-1">
+                          Max Rotation: {formData.pile_max_rotation.toFixed(1)}°
+                        </label>
+                        <input
+                          type="range"
+                          min="0"
+                          max="8"
+                          step="0.5"
+                          value={formData.pile_max_rotation}
+                          onChange={(e) =>
+                            setFormData({ ...formData, pile_max_rotation: Number(e.target.value) })
+                          }
+                          className="w-full"
+                        />
+                        <div className="flex justify-between text-[10px] text-gray-400 mt-0.5">
+                          <span>Aligned</span>
+                          <span>More twisted</span>
+                        </div>
                       </div>
                     </div>
                   </div>
@@ -782,6 +993,57 @@ export default function DeckAnimationPage() {
                   )}
                 </button>
               </div>
+
+              {/* Foundation Selector */}
+              <div className="mt-6 pt-6 border-t border-gray-200">
+                <div className="flex items-center justify-between mb-3">
+                  <h3 className="text-sm font-semibold text-gray-700">Foundations</h3>
+                  <button
+                    onClick={selectAllFoundations}
+                    disabled={isAllSelected}
+                    className={`text-xs px-2 py-1 rounded ${
+                      isAllSelected
+                        ? 'text-gray-400 cursor-not-allowed'
+                        : 'text-coral-600 hover:bg-coral-50'
+                    }`}
+                  >
+                    Select All
+                  </button>
+                </div>
+                <div className="grid grid-cols-2 gap-1.5">
+                  {ALL_FOUNDATIONS.map((foundation) => {
+                    const isSelected = selectedFoundations.has(foundation);
+                    const color = foundationColors[foundation];
+                    return (
+                      <button
+                        key={foundation}
+                        onClick={() => toggleFoundation(foundation)}
+                        className={`flex items-center gap-2 px-2 py-1.5 rounded text-left text-xs transition-all ${
+                          isSelected
+                            ? 'bg-gray-100 ring-1 ring-gray-300'
+                            : 'bg-gray-50 opacity-50 hover:opacity-75'
+                        }`}
+                      >
+                        <div
+                          className="w-3 h-3 rounded-sm flex-shrink-0"
+                          style={{ backgroundColor: color }}
+                        />
+                        <span className="truncate text-gray-700">
+                          {foundation}
+                        </span>
+                      </button>
+                    );
+                  })}
+                </div>
+                <p className="text-xs text-gray-500 mt-2">
+                  {selectedFoundations.size} of {ALL_FOUNDATIONS.length} selected
+                  {isLoadingQuestions ? (
+                    <span className="ml-2 text-coral-500">• Loading questions...</span>
+                  ) : dbQuestions.length > 0 ? (
+                    <span className="ml-2 text-green-600">• {mockCards.length} questions</span>
+                  ) : null}
+                </p>
+              </div>
             </div>
           </div>
 
@@ -816,6 +1078,7 @@ export default function DeckAnimationPage() {
                         question={currentCard.question}
                         foundation={currentCard.foundation}
                         vibe={currentCard.vibe}
+                        questionId={currentCard.id}
                         isMobile={mobileView}
                         cardRotation={cardRotation}
                         animationState={animationState}
