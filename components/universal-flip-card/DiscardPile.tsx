@@ -1,14 +1,14 @@
 // File: components/universal-flip-card/DiscardPile.tsx
 // Created: 2024-12-05
-// Version: 2.3.0
-// Last Version: 2.2.0
+// Version: 2.4.0
+// Last Version: 2.3.0
 // RelationFlips™ - Universal Discard Pile Component
-// CHANGE: Fixed pile movement - higher zIndex for DroppingCard, explicit memo comparison, GPU layer isolation
+// CHANGE: Added ADA compliance - reduced motion support, ARIA labels for screen readers
 
 'use client';
 
 import { memo } from 'react';
-import { motion } from 'framer-motion';
+import { motion, useReducedMotion } from 'framer-motion';
 import { Pacifico } from 'next/font/google';
 import { MessageSquareHeart } from 'lucide-react';
 import { getFoundationColor } from './config/foundations';
@@ -55,6 +55,9 @@ export const DiscardPile = memo(function DiscardPile({
   yOffset = 20,
   animationOverrides
 }: DiscardPileProps) {
+  // ADA: Respect user's reduced motion preference
+  const prefersReducedMotion = useReducedMotion();
+
   // Merge with defaults
   const exitConfig = {
     ...ANIMATION_CONFIG.exit,
@@ -64,7 +67,11 @@ export const DiscardPile = memo(function DiscardPile({
   const visibleCards = discardPile.slice(-maxVisible);
 
   return (
-    <div className="absolute inset-0 pointer-events-none">
+    <div
+      className="absolute inset-0 pointer-events-none"
+      role="group"
+      aria-label={`Discard pile with ${visibleCards.length} cards`}
+    >
       {visibleCards.map((card, arrayIndex) => {
         // Use stable position: arrayIndex relative to visible window
         // This doesn't change when new cards are added (until this card gets sliced)
@@ -96,6 +103,7 @@ export const DiscardPile = memo(function DiscardPile({
           spacing={spacing}
           yOffset={yOffset}
           exitConfig={exitConfig}
+          prefersReducedMotion={prefersReducedMotion ?? false}
         />
       )}
     </div>
@@ -167,6 +175,7 @@ interface DroppingCardProps {
   spacing: number;
   yOffset: number;
   exitConfig: typeof ANIMATION_CONFIG.exit;
+  prefersReducedMotion: boolean;
 }
 
 const DroppingCard = memo(function DroppingCard({
@@ -177,7 +186,8 @@ const DroppingCard = memo(function DroppingCard({
   isMobile,
   spacing,
   yOffset,
-  exitConfig
+  exitConfig,
+  prefersReducedMotion
 }: DroppingCardProps) {
   const foundationColor = getFoundationColor(card.foundation);
   const finalY = yOffset + (position * spacing);
@@ -190,9 +200,10 @@ const DroppingCard = memo(function DroppingCard({
     <motion.div
       className="absolute inset-0 w-full h-full rounded-2xl overflow-hidden shadow-lg"
       initial={{
-        y: exitConfig.distance,
-        skewY: 0,
-        rotate: 0
+        // ADA: Skip animation start position if user prefers reduced motion
+        y: prefersReducedMotion ? finalY : exitConfig.distance,
+        skewY: prefersReducedMotion ? targetSkewY : 0,
+        rotate: prefersReducedMotion ? targetRotation : 0
       }}
       animate={{
         y: finalY,
@@ -200,14 +211,16 @@ const DroppingCard = memo(function DroppingCard({
         rotate: targetRotation
       }}
       transition={{
-        duration: exitConfig.duration,
+        // ADA: Use instant transition if user prefers reduced motion
+        duration: prefersReducedMotion ? 0.01 : exitConfig.duration,
         ease: exitConfig.ease
       }}
       style={{
         backgroundColor: foundationColor,
         zIndex,
-        willChange: 'transform'
+        willChange: prefersReducedMotion ? 'auto' : 'transform'
       }}
+      aria-hidden="true"
     >
       <CardContent
         foundation={card.foundation}
