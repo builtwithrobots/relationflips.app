@@ -1,18 +1,22 @@
 // File: app/(features)/flip-session/components/session/StandardActiveSession.tsx
 // Created: 2026-01-13
-// Version: 1.4.0
-// Last Version: 1.3.0
-// RelationFlips™ - Standard Session (Simple Card Animation)
-// CHANGES: Integrate animation config from admin settings
+// Version: 2.0.0
+// Last Version: 1.4.0
+// RelationFlips™ - Standard Session with UniversalFlipCard
+// CHANGES: Replace inline card with UniversalFlipCard + DiscardPile, inherit animation settings
 
 'use client';
 
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useCallback } from 'react';
 import { motion } from 'framer-motion';
 import { useRouter } from 'next/navigation';
 import { Loader2, Heart, Meh, X as Skip, ChevronLeft, ChevronRight, AlertCircle, Users } from 'lucide-react';
 import { personalizeQuestion, type DatabaseQuestion } from '@/lib/utils/question-helpers';
 import { useAnimationConfig } from '@/hooks/useAnimationConfig';
+import { UniversalFlipCard } from '@/components/universal-flip-card/UniversalFlipCard';
+import { DiscardPile } from '@/components/universal-flip-card/DiscardPile';
+import type { CardAnimationState, DiscardCard, AnimationOverrides } from '@/components/universal-flip-card/types';
+import { ANIMATION_CONFIG } from '@/components/universal-flip-card/config/animations';
 
 const QUESTIONS_PER_SESSION = 20;
 
@@ -27,9 +31,15 @@ interface StandardActiveSessionProps {
 
 type VoteType = 'love' | 'meh' | 'skip' | null;
 
-// Default animation values (used as fallback)
-const DEFAULT_FLIP_DURATION = 0.6;
-const DEFAULT_REST_DURATION = 2000; // ms before auto-flip
+// Helper to generate random offset for pile cards
+function generateRandomOffset() {
+  return {
+    x: 0,
+    y: 0,
+    rotation: (Math.random() - 0.5) * 4,
+    skewY: (Math.random() - 0.5) * 5
+  };
+}
 
 export const StandardActiveSession: React.FC<StandardActiveSessionProps> = ({
   sessionId,
@@ -41,33 +51,60 @@ export const StandardActiveSession: React.FC<StandardActiveSessionProps> = ({
 }) => {
   const router = useRouter();
 
-  // Fetch animation config from admin settings
-  const { config: animationConfig, isLoading: configLoading } = useAnimationConfig('standard-session');
+  // Fetch animation config - try component-specific first, fall back to universal-flip-card
+  const { config: componentConfig, animationOverrides, isLoading: configLoading } = useAnimationConfig('standard-session');
+  const { config: universalConfig } = useAnimationConfig('universal-flip-card');
 
-  // Animation timing values from config or defaults
-  const flipDuration = animationConfig?.flip?.duration ?? DEFAULT_FLIP_DURATION;
-  const restDuration = animationConfig?.rest ?? DEFAULT_REST_DURATION;
+  // Use component config if available, otherwise universal, otherwise defaults
+  const animConfig = componentConfig || universalConfig || null;
 
-  // Debug logging - remove in production
-  console.log('[StandardSession] Animation values:', {
-    flipDuration,
-    restDuration,
-    configLoading,
-    hasConfig: !!animationConfig
-  });
+  // Build animation overrides from config
+  const cardAnimationOverrides: AnimationOverrides | null = animConfig ? {
+    flip: { duration: animConfig.flip.duration },
+    entry: { duration: animConfig.entry.duration },
+    exit: { duration: animConfig.exit.duration },
+    rest: animConfig.rest,
+    pile: { stagger: animConfig.pile.stagger }
+  } : null;
+
+  // Animation timing from config (with fallbacks)
+  const flipDuration = animConfig?.flip?.duration ?? ANIMATION_CONFIG.flip.duration;
+  const entryDuration = animConfig?.entry?.duration ?? ANIMATION_CONFIG.entry.duration;
+  const exitDuration = animConfig?.exit?.duration ?? ANIMATION_CONFIG.exit.duration;
+  const restDuration = animConfig?.rest ?? ANIMATION_CONFIG.rest;
 
   const [questions, setQuestions] = useState<DatabaseQuestion[]>([]);
   const [currentIndex, setCurrentIndex] = useState(0);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
 
-  const [isFlipped, setIsFlipped] = useState(false);
+  // Animation state
+  const [cardRotation, setCardRotation] = useState<number>(180); // Start showing back
+  const [animationState, setAnimationState] = useState<CardAnimationState>('entering');
+  const [discardPile, setDiscardPile] = useState<DiscardCard[]>([]);
+  const [isTransitioning, setIsTransitioning] = useState(false);
+
   const [votes, setVotes] = useState<Record<number, VoteType>>({});
   const [isVoting, setIsVoting] = useState(false);
 
   const progress = ((currentIndex + 1) / QUESTIONS_PER_SESSION) * 100;
   const currentQuestion = questions[currentIndex];
   const currentVote = votes[currentIndex];
+
+  // Get current question text with personalization
+  const getCurrentQuestionText = (): string => {
+    if (!currentQuestion) return '';
+    return personalizeQuestion(currentQuestion.question_text, participantNames);
+  };
+
+  // Get foundation display (Title Case)
+  const getFoundationDisplay = (): string => {
+    if (!currentQuestion?.foundation) return '';
+    return currentQuestion.foundation
+      .split(' ')
+      .map(word => word.charAt(0).toUpperCase() + word.slice(1).toLowerCase())
+      .join(' ');
+  };
 
   // Load questions from API
   useEffect(() => {
@@ -80,7 +117,7 @@ export const StandardActiveSession: React.FC<StandardActiveSessionProps> = ({
           method: 'POST',
           headers: { 'Content-Type': 'application/json' },
           body: JSON.stringify({
-            foundations: foundations.length > 0 ? foundations : null,
+            foundations: foundations.length > 0 ? foundations.map(f => f.toLowerCase()) : null,
             vibe: initialVibe,
             participantCount,
             count: QUESTIONS_PER_SESSION
@@ -100,6 +137,15 @@ export const StandardActiveSession: React.FC<StandardActiveSessionProps> = ({
 
         setQuestions(questionsData);
         setLoading(false);
+
+        // Start entry animation after questions load
+        setTimeout(() => {
+          setAnimationState('showing');
+          setTimeout(() => {
+            setCardRotation(0); // Flip to show question
+          }, 300);
+        }, entryDuration * 1000);
+
       } catch (err: any) {
         console.error('❌ Failed to load questions:', err);
         setError(err.message || 'Failed to load questions');
@@ -108,22 +154,69 @@ export const StandardActiveSession: React.FC<StandardActiveSessionProps> = ({
     }
 
     loadQuestions();
-  }, [foundations, initialVibe, participantCount]);
+  }, [foundations, initialVibe, participantCount, entryDuration]);
 
-  // Auto-flip card after rest duration (from admin config or default)
-  useEffect(() => {
-    const timer = setTimeout(() => setIsFlipped(true), restDuration);
-    return () => clearTimeout(timer);
-  }, [currentIndex, restDuration]);
+  // Handle card flip
+  const handleFlip = useCallback(() => {
+    if (!isTransitioning) {
+      setCardRotation(prev => prev === 0 ? 180 : 0);
+    }
+  }, [isTransitioning]);
 
-  const getCurrentQuestion = (): string => {
-    if (!currentQuestion) return '';
-    return personalizeQuestion(currentQuestion.question_text, participantNames);
-  };
+  // Handle moving to next card with animation
+  const transitionToNextCard = useCallback(() => {
+    if (isTransitioning || !currentQuestion) return;
+
+    setIsTransitioning(true);
+
+    // Step 1: Flip to back if showing front
+    if (cardRotation === 0) {
+      setCardRotation(180);
+    }
+
+    // Step 2: After flip, start exit animation
+    setTimeout(() => {
+      setAnimationState('exiting');
+
+      // Step 3: After exit, add to discard pile
+      setTimeout(() => {
+        // Add current card to discard pile
+        setDiscardPile(prev => [...prev, {
+          id: `discard-${currentQuestion.id}-${Date.now()}`,
+          foundation: getFoundationDisplay(),
+          vibe: initialVibe,
+          offset: generateRandomOffset()
+        }]);
+
+        // Step 4: Check if session complete
+        if (currentIndex >= QUESTIONS_PER_SESSION - 1) {
+          router.push('/dashboard');
+          onComplete();
+          return;
+        }
+
+        // Step 5: Move to next card
+        setCurrentIndex(prev => prev + 1);
+        setAnimationState('entering');
+        setCardRotation(180);
+
+        // Step 6: After entry, show new card
+        setTimeout(() => {
+          setAnimationState('showing');
+          setTimeout(() => {
+            setCardRotation(0);
+            setIsTransitioning(false);
+          }, 300);
+        }, entryDuration * 1000);
+
+      }, exitDuration * 1000);
+    }, flipDuration * 1000);
+
+  }, [isTransitioning, currentQuestion, cardRotation, currentIndex, initialVibe, router, onComplete, flipDuration, exitDuration, entryDuration]);
 
   const handleVote = async (voteType: VoteType) => {
-    if (isVoting) return;
-    
+    if (isVoting || isTransitioning) return;
+
     setIsVoting(true);
     setVotes(prev => ({ ...prev, [currentIndex]: voteType }));
 
@@ -132,24 +225,23 @@ export const StandardActiveSession: React.FC<StandardActiveSessionProps> = ({
 
     setTimeout(() => {
       setIsVoting(false);
-      handleNext();
-    }, 600);
+      transitionToNextCard();
+    }, 300);
   };
 
   const handleNext = () => {
-    if (currentIndex >= QUESTIONS_PER_SESSION - 1) {
-      router.push('/dashboard');
-      onComplete();
-    } else {
-      setCurrentIndex(prev => prev + 1);
-      setIsFlipped(false);
+    if (!isTransitioning) {
+      transitionToNextCard();
     }
   };
 
   const handlePrevious = () => {
-    if (currentIndex > 0) {
+    if (currentIndex > 0 && !isTransitioning) {
+      // Remove last card from discard pile
+      setDiscardPile(prev => prev.slice(0, -1));
       setCurrentIndex(prev => prev - 1);
-      setIsFlipped(false);
+      setCardRotation(0);
+      setAnimationState('showing');
     }
   };
 
@@ -157,10 +249,6 @@ export const StandardActiveSession: React.FC<StandardActiveSessionProps> = ({
     if (confirm('Exit session? Progress will be saved.')) {
       router.push('/dashboard');
     }
-  };
-
-  const handleFlip = () => {
-    setIsFlipped(prev => !prev);
   };
 
   if (loading) {
@@ -213,49 +301,29 @@ export const StandardActiveSession: React.FC<StandardActiveSessionProps> = ({
         </div>
       </div>
 
-      {/* Card with Simple Flip Animation */}
+      {/* Card Area with Discard Pile */}
       <div className="pt-24 pb-32 px-4">
-        <div className="max-w-2xl mx-auto" style={{ aspectRatio: '5/7', maxHeight: '70vh' }}>
-          <motion.div
-            className="relative w-full h-full cursor-pointer"
-            style={{ perspective: 1000 }}
-            onClick={handleFlip}
-          >
-            <motion.div
-              className="relative w-full h-full"
-              style={{ transformStyle: 'preserve-3d' }}
-              animate={{ rotateY: isFlipped ? 180 : 0 }}
-              transition={{ duration: flipDuration, ease: 'easeInOut' }}
-            >
-              {/* Front - Logo */}
-              <div
-                className="absolute inset-0 bg-gradient-to-br from-primary-500 to-primary-600 rounded-3xl shadow-2xl flex items-center justify-center"
-                style={{ backfaceVisibility: 'hidden' }}
-              >
-                <div className="text-center">
-                  <h1 className="text-6xl font-bold text-white mb-2">RF</h1>
-                  <p className="text-white/90 text-lg">RelationFlips</p>
-                </div>
-              </div>
+        <div className="max-w-md mx-auto relative" style={{ aspectRatio: '5/7', maxHeight: '60vh' }}>
+          {/* Discard Pile (behind active card) */}
+          <DiscardPile
+            discardPile={discardPile}
+            maxVisible={animConfig?.pile?.maxVisible ?? 5}
+            spacing={animConfig?.pile?.spacing ?? 3}
+            yOffset={animConfig?.pile?.yOffset ?? 2}
+          />
 
-              {/* Back - Question */}
-              <div
-                className="absolute inset-0 bg-white rounded-3xl shadow-2xl p-8 flex items-center justify-center"
-                style={{ backfaceVisibility: 'hidden', transform: 'rotateY(180deg)' }}
-              >
-                <div className="text-center">
-                  <p className="text-2xl md:text-3xl font-semibold text-gray-900 leading-relaxed">
-                    {getCurrentQuestion()}
-                  </p>
-                  <div className="mt-6">
-                    <span className="inline-block px-4 py-2 bg-primary-100 text-primary-700 rounded-full text-sm font-medium">
-                      {currentQuestion.foundation}
-                    </span>
-                  </div>
-                </div>
-              </div>
-            </motion.div>
-          </motion.div>
+          {/* Active Card */}
+          {currentQuestion && (
+            <UniversalFlipCard
+              question={getCurrentQuestionText()}
+              foundation={getFoundationDisplay()}
+              vibe={initialVibe}
+              cardRotation={cardRotation}
+              animationState={animationState}
+              onFlip={handleFlip}
+              animationOverrides={cardAnimationOverrides ?? undefined}
+            />
+          )}
         </div>
       </div>
 
@@ -263,49 +331,50 @@ export const StandardActiveSession: React.FC<StandardActiveSessionProps> = ({
       <div className="fixed bottom-0 left-0 right-0 bg-white border-t border-gray-200 p-4 pb-8">
         <div className="max-w-2xl mx-auto">
           <div className="flex items-center justify-center gap-3 mb-4">
-            <motion.button 
-              onClick={() => handleVote('love')} 
-              disabled={isVoting} 
-              className={`flex items-center justify-center gap-2 px-6 py-3 rounded-xl font-semibold transition-all ${currentVote === 'love' ? 'bg-primary-500 text-white' : 'bg-white border-2 border-gray-300 text-gray-700 hover:border-primary-500'}`} 
-              whileHover={{ scale: 1.05 }} 
-              whileTap={{ scale: 0.95 }}
+            <motion.button
+              onClick={() => handleVote('love')}
+              disabled={isVoting || isTransitioning}
+              className={`flex items-center justify-center gap-2 px-6 py-3 rounded-xl font-semibold transition-all ${currentVote === 'love' ? 'bg-primary-500 text-white' : 'bg-white border-2 border-gray-300 text-gray-700 hover:border-primary-500'} ${(isVoting || isTransitioning) ? 'opacity-50 cursor-not-allowed' : ''}`}
+              whileHover={{ scale: isVoting || isTransitioning ? 1 : 1.05 }}
+              whileTap={{ scale: isVoting || isTransitioning ? 1 : 0.95 }}
             >
               <Heart className={`w-5 h-5 ${currentVote === 'love' ? 'fill-white' : ''}`} />
               <span>Love</span>
             </motion.button>
-            <motion.button 
-              onClick={() => handleVote('meh')} 
-              disabled={isVoting} 
-              className={`flex items-center justify-center gap-2 px-6 py-3 rounded-xl font-semibold transition-all ${currentVote === 'meh' ? 'bg-gray-500 text-white' : 'bg-white border-2 border-gray-300 text-gray-700 hover:border-gray-500'}`} 
-              whileHover={{ scale: 1.05 }} 
-              whileTap={{ scale: 0.95 }}
+            <motion.button
+              onClick={() => handleVote('meh')}
+              disabled={isVoting || isTransitioning}
+              className={`flex items-center justify-center gap-2 px-6 py-3 rounded-xl font-semibold transition-all ${currentVote === 'meh' ? 'bg-gray-500 text-white' : 'bg-white border-2 border-gray-300 text-gray-700 hover:border-gray-500'} ${(isVoting || isTransitioning) ? 'opacity-50 cursor-not-allowed' : ''}`}
+              whileHover={{ scale: isVoting || isTransitioning ? 1 : 1.05 }}
+              whileTap={{ scale: isVoting || isTransitioning ? 1 : 0.95 }}
             >
               <Meh className="w-5 h-5" />
               <span>Meh</span>
             </motion.button>
-            <motion.button 
-              onClick={() => handleVote('skip')} 
-              disabled={isVoting} 
-              className={`flex items-center justify-center gap-2 px-6 py-3 rounded-xl font-semibold transition-all ${currentVote === 'skip' ? 'bg-red-500 text-white' : 'bg-white border-2 border-gray-300 text-gray-700 hover:border-red-500'}`} 
-              whileHover={{ scale: 1.05 }} 
-              whileTap={{ scale: 0.95 }}
+            <motion.button
+              onClick={() => handleVote('skip')}
+              disabled={isVoting || isTransitioning}
+              className={`flex items-center justify-center gap-2 px-6 py-3 rounded-xl font-semibold transition-all ${currentVote === 'skip' ? 'bg-red-500 text-white' : 'bg-white border-2 border-gray-300 text-gray-700 hover:border-red-500'} ${(isVoting || isTransitioning) ? 'opacity-50 cursor-not-allowed' : ''}`}
+              whileHover={{ scale: isVoting || isTransitioning ? 1 : 1.05 }}
+              whileTap={{ scale: isVoting || isTransitioning ? 1 : 0.95 }}
             >
               <Skip className="w-5 h-5" />
               <span>Pass</span>
             </motion.button>
           </div>
           <div className="flex items-center justify-between">
-            <button 
-              onClick={handlePrevious} 
-              disabled={currentIndex === 0} 
-              className={`flex items-center gap-2 px-4 py-2 rounded-lg font-medium transition-colors ${currentIndex === 0 ? 'text-gray-400 cursor-not-allowed' : 'text-gray-700 hover:bg-gray-100'}`}
+            <button
+              onClick={handlePrevious}
+              disabled={currentIndex === 0 || isTransitioning}
+              className={`flex items-center gap-2 px-4 py-2 rounded-lg font-medium transition-colors ${(currentIndex === 0 || isTransitioning) ? 'text-gray-400 cursor-not-allowed' : 'text-gray-700 hover:bg-gray-100'}`}
             >
               <ChevronLeft className="w-5 h-5" />
               <span>Previous</span>
             </button>
-            <button 
-              onClick={handleNext} 
-              className="flex items-center gap-2 px-4 py-2 rounded-lg font-medium text-gray-700 hover:bg-gray-100 transition-colors"
+            <button
+              onClick={handleNext}
+              disabled={isTransitioning}
+              className={`flex items-center gap-2 px-4 py-2 rounded-lg font-medium transition-colors ${isTransitioning ? 'text-gray-400 cursor-not-allowed' : 'text-gray-700 hover:bg-gray-100'}`}
             >
               <span>Next</span>
               <ChevronRight className="w-5 h-5" />
