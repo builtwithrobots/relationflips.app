@@ -1,9 +1,9 @@
 // File: app/rfadmin/deck-animation/page.tsx
 // Created: 2025-01-15
-// Version: 1.5.0
-// Last Version: 1.4.0
+// Version: 1.6.0
+// Last Version: 1.5.0
 // RelationFlips™ - Deck Animation Admin Page
-// CHANGE: Fix preset save - filter out UI-only fields (pile_max_skew, pile_max_rotation) that don't exist in DB
+// CHANGE: Add pile_max_skew and pile_max_rotation to DB - load from preset instead of hardcoding
 
 'use client';
 
@@ -46,6 +46,8 @@ interface AnimationPreset {
   pile_max_visible: number;
   pile_spacing: number;
   pile_y_offset: number;
+  pile_max_skew: number;
+  pile_max_rotation: number;
   easing_curve: number[];
   is_default: boolean;
   is_published: boolean;
@@ -311,8 +313,8 @@ export default function DeckAnimationPage() {
             pile_max_visible: defaultPreset.pile_max_visible,
             pile_spacing: defaultPreset.pile_spacing,
             pile_y_offset: defaultPreset.pile_y_offset,
-            pile_max_skew: 2.5,
-            pile_max_rotation: 2.0,
+            pile_max_skew: Number(defaultPreset.pile_max_skew) || 2.5,
+            pile_max_rotation: Number(defaultPreset.pile_max_rotation) || 2.0,
           });
           setEditingPreset(defaultPreset);
         }
@@ -364,8 +366,8 @@ export default function DeckAnimationPage() {
       pile_max_visible: preset.pile_max_visible,
       pile_spacing: preset.pile_spacing,
       pile_y_offset: preset.pile_y_offset,
-      pile_max_skew: 2.5,
-      pile_max_rotation: 2.0,
+      pile_max_skew: Number(preset.pile_max_skew) || 2.5,
+      pile_max_rotation: Number(preset.pile_max_rotation) || 2.0,
     });
     setEditingPreset(preset);
     setIsCreating(false);
@@ -400,12 +402,10 @@ export default function DeckAnimationPage() {
       const url = '/api/admin/animation-theme/presets';
       const method = isCreating ? 'POST' : 'PUT';
 
-      // Filter out UI-only fields that don't exist in the database
-      const { pile_max_skew, pile_max_rotation, ...dbFields } = formData;
-
+      // All form fields now exist in the database (pile_max_skew, pile_max_rotation added)
       const body = isCreating
-        ? dbFields
-        : { id: editingPreset?.id, ...dbFields };
+        ? formData
+        : { id: editingPreset?.id, ...formData };
 
       const res = await fetch(url, {
         method,

@@ -1,9 +1,9 @@
 // File: app/(features)/flip-session/components/session/StandardActiveSession.tsx
 // Created: 2026-01-13
-// Version: 2.2.0
-// Last Version: 2.1.0
+// Version: 2.3.0
+// Last Version: 2.2.0
 // RelationFlips™ - Standard Session with UniversalFlipCard
-// CHANGES: Fix first card flip - use separate timers instead of nested setTimeout
+// CHANGES: Use pile randomness values (maxSkew, maxRotation) from admin config
 
 'use client';
 
@@ -32,12 +32,13 @@ interface StandardActiveSessionProps {
 type VoteType = 'love' | 'meh' | 'skip' | null;
 
 // Helper to generate random offset for pile cards
-function generateRandomOffset() {
+// Uses config values for maxSkew and maxRotation (defaults: 2.5, 2.0)
+function generateRandomOffset(maxSkew: number = 2.5, maxRotation: number = 2.0) {
   return {
     x: 0,
     y: 0,
-    rotation: (Math.random() - 0.5) * 4,
-    skewY: (Math.random() - 0.5) * 5
+    rotation: (Math.random() - 0.5) * (maxRotation * 2),
+    skewY: (Math.random() - 0.5) * (maxSkew * 2)
   };
 }
 
@@ -195,12 +196,14 @@ export const StandardActiveSession: React.FC<StandardActiveSessionProps> = ({
 
       // Step 3: After exit, add to discard pile
       setTimeout(() => {
-        // Add current card to discard pile
+        // Add current card to discard pile (use config randomness values)
+        const maxSkew = animConfig?.pile?.maxSkew ?? 2.5;
+        const maxRotation = animConfig?.pile?.maxRotation ?? 2.0;
         setDiscardPile(prev => [...prev, {
           id: `discard-${currentQuestion.id}-${Date.now()}`,
           foundation: getFoundationDisplay(),
           vibe: initialVibe,
-          offset: generateRandomOffset()
+          offset: generateRandomOffset(maxSkew, maxRotation)
         }]);
 
         // Step 4: Check if session complete
@@ -227,7 +230,7 @@ export const StandardActiveSession: React.FC<StandardActiveSessionProps> = ({
       }, exitDuration * 1000);
     }, flipDuration * 1000);
 
-  }, [isTransitioning, currentQuestion, cardRotation, currentIndex, initialVibe, router, onComplete, flipDuration, exitDuration, entryDuration]);
+  }, [isTransitioning, currentQuestion, cardRotation, currentIndex, initialVibe, router, onComplete, flipDuration, exitDuration, entryDuration, animConfig]);
 
   const handleVote = async (voteType: VoteType) => {
     if (isVoting || isTransitioning) return;

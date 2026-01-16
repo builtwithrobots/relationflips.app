@@ -25,6 +25,8 @@ export interface AnimationConfig {
     spacing: number;
     yOffset: number;
     stagger: number;
+    maxSkew: number;      // Max skewY angle for pile cards
+    maxRotation: number;  // Max rotation angle for pile cards
   };
   easingCurve: number[];
 }
