@@ -1,11 +1,11 @@
 // File: components/universal-flip-card/hooks/useCardAnimation.ts
 // Created: 2024-12-05
-// Version: 2.1.1
-// Last Version: 2.1.0
+// Version: 2.2.0
+// Last Version: 2.1.1
 // RelationFlips™ - Card Animation Hook
-// CHANGE: Fixed pile clearing bug - don't re-run initial pile effect on pileRandomness change
+// CHANGE: Fixed bottom card disappearing - use state instead of refs for droppingCard to ensure atomic updates
 
-import { useState, useEffect, useCallback, useRef } from 'react';
+import { useState, useEffect, useCallback } from 'react';
 import type { VibeLevel, CardAnimationState, DiscardCard } from '../types';
 import { ANIMATION_CONFIG } from '../config/animations';
 
@@ -72,9 +72,10 @@ export function useCardAnimation({
   const [discardPile, setDiscardPile] = useState<DiscardCard[]>([]);
   const [cardRotation, setCardRotation] = useState<number>(180);
   const [animationState, setAnimationState] = useState<CardAnimationState>('entering');
-  
-  const droppingCardRef = useRef<CardData | null>(null);
-  const droppingCardOffsetRef = useRef<CardOffset | null>(null);
+
+  // Use state for droppingCard to ensure proper re-renders and atomic updates
+  const [droppingCard, setDroppingCard] = useState<CardData | null>(null);
+  const [droppingCardOffset, setDroppingCardOffset] = useState<CardOffset | null>(null);
 
   const filteredCards = currentVibe 
     ? cards.filter(card => card.vibe === currentVibe)
@@ -147,13 +148,14 @@ export function useCardAnimation({
 
     setTimeout(() => {
       // Step 2: Set dropping card with its target offset and start drop
-      droppingCardRef.current = exitingCard;
-      droppingCardOffsetRef.current = targetOffset;
+      setDroppingCard(exitingCard);
+      setDroppingCardOffset(targetOffset);
       setAnimationState('exiting');
 
-      // Step 3: After drop animation completes
+      // Step 3: After drop animation completes, add to pile and clear dropping card atomically
       setTimeout(() => {
-        // Add to pile with the SAME offset that was animated to
+        // Use a single batch update to ensure atomic transition
+        // Add to pile first, then clear dropping card in next frame
         setDiscardPile(prev => [...prev, {
           id: `discard-${Date.now()}`,
           foundation: exitingCard.foundation,
@@ -161,20 +163,22 @@ export function useCardAnimation({
           offset: targetOffset
         }]);
 
-        // Clear dropping card and its offset
-        droppingCardRef.current = null;
-        droppingCardOffsetRef.current = null;
-        
+        // Clear dropping card in next frame to ensure pile card is rendered first
+        requestAnimationFrame(() => {
+          setDroppingCard(null);
+          setDroppingCardOffset(null);
+        });
+
         // Step 4: Brief pause, then new card enters
         setTimeout(() => {
           // Reset to entering state FIRST
           setAnimationState('entering');
           setCardRotation(180);
-          
+
           // Then advance to next card (this triggers new card mount)
           setTimeout(() => {
             setCurrentCardIndex(prev => prev + 1);
-            
+
             // After entry animation completes, flip to show question
             setTimeout(() => {
               setAnimationState('showing');
@@ -183,9 +187,9 @@ export function useCardAnimation({
               }, ANIMATION_CONFIG.entry.settleDelay * 1000);
             }, ANIMATION_CONFIG.entry.duration * 1000);
           }, 50); // Small delay ensures state is set before card mounts
-          
+
         }, ANIMATION_CONFIG.exit.delayBeforeNext * 1000);
-        
+
       }, ANIMATION_CONFIG.exit.duration * 1000);
     }, ANIMATION_CONFIG.flip.duration * 1000);
   }, [currentCard, pileRandomness]);
@@ -201,8 +205,8 @@ export function useCardAnimation({
     discardPile,
     cardRotation,
     animationState,
-    droppingCard: droppingCardRef.current,
-    droppingCardOffset: droppingCardOffsetRef.current,
+    droppingCard,
+    droppingCardOffset,
     setIsAutoPlaying,
     handleNextCard,
     handleFlip
