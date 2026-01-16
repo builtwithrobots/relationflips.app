@@ -1,13 +1,13 @@
 // File: app/(features)/flip-session/components/session/StandardActiveSession.tsx
 // Created: 2026-01-13
-// Version: 2.3.0
-// Last Version: 2.2.0
+// Version: 2.4.0
+// Last Version: 2.3.0
 // RelationFlips™ - Standard Session with UniversalFlipCard
-// CHANGES: Use pile randomness values (maxSkew, maxRotation) from admin config
+// CHANGES: Use ref for animationStarted to prevent cleanup from clearing timers
 
 'use client';
 
-import React, { useState, useEffect, useCallback } from 'react';
+import React, { useState, useEffect, useCallback, useRef } from 'react';
 import { motion } from 'framer-motion';
 import { useRouter } from 'next/navigation';
 import { Loader2, Heart, Meh, X as Skip, ChevronLeft, ChevronRight, AlertCircle, Users } from 'lucide-react';
@@ -90,7 +90,9 @@ export const StandardActiveSession: React.FC<StandardActiveSessionProps> = ({
 
   const [votes, setVotes] = useState<Record<number, VoteType>>({});
   const [isVoting, setIsVoting] = useState(false);
-  const [animationStarted, setAnimationStarted] = useState(false);
+
+  // Use ref instead of state - changing this should NOT trigger re-render/cleanup
+  const animationStartedRef = useRef(false);
 
   const progress = ((currentIndex + 1) / QUESTIONS_PER_SESSION) * 100;
   const currentQuestion = questions[currentIndex];
@@ -154,17 +156,25 @@ export const StandardActiveSession: React.FC<StandardActiveSessionProps> = ({
 
   // Start animation only after BOTH questions loaded AND config is ready
   // This prevents jank from config values changing mid-animation
+  // IMPORTANT: Using ref for animationStarted so setting it doesn't trigger cleanup
   useEffect(() => {
     console.log('[StandardSession] Effect check:', {
       questionsLoaded: questions.length > 0,
       isConfigReady,
-      animationStarted,
+      animationStarted: animationStartedRef.current,
       entryDuration
     });
 
-    if (questions.length > 0 && isConfigReady && !animationStarted) {
+    // Guard: only start animation once
+    if (animationStartedRef.current) {
+      console.log('[StandardSession] Animation already started, skipping');
+      return;
+    }
+
+    if (questions.length > 0 && isConfigReady) {
       console.log('[StandardSession] Starting animation sequence...');
-      setAnimationStarted(true);
+      // Set ref immediately - this does NOT trigger re-render or cleanup
+      animationStartedRef.current = true;
 
       // Capture current entryDuration to avoid closure issues
       const currentEntryDuration = entryDuration;
@@ -183,12 +193,13 @@ export const StandardActiveSession: React.FC<StandardActiveSessionProps> = ({
       }, (currentEntryDuration * 1000) + 400);
 
       return () => {
+        console.log('[StandardSession] Cleanup running - clearing timers');
         clearTimeout(entryTimer);
         clearTimeout(flipTimer);
       };
     }
   // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [questions.length, isConfigReady, animationStarted]); // Removed entryDuration - captured in closure
+  }, [questions.length, isConfigReady]); // Ref doesn't need to be in deps
 
   // Debug: Log discard pile changes
   useEffect(() => {
