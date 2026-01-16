@@ -1,9 +1,9 @@
 // File: app/rfadmin/deck-animation/page.tsx
 // Created: 2025-01-15
-// Version: 1.4.0
-// Last Version: 1.3.0
+// Version: 1.5.0
+// Last Version: 1.4.0
 // RelationFlips™ - Deck Animation Admin Page
-// CHANGE: Fixed foundation case mismatch - convert to lowercase for DB query and back to Title Case for display
+// CHANGE: Fix preset save - filter out UI-only fields (pile_max_skew, pile_max_rotation) that don't exist in DB
 
 'use client';
 
@@ -399,9 +399,13 @@ export default function DeckAnimationPage() {
     try {
       const url = '/api/admin/animation-theme/presets';
       const method = isCreating ? 'POST' : 'PUT';
+
+      // Filter out UI-only fields that don't exist in the database
+      const { pile_max_skew, pile_max_rotation, ...dbFields } = formData;
+
       const body = isCreating
-        ? formData
-        : { id: editingPreset?.id, ...formData };
+        ? dbFields
+        : { id: editingPreset?.id, ...dbFields };
 
       const res = await fetch(url, {
         method,
@@ -410,12 +414,19 @@ export default function DeckAnimationPage() {
       });
 
       if (res.ok) {
-        await fetchData();
-        if (isCreating) {
-          const data = await res.json();
+        const data = await res.json();
+        // Update local state with saved data from DB
+        if (data.preset) {
           setEditingPreset(data.preset);
+          // Refresh presets list
+          await fetchData();
+        }
+        if (isCreating) {
           setIsCreating(false);
         }
+      } else {
+        const errorData = await res.json();
+        console.error('Failed to save preset:', errorData.error);
       }
     } catch (error) {
       console.error('Failed to save preset:', error);
