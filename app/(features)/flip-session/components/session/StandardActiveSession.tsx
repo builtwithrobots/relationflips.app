@@ -1,38 +1,47 @@
 // File: app/(features)/flip-session/components/session/StandardActiveSession.tsx
 // Created: 2026-01-13
-// Version: 2.3.0
-// Last Version: 2.2.0
-// RelationFlips™ - Standard Session with UniversalFlipCard
-// CHANGES: Use pile randomness values (maxSkew, maxRotation) from admin config
+// Version: 3.0.0
+// Last Version: 2.5.0
+// RelationFlips™ - Standard Session with UniversalFlipCard & VibeCheck
+// CHANGES: Added VibeCheck - pre-fetch all vibes, elegant mid-session vibe switching
 
 'use client';
 
-import React, { useState, useEffect, useCallback } from 'react';
-import { motion } from 'framer-motion';
+import React, { useState, useEffect, useCallback, useRef } from 'react';
+import { motion, AnimatePresence } from 'framer-motion';
 import { useRouter } from 'next/navigation';
 import { Loader2, Heart, Meh, X as Skip, ChevronLeft, ChevronRight, AlertCircle, Users } from 'lucide-react';
 import { personalizeQuestion, type DatabaseQuestion } from '@/lib/utils/question-helpers';
 import { useAnimationConfig } from '@/hooks/useAnimationConfig';
 import { UniversalFlipCard } from '@/components/universal-flip-card/UniversalFlipCard';
 import { DiscardPile } from '@/components/universal-flip-card/DiscardPile';
-import type { CardAnimationState, DiscardCard, AnimationOverrides } from '@/components/universal-flip-card/types';
+import { VibeCheckPillCompact } from '@/components/vibe-check';
+import type { CardAnimationState, DiscardCard, AnimationOverrides, VibeLevel } from '@/components/universal-flip-card/types';
+import type { CardData, CardOffset } from '@/components/universal-flip-card/hooks/useCardAnimation';
 import { ANIMATION_CONFIG } from '@/components/universal-flip-card/config/animations';
 
 const QUESTIONS_PER_SESSION = 20;
+const QUESTIONS_PER_VIBE = Math.ceil(QUESTIONS_PER_SESSION * 1.5); // Extra buffer per vibe
 
 interface StandardActiveSessionProps {
   sessionId: string;
   participantNames: string[];
   foundations: string[];
   participantCount: number;
-  initialVibe: 'chill' | 'bold' | 'wild';
+  initialVibe: VibeLevel;
   onComplete: () => void;
 }
 
 type VoteType = 'love' | 'meh' | 'skip' | null;
 
+// Questions organized by vibe for instant switching
+interface QuestionsByVibe {
+  chill: DatabaseQuestion[];
+  bold: DatabaseQuestion[];
+  wild: DatabaseQuestion[];
+}
+
 // Helper to generate random offset for pile cards
-// Uses config values for maxSkew and maxRotation (defaults: 2.5, 2.0)
 function generateRandomOffset(maxSkew: number = 2.5, maxRotation: number = 2.0) {
   return {
     x: 0,
@@ -52,11 +61,10 @@ export const StandardActiveSession: React.FC<StandardActiveSessionProps> = ({
 }) => {
   const router = useRouter();
 
-  // Fetch animation config - try component-specific first, fall back to universal-flip-card
-  const { config: componentConfig, animationOverrides, isLoading: configLoading } = useAnimationConfig('standard-session');
-  const { config: universalConfig } = useAnimationConfig('universal-flip-card');
-
-  // Use component config if available, otherwise universal, otherwise defaults
+  // Fetch animation config
+  const { config: componentConfig, isLoading: configLoading } = useAnimationConfig('standard-session');
+  const { config: universalConfig, isLoading: universalConfigLoading } = useAnimationConfig('universal-flip-card');
+  const isConfigReady = !configLoading && !universalConfigLoading;
   const animConfig = componentConfig || universalConfig || null;
 
   // Build animation overrides from config
@@ -72,72 +80,103 @@ export const StandardActiveSession: React.FC<StandardActiveSessionProps> = ({
   const flipDuration = animConfig?.flip?.duration ?? ANIMATION_CONFIG.flip.duration;
   const entryDuration = animConfig?.entry?.duration ?? ANIMATION_CONFIG.entry.duration;
   const exitDuration = animConfig?.exit?.duration ?? ANIMATION_CONFIG.exit.duration;
-  const restDuration = animConfig?.rest ?? ANIMATION_CONFIG.rest;
 
-  const [questions, setQuestions] = useState<DatabaseQuestion[]>([]);
-  const [currentIndex, setCurrentIndex] = useState(0);
+  // ============================================================================
+  // VIBECHECK STATE - Questions organized by vibe for instant switching
+  // ============================================================================
+  const [questionsByVibe, setQuestionsByVibe] = useState<QuestionsByVibe>({
+    chill: [],
+    bold: [],
+    wild: []
+  });
+  const [currentVibe, setCurrentVibe] = useState<VibeLevel>(initialVibe);
+  const [currentIndex, setCurrentIndex] = useState(0); // Shared index across all vibes (Option A)
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
 
   // Animation state
-  const [cardRotation, setCardRotation] = useState<number>(180); // Start showing back
+  const [cardRotation, setCardRotation] = useState<number>(180);
   const [animationState, setAnimationState] = useState<CardAnimationState>('entering');
   const [discardPile, setDiscardPile] = useState<DiscardCard[]>([]);
   const [isTransitioning, setIsTransitioning] = useState(false);
 
+  // Dropping card state
+  const [droppingCard, setDroppingCard] = useState<CardData | null>(null);
+  const [droppingCardOffset, setDroppingCardOffset] = useState<CardOffset | null>(null);
+
   const [votes, setVotes] = useState<Record<number, VoteType>>({});
   const [isVoting, setIsVoting] = useState(false);
-  const [animationStarted, setAnimationStarted] = useState(false);
 
+  const animationStartedRef = useRef(false);
+
+  // ============================================================================
+  // COMPUTED VALUES
+  // ============================================================================
+  const questions = questionsByVibe[currentVibe];
+  const currentQuestion = questions[currentIndex % questions.length]; // Wrap around if needed
   const progress = ((currentIndex + 1) / QUESTIONS_PER_SESSION) * 100;
-  const currentQuestion = questions[currentIndex];
   const currentVote = votes[currentIndex];
+  const totalQuestionsLoaded = questionsByVibe.chill.length + questionsByVibe.bold.length + questionsByVibe.wild.length;
 
   // Get current question text with personalization
-  const getCurrentQuestionText = (): string => {
+  const getCurrentQuestionText = useCallback((): string => {
     if (!currentQuestion) return '';
     return personalizeQuestion(currentQuestion.question_text, participantNames);
-  };
+  }, [currentQuestion, participantNames]);
 
   // Get foundation display (Title Case)
-  const getFoundationDisplay = (): string => {
+  const getFoundationDisplay = useCallback((): string => {
     if (!currentQuestion?.foundation) return '';
     return currentQuestion.foundation
       .split(' ')
       .map(word => word.charAt(0).toUpperCase() + word.slice(1).toLowerCase())
       .join(' ');
-  };
+  }, [currentQuestion?.foundation]);
 
-  // Load questions from API (separate from animation start)
+  // ============================================================================
+  // LOAD QUESTIONS - Pre-fetch ALL vibes for instant VibeCheck switching
+  // ============================================================================
   useEffect(() => {
-    async function loadQuestions() {
+    async function loadAllVibeQuestions() {
       setLoading(true);
       setError(null);
 
       try {
+        console.log('[VibeCheck] Pre-fetching questions for all vibes...');
+
         const response = await fetch('/api/questions/standard', {
           method: 'POST',
           headers: { 'Content-Type': 'application/json' },
           body: JSON.stringify({
             foundations: foundations.length > 0 ? foundations.map(f => f.toLowerCase()) : null,
-            vibe: initialVibe,
             participantCount,
-            count: QUESTIONS_PER_SESSION
+            count: QUESTIONS_PER_VIBE,
+            allVibes: true // Fetch all vibes at once
           })
         });
 
         if (!response.ok) {
-          const error = await response.json();
-          throw new Error(error.error || 'Failed to load questions');
+          const errorData = await response.json();
+          throw new Error(errorData.error || 'Failed to load questions');
         }
 
-        const { questions: questionsData } = await response.json();
+        const { questions: vibeQuestions, totalCount } = await response.json();
 
-        if (!questionsData || questionsData.length === 0) {
+        if (!vibeQuestions || totalCount === 0) {
           throw new Error('No questions found');
         }
 
-        setQuestions(questionsData);
+        console.log(`[VibeCheck] Loaded ${totalCount} questions across all vibes:`, {
+          chill: vibeQuestions.chill?.length || 0,
+          bold: vibeQuestions.bold?.length || 0,
+          wild: vibeQuestions.wild?.length || 0
+        });
+
+        setQuestionsByVibe({
+          chill: vibeQuestions.chill || [],
+          bold: vibeQuestions.bold || [],
+          wild: vibeQuestions.wild || []
+        });
         setLoading(false);
       } catch (err: any) {
         console.error('❌ Failed to load questions:', err);
@@ -146,26 +185,26 @@ export const StandardActiveSession: React.FC<StandardActiveSessionProps> = ({
       }
     }
 
-    loadQuestions();
-  }, [foundations, initialVibe, participantCount]);
+    loadAllVibeQuestions();
+  }, [foundations, participantCount]);
 
-  // Start animation only after BOTH questions loaded AND config is ready
-  // This prevents jank from config values changing mid-animation
+  // ============================================================================
+  // START ANIMATION - After questions loaded AND config ready
+  // ============================================================================
   useEffect(() => {
-    if (questions.length > 0 && !configLoading && !animationStarted) {
-      setAnimationStarted(true);
+    if (animationStartedRef.current) return;
 
-      // Capture current entryDuration to avoid closure issues
+    if (totalQuestionsLoaded > 0 && isConfigReady) {
+      console.log('[StandardSession] Starting animation sequence...');
+      animationStartedRef.current = true;
+
       const currentEntryDuration = entryDuration;
 
-      // Step 1: After entry animation completes, transition to 'showing' state
       const entryTimer = setTimeout(() => {
         setAnimationState('showing');
       }, currentEntryDuration * 1000);
 
-      // Step 2: After entry + small delay, flip to reveal question
       const flipTimer = setTimeout(() => {
-        console.log('[StandardSession] Flipping card to show question');
         setCardRotation(0);
       }, (currentEntryDuration * 1000) + 400);
 
@@ -175,81 +214,156 @@ export const StandardActiveSession: React.FC<StandardActiveSessionProps> = ({
       };
     }
   // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [questions.length, configLoading, animationStarted]); // Removed entryDuration - captured in closure
+  }, [totalQuestionsLoaded, isConfigReady]);
 
-  // Debug: Log discard pile changes
-  useEffect(() => {
-    console.log('[StandardSession] Discard pile updated:', discardPile.length, 'cards');
-  }, [discardPile.length]);
+  // ============================================================================
+  // VIBECHECK - Handle vibe change with smooth transition
+  // ============================================================================
+  const handleVibeChange = useCallback((newVibe: VibeLevel) => {
+    if (newVibe === currentVibe || isTransitioning) return;
 
-  // Handle card flip
+    console.log(`[VibeCheck] Switching vibe: ${currentVibe} → ${newVibe}`);
+    setIsTransitioning(true);
+
+    // Pre-generate offset for dropping card
+    const maxSkew = animConfig?.pile?.maxSkew ?? 2.5;
+    const maxRotation = animConfig?.pile?.maxRotation ?? 2.0;
+    const targetOffset = generateRandomOffset(maxSkew, maxRotation);
+
+    // Store current card for drop animation
+    const exitingCard: CardData = {
+      id: currentQuestion?.id || 'vibe-change',
+      question: getCurrentQuestionText(),
+      foundation: getFoundationDisplay(),
+      vibe: currentVibe
+    };
+
+    // Step 1: Flip current card to back
+    if (cardRotation === 0) {
+      setCardRotation(180);
+    }
+
+    // Step 2: Drop current card, switch vibe, bring in new card
+    setTimeout(() => {
+      setDroppingCard(exitingCard);
+      setDroppingCardOffset(targetOffset);
+      setAnimationState('exiting');
+
+      setTimeout(() => {
+        // Add to discard pile
+        if (currentQuestion) {
+          setDiscardPile(prev => [...prev, {
+            id: `discard-${currentQuestion.id}-${Date.now()}`,
+            foundation: exitingCard.foundation,
+            vibe: exitingCard.vibe,
+            offset: targetOffset
+          }]);
+        }
+
+        // Clear dropping card
+        requestAnimationFrame(() => {
+          setDroppingCard(null);
+          setDroppingCardOffset(null);
+        });
+
+        // Switch vibe and advance to next question
+        setTimeout(() => {
+          setCurrentVibe(newVibe);
+          setCurrentIndex(prev => prev + 1);
+          setAnimationState('entering');
+          setCardRotation(180);
+
+          setTimeout(() => {
+            setAnimationState('showing');
+            setTimeout(() => {
+              setCardRotation(0);
+              setIsTransitioning(false);
+            }, 300);
+          }, entryDuration * 1000);
+        }, 50);
+
+      }, exitDuration * 1000);
+    }, flipDuration * 1000);
+
+  }, [currentVibe, isTransitioning, currentQuestion, cardRotation, animConfig, getCurrentQuestionText, getFoundationDisplay, flipDuration, exitDuration, entryDuration]);
+
+  // ============================================================================
+  // CARD NAVIGATION
+  // ============================================================================
   const handleFlip = useCallback(() => {
     if (!isTransitioning) {
       setCardRotation(prev => prev === 0 ? 180 : 0);
     }
   }, [isTransitioning]);
 
-  // Handle moving to next card with animation
   const transitionToNextCard = useCallback(() => {
     if (isTransitioning || !currentQuestion) return;
 
     setIsTransitioning(true);
 
-    // Step 1: Flip to back if showing front
+    const maxSkew = animConfig?.pile?.maxSkew ?? 2.5;
+    const maxRotation = animConfig?.pile?.maxRotation ?? 2.0;
+    const targetOffset = generateRandomOffset(maxSkew, maxRotation);
+
+    const exitingCard: CardData = {
+      id: currentQuestion.id,
+      question: getCurrentQuestionText(),
+      foundation: getFoundationDisplay(),
+      vibe: currentVibe
+    };
+
     if (cardRotation === 0) {
       setCardRotation(180);
     }
 
-    // Step 2: After flip, start exit animation
     setTimeout(() => {
+      setDroppingCard(exitingCard);
+      setDroppingCardOffset(targetOffset);
       setAnimationState('exiting');
 
-      // Step 3: After exit, add to discard pile
       setTimeout(() => {
-        // Add current card to discard pile (use config randomness values)
-        const maxSkew = animConfig?.pile?.maxSkew ?? 2.5;
-        const maxRotation = animConfig?.pile?.maxRotation ?? 2.0;
         setDiscardPile(prev => [...prev, {
           id: `discard-${currentQuestion.id}-${Date.now()}`,
-          foundation: getFoundationDisplay(),
-          vibe: initialVibe,
-          offset: generateRandomOffset(maxSkew, maxRotation)
+          foundation: exitingCard.foundation,
+          vibe: exitingCard.vibe,
+          offset: targetOffset
         }]);
 
-        // Step 4: Check if session complete
+        requestAnimationFrame(() => {
+          setDroppingCard(null);
+          setDroppingCardOffset(null);
+        });
+
         if (currentIndex >= QUESTIONS_PER_SESSION - 1) {
           router.push('/dashboard');
           onComplete();
           return;
         }
 
-        // Step 5: Move to next card
-        setCurrentIndex(prev => prev + 1);
-        setAnimationState('entering');
-        setCardRotation(180);
-
-        // Step 6: After entry, show new card
         setTimeout(() => {
-          setAnimationState('showing');
+          setCurrentIndex(prev => prev + 1);
+          setAnimationState('entering');
+          setCardRotation(180);
+
           setTimeout(() => {
-            setCardRotation(0);
-            setIsTransitioning(false);
-          }, 300);
-        }, entryDuration * 1000);
+            setAnimationState('showing');
+            setTimeout(() => {
+              setCardRotation(0);
+              setIsTransitioning(false);
+            }, 300);
+          }, entryDuration * 1000);
+        }, 50);
 
       }, exitDuration * 1000);
     }, flipDuration * 1000);
 
-  }, [isTransitioning, currentQuestion, cardRotation, currentIndex, initialVibe, router, onComplete, flipDuration, exitDuration, entryDuration, animConfig]);
+  }, [isTransitioning, currentQuestion, cardRotation, currentIndex, currentVibe, router, onComplete, flipDuration, exitDuration, entryDuration, animConfig, getCurrentQuestionText, getFoundationDisplay]);
 
   const handleVote = async (voteType: VoteType) => {
     if (isVoting || isTransitioning) return;
 
     setIsVoting(true);
     setVotes(prev => ({ ...prev, [currentIndex]: voteType }));
-
-    // TODO: Save vote to database
-    // await saveQuestionVote(sessionId, currentQuestion.id, voteType);
 
     setTimeout(() => {
       setIsVoting(false);
@@ -265,7 +379,6 @@ export const StandardActiveSession: React.FC<StandardActiveSessionProps> = ({
 
   const handlePrevious = () => {
     if (currentIndex > 0 && !isTransitioning) {
-      // Remove last card from discard pile
       setDiscardPile(prev => prev.slice(0, -1));
       setCurrentIndex(prev => prev - 1);
       setCardRotation(0);
@@ -279,20 +392,22 @@ export const StandardActiveSession: React.FC<StandardActiveSessionProps> = ({
     }
   };
 
-  // Wait for both questions AND config before showing session
-  if (loading || configLoading) {
+  // ============================================================================
+  // LOADING STATE
+  // ============================================================================
+  if (loading || !isConfigReady) {
     return (
       <div className="min-h-screen flex items-center justify-center bg-gradient-to-br from-[#ffd9c0] via-white to-[#ff6f61]">
         <motion.div initial={{ opacity: 0, scale: 0.9 }} animate={{ opacity: 1, scale: 1 }} className="text-center">
           <Loader2 className="w-16 h-16 mx-auto mb-4 text-primary-500 animate-spin" />
           <h2 className="text-2xl font-bold text-gray-900 mb-2">Loading Questions</h2>
-          <p className="text-gray-600">Preparing your session...</p>
+          <p className="text-gray-600">Preparing your VibeCheck session...</p>
         </motion.div>
       </div>
     );
   }
 
-  if (error || questions.length === 0) {
+  if (error || totalQuestionsLoaded === 0) {
     return (
       <div className="min-h-screen flex items-center justify-center bg-gradient-to-br from-[#ffd9c0] via-white to-[#ff6f61] p-4">
         <motion.div initial={{ opacity: 0, scale: 0.9 }} animate={{ opacity: 1, scale: 1 }} className="bg-white rounded-3xl shadow-2xl p-8 max-w-md w-full text-center">
@@ -307,52 +422,77 @@ export const StandardActiveSession: React.FC<StandardActiveSessionProps> = ({
     );
   }
 
+  // ============================================================================
+  // RENDER
+  // ============================================================================
   return (
     <div className="min-h-screen bg-gradient-to-br from-[#ffd9c0] via-white to-[#ff6f61] relative">
-      {/* Header */}
+      {/* Header with VibeCheck */}
       <div className="fixed top-0 left-0 right-0 bg-white/95 backdrop-blur-sm shadow-md z-40 px-4 py-3">
-        <div className="max-w-4xl mx-auto flex items-center justify-between">
-          <div className="flex items-center gap-3">
-            <Users className="w-5 h-5 text-primary-500" />
-            <div>
+        <div className="max-w-4xl mx-auto">
+          {/* Top row: Participants, VibeCheck, Exit */}
+          <div className="flex items-center justify-between mb-2">
+            <div className="flex items-center gap-2">
+              <Users className="w-4 h-4 text-primary-500" />
               <p className="text-sm font-semibold text-gray-900">{participantNames.join(', ')}</p>
-              <p className="text-xs text-gray-500">Question {currentIndex + 1} of {QUESTIONS_PER_SESSION}</p>
             </div>
+
+            {/* VibeCheck Pill - Center */}
+            <VibeCheckPillCompact
+              currentVibe={currentVibe}
+              onVibeChange={handleVibeChange}
+              disabled={isTransitioning}
+            />
+
+            <button onClick={handleExit} className="p-2 text-gray-500 hover:text-gray-700 hover:bg-gray-100 rounded-lg transition-colors">
+              <Skip className="w-5 h-5" />
+            </button>
           </div>
-          <button onClick={handleExit} className="p-2 text-gray-500 hover:text-gray-700 hover:bg-gray-100 rounded-lg transition-colors">
-            <Skip className="w-5 h-5" />
-          </button>
-        </div>
-        <div className="max-w-4xl mx-auto mt-2">
-          <div className="h-1.5 bg-gray-200 rounded-full overflow-hidden">
-            <motion.div className="h-full bg-gradient-to-r from-primary-500 to-primary-600" initial={{ width: 0 }} animate={{ width: `${progress}%` }} transition={{ duration: 0.5 }} />
+
+          {/* Progress bar */}
+          <div className="flex items-center gap-2">
+            <p className="text-xs text-gray-500 min-w-[60px]">
+              {currentIndex + 1} / {QUESTIONS_PER_SESSION}
+            </p>
+            <div className="flex-1 h-1.5 bg-gray-200 rounded-full overflow-hidden">
+              <motion.div
+                className="h-full bg-gradient-to-r from-primary-500 to-primary-600"
+                initial={{ width: 0 }}
+                animate={{ width: `${progress}%` }}
+                transition={{ duration: 0.5 }}
+              />
+            </div>
           </div>
         </div>
       </div>
 
       {/* Card Area with Discard Pile */}
-      <div className="pt-24 pb-32 px-4">
+      <div className="pt-28 pb-32 px-4">
         <div className="max-w-md mx-auto relative" style={{ aspectRatio: '5/7', maxHeight: '60vh' }}>
-          {/* Discard Pile (behind active card) */}
           <DiscardPile
             discardPile={discardPile}
+            droppingCard={droppingCard}
+            droppingCardOffset={droppingCardOffset}
             maxVisible={animConfig?.pile?.maxVisible ?? 5}
             spacing={animConfig?.pile?.spacing ?? 3}
             yOffset={animConfig?.pile?.yOffset ?? 2}
+            animationOverrides={cardAnimationOverrides ? { exit: cardAnimationOverrides.exit } : undefined}
           />
 
-          {/* Active Card */}
-          {currentQuestion && (
-            <UniversalFlipCard
-              question={getCurrentQuestionText()}
-              foundation={getFoundationDisplay()}
-              vibe={initialVibe}
-              cardRotation={cardRotation}
-              animationState={animationState}
-              onFlip={handleFlip}
-              animationOverrides={cardAnimationOverrides ?? undefined}
-            />
-          )}
+          <AnimatePresence mode="wait">
+            {currentQuestion && (
+              <UniversalFlipCard
+                key={`${currentVibe}-${currentIndex}`}
+                question={getCurrentQuestionText()}
+                foundation={getFoundationDisplay()}
+                vibe={currentVibe}
+                cardRotation={cardRotation}
+                animationState={animationState}
+                onFlip={handleFlip}
+                animationOverrides={cardAnimationOverrides ?? undefined}
+              />
+            )}
+          </AnimatePresence>
         </div>
       </div>
 
