@@ -10,7 +10,7 @@
 import { memo, useEffect, useState, useCallback } from 'react';
 import { motion, useReducedMotion } from 'framer-motion';
 import { Pacifico } from 'next/font/google';
-import { MessageSquareHeart, ArrowLeft, ArrowRight } from 'lucide-react';
+import { MessageSquareHeart, ArrowLeft, ArrowRight, Snowflake, Zap, Flame } from 'lucide-react';
 import type { UniversalCardProps, CardAnimationState } from './types';
 import { getFoundationColor } from './config/foundations';
 import { ANIMATION_CONFIG, EASE_OUT_QUART } from './config/animations';
@@ -29,6 +29,16 @@ const montserratFont = {
 const vibeFont = {
   fontFamily: pacifico.style.fontFamily,
   fontWeight: 400
+};
+
+// Get the correct Lucide icon for each vibe level
+const getVibeIcon = (vibe: string) => {
+  const vibeIcons: Record<string, typeof Snowflake> = {
+    chill: Snowflake,
+    bold: Zap,
+    wild: Flame
+  };
+  return vibeIcons[vibe.toLowerCase()] || Snowflake;
 };
 
 export const UniversalFlipCard = memo(function UniversalFlipCard({
@@ -329,8 +339,12 @@ const CardFront = memo(function CardFront({
             >
               {foundation}
             </span>
-            <span className="text-xs sm:text-sm text-gray-500 uppercase tracking-wide">
+            <span className="flex items-center gap-1 text-xs sm:text-sm text-gray-500 uppercase tracking-wide">
               {vibe} vibe
+              {(() => {
+                const VibeIcon = getVibeIcon(vibe);
+                return <VibeIcon className="w-3.5 h-3.5 sm:w-4 sm:h-4" />;
+              })()}
             </span>
           </div>
           

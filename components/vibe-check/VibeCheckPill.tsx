@@ -8,7 +8,7 @@
 
 import { memo } from 'react';
 import { motion } from 'framer-motion';
-import { Flame, Sparkles, Zap } from 'lucide-react';
+import { Snowflake, Zap, Flame } from 'lucide-react';
 
 type VibeLevel = 'chill' | 'bold' | 'wild';
 
@@ -23,28 +23,28 @@ interface VibeCheckPillProps {
 // Vibe configurations with colors and icons
 const VIBE_CONFIG: Record<VibeLevel, {
   label: string;
-  icon: typeof Sparkles;
+  icon: typeof Snowflake;
   bgColor: string;
   textColor: string;
   activeGlow: string;
 }> = {
   chill: {
     label: 'Chill',
-    icon: Sparkles,
+    icon: Snowflake,
     bgColor: 'bg-sky-500',
     textColor: 'text-sky-600',
     activeGlow: 'shadow-sky-500/50'
   },
   bold: {
     label: 'Bold',
-    icon: Flame,
+    icon: Zap,
     bgColor: 'bg-amber-500',
     textColor: 'text-amber-600',
     activeGlow: 'shadow-amber-500/50'
   },
   wild: {
     label: 'Wild',
-    icon: Zap,
+    icon: Flame,
     bgColor: 'bg-rose-500',
     textColor: 'text-rose-600',
     activeGlow: 'shadow-rose-500/50'
