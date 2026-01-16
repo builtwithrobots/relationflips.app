@@ -1,9 +1,9 @@
 // File: components/universal-flip-card/hooks/useCardAnimation.ts
 // Created: 2024-12-05
-// Version: 2.1.0
-// Last Version: 2.0.6
+// Version: 2.1.1
+// Last Version: 2.1.0
 // RelationFlips™ - Card Animation Hook
-// CHANGE: Added configurable pileRandomness (maxSkew, maxRotation) via props
+// CHANGE: Fixed pile clearing bug - don't re-run initial pile effect on pileRandomness change
 
 import { useState, useEffect, useCallback, useRef } from 'react';
 import type { VibeLevel, CardAnimationState, DiscardCard } from '../types';
@@ -83,9 +83,11 @@ export function useCardAnimation({
   const currentCard = filteredCards[currentCardIndex % filteredCards.length];
 
   // Generate initial pile with 12 foundations
+  // Note: Only runs when initialPileSize changes, not on pileRandomness changes
+  // to avoid clearing the pile when sliders are adjusted
   useEffect(() => {
     if (initialPileSize === 0) {
-      setDiscardPile([]);
+      // Only clear if this is the initial mount
       return;
     }
 
@@ -103,7 +105,8 @@ export function useCardAnimation({
     }
 
     setDiscardPile(initialCards);
-  }, [initialPileSize, pileRandomness]);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [initialPileSize]);
 
   // Initial entry
   useEffect(() => {

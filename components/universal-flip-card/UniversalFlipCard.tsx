@@ -56,7 +56,14 @@ export const UniversalFlipCard = memo(function UniversalFlipCard({
     entry: { ...ANIMATION_CONFIG.entry, ...animationOverrides.entry },
     exit: { ...ANIMATION_CONFIG.exit, ...animationOverrides.exit },
     flip: { ...ANIMATION_CONFIG.flip, ...animationOverrides.flip },
-    pile: { ...ANIMATION_CONFIG.pile, ...animationOverrides.pile },
+    pile: {
+      ...ANIMATION_CONFIG.pile,
+      ...animationOverrides.pile,
+      randomness: {
+        ...ANIMATION_CONFIG.pile.randomness,
+        ...animationOverrides.pile?.randomness
+      }
+    },
     rest: animationOverrides.rest ?? ANIMATION_CONFIG.rest
   } : ANIMATION_CONFIG;
 
