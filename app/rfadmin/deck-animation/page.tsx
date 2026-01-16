@@ -1,9 +1,9 @@
 // File: app/rfadmin/deck-animation/page.tsx
 // Created: 2025-01-15
-// Version: 1.3.0
-// Last Version: 1.2.0
+// Version: 1.4.0
+// Last Version: 1.3.0
 // RelationFlips™ - Deck Animation Admin Page
-// CHANGE: Added slider direction indicators and configurable pile skew/rotation
+// CHANGE: Fixed foundation case mismatch - convert to lowercase for DB query and back to Title Case for display
 
 'use client';
 
@@ -132,6 +132,12 @@ export default function DeckAnimationPage() {
   }>>([]);
   const [isLoadingQuestions, setIsLoadingQuestions] = useState(false);
 
+  // Helper to convert foundation from db format (lowercase) to display format (Title Case)
+  const toTitleCase = (str: string) => str
+    .split(' ')
+    .map(word => word.charAt(0).toUpperCase() + word.slice(1))
+    .join(' ');
+
   // Fetch questions from database
   const fetchQuestions = useCallback(async () => {
     if (selectedFoundations.size === 0) return;
@@ -152,7 +158,8 @@ export default function DeckAnimationPage() {
           method: 'POST',
           headers: { 'Content-Type': 'application/json' },
           body: JSON.stringify({
-            foundations: Array.from(selectedFoundations),
+            // Convert to lowercase for database query (db stores lowercase foundations)
+            foundations: Array.from(selectedFoundations).map(f => f.toLowerCase()),
             vibe,
             participantCount: 2,
             count: 20 // Get enough questions per vibe
@@ -165,7 +172,8 @@ export default function DeckAnimationPage() {
             allQuestions.push(...data.questions.map((q: any) => ({
               id: q.id,
               question_text: q.question_text,
-              foundation: q.foundation,
+              // Convert foundation back to Title Case for display
+              foundation: toTitleCase(q.foundation),
               vibe: vibe as VibeLevel
             })));
           }
