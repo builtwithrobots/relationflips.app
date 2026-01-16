@@ -1,9 +1,9 @@
 // File: components/universal-flip-card/DiscardPile.tsx
 // Created: 2024-12-05
-// Version: 2.2.0
-// Last Version: 2.1.0
+// Version: 2.3.0
+// Last Version: 2.2.0
 // RelationFlips™ - Universal Discard Pile Component
-// CHANGE: Fixed position/zIndex stability - only dropping card should animate, existing cards stay put
+// CHANGE: Fixed pile movement - higher zIndex for DroppingCard, explicit memo comparison, GPU layer isolation
 
 'use client';
 
@@ -91,7 +91,7 @@ export const DiscardPile = memo(function DiscardPile({
           card={droppingCard}
           targetOffset={droppingCardOffset}
           position={visibleCards.length}
-          zIndex={50 + visibleCards.length}
+          zIndex={200}
           isMobile={isMobile}
           spacing={spacing}
           yOffset={yOffset}
@@ -111,36 +111,52 @@ interface PileCardProps {
   yOffset: number;
 }
 
-const PileCard = memo(function PileCard({
-  card,
-  position,
-  zIndex,
-  isMobile,
-  spacing,
-  yOffset
-}: PileCardProps) {
-  const foundationColor = getFoundationColor(card.foundation);
-  const y = yOffset + (position * spacing);
-  const skewY = card.offset?.skewY ?? 0;
-  const rotation = card.offset?.rotation ?? 0;
+const PileCard = memo(
+  function PileCard({
+    card,
+    position,
+    zIndex,
+    isMobile,
+    spacing,
+    yOffset
+  }: PileCardProps) {
+    const foundationColor = getFoundationColor(card.foundation);
+    const y = yOffset + (position * spacing);
+    const skewY = card.offset?.skewY ?? 0;
+    const rotation = card.offset?.rotation ?? 0;
 
-  return (
-    <div
-      className="absolute inset-0 w-full h-full rounded-2xl overflow-hidden shadow-lg"
-      style={{
-        backgroundColor: foundationColor,
-        transform: `translateY(${y}px) rotate(${rotation}deg) skewY(${skewY}deg)`,
-        zIndex
-      }}
-    >
-      <CardContent
-        foundation={card.foundation}
-        vibe={card.vibe}
-        isMobile={isMobile}
-      />
-    </div>
-  );
-});
+    return (
+      <div
+        className="absolute inset-0 w-full h-full rounded-2xl overflow-hidden shadow-lg"
+        style={{
+          backgroundColor: foundationColor,
+          transform: `translateY(${y}px) rotate(${rotation}deg) skewY(${skewY}deg)`,
+          zIndex,
+          // GPU layer isolation - prevents this card from being affected by sibling changes
+          willChange: 'transform',
+          backfaceVisibility: 'hidden'
+        }}
+      >
+        <CardContent
+          foundation={card.foundation}
+          vibe={card.vibe}
+          isMobile={isMobile}
+        />
+      </div>
+    );
+  },
+  // Explicit memo comparison - only re-render if these specific values change
+  (prevProps, nextProps) => {
+    return (
+      prevProps.card.id === nextProps.card.id &&
+      prevProps.position === nextProps.position &&
+      prevProps.zIndex === nextProps.zIndex &&
+      prevProps.isMobile === nextProps.isMobile &&
+      prevProps.spacing === nextProps.spacing &&
+      prevProps.yOffset === nextProps.yOffset
+    );
+  }
+);
 
 interface DroppingCardProps {
   card: CardData;
