@@ -82,12 +82,16 @@ export function useAnimationConfig(componentKey: string): UseAnimationConfigResu
 
         const data = await response.json();
 
+        // Debug logging - remove in production
+        console.log(`[AnimationConfig] Fetched config for "${componentKey}":`, data);
+
         if (data.disabled) {
           setIsDisabled(true);
           setConfig(null);
         } else {
           setConfig(data.config);
           setIsDisabled(false);
+          console.log(`[AnimationConfig] Applied config:`, data.config);
         }
       } catch (err) {
         console.error('Error fetching animation config:', err);

@@ -1,9 +1,9 @@
 // File: app/(features)/flip-session/components/session/StandardActiveSession.tsx
 // Created: 2026-01-13
-// Version: 1.3.0
-// Last Version: 1.2.0
+// Version: 1.4.0
+// Last Version: 1.3.0
 // RelationFlips™ - Standard Session (Simple Card Animation)
-// CHANGES: Import personalizeQuestion from client-safe utility
+// CHANGES: Integrate animation config from admin settings
 
 'use client';
 
@@ -12,6 +12,7 @@ import { motion } from 'framer-motion';
 import { useRouter } from 'next/navigation';
 import { Loader2, Heart, Meh, X as Skip, ChevronLeft, ChevronRight, AlertCircle, Users } from 'lucide-react';
 import { personalizeQuestion, type DatabaseQuestion } from '@/lib/utils/question-helpers';
+import { useAnimationConfig } from '@/hooks/useAnimationConfig';
 
 const QUESTIONS_PER_SESSION = 20;
 
@@ -26,6 +27,10 @@ interface StandardActiveSessionProps {
 
 type VoteType = 'love' | 'meh' | 'skip' | null;
 
+// Default animation values (used as fallback)
+const DEFAULT_FLIP_DURATION = 0.6;
+const DEFAULT_REST_DURATION = 2000; // ms before auto-flip
+
 export const StandardActiveSession: React.FC<StandardActiveSessionProps> = ({
   sessionId,
   participantNames,
@@ -35,12 +40,27 @@ export const StandardActiveSession: React.FC<StandardActiveSessionProps> = ({
   onComplete
 }) => {
   const router = useRouter();
-  
+
+  // Fetch animation config from admin settings
+  const { config: animationConfig, isLoading: configLoading } = useAnimationConfig('standard-session');
+
+  // Animation timing values from config or defaults
+  const flipDuration = animationConfig?.flip?.duration ?? DEFAULT_FLIP_DURATION;
+  const restDuration = animationConfig?.rest ?? DEFAULT_REST_DURATION;
+
+  // Debug logging - remove in production
+  console.log('[StandardSession] Animation values:', {
+    flipDuration,
+    restDuration,
+    configLoading,
+    hasConfig: !!animationConfig
+  });
+
   const [questions, setQuestions] = useState<DatabaseQuestion[]>([]);
   const [currentIndex, setCurrentIndex] = useState(0);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
-  
+
   const [isFlipped, setIsFlipped] = useState(false);
   const [votes, setVotes] = useState<Record<number, VoteType>>({});
   const [isVoting, setIsVoting] = useState(false);
@@ -90,11 +110,11 @@ export const StandardActiveSession: React.FC<StandardActiveSessionProps> = ({
     loadQuestions();
   }, [foundations, initialVibe, participantCount]);
 
-  // Auto-flip card after 2 seconds
+  // Auto-flip card after rest duration (from admin config or default)
   useEffect(() => {
-    const timer = setTimeout(() => setIsFlipped(true), 2000);
+    const timer = setTimeout(() => setIsFlipped(true), restDuration);
     return () => clearTimeout(timer);
-  }, [currentIndex]);
+  }, [currentIndex, restDuration]);
 
   const getCurrentQuestion = (): string => {
     if (!currentQuestion) return '';
@@ -205,7 +225,7 @@ export const StandardActiveSession: React.FC<StandardActiveSessionProps> = ({
               className="relative w-full h-full"
               style={{ transformStyle: 'preserve-3d' }}
               animate={{ rotateY: isFlipped ? 180 : 0 }}
-              transition={{ duration: 0.6, ease: 'easeInOut' }}
+              transition={{ duration: flipDuration, ease: 'easeInOut' }}
             >
               {/* Front - Logo */}
               <div
