@@ -1,21 +1,21 @@
 // File: components/universal-flip-card/UniversalFlipCard.tsx
 // Created: 2024-12-05
-// Version: 1.3.0
-// Last Version: 1.2.1
+// Version: 1.4.0
+// Last Version: 1.3.0
 // RelationFlips™ - Universal Flip Card Component
-// CHANGE: Added optional questionId prop to display database ID in light grey for admin/debug
+// CHANGE: Added ADA compliance (reduced motion, keyboard nav, ARIA labels, focus states) and improved responsiveness
 
 'use client';
 
-import { memo } from 'react';
-import { motion } from 'framer-motion';
+import { memo, useEffect, useState, useCallback } from 'react';
+import { motion, useReducedMotion } from 'framer-motion';
 import { Pacifico } from 'next/font/google';
 import { MessageSquareHeart, ArrowLeft, ArrowRight } from 'lucide-react';
 import type { UniversalCardProps, CardAnimationState } from './types';
 import { getFoundationColor } from './config/foundations';
 import { ANIMATION_CONFIG, EASE_OUT_QUART } from './config/animations';
 
-const pacifico = Pacifico({ 
+const pacifico = Pacifico({
   weight: '400',
   subsets: ['latin'],
   display: 'swap',
@@ -51,7 +51,23 @@ export const UniversalFlipCard = memo(function UniversalFlipCard({
 }: UniversalCardProps) {
   const foundationColor = getFoundationColor(foundation);
   const isExiting = animationState === 'exiting';
-  
+
+  // ADA: Respect user's reduced motion preference
+  const prefersReducedMotion = useReducedMotion();
+
+  // ADA: Announce card changes to screen readers
+  const [announcement, setAnnouncement] = useState('');
+
+  useEffect(() => {
+    // Announce new question to screen readers
+    const isShowingFront = cardRotation === 0;
+    if (isShowingFront && animationState === 'showing') {
+      setAnnouncement(`New question: ${question}. Foundation: ${foundation}. Vibe: ${vibe}`);
+    } else if (!isShowingFront) {
+      setAnnouncement(`Card flipped. Foundation: ${foundation}. Vibe: ${vibe}`);
+    }
+  }, [question, foundation, vibe, cardRotation, animationState]);
+
   const animConfig = animationOverrides ? {
     entry: { ...ANIMATION_CONFIG.entry, ...animationOverrides.entry },
     exit: { ...ANIMATION_CONFIG.exit, ...animationOverrides.exit },
@@ -67,18 +83,56 @@ export const UniversalFlipCard = memo(function UniversalFlipCard({
     rest: animationOverrides.rest ?? ANIMATION_CONFIG.rest
   } : ANIMATION_CONFIG;
 
+  // ADA: If user prefers reduced motion, use instant transitions
+  const getAnimationDuration = (duration: number) => {
+    return prefersReducedMotion ? 0.01 : duration;
+  };
+
   const handleCardClick = () => {
     if (onFlip) onFlip();
   };
 
+  // ADA: Keyboard navigation handler
+  const handleKeyDown = useCallback((e: React.KeyboardEvent) => {
+    switch (e.key) {
+      case 'Enter':
+      case ' ':
+        e.preventDefault();
+        if (onFlip) onFlip();
+        break;
+      case 'ArrowRight':
+        e.preventDefault();
+        if (canNavigateNext && onNext) onNext();
+        break;
+      case 'ArrowLeft':
+        e.preventDefault();
+        if (canNavigatePrev && onPrev) onPrev();
+        break;
+    }
+  }, [onFlip, onNext, onPrev, canNavigateNext, canNavigatePrev]);
+
   return (
-    <div className={`relative w-full h-full ${className}`}>
+    <div
+      className={`relative w-full h-full ${className}`}
+      role="region"
+      aria-label="Question card"
+    >
+      {/* ADA: Screen reader announcements */}
+      <div
+        role="status"
+        aria-live="polite"
+        aria-atomic="true"
+        className="sr-only"
+      >
+        {announcement}
+      </div>
+
       {showNavigation && (
         <>
           {canNavigatePrev && onPrev && (
             <button
               onClick={onPrev}
-              className="absolute left-4 top-1/2 -translate-y-1/2 z-10 w-12 h-12 bg-white shadow-lg rounded-full flex items-center justify-center text-gray-600 hover:text-gray-900 hover:shadow-xl transition-all duration-200"
+              className="absolute left-4 top-1/2 -translate-y-1/2 z-10 w-12 h-12 bg-white shadow-lg rounded-full flex items-center justify-center text-gray-600 hover:text-gray-900 hover:shadow-xl transition-all duration-200 focus:outline-none focus:ring-2 focus:ring-coral-500 focus:ring-offset-2"
               aria-label="Previous question"
             >
               <ArrowLeft className="w-5 h-5" />
@@ -88,7 +142,7 @@ export const UniversalFlipCard = memo(function UniversalFlipCard({
           {canNavigateNext && onNext && (
             <button
               onClick={onNext}
-              className="absolute right-4 top-1/2 -translate-y-1/2 z-10 w-12 h-12 bg-white shadow-lg rounded-full flex items-center justify-center text-gray-600 hover:text-gray-900 hover:shadow-xl transition-all duration-200"
+              className="absolute right-4 top-1/2 -translate-y-1/2 z-10 w-12 h-12 bg-white shadow-lg rounded-full flex items-center justify-center text-gray-600 hover:text-gray-900 hover:shadow-xl transition-all duration-200 focus:outline-none focus:ring-2 focus:ring-coral-500 focus:ring-offset-2"
               aria-label="Next question"
             >
               <ArrowRight className="w-5 h-5" />
@@ -100,24 +154,28 @@ export const UniversalFlipCard = memo(function UniversalFlipCard({
       <motion.div
         key={`card-${question}`}
         className="absolute inset-0 w-full h-full"
-        style={{ 
+        style={{
           zIndex: 1000,
-          willChange: 'transform, opacity'
+          willChange: prefersReducedMotion ? 'auto' : 'transform, opacity'
         }}
-        initial={{ 
+        initial={{
           opacity: 1,
-          y: animConfig.entry.distance,
+          y: prefersReducedMotion ? 0 : animConfig.entry.distance,
         }}
-        animate={{ 
+        animate={{
           opacity: animationState === 'exiting' ? 0 : 1,
-          y: animationState === 'exiting' ? animConfig.exit.distance : 0,
+          y: animationState === 'exiting'
+            ? (prefersReducedMotion ? 0 : animConfig.exit.distance)
+            : 0,
         }}
-        transition={{ 
-          opacity: { duration: animationState === 'exiting' ? 0.4 : 0.2 },
-          y: { 
-            duration: animationState === 'exiting' 
-              ? animConfig.exit.duration 
-              : animConfig.entry.duration,
+        transition={{
+          opacity: { duration: getAnimationDuration(animationState === 'exiting' ? 0.4 : 0.2) },
+          y: {
+            duration: getAnimationDuration(
+              animationState === 'exiting'
+                ? animConfig.exit.duration
+                : animConfig.entry.duration
+            ),
             ease: animationState === 'exiting' ? EASE_OUT_QUART : animConfig.entry.ease
           }
         }}
@@ -132,7 +190,9 @@ export const UniversalFlipCard = memo(function UniversalFlipCard({
             isExiting={isExiting}
             foundationColor={foundationColor}
             animConfig={animConfig}
+            prefersReducedMotion={prefersReducedMotion ?? false}
             onCardClick={handleCardClick}
+            onKeyDown={handleKeyDown}
           />
         </motion.div>
     </div>
@@ -149,7 +209,9 @@ interface CardInnerProps {
   isExiting: boolean;
   foundationColor: string;
   animConfig: typeof ANIMATION_CONFIG;
+  prefersReducedMotion: boolean;
   onCardClick: () => void;
+  onKeyDown: (e: React.KeyboardEvent) => void;
 }
 
 const CardInner = memo(function CardInner({
@@ -162,25 +224,35 @@ const CardInner = memo(function CardInner({
   isExiting,
   foundationColor,
   animConfig,
-  onCardClick
+  prefersReducedMotion,
+  onCardClick,
+  onKeyDown
 }: CardInnerProps) {
+  const isShowingBack = rotateY !== 0;
+
   return (
     <div style={{ perspective: '1500px' }} className="w-full h-full">
       <motion.div
-        className="relative w-full h-full cursor-pointer"
-        style={{ 
+        className="relative w-full h-full cursor-pointer focus:outline-none focus-visible:ring-4 focus-visible:ring-coral-500 focus-visible:ring-offset-2 rounded-2xl"
+        style={{
           transformStyle: 'preserve-3d',
-          willChange: 'transform'
+          willChange: prefersReducedMotion ? 'auto' : 'transform'
         }}
         onClick={onCardClick}
-        initial={{ rotateY }}
-        animate={{ 
-          rotateY
-        }}
-        transition={{ 
-          rotateY: { 
-            duration: animConfig.flip.duration, 
-            ease: animConfig.flip.ease 
+        onKeyDown={onKeyDown}
+        tabIndex={0}
+        role="button"
+        aria-pressed={isShowingBack}
+        aria-label={isShowingBack
+          ? `Card showing ${foundation} foundation, ${vibe} vibe. Press Enter or Space to flip and see question.`
+          : `Question: ${question}. Press Enter or Space to flip card.`
+        }
+        initial={{ rotateY: prefersReducedMotion ? rotateY : rotateY }}
+        animate={{ rotateY }}
+        transition={{
+          rotateY: {
+            duration: prefersReducedMotion ? 0.01 : animConfig.flip.duration,
+            ease: animConfig.flip.ease
           }
         }}
       >
@@ -193,11 +265,11 @@ const CardInner = memo(function CardInner({
           foundationColor={foundationColor}
         />
 
-        <CardBack 
+        <CardBack
           foundation={foundation}
           vibe={vibe}
           isMobile={isMobile}
-          foundationColor={foundationColor} 
+          foundationColor={foundationColor}
         />
       </motion.div>
     </div>
