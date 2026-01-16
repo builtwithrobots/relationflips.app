@@ -48,6 +48,14 @@ export const StandardActiveSession: React.FC<StandardActiveSessionProps> = ({
   const flipDuration = animationConfig?.flip?.duration ?? DEFAULT_FLIP_DURATION;
   const restDuration = animationConfig?.rest ?? DEFAULT_REST_DURATION;
 
+  // Debug logging - remove in production
+  console.log('[StandardSession] Animation values:', {
+    flipDuration,
+    restDuration,
+    configLoading,
+    hasConfig: !!animationConfig
+  });
+
   const [questions, setQuestions] = useState<DatabaseQuestion[]>([]);
   const [currentIndex, setCurrentIndex] = useState(0);
   const [loading, setLoading] = useState(true);
