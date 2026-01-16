@@ -1,9 +1,9 @@
 // File: app/(features)/flip-session/components/session/StandardActiveSession.tsx
 // Created: 2026-01-13
-// Version: 2.1.0
-// Last Version: 2.0.0
+// Version: 2.2.0
+// Last Version: 2.1.0
 // RelationFlips™ - Standard Session with UniversalFlipCard
-// CHANGES: Fix session start jank - wait for config before starting animation
+// CHANGES: Fix first card flip - use separate timers instead of nested setTimeout
 
 'use client';
 
@@ -154,15 +154,20 @@ export const StandardActiveSession: React.FC<StandardActiveSessionProps> = ({
     if (questions.length > 0 && !configLoading && !animationStarted) {
       setAnimationStarted(true);
 
-      // Small delay to ensure component is mounted and config is applied
-      const timer = setTimeout(() => {
+      // Step 1: After entry animation completes, transition to 'showing' state
+      const entryTimer = setTimeout(() => {
         setAnimationState('showing');
-        setTimeout(() => {
-          setCardRotation(0); // Flip to show question
-        }, 300);
       }, entryDuration * 1000);
 
-      return () => clearTimeout(timer);
+      // Step 2: After entry + small delay, flip to reveal question
+      const flipTimer = setTimeout(() => {
+        setCardRotation(0);
+      }, (entryDuration * 1000) + 400);
+
+      return () => {
+        clearTimeout(entryTimer);
+        clearTimeout(flipTimer);
+      };
     }
   }, [questions.length, configLoading, animationStarted, entryDuration]);
 
