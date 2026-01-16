@@ -118,7 +118,9 @@ function buildConfig(preset: any, scaleFactor: number = 1.0) {
       maxVisible: preset.pile_max_visible,
       spacing: preset.pile_spacing,
       yOffset: preset.pile_y_offset,
-      stagger: Number(preset.stagger_delay) * scaleFactor
+      stagger: Number(preset.stagger_delay) * scaleFactor,
+      maxSkew: Number(preset.pile_max_skew) || 2.5,
+      maxRotation: Number(preset.pile_max_rotation) || 2.0
     },
     easingCurve: preset.easing_curve
   };

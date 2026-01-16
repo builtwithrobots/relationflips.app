@@ -73,6 +73,8 @@ export async function POST(request: NextRequest) {
       pile_max_visible,
       pile_spacing,
       pile_y_offset,
+      pile_max_skew,
+      pile_max_rotation,
       easing_curve,
     } = body;
 
@@ -95,6 +97,8 @@ export async function POST(request: NextRequest) {
         pile_max_visible: pile_max_visible ?? 5,
         pile_spacing: pile_spacing ?? 3,
         pile_y_offset: pile_y_offset ?? 2,
+        pile_max_skew: pile_max_skew ?? 2.5,
+        pile_max_rotation: pile_max_rotation ?? 2.0,
         easing_curve: easing_curve ?? [0.16, 1, 0.3, 1],
         is_default: false,
         is_published: false,
