@@ -474,8 +474,8 @@ export const StandardActiveSession: React.FC<StandardActiveSessionProps> = ({
       </div>
 
       {/* Card Area with Discard Pile */}
-      <div className="pt-28 pb-32 px-4">
-        <div className="max-w-md mx-auto relative" style={{ aspectRatio: '5/7', maxHeight: '60vh' }}>
+      <div className="fixed inset-0 top-[88px] bottom-[72px] sm:top-[96px] sm:bottom-[80px] flex items-center justify-center px-4 py-4">
+        <div className="w-full max-w-md relative" style={{ aspectRatio: '5/7', maxHeight: '100%' }}>
           <DiscardPile
             discardPile={discardPile}
             droppingCard={droppingCard}
