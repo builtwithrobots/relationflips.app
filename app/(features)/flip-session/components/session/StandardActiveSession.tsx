@@ -742,11 +742,11 @@ export const StandardActiveSession: React.FC<StandardActiveSessionProps> = ({
                         </p>
                       </div>
 
-                      {/* Why It Matters & Book */}
+                      {/* Why It Matters & Book Recommendations */}
                       <div>
                         <h3 className="font-semibold text-gray-900 mb-2">Card Extras</h3>
                         <p className="text-sm text-gray-600">
-                          Some cards have <strong>Why It Matters</strong> explaining why the question is valuable, and <strong>Book</strong> recommendations for deeper exploration.
+                          Some cards have <strong>Why It Matters</strong> explaining why the question is valuable, and <strong>Book Recommendations</strong> for deeper exploration.
                         </p>
                       </div>
 
