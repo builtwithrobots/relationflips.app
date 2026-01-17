@@ -39,7 +39,7 @@ export function CardBookModal({ book, isOpen, onClose }: CardBookModalProps) {
         </Transition.Child>
 
         {/* Modal Container */}
-        <div className="fixed inset-0 overflow-y-auto">
+        <div className="fixed inset-0 overflow-hidden">
           <div className="flex min-h-full items-center justify-center p-4">
             <Transition.Child
               as={Fragment}
@@ -123,7 +123,7 @@ export function CardBookModal({ book, isOpen, onClose }: CardBookModalProps) {
                 </div>
 
                 {/* Copy Section - Scrollable */}
-                <div className="px-5 pb-4 overflow-y-auto flex-1">
+                <div className="px-5 pb-4 overflow-y-auto flex-1 min-h-0">
                   {/* Summary */}
                   {book.summary && (
                     <p className="text-sm text-gray-600 leading-relaxed mb-4">
