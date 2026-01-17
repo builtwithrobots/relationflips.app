@@ -341,9 +341,9 @@ const CardFront = memo(function CardFront({
   const headerMarginClass = isMobile === undefined ? "flex-shrink-0 mb-3 sm:mb-4" : "flex-shrink-0 mb-3";
   const metaMarginClass = isMobile === undefined ? "flex items-center justify-between mb-2 sm:mb-3" : "flex items-center justify-between mb-2";
   const questionClass = isMobile === undefined
-    ? "text-lg sm:text-2xl md:text-3xl font-bold text-gray-900 leading-snug"
+    ? "text-2xl sm:text-2xl md:text-3xl font-bold text-gray-900 leading-snug"
     : isMobile
-      ? "text-lg font-bold text-gray-900 leading-snug"
+      ? "text-2xl font-bold text-gray-900 leading-snug"
       : "text-2xl font-bold text-gray-900 leading-snug";
   const iconClass = isMobile === undefined ? "w-4 h-4 sm:w-5 sm:h-5 text-gray-300" : "w-4 h-4 text-gray-300";
 
@@ -362,16 +362,16 @@ const CardFront = memo(function CardFront({
         <div className={headerMarginClass}>
           <div className={metaMarginClass}>
             <span
-              className="text-xs sm:text-sm uppercase tracking-wide font-semibold"
+              className="text-sm uppercase tracking-wide font-semibold"
               style={{ color: foundationColor }}
             >
               {foundation}
             </span>
-            <span className="flex items-center gap-1 text-xs sm:text-sm text-gray-500 uppercase tracking-wide">
+            <span className="flex items-center gap-1.5 text-sm text-gray-500 uppercase tracking-wide">
               {vibe} vibe
               {(() => {
                 const VibeIcon = getVibeIcon(vibe);
-                return <VibeIcon className="w-3.5 h-3.5 sm:w-4 sm:h-4" />;
+                return <VibeIcon className="w-4 h-4" />;
               })()}
             </span>
           </div>
