@@ -23,6 +23,7 @@ export interface DatabaseQuestion {
   book_recommendation: string | null;
   combo_key: string | null;
   created_at: string;
+  why_it_matters: string | null;
 }
 
 /**
@@ -43,7 +44,7 @@ export async function getPlusSessionQuestions(
 
   let query = supabase
     .from('questions')
-    .select('id, question_text, foundation, vibe, directed, template_if_directed, character_count, book_recommendation, combo_key, created_at')
+    .select('id, question_text, foundation, vibe, directed, template_if_directed, character_count, book_recommendation, combo_key, created_at, why_it_matters')
     .eq('vibe', vibe)
     .eq('content_status', 'published');
 
@@ -144,7 +145,7 @@ export async function getStandardSessionQuestions(
   // Step 2: Build the main query
   let query = supabase
     .from('questions')
-    .select('id, question_text, foundation, vibe, directed, template_if_directed, character_count, book_recommendation, combo_key, created_at')
+    .select('id, question_text, foundation, vibe, directed, template_if_directed, character_count, book_recommendation, combo_key, created_at, why_it_matters')
     .eq('content_status', 'published');
 
   // Filter by vibe if specified (null = all vibes for VibeCheck pre-fetch)

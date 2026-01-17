@@ -1,12 +1,19 @@
 // File: app/api/questions/standard/route.ts
 // Created: 2026-01-13
-// Version: 2.0.0
-// Last Version: 1.0.0
+// Version: 3.0.0
+// Last Version: 2.0.0
 // RelationFlips™ - Standard Questions API Route
-// CHANGES: Added anti-stale support (userId param), support for fetching all vibes at once
+// CHANGES: Added dynamic book recommendations per question (foundation + vibe lookup)
 
 import { NextRequest, NextResponse } from 'next/server';
-import { getStandardSessionQuestions } from '@/lib/supabase/questions';
+import { getStandardSessionQuestions, DatabaseQuestion } from '@/lib/supabase/questions';
+import { getBooksForQuestions } from '@/lib/books/booksService';
+import type { FoundationBook } from '@/lib/books/types';
+
+// Extended question type with assigned book
+export interface QuestionWithBook extends DatabaseQuestion {
+  assignedBook: FoundationBook | null;
+}
 
 export async function POST(request: NextRequest) {
   try {
@@ -47,11 +54,29 @@ export async function POST(request: NextRequest) {
         )
       ]);
 
+      // Collect all questions for book assignment
+      const allQuestions = [
+        ...chillQuestions.map(q => ({ questionId: q.id, foundation: q.foundation, vibe: 'chill' as const })),
+        ...boldQuestions.map(q => ({ questionId: q.id, foundation: q.foundation, vibe: 'bold' as const })),
+        ...wildQuestions.map(q => ({ questionId: q.id, foundation: q.foundation, vibe: 'wild' as const }))
+      ];
+
+      // Fetch books for all questions in one batch
+      const bookMap = await getBooksForQuestions(allQuestions);
+
+      // Attach books to questions
+      const attachBooks = (questions: DatabaseQuestion[], vibe: 'chill' | 'bold' | 'wild'): QuestionWithBook[] => {
+        return questions.map(q => ({
+          ...q,
+          assignedBook: bookMap.get(q.id) || null
+        }));
+      };
+
       return NextResponse.json({
         questions: {
-          chill: chillQuestions,
-          bold: boldQuestions,
-          wild: wildQuestions
+          chill: attachBooks(chillQuestions, 'chill'),
+          bold: attachBooks(boldQuestions, 'bold'),
+          wild: attachBooks(wildQuestions, 'wild')
         },
         totalCount: chillQuestions.length + boldQuestions.length + wildQuestions.length
       });
@@ -80,7 +105,21 @@ export async function POST(request: NextRequest) {
       );
     }
 
-    return NextResponse.json({ questions });
+    // Fetch books for single-vibe questions
+    const questionData = questions.map(q => ({
+      questionId: q.id,
+      foundation: q.foundation,
+      vibe: vibe as 'chill' | 'bold' | 'wild'
+    }));
+    const bookMap = await getBooksForQuestions(questionData);
+
+    // Attach books to questions
+    const questionsWithBooks: QuestionWithBook[] = questions.map(q => ({
+      ...q,
+      assignedBook: bookMap.get(q.id) || null
+    }));
+
+    return NextResponse.json({ questions: questionsWithBooks });
   } catch (err: any) {
     console.error('❌ API Error:', err);
     return NextResponse.json(

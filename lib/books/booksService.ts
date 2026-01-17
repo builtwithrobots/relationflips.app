@@ -500,3 +500,151 @@ export async function getBookReaderCount(bookId: string): Promise<number> {
     return 0;
   }
 }
+
+/**
+ * Get a random book for a question based on foundation + vibe
+ * Used for dynamic book recommendations on cards
+ *
+ * Fallback logic:
+ * 1. Try exact match: foundation + vibe_level
+ * 2. If no match, try: foundation + 'chill'
+ * 3. If still no match, return null
+ *
+ * @param foundation - The question's foundation (e.g., 'trust', 'boundaries')
+ * @param vibe - The session's current vibe ('chill', 'bold', 'wild')
+ * @returns A random book matching the criteria, or null if none found
+ */
+export async function getRandomBookForQuestion(
+  foundation: string,
+  vibe: 'chill' | 'bold' | 'wild'
+): Promise<FoundationBook | null> {
+  try {
+    const supabase = await createServerSupabaseClient();
+
+    // Normalize foundation to lowercase for DB matching
+    const normalizedFoundation = foundation.toLowerCase().replace(/\s+/g, '_');
+
+    // Step 1: Try exact match (foundation + vibe)
+    const { data: exactMatches, error: exactError } = await supabase
+      .from('foundation_books')
+      .select('*')
+      .eq('foundation', normalizedFoundation)
+      .eq('vibe_level', vibe);
+
+    if (exactError) {
+      console.error('Error fetching exact match books:', exactError);
+    }
+
+    if (exactMatches && exactMatches.length > 0) {
+      // Return random book from matches
+      const randomIndex = Math.floor(Math.random() * exactMatches.length);
+      return exactMatches[randomIndex];
+    }
+
+    // Step 2: Fallback to foundation + chill (if not already chill)
+    if (vibe !== 'chill') {
+      const { data: chillMatches, error: chillError } = await supabase
+        .from('foundation_books')
+        .select('*')
+        .eq('foundation', normalizedFoundation)
+        .eq('vibe_level', 'chill');
+
+      if (chillError) {
+        console.error('Error fetching chill fallback books:', chillError);
+      }
+
+      if (chillMatches && chillMatches.length > 0) {
+        const randomIndex = Math.floor(Math.random() * chillMatches.length);
+        return chillMatches[randomIndex];
+      }
+    }
+
+    // Step 3: No books found for this foundation
+    console.warn(`No books found for foundation: ${normalizedFoundation}, vibe: ${vibe}`);
+    return null;
+  } catch (error) {
+    console.error('Exception in getRandomBookForQuestion:', error);
+    return null;
+  }
+}
+
+/**
+ * Batch fetch random books for multiple questions
+ * More efficient than individual calls - groups by foundation+vibe
+ *
+ * @param questions - Array of {questionId, foundation, vibe}
+ * @returns Map of questionId -> FoundationBook (or null if no match)
+ */
+export async function getBooksForQuestions(
+  questions: Array<{ questionId: string; foundation: string; vibe: 'chill' | 'bold' | 'wild' }>
+): Promise<Map<string, FoundationBook | null>> {
+  const result = new Map<string, FoundationBook | null>();
+
+  try {
+    const supabase = await createServerSupabaseClient();
+
+    // Get unique foundation+vibe combinations
+    const combos = new Map<string, { foundation: string; vibe: string; questionIds: string[] }>();
+
+    for (const q of questions) {
+      const normalizedFoundation = q.foundation.toLowerCase().replace(/\s+/g, '_');
+      const key = `${normalizedFoundation}|${q.vibe}`;
+
+      if (!combos.has(key)) {
+        combos.set(key, { foundation: normalizedFoundation, vibe: q.vibe, questionIds: [] });
+      }
+      combos.get(key)!.questionIds.push(q.questionId);
+    }
+
+    // Fetch all books at once
+    const { data: allBooks, error } = await supabase
+      .from('foundation_books')
+      .select('*');
+
+    if (error) {
+      console.error('Error fetching books for batch:', error);
+      // Return empty map - all questions will have null books
+      questions.forEach(q => result.set(q.questionId, null));
+      return result;
+    }
+
+    // Group books by foundation+vibe for efficient lookup
+    const booksByCombo = new Map<string, FoundationBook[]>();
+
+    for (const book of allBooks || []) {
+      const key = `${book.foundation}|${book.vibe_level}`;
+      if (!booksByCombo.has(key)) {
+        booksByCombo.set(key, []);
+      }
+      booksByCombo.get(key)!.push(book);
+    }
+
+    // Assign random books to each question
+    for (const [comboKey, combo] of combos) {
+      let availableBooks = booksByCombo.get(comboKey) || [];
+
+      // Fallback to chill if no exact match and not already chill
+      if (availableBooks.length === 0 && combo.vibe !== 'chill') {
+        const chillKey = `${combo.foundation}|chill`;
+        availableBooks = booksByCombo.get(chillKey) || [];
+      }
+
+      // Assign a random book to each question in this combo
+      for (const questionId of combo.questionIds) {
+        if (availableBooks.length > 0) {
+          const randomIndex = Math.floor(Math.random() * availableBooks.length);
+          result.set(questionId, availableBooks[randomIndex]);
+        } else {
+          result.set(questionId, null);
+        }
+      }
+    }
+
+    return result;
+  } catch (error) {
+    console.error('Exception in getBooksForQuestions:', error);
+    // Return empty results on error
+    questions.forEach(q => result.set(q.questionId, null));
+    return result;
+  }
+}

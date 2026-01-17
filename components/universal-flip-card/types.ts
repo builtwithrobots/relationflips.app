@@ -1,9 +1,9 @@
 // File: components/universal-flip-card/types.ts
 // Created: 2024-12-05
-// Version: 1.0.4
-// Last Version: 1.0.3
+// Version: 1.1.0
+// Last Version: 1.0.4
 // RelationFlips™ - Universal Flip Card Type Definitions
-// CHANGE: Added pile.randomness (skewY, rotation) to AnimationOverrides
+// CHANGE: Added whyItMatters, assignedBook props and modal callbacks for card enrichment
 
 // ================================================================
 // CORE CARD TYPES
@@ -64,22 +64,26 @@ export interface UniversalCardProps {
 
   // Optional metadata
   questionId?: string;  // Database ID for debugging/admin display
-  
+
+  // Card enrichment content (Why It Matters & Book Recommendation)
+  whyItMatters?: string | null;
+  hasBook?: boolean;  // Whether a book recommendation is available
+
   // Animation state
   cardRotation?: number;
   animationState?: CardAnimationState;
-  
+
   // Mode
   mode?: CardMode;
-  
+
   // Display
   isMobile?: boolean;  // Explicit mobile/desktop control (overrides responsive breakpoints)
-  
+
   // Navigation
   showNavigation?: boolean;
   canNavigateNext?: boolean;
   canNavigatePrev?: boolean;
-  
+
   // Callbacks
   onFlip?: () => void;
   onNext?: () => void;
@@ -87,10 +91,12 @@ export interface UniversalCardProps {
   onDiscard?: () => void;
   onSwipeLeft?: () => void;
   onSwipeRight?: () => void;
-  
+  onWhyItMattersClick?: () => void;  // Opens Why It Matters modal
+  onBookClick?: () => void;  // Opens Book Recommendation modal
+
   // Styling
   className?: string;
-  
+
   // Animation customization
   animationOverrides?: AnimationOverrides;
 }
