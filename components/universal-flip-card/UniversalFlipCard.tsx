@@ -10,7 +10,7 @@
 import { memo, useEffect, useState, useCallback } from 'react';
 import { motion, useReducedMotion } from 'framer-motion';
 import { Pacifico } from 'next/font/google';
-import { MessageSquareHeart, ArrowLeft, ArrowRight, Snowflake, Zap, Flame } from 'lucide-react';
+import { MessageSquareHeart, ArrowLeft, ArrowRight, Snowflake, Zap, Flame, Lightbulb, BookOpen } from 'lucide-react';
 import type { UniversalCardProps, CardAnimationState } from './types';
 import { getFoundationColor } from './config/foundations';
 import { ANIMATION_CONFIG, EASE_OUT_QUART } from './config/animations';
@@ -46,6 +46,8 @@ export const UniversalFlipCard = memo(function UniversalFlipCard({
   foundation,
   vibe,
   questionId,
+  whyItMatters,
+  hasBook,
   cardRotation = 0,
   animationState = 'showing',
   isMobile,
@@ -56,6 +58,8 @@ export const UniversalFlipCard = memo(function UniversalFlipCard({
   onNext,
   onPrev,
   onDiscard,
+  onWhyItMattersClick,
+  onBookClick,
   className = '',
   animationOverrides
 }: UniversalCardProps) {
@@ -195,6 +199,8 @@ export const UniversalFlipCard = memo(function UniversalFlipCard({
             foundation={foundation}
             vibe={vibe}
             questionId={questionId}
+            whyItMatters={whyItMatters}
+            hasBook={hasBook}
             isMobile={isMobile}
             rotateY={cardRotation}
             isExiting={isExiting}
@@ -203,6 +209,8 @@ export const UniversalFlipCard = memo(function UniversalFlipCard({
             prefersReducedMotion={prefersReducedMotion ?? false}
             onCardClick={handleCardClick}
             onKeyDown={handleKeyDown}
+            onWhyItMattersClick={onWhyItMattersClick}
+            onBookClick={onBookClick}
           />
         </motion.div>
     </div>
@@ -214,6 +222,8 @@ interface CardInnerProps {
   foundation: string;
   vibe: string;
   questionId?: string;
+  whyItMatters?: string | null;
+  hasBook?: boolean;
   isMobile?: boolean;
   rotateY: number;
   isExiting: boolean;
@@ -222,6 +232,8 @@ interface CardInnerProps {
   prefersReducedMotion: boolean;
   onCardClick: () => void;
   onKeyDown: (e: React.KeyboardEvent) => void;
+  onWhyItMattersClick?: () => void;
+  onBookClick?: () => void;
 }
 
 const CardInner = memo(function CardInner({
@@ -229,6 +241,8 @@ const CardInner = memo(function CardInner({
   foundation,
   vibe,
   questionId,
+  whyItMatters,
+  hasBook,
   isMobile,
   rotateY,
   isExiting,
@@ -236,7 +250,9 @@ const CardInner = memo(function CardInner({
   animConfig,
   prefersReducedMotion,
   onCardClick,
-  onKeyDown
+  onKeyDown,
+  onWhyItMattersClick,
+  onBookClick
 }: CardInnerProps) {
   const isShowingBack = rotateY !== 0;
 
@@ -271,8 +287,12 @@ const CardInner = memo(function CardInner({
           foundation={foundation}
           vibe={vibe}
           questionId={questionId}
+          whyItMatters={whyItMatters}
+          hasBook={hasBook}
           isMobile={isMobile}
           foundationColor={foundationColor}
+          onWhyItMattersClick={onWhyItMattersClick}
+          onBookClick={onBookClick}
         />
 
         <CardBack
@@ -291,8 +311,12 @@ interface CardFaceProps {
   foundation: string;
   vibe: string;
   questionId?: string;
+  whyItMatters?: string | null;
+  hasBook?: boolean;
   isMobile?: boolean;
   foundationColor: string;
+  onWhyItMattersClick?: () => void;
+  onBookClick?: () => void;
 }
 
 const CardFront = memo(function CardFront({
@@ -300,8 +324,12 @@ const CardFront = memo(function CardFront({
   foundation,
   vibe,
   questionId,
+  whyItMatters,
+  hasBook,
   isMobile,
-  foundationColor
+  foundationColor,
+  onWhyItMattersClick,
+  onBookClick
 }: CardFaceProps) {
   // Mobile-first responsive (production) with testing override
   const headerBarClass = isMobile === undefined ? "h-3 sm:h-4" : isMobile ? "h-3" : "h-4";
@@ -359,6 +387,39 @@ const CardFront = memo(function CardFront({
         </div>
         
         <div className="flex-grow"></div>
+
+        {/* Card enrichment buttons */}
+        {(whyItMatters || hasBook) && (
+          <div className="flex-shrink-0 flex items-center justify-center gap-3 mb-3">
+            {whyItMatters && onWhyItMattersClick && (
+              <button
+                onClick={(e) => {
+                  e.stopPropagation();
+                  onWhyItMattersClick();
+                }}
+                className="flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-gray-100 hover:bg-gray-200 text-gray-600 hover:text-gray-800 text-xs font-medium transition-colors focus:outline-none focus:ring-2 focus:ring-coral-500/50"
+                aria-label="Why this question matters"
+              >
+                <Lightbulb className="w-3.5 h-3.5" />
+                <span>Why It Matters</span>
+              </button>
+            )}
+            {hasBook && onBookClick && (
+              <button
+                onClick={(e) => {
+                  e.stopPropagation();
+                  onBookClick();
+                }}
+                className="flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-coral-50 hover:bg-coral-100 text-coral-600 hover:text-coral-700 text-xs font-medium transition-colors focus:outline-none focus:ring-2 focus:ring-coral-500/50"
+                aria-label="View book recommendation"
+              >
+                <BookOpen className="w-3.5 h-3.5" />
+                <span>Book</span>
+              </button>
+            )}
+          </div>
+        )}
+
         <div className="flex-shrink-0 flex items-center justify-center gap-1 pb-2">
           <MessageSquareHeart className={iconClass} />
           <p className="text-xs sm:text-sm text-gray-300">RelationFlips™</p>

@@ -1,8 +1,11 @@
 // File: lib/utils/question-helpers.ts
 // Created: 2026-01-13
-// Version: 1.0.0
-// Last Version: N/A
+// Version: 1.1.0
+// Last Version: 1.0.0
 // RelationFlips™ - Client-Safe Question Utilities
+// CHANGES: Added why_it_matters and assignedBook fields for card enrichment
+
+import type { FoundationBook } from '@/lib/books/types';
 
 export interface DatabaseQuestion {
   id: string;
@@ -15,6 +18,9 @@ export interface DatabaseQuestion {
   book_recommendation: string | null;
   combo_key: string | null;
   created_at: string;
+  // Card enrichment fields
+  why_it_matters?: string | null;
+  assignedBook?: FoundationBook | null;
 }
 
 /**

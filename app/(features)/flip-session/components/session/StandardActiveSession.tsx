@@ -1,9 +1,9 @@
 // File: app/(features)/flip-session/components/session/StandardActiveSession.tsx
 // Created: 2026-01-13
-// Version: 3.0.0
-// Last Version: 2.5.0
+// Version: 4.0.0
+// Last Version: 3.0.0
 // RelationFlips™ - Standard Session with UniversalFlipCard & VibeCheck
-// CHANGES: Added VibeCheck - pre-fetch all vibes, elegant mid-session vibe switching
+// CHANGES: Added card enrichment - Why It Matters and Book Recommendation modals
 
 'use client';
 
@@ -16,6 +16,9 @@ import { useAnimationConfig } from '@/hooks/useAnimationConfig';
 import { UniversalFlipCard } from '@/components/universal-flip-card/UniversalFlipCard';
 import { DiscardPile } from '@/components/universal-flip-card/DiscardPile';
 import { VibeCheckPillCompact } from '@/components/vibe-check';
+import { WhyItMattersModal } from '@/components/cards/WhyItMattersModal';
+import { CardBookModal } from '@/components/cards/CardBookModal';
+import { getFoundationColor } from '@/components/universal-flip-card/config/foundations';
 import type { CardAnimationState, DiscardCard, AnimationOverrides, VibeLevel } from '@/components/universal-flip-card/types';
 import type { CardData, CardOffset } from '@/components/universal-flip-card/hooks/useCardAnimation';
 import { ANIMATION_CONFIG } from '@/components/universal-flip-card/config/animations';
@@ -106,6 +109,10 @@ export const StandardActiveSession: React.FC<StandardActiveSessionProps> = ({
 
   const [votes, setVotes] = useState<Record<number, VoteType>>({});
   const [isVoting, setIsVoting] = useState(false);
+
+  // Modal state for card enrichment
+  const [isWhyItMattersOpen, setIsWhyItMattersOpen] = useState(false);
+  const [isBookModalOpen, setIsBookModalOpen] = useState(false);
 
   const animationStartedRef = useRef(false);
 
@@ -486,9 +493,13 @@ export const StandardActiveSession: React.FC<StandardActiveSessionProps> = ({
                 question={getCurrentQuestionText()}
                 foundation={getFoundationDisplay()}
                 vibe={currentVibe}
+                whyItMatters={currentQuestion.why_it_matters}
+                hasBook={!!currentQuestion.assignedBook}
                 cardRotation={cardRotation}
                 animationState={animationState}
                 onFlip={handleFlip}
+                onWhyItMattersClick={() => setIsWhyItMattersOpen(true)}
+                onBookClick={() => setIsBookModalOpen(true)}
                 animationOverrides={cardAnimationOverrides ?? undefined}
               />
             )}
@@ -551,6 +562,22 @@ export const StandardActiveSession: React.FC<StandardActiveSessionProps> = ({
           </div>
         </div>
       </div>
+
+      {/* Card Enrichment Modals */}
+      <WhyItMattersModal
+        isOpen={isWhyItMattersOpen}
+        onClose={() => setIsWhyItMattersOpen(false)}
+        foundation={getFoundationDisplay()}
+        vibe={currentVibe}
+        whyItMatters={currentQuestion?.why_it_matters || null}
+        foundationColor={currentQuestion ? getFoundationColor(getFoundationDisplay()) : undefined}
+      />
+
+      <CardBookModal
+        isOpen={isBookModalOpen}
+        onClose={() => setIsBookModalOpen(false)}
+        book={currentQuestion?.assignedBook || null}
+      />
     </div>
   );
 };
