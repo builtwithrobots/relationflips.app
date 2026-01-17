@@ -510,51 +510,53 @@ export const StandardActiveSession: React.FC<StandardActiveSessionProps> = ({
       {/* Controls */}
       <div className="fixed bottom-0 left-0 right-0 bg-white border-t border-gray-200 p-4 pb-8">
         <div className="max-w-2xl mx-auto">
-          <div className="flex items-center justify-center gap-3 mb-4">
-            <motion.button
-              onClick={() => handleVote('love')}
-              disabled={isVoting || isTransitioning}
-              className={`flex items-center justify-center gap-2 px-6 py-3 rounded-xl font-semibold transition-all ${currentVote === 'love' ? 'bg-primary-500 text-white' : 'bg-white border-2 border-gray-300 text-gray-700 hover:border-primary-500'} ${(isVoting || isTransitioning) ? 'opacity-50 cursor-not-allowed' : ''}`}
-              whileHover={{ scale: isVoting || isTransitioning ? 1 : 1.05 }}
-              whileTap={{ scale: isVoting || isTransitioning ? 1 : 0.95 }}
-            >
-              <Heart className={`w-5 h-5 ${currentVote === 'love' ? 'fill-white' : ''}`} />
-              <span>Love</span>
-            </motion.button>
-            <motion.button
-              onClick={() => handleVote('meh')}
-              disabled={isVoting || isTransitioning}
-              className={`flex items-center justify-center gap-2 px-6 py-3 rounded-xl font-semibold transition-all ${currentVote === 'meh' ? 'bg-gray-500 text-white' : 'bg-white border-2 border-gray-300 text-gray-700 hover:border-gray-500'} ${(isVoting || isTransitioning) ? 'opacity-50 cursor-not-allowed' : ''}`}
-              whileHover={{ scale: isVoting || isTransitioning ? 1 : 1.05 }}
-              whileTap={{ scale: isVoting || isTransitioning ? 1 : 0.95 }}
-            >
-              <Meh className="w-5 h-5" />
-              <span>Meh</span>
-            </motion.button>
-            <motion.button
-              onClick={() => handleVote('skip')}
-              disabled={isVoting || isTransitioning}
-              className={`flex items-center justify-center gap-2 px-6 py-3 rounded-xl font-semibold transition-all ${currentVote === 'skip' ? 'bg-red-500 text-white' : 'bg-white border-2 border-gray-300 text-gray-700 hover:border-red-500'} ${(isVoting || isTransitioning) ? 'opacity-50 cursor-not-allowed' : ''}`}
-              whileHover={{ scale: isVoting || isTransitioning ? 1 : 1.05 }}
-              whileTap={{ scale: isVoting || isTransitioning ? 1 : 0.95 }}
-            >
-              <Skip className="w-5 h-5" />
-              <span>Pass</span>
-            </motion.button>
-          </div>
           <div className="flex items-center justify-between">
             <button
               onClick={handlePrevious}
               disabled={currentIndex === 0 || isTransitioning}
-              className={`flex items-center gap-2 px-4 py-2 rounded-lg font-medium transition-colors ${(currentIndex === 0 || isTransitioning) ? 'text-gray-400 cursor-not-allowed' : 'text-gray-700 hover:bg-gray-100'}`}
+              className={`flex items-center gap-1 px-3 py-2 rounded-lg font-medium transition-colors ${(currentIndex === 0 || isTransitioning) ? 'text-gray-400 cursor-not-allowed' : 'text-gray-700 hover:bg-gray-100'}`}
             >
               <ChevronLeft className="w-5 h-5" />
               <span>Previous</span>
             </button>
+
+            <div className="flex items-center gap-2">
+              <motion.button
+                onClick={() => handleVote('love')}
+                disabled={isVoting || isTransitioning}
+                className={`flex items-center justify-center gap-2 px-5 py-2.5 rounded-xl font-semibold transition-all ${currentVote === 'love' ? 'bg-primary-500 text-white' : 'bg-white border-2 border-gray-300 text-gray-700 hover:border-primary-500'} ${(isVoting || isTransitioning) ? 'opacity-50 cursor-not-allowed' : ''}`}
+                whileHover={{ scale: isVoting || isTransitioning ? 1 : 1.05 }}
+                whileTap={{ scale: isVoting || isTransitioning ? 1 : 0.95 }}
+              >
+                <Heart className={`w-5 h-5 ${currentVote === 'love' ? 'fill-white' : ''}`} />
+                <span>Love</span>
+              </motion.button>
+              <motion.button
+                onClick={() => handleVote('meh')}
+                disabled={isVoting || isTransitioning}
+                className={`flex items-center justify-center gap-2 px-5 py-2.5 rounded-xl font-semibold transition-all ${currentVote === 'meh' ? 'bg-gray-500 text-white' : 'bg-white border-2 border-gray-300 text-gray-700 hover:border-gray-500'} ${(isVoting || isTransitioning) ? 'opacity-50 cursor-not-allowed' : ''}`}
+                whileHover={{ scale: isVoting || isTransitioning ? 1 : 1.05 }}
+                whileTap={{ scale: isVoting || isTransitioning ? 1 : 0.95 }}
+              >
+                <Meh className="w-5 h-5" />
+                <span>Meh</span>
+              </motion.button>
+              <motion.button
+                onClick={() => handleVote('skip')}
+                disabled={isVoting || isTransitioning}
+                className={`flex items-center justify-center gap-2 px-5 py-2.5 rounded-xl font-semibold transition-all ${currentVote === 'skip' ? 'bg-red-500 text-white' : 'bg-white border-2 border-gray-300 text-gray-700 hover:border-red-500'} ${(isVoting || isTransitioning) ? 'opacity-50 cursor-not-allowed' : ''}`}
+                whileHover={{ scale: isVoting || isTransitioning ? 1 : 1.05 }}
+                whileTap={{ scale: isVoting || isTransitioning ? 1 : 0.95 }}
+              >
+                <Skip className="w-5 h-5" />
+                <span>Pass</span>
+              </motion.button>
+            </div>
+
             <button
               onClick={handleNext}
               disabled={isTransitioning}
-              className={`flex items-center gap-2 px-4 py-2 rounded-lg font-medium transition-colors ${isTransitioning ? 'text-gray-400 cursor-not-allowed' : 'text-gray-700 hover:bg-gray-100'}`}
+              className={`flex items-center gap-1 px-3 py-2 rounded-lg font-medium transition-colors ${isTransitioning ? 'text-gray-400 cursor-not-allowed' : 'text-gray-700 hover:bg-gray-100'}`}
             >
               <span>Next</span>
               <ChevronRight className="w-5 h-5" />
