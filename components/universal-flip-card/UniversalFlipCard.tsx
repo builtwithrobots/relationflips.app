@@ -414,8 +414,7 @@ const CardFront = memo(function CardFront({
                 aria-label="View book recommendation"
               >
                 <BookOpen className="w-4 h-4" />
-                <span className="hidden sm:inline">Book Recommendation</span>
-                <span className="sm:hidden">Book Rec</span>
+                <span>Recommended Read</span>
               </button>
             )}
           </div>
