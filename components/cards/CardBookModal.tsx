@@ -61,17 +61,16 @@ export function CardBookModal({ book, isOpen, onClose }: CardBookModalProps) {
                 </button>
 
                 {/* Header with label */}
-                <div className="bg-gradient-to-r from-coral-50 to-orange-50 px-5 pt-4 pb-3 border-b border-coral-100">
+                <div className="bg-gradient-to-r from-coral-50 to-orange-50 px-5 pt-4 pb-3 border-b border-coral-100 flex-shrink-0">
                   <div className="flex items-center gap-2 text-coral-600">
                     <BookOpen className="w-4 h-4" />
                     <span className="text-xs font-semibold uppercase tracking-wider">Recommended Read</span>
                   </div>
                 </div>
 
-                {/* Content - Scrollable */}
-                <div className="p-5 overflow-y-auto flex-1">
-                  {/* Book Info Row */}
-                  <div className="flex gap-4 mb-4">
+                {/* Book Info Row - Fixed */}
+                <div className="px-5 pt-4 pb-3 flex-shrink-0">
+                  <div className="flex gap-4">
                     {/* Cover Image */}
                     {book.cover_image_url ? (
                       <img
@@ -119,10 +118,12 @@ export function CardBookModal({ book, isOpen, onClose }: CardBookModalProps) {
                           )}
                         </div>
                       )}
-
                     </div>
                   </div>
+                </div>
 
+                {/* Copy Section - Scrollable */}
+                <div className="px-5 pb-4 overflow-y-auto flex-1">
                   {/* Summary */}
                   {book.summary && (
                     <p className="text-sm text-gray-600 leading-relaxed mb-4">
