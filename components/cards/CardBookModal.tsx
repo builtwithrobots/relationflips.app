@@ -8,7 +8,7 @@
 
 import React, { Fragment } from 'react';
 import { Dialog, Transition } from '@headlessui/react';
-import { X, Star, ExternalLink, Headphones, BookOpen } from 'lucide-react';
+import { X, Star, ExternalLink, BookOpen } from 'lucide-react';
 import type { FoundationBook } from '@/lib/books/types';
 
 interface CardBookModalProps {
@@ -21,14 +21,6 @@ export function CardBookModal({ book, isOpen, onClose }: CardBookModalProps) {
   if (!book) return null;
 
   const amazonUrl = `https://www.amazon.com/dp/${book.asin}?tag=relationflip-20`;
-  const audibleUrl = book.audible_asin
-    ? `https://www.audible.com/pd/${book.audible_asin}?tag=relationflip-20`
-    : null;
-
-  // Truncate summary to ~2-3 sentences for quick scanning
-  const truncatedSummary = book.summary
-    ? book.summary.split('.').slice(0, 3).join('.') + (book.summary.split('.').length > 3 ? '.' : '')
-    : null;
 
   return (
     <Transition appear show={isOpen} as={Fragment}>
@@ -58,7 +50,7 @@ export function CardBookModal({ book, isOpen, onClose }: CardBookModalProps) {
               leaveFrom="opacity-100 scale-100 translate-y-0"
               leaveTo="opacity-0 scale-95 translate-y-4"
             >
-              <Dialog.Panel className="w-full max-w-sm transform overflow-hidden rounded-2xl bg-white shadow-2xl transition-all">
+              <Dialog.Panel className="w-full max-w-sm max-h-[85vh] transform overflow-hidden rounded-2xl bg-white shadow-2xl transition-all flex flex-col">
                 {/* Close Button */}
                 <button
                   onClick={onClose}
@@ -76,8 +68,8 @@ export function CardBookModal({ book, isOpen, onClose }: CardBookModalProps) {
                   </div>
                 </div>
 
-                {/* Content */}
-                <div className="p-5">
+                {/* Content - Scrollable */}
+                <div className="p-5 overflow-y-auto flex-1">
                   {/* Book Info Row */}
                   <div className="flex gap-4 mb-4">
                     {/* Cover Image */}
@@ -128,22 +120,13 @@ export function CardBookModal({ book, isOpen, onClose }: CardBookModalProps) {
                         </div>
                       )}
 
-                      {/* Audible badge */}
-                      {book.audible_available && (
-                        <div className="mt-2">
-                          <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-xs font-medium bg-orange-100 text-orange-700">
-                            <Headphones className="w-3 h-3" />
-                            Audible
-                          </span>
-                        </div>
-                      )}
                     </div>
                   </div>
 
                   {/* Summary */}
-                  {truncatedSummary && (
-                    <p className="text-sm text-gray-600 leading-relaxed mb-4 line-clamp-4">
-                      {truncatedSummary}
+                  {book.summary && (
+                    <p className="text-sm text-gray-600 leading-relaxed mb-4">
+                      {book.summary}
                     </p>
                   )}
 
@@ -153,35 +136,22 @@ export function CardBookModal({ book, isOpen, onClose }: CardBookModalProps) {
                       <p className="text-xs font-semibold text-gray-500 uppercase tracking-wider mb-1">
                         Why we picked this
                       </p>
-                      <p className="text-sm text-gray-700 leading-relaxed line-clamp-3">
+                      <p className="text-sm text-gray-700 leading-relaxed">
                         {book.why_it_matters}
                       </p>
                     </div>
                   )}
 
-                  {/* CTA Buttons */}
-                  <div className="flex gap-2">
-                    <a
-                      href={amazonUrl}
-                      target="_blank"
-                      rel="noopener noreferrer"
-                      className="flex-1 flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl bg-gradient-to-r from-coral-500 to-coral-600 text-white text-sm font-semibold shadow-md hover:shadow-lg hover:from-coral-600 hover:to-coral-700 transition-all focus:outline-none focus:ring-2 focus:ring-coral-500/50"
-                    >
-                      <ExternalLink className="w-4 h-4" />
-                      Amazon
-                    </a>
-                    {audibleUrl && (
-                      <a
-                        href={audibleUrl}
-                        target="_blank"
-                        rel="noopener noreferrer"
-                        className="flex-1 flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl bg-gradient-to-r from-orange-500 to-orange-600 text-white text-sm font-semibold shadow-md hover:shadow-lg hover:from-orange-600 hover:to-orange-700 transition-all focus:outline-none focus:ring-2 focus:ring-orange-500/50"
-                      >
-                        <Headphones className="w-4 h-4" />
-                        Audible
-                      </a>
-                    )}
-                  </div>
+                  {/* CTA Button */}
+                  <a
+                    href={amazonUrl}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl bg-gradient-to-r from-coral-500 to-coral-600 text-white text-sm font-semibold shadow-md hover:shadow-lg hover:from-coral-600 hover:to-coral-700 transition-all focus:outline-none focus:ring-2 focus:ring-coral-500/50"
+                  >
+                    <ExternalLink className="w-4 h-4" />
+                    View on Amazon
+                  </a>
                 </div>
               </Dialog.Panel>
             </Transition.Child>
