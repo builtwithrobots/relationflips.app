@@ -340,11 +340,11 @@ const CardFront = memo(function CardFront({
       : "flex flex-col h-full p-10 pt-4";
   const headerMarginClass = isMobile === undefined ? "flex-shrink-0 mb-4 sm:mb-6" : "flex-shrink-0 mb-4";
   const metaMarginClass = isMobile === undefined ? "flex items-center justify-between mb-3 sm:mb-4" : "flex items-center justify-between mb-3";
-  const questionClass = isMobile === undefined 
-    ? "text-base sm:text-2xl md:text-3xl font-bold text-gray-900 leading-tight"
+  const questionClass = isMobile === undefined
+    ? "text-xl sm:text-2xl md:text-3xl font-bold text-gray-900 leading-snug"
     : isMobile
-      ? "text-base font-bold text-gray-900 leading-tight"
-      : "text-2xl font-bold text-gray-900 leading-tight";
+      ? "text-xl font-bold text-gray-900 leading-snug"
+      : "text-2xl font-bold text-gray-900 leading-snug";
   const iconClass = isMobile === undefined ? "w-4 h-4 sm:w-5 sm:h-5 text-gray-300" : "w-4 h-4 text-gray-300";
 
   return (
@@ -361,17 +361,17 @@ const CardFront = memo(function CardFront({
       <div className={containerClass}>
         <div className={headerMarginClass}>
           <div className={metaMarginClass}>
-            <span 
-              className="text-xs sm:text-sm uppercase tracking-wide font-semibold"
+            <span
+              className="text-sm sm:text-base uppercase tracking-wide font-semibold"
               style={{ color: foundationColor }}
             >
               {foundation}
             </span>
-            <span className="flex items-center gap-1 text-xs sm:text-sm text-gray-500 uppercase tracking-wide">
+            <span className="flex items-center gap-1.5 text-sm sm:text-base text-gray-500 uppercase tracking-wide">
               {vibe} vibe
               {(() => {
                 const VibeIcon = getVibeIcon(vibe);
-                return <VibeIcon className="w-3.5 h-3.5 sm:w-4 sm:h-4" />;
+                return <VibeIcon className="w-4 h-4 sm:w-5 sm:h-5" />;
               })()}
             </span>
           </div>
@@ -397,10 +397,10 @@ const CardFront = memo(function CardFront({
                   e.stopPropagation();
                   onWhyItMattersClick();
                 }}
-                className="flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-gray-100 hover:bg-gray-200 text-gray-600 hover:text-gray-800 text-xs font-medium transition-colors focus:outline-none focus:ring-2 focus:ring-coral-500/50"
+                className="flex items-center gap-1.5 px-4 py-2 rounded-full bg-gray-100 hover:bg-gray-200 text-gray-600 hover:text-gray-800 text-sm font-medium transition-colors focus:outline-none focus:ring-2 focus:ring-coral-500/50"
                 aria-label="Why this question matters"
               >
-                <Lightbulb className="w-3.5 h-3.5" />
+                <Lightbulb className="w-4 h-4" />
                 <span>Why It Matters</span>
               </button>
             )}
@@ -410,19 +410,19 @@ const CardFront = memo(function CardFront({
                   e.stopPropagation();
                   onBookClick();
                 }}
-                className="flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-coral-50 hover:bg-coral-100 text-coral-600 hover:text-coral-700 text-xs font-medium transition-colors focus:outline-none focus:ring-2 focus:ring-coral-500/50"
+                className="flex items-center gap-1.5 px-4 py-2 rounded-full bg-coral-50 hover:bg-coral-100 text-coral-600 hover:text-coral-700 text-sm font-medium transition-colors focus:outline-none focus:ring-2 focus:ring-coral-500/50"
                 aria-label="View book recommendation"
               >
-                <BookOpen className="w-3.5 h-3.5" />
+                <BookOpen className="w-4 h-4" />
                 <span>Book</span>
               </button>
             )}
           </div>
         )}
 
-        <div className="flex-shrink-0 flex items-center justify-center gap-1 pb-2">
+        <div className="flex-shrink-0 flex items-center justify-center gap-1.5 pb-2">
           <MessageSquareHeart className={iconClass} />
-          <p className="text-xs sm:text-sm text-gray-300">RelationFlips™</p>
+          <p className="text-sm text-gray-300">RelationFlips™</p>
         </div>
       </div>
     </div>
