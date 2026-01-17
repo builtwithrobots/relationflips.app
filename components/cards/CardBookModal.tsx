@@ -132,7 +132,7 @@ export function CardBookModal({ book, isOpen, onClose }: CardBookModalProps) {
 
                   {/* Why we picked this */}
                   {book.why_it_matters && (
-                    <div className="bg-gray-50 rounded-xl p-3 mb-4">
+                    <div className="bg-gray-50 rounded-xl p-3">
                       <p className="text-xs font-semibold text-gray-500 uppercase tracking-wider mb-1">
                         Why we picked this
                       </p>
@@ -141,8 +141,10 @@ export function CardBookModal({ book, isOpen, onClose }: CardBookModalProps) {
                       </p>
                     </div>
                   )}
+                </div>
 
-                  {/* CTA Button */}
+                {/* Footer - Fixed */}
+                <div className="px-5 py-4 border-t border-gray-100 bg-white flex-shrink-0">
                   <a
                     href={amazonUrl}
                     target="_blank"
