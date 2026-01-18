@@ -63,72 +63,71 @@ export const DeckSelector: React.FC<DeckSelectorProps> = ({
   const canContinue = true; // Always allow continue (will default to all if none selected)
 
   return (
-    <div className="min-h-screen bg-gradient-to-br from-[#ffd9c0] via-white to-[#ff6f61] flex items-center justify-center py-12 px-4">
-      <div className="w-full max-w-6xl">
+    <div className="min-h-screen bg-gradient-to-br from-[#ffd9c0] via-white to-[#ff6f61] py-6 sm:py-12 px-4">
+      <div className="w-full max-w-6xl mx-auto">
         <motion.div
           initial={{ opacity: 0, y: -20 }}
           animate={{ opacity: 1, y: 0 }}
           transition={{ duration: 0.5 }}
-          className="text-center mb-8"
+          className="text-center mb-4 sm:mb-8"
         >
-          <h1 className="text-4xl sm:text-5xl md:text-6xl font-black text-gray-900 mb-6">
-            Choose Your Foundations
+          <h1 className="text-2xl sm:text-5xl md:text-6xl font-black text-gray-900 mb-2 sm:mb-6">
+            Choose Foundations
           </h1>
-          <p className="text-xl sm:text-2xl text-gray-600 max-w-3xl mx-auto mb-6">
-            Select the relationship areas you want to explore
+          <p className="text-sm sm:text-2xl text-gray-600 max-w-3xl mx-auto mb-3 sm:mb-6">
+            Select areas to explore
           </p>
-          
+
           {/* Quick Actions */}
-          <div className="flex items-center justify-center gap-4">
+          <div className="flex items-center justify-center gap-2 sm:gap-4">
             <button
               onClick={selectAll}
-              className="text-sm font-medium text-coral-600 hover:text-coral-700 underline"
+              className="text-xs sm:text-sm font-medium text-coral-600 hover:text-coral-700 underline"
             >
               Select All
             </button>
             <span className="text-gray-300">•</span>
             <button
               onClick={clearAll}
-              className="text-sm font-medium text-gray-600 hover:text-gray-700 underline"
+              className="text-xs sm:text-sm font-medium text-gray-600 hover:text-gray-700 underline"
             >
-              Clear All
+              Clear
             </button>
             <span className="text-gray-300">•</span>
-            <span className="text-sm font-medium text-gray-500">
+            <span className="text-xs sm:text-sm font-medium text-gray-500">
               {selectedFoundations.length === 0 ? 'All 12' : selectedFoundations.length} selected
             </span>
           </div>
         </motion.div>
 
         {/* Foundation Grid */}
-        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4 mb-8">
+        <div className="grid grid-cols-2 sm:grid-cols-2 lg:grid-cols-3 gap-2 sm:gap-4 mb-4 sm:mb-8">
           {foundations.map((foundation, index) => {
             const isSelected = selectedFoundations.includes(foundation.id);
-            
+
             return (
               <motion.div
                 key={foundation.id}
                 initial={{ opacity: 0, y: 20 }}
                 animate={{ opacity: 1, y: 0 }}
                 transition={{ duration: 0.3, delay: index * 0.03 }}
-                whileHover={{ y: -4 }}
                 whileTap={{ scale: 0.98 }}
                 onClick={() => toggleFoundation(foundation.id)}
-                className={`cursor-pointer bg-white rounded-2xl p-6 transition-all duration-200 ${
+                className={`cursor-pointer bg-white rounded-xl sm:rounded-2xl p-3 sm:p-6 transition-all duration-200 ${
                   isSelected
-                    ? 'shadow-lg border-4'
-                    : 'shadow hover:shadow-md border-2 border-gray-200'
+                    ? 'shadow-lg border-2 sm:border-4'
+                    : 'shadow hover:shadow-md border border-gray-200 sm:border-2'
                 }`}
                 style={{
                   borderColor: isSelected ? foundation.color : undefined
                 }}
               >
-                <div className="flex items-start gap-3">
+                <div className="flex items-start gap-2 sm:gap-3">
                   {/* Checkbox */}
-                  <div 
-                    className={`flex-shrink-0 w-6 h-6 rounded-lg border-2 flex items-center justify-center transition-all ${
-                      isSelected 
-                        ? 'border-transparent' 
+                  <div
+                    className={`flex-shrink-0 w-5 h-5 sm:w-6 sm:h-6 rounded-md sm:rounded-lg border-2 flex items-center justify-center transition-all ${
+                      isSelected
+                        ? 'border-transparent'
                         : 'border-gray-300'
                     }`}
                     style={{
@@ -136,19 +135,19 @@ export const DeckSelector: React.FC<DeckSelectorProps> = ({
                     }}
                   >
                     {isSelected && (
-                      <Check className="w-4 h-4 text-white" strokeWidth={3} />
+                      <Check className="w-3 h-3 sm:w-4 sm:h-4 text-white" strokeWidth={3} />
                     )}
                   </div>
-                  
+
                   {/* Content */}
                   <div className="flex-1 min-w-0">
-                    <h3 
-                      className="font-bold text-lg mb-1"
+                    <h3
+                      className="font-bold text-sm sm:text-lg mb-0 sm:mb-1 truncate"
                       style={{ color: isSelected ? foundation.color : '#111827' }}
                     >
                       {foundation.name}
                     </h3>
-                    <p className="text-sm text-gray-600">
+                    <p className="text-[10px] sm:text-sm text-gray-600 hidden sm:block">
                       {foundation.description}
                     </p>
                   </div>
@@ -163,19 +162,19 @@ export const DeckSelector: React.FC<DeckSelectorProps> = ({
           initial={{ opacity: 0 }}
           animate={{ opacity: 1 }}
           transition={{ delay: 0.5 }}
-          className="bg-blue-50 border-2 border-blue-100 rounded-2xl p-6 mb-8 text-center"
+          className="bg-blue-50 border border-blue-100 sm:border-2 rounded-xl sm:rounded-2xl p-3 sm:p-6 mb-4 sm:mb-8 text-center"
         >
-          <div className="flex items-center justify-center gap-2 mb-2">
-            <Sparkles className="w-5 h-5 text-blue-600" />
-            <p className="text-sm font-semibold text-blue-900">
-              {selectedFoundations.length === 0 
-                ? 'No selection = All 12 foundations (recommended for first session)'
-                : `You'll explore ${selectedFoundations.length} foundation${selectedFoundations.length === 1 ? '' : 's'}`
+          <div className="flex items-center justify-center gap-2 mb-1 sm:mb-2">
+            <Sparkles className="w-4 h-4 sm:w-5 sm:h-5 text-blue-600" />
+            <p className="text-xs sm:text-sm font-semibold text-blue-900">
+              {selectedFoundations.length === 0
+                ? 'No selection = All foundations'
+                : `Exploring ${selectedFoundations.length} foundation${selectedFoundations.length === 1 ? '' : 's'}`
               }
             </p>
           </div>
-          <p className="text-xs text-blue-700">
-            You can always change your selection for future sessions
+          <p className="text-[10px] sm:text-xs text-blue-700">
+            Change anytime for future sessions
           </p>
         </motion.div>
 
@@ -183,7 +182,7 @@ export const DeckSelector: React.FC<DeckSelectorProps> = ({
         <motion.button
           onClick={handleContinue}
           disabled={!canContinue}
-          className="w-full max-w-md mx-auto block bg-gradient-to-r from-coral-500 to-coral-600 hover:from-coral-600 hover:to-coral-700 text-white font-semibold py-4 px-8 rounded-xl shadow-md hover:shadow-lg transition-all text-lg"
+          className="w-full max-w-md mx-auto block bg-gradient-to-r from-coral-500 to-coral-600 hover:from-coral-600 hover:to-coral-700 text-white font-semibold py-3 sm:py-4 px-8 rounded-xl shadow-md hover:shadow-lg transition-all text-base sm:text-lg"
           whileHover={{ scale: 1.02 }}
           whileTap={{ scale: 0.98 }}
         >

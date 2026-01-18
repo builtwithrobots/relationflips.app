@@ -63,26 +63,26 @@ export const VibeSelector: React.FC<VibeSelectorProps> = ({
   onSelectVibe
 }) => {
   return (
-    <div className="min-h-screen bg-gradient-to-br from-[#ffd9c0] via-white to-[#ff6f61] flex items-center justify-center py-12 px-4">
+    <div className="min-h-screen bg-gradient-to-br from-[#ffd9c0] via-white to-[#ff6f61] flex items-center justify-center py-6 sm:py-12 px-4">
       <div className="w-full max-w-6xl">
         <motion.div
           initial={{ opacity: 0, y: -20 }}
           animate={{ opacity: 1, y: 0 }}
           transition={{ duration: 0.5 }}
-          className="text-center mb-12"
+          className="text-center mb-4 sm:mb-12"
         >
-          <h1 className="text-4xl sm:text-5xl md:text-6xl font-black text-gray-900 mb-6">
+          <h1 className="text-3xl sm:text-5xl md:text-6xl font-black text-gray-900 mb-2 sm:mb-6">
             Set the Vibe
           </h1>
-          <p className="text-xl sm:text-2xl text-gray-600 max-w-3xl mx-auto">
-            Choose how deep you want to go (you can change this anytime)
+          <p className="text-sm sm:text-2xl text-gray-600 max-w-3xl mx-auto">
+            Choose your depth (change anytime)
           </p>
         </motion.div>
 
-        <div className="grid md:grid-cols-3 gap-6">
+        <div className="grid md:grid-cols-3 gap-3 sm:gap-6">
           {(Object.entries(vibeConfig) as [VibeLevel, typeof vibeConfig.chill][]).map(([vibe, config], index) => {
             const VibeIcon = config.icon;
-            
+
             return (
               <motion.div
                 key={vibe}
@@ -91,26 +91,33 @@ export const VibeSelector: React.FC<VibeSelectorProps> = ({
                 transition={{ duration: 0.5, delay: index * 0.1 }}
                 whileHover={{ y: -8 }}
                 whileTap={{ scale: 0.98 }}
-                className="group bg-white rounded-3xl shadow-lg hover:shadow-2xl transition-all duration-300 p-8 border-2 border-transparent hover:border-gray-200"
+                onClick={() => onSelectVibe(vibe)}
+                className="group cursor-pointer bg-white rounded-2xl sm:rounded-3xl shadow-lg hover:shadow-2xl transition-all duration-300 p-4 sm:p-8 border-2 border-transparent hover:border-gray-200"
               >
-                <div className="flex flex-col items-center text-center h-full">
-                  <motion.div 
-                    className="w-16 h-16 rounded-2xl flex items-center justify-center mb-6 shadow-md"
+                <div className="flex flex-row sm:flex-col items-center sm:text-center gap-3 sm:gap-0 h-full">
+                  <motion.div
+                    className="w-10 h-10 sm:w-16 sm:h-16 rounded-xl sm:rounded-2xl flex items-center justify-center sm:mb-6 shadow-md flex-shrink-0"
                     style={{ backgroundColor: config.color }}
                     whileHover={{ rotate: 10, scale: 1.1 }}
                     transition={{ type: "spring", stiffness: 300 }}
                   >
-                    <VibeIcon className="w-9 h-9 text-white" />
+                    <VibeIcon className="w-5 h-5 sm:w-9 sm:h-9 text-white" />
                   </motion.div>
-                  
-                  <h3 className="text-3xl font-black text-gray-900 mb-6">
-                    {config.label}
-                  </h3>
-                  
-                  <ul className="space-y-3 text-gray-600 mb-8 flex-grow text-left w-full">
+
+                  <div className="flex-1 sm:flex-none">
+                    <h3 className="text-xl sm:text-3xl font-black text-gray-900 sm:mb-6">
+                      {config.label}
+                    </h3>
+                    <p className="text-xs text-gray-500 sm:hidden">
+                      {config.features[0]}
+                    </p>
+                  </div>
+
+                  {/* Features - Desktop only */}
+                  <ul className="hidden sm:block space-y-3 text-gray-600 mb-8 flex-grow text-left w-full">
                     {config.features.map((feature, i) => (
                       <li key={i} className="flex items-start gap-2">
-                        <div 
+                        <div
                           className="w-2 h-2 rounded-full flex-shrink-0 mt-2"
                           style={{ backgroundColor: config.color }}
                         />
@@ -118,15 +125,22 @@ export const VibeSelector: React.FC<VibeSelectorProps> = ({
                       </li>
                     ))}
                   </ul>
-                  
+
+                  {/* Button - Desktop only, mobile uses card tap */}
                   <motion.button
-                    onClick={() => onSelectVibe(vibe)}
-                    className={`w-full bg-gradient-to-r ${config.gradient} ${config.hoverGradient} text-white font-semibold py-4 px-6 rounded-xl shadow-md hover:shadow-lg transition-all`}
+                    className={`hidden sm:block w-full bg-gradient-to-r ${config.gradient} ${config.hoverGradient} text-white font-semibold py-4 px-6 rounded-xl shadow-md hover:shadow-lg transition-all`}
                     whileHover={{ scale: 1.05 }}
                     whileTap={{ scale: 0.95 }}
                   >
                     Start {config.label}
                   </motion.button>
+
+                  {/* Arrow indicator - Mobile only */}
+                  <div className="sm:hidden text-gray-400">
+                    <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                      <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 5l7 7-7 7" />
+                    </svg>
+                  </div>
                 </div>
               </motion.div>
             );

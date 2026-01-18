@@ -24,7 +24,7 @@ import type { CardAnimationState, DiscardCard, AnimationOverrides, VibeLevel } f
 import type { CardData, CardOffset } from '@/components/universal-flip-card/hooks/useCardAnimation';
 import { ANIMATION_CONFIG } from '@/components/universal-flip-card/config/animations';
 
-const QUESTIONS_PER_SESSION = 20;
+const QUESTIONS_PER_SESSION = 10;
 const QUESTIONS_PER_VIBE = Math.ceil(QUESTIONS_PER_SESSION * 1.5); // Extra buffer per vibe
 
 interface StandardActiveSessionProps {
@@ -701,25 +701,28 @@ export const StandardActiveSession: React.FC<StandardActiveSessionProps> = ({
                         <Skip className="w-5 h-5" />
                       </button>
                     </div>
-                    <p className="text-sm text-gray-500 mt-1">Discover each other through meaningful conversation</p>
                   </div>
 
                   {/* Scrollable Content */}
                   <div className="px-6 py-4 overflow-y-auto flex-1 min-h-0">
-                    <div className="space-y-6">
-                      {/* The Philosophy - Both Share */}
-                      <div className="bg-gradient-to-br from-coral-50 to-primary-50 rounded-xl p-4 border border-coral-100">
-                        <h3 className="font-semibold text-gray-900 mb-2 flex items-center gap-2">
-                          <Users className="w-5 h-5 text-coral-500" />
+                    <div className="space-y-5">
+                      {/* The Philosophy - Both Share - PROMINENT */}
+                      <div className="bg-gradient-to-br from-coral-50 to-primary-50 rounded-xl p-5 border-2 border-coral-200 shadow-sm">
+                        <h3 className="font-bold text-gray-900 mb-2 text-base">
                           How It Works
                         </h3>
                         <p className="text-sm text-gray-700 leading-relaxed">
-                          Each question is for <strong>both of you</strong>. Take turns sharing your perspective—one person shares, then the other. There are no right answers, only honest ones. Both voices matter.
+                          Each question is for <strong>both of you</strong>. Take turns sharing your perspective. One person shares, then the other. It's not about being right. It's about being real.
                         </p>
                       </div>
 
+                      {/* Divider */}
+                      <div className="flex items-center gap-3">
+                        <div className="flex-1 h-px bg-gradient-to-r from-transparent via-gray-200 to-transparent" />
+                      </div>
+
                       {/* Vibe Selector */}
-                      <div>
+                      <div className="py-1">
                         <h3 className="font-semibold text-gray-900 mb-2 flex items-center gap-2">
                           <span className="flex items-center gap-1">
                             <Snowflake className="w-4 h-4 text-blue-500" />
@@ -729,20 +732,30 @@ export const StandardActiveSession: React.FC<StandardActiveSessionProps> = ({
                           Set the Vibe
                         </h3>
                         <p className="text-sm text-gray-600">
-                          <strong>Chill</strong> for light conversation, <strong>Bold</strong> for deeper topics, <strong>Wild</strong> for the adventurous. Change anytime—follow your comfort level.
+                          <strong>Chill</strong> for light conversation, <strong>Bold</strong> for deeper topics, <strong>Wild</strong> for the adventurous. Change anytime.
                         </p>
                       </div>
 
+                      {/* Divider */}
+                      <div className="flex items-center gap-3">
+                        <div className="flex-1 h-px bg-gradient-to-r from-transparent via-gray-200 to-transparent" />
+                      </div>
+
                       {/* Cards */}
-                      <div>
+                      <div className="py-1">
                         <h3 className="font-semibold text-gray-900 mb-2">The Cards</h3>
                         <p className="text-sm text-gray-600">
                           Tap to flip and explore. Some cards include <strong>Why It Matters</strong> for context and <strong>Recommended Reads</strong> to go deeper.
                         </p>
                       </div>
 
+                      {/* Divider */}
+                      <div className="flex items-center gap-3">
+                        <div className="flex-1 h-px bg-gradient-to-r from-transparent via-gray-200 to-transparent" />
+                      </div>
+
                       {/* Reactions */}
-                      <div>
+                      <div className="py-1">
                         <h3 className="font-semibold text-gray-900 mb-2 flex items-center gap-2">
                           <Heart className="w-4 h-4 text-primary-500" />
                           <Meh className="w-4 h-4 text-gray-400" />
@@ -750,14 +763,19 @@ export const StandardActiveSession: React.FC<StandardActiveSessionProps> = ({
                           Your Reactions
                         </h3>
                         <p className="text-sm text-gray-600">
-                          <strong>Love</strong> the questions that spark great conversation. <strong>Meh</strong> or <strong>Pass</strong> to move on. Your feedback shapes future sessions.
+                          <strong>Love</strong> the questions that spark great conversation. <strong>Meh</strong> or <strong>Pass</strong> to move on.
                         </p>
                       </div>
 
-                      {/* Pro Tip */}
-                      <div className="bg-gray-50 rounded-xl p-4 border border-gray-100">
-                        <p className="text-sm text-gray-600 italic">
-                          <strong>Pro tip:</strong> Don't rush. The best conversations happen when you slow down and really listen to each other.
+                      {/* Divider */}
+                      <div className="flex items-center gap-3">
+                        <div className="flex-1 h-px bg-gradient-to-r from-transparent via-gray-200 to-transparent" />
+                      </div>
+
+                      {/* Pro Tip - Subtle but visible */}
+                      <div className="bg-gray-50 rounded-xl p-5 border border-gray-200">
+                        <p className="text-sm text-gray-600">
+                          <strong className="text-gray-700">Pro tip:</strong> Don't rush. The best conversations happen when you slow down and really listen to each other.
                         </p>
                       </div>
                     </div>
