@@ -689,10 +689,10 @@ export const StandardActiveSession: React.FC<StandardActiveSessionProps> = ({
               >
                 <Dialog.Panel className="w-full max-w-md max-h-[85vh] transform overflow-hidden rounded-2xl bg-white shadow-2xl transition-all flex flex-col">
                   {/* Header */}
-                  <div className="px-6 pt-6 pb-4 border-b border-gray-100 flex-shrink-0">
+                  <div className="px-6 pt-6 pb-4 flex-shrink-0">
                     <div className="flex items-center justify-between">
-                      <Dialog.Title className="text-lg font-bold text-gray-900">
-                        How to Play
+                      <Dialog.Title className="text-xl font-bold text-gray-900">
+                        Welcome to RelationFlips
                       </Dialog.Title>
                       <button
                         onClick={() => setIsHelpModalOpen(false)}
@@ -701,11 +701,23 @@ export const StandardActiveSession: React.FC<StandardActiveSessionProps> = ({
                         <Skip className="w-5 h-5" />
                       </button>
                     </div>
+                    <p className="text-sm text-gray-500 mt-1">Discover each other through meaningful conversation</p>
                   </div>
 
                   {/* Scrollable Content */}
                   <div className="px-6 py-4 overflow-y-auto flex-1 min-h-0">
-                    <div className="space-y-5">
+                    <div className="space-y-6">
+                      {/* The Philosophy - Both Share */}
+                      <div className="bg-gradient-to-br from-coral-50 to-primary-50 rounded-xl p-4 border border-coral-100">
+                        <h3 className="font-semibold text-gray-900 mb-2 flex items-center gap-2">
+                          <Users className="w-5 h-5 text-coral-500" />
+                          How It Works
+                        </h3>
+                        <p className="text-sm text-gray-700 leading-relaxed">
+                          Each question is for <strong>both of you</strong>. Take turns sharing your perspective—one person shares, then the other. There are no right answers, only honest ones. Both voices matter.
+                        </p>
+                      </div>
+
                       {/* Vibe Selector */}
                       <div>
                         <h3 className="font-semibold text-gray-900 mb-2 flex items-center gap-2">
@@ -714,47 +726,38 @@ export const StandardActiveSession: React.FC<StandardActiveSessionProps> = ({
                             <Zap className="w-4 h-4 text-amber-500" />
                             <Flame className="w-4 h-4 text-red-500" />
                           </span>
-                          Vibe Selector
+                          Set the Vibe
                         </h3>
                         <p className="text-sm text-gray-600">
-                          Choose the intensity of your questions. <strong>Chill</strong> for easy conversation starters, <strong>Bold</strong> for deeper topics, or <strong>Wild</strong> for adventurous discussions. You can change vibes anytime!
+                          <strong>Chill</strong> for light conversation, <strong>Bold</strong> for deeper topics, <strong>Wild</strong> for the adventurous. Change anytime—follow your comfort level.
                         </p>
                       </div>
 
                       {/* Cards */}
                       <div>
-                        <h3 className="font-semibold text-gray-900 mb-2">Question Cards</h3>
+                        <h3 className="font-semibold text-gray-900 mb-2">The Cards</h3>
                         <p className="text-sm text-gray-600">
-                          Each card shows a question designed to spark meaningful conversation. <strong>Tap the card</strong> to flip it over and see the foundation and vibe on the back.
+                          Tap to flip and explore. Some cards include <strong>Why It Matters</strong> for context and <strong>Recommended Reads</strong> to go deeper.
                         </p>
                       </div>
 
-                      {/* Voting */}
+                      {/* Reactions */}
                       <div>
                         <h3 className="font-semibold text-gray-900 mb-2 flex items-center gap-2">
                           <Heart className="w-4 h-4 text-primary-500" />
-                          <Meh className="w-4 h-4 text-gray-500" />
-                          <Skip className="w-4 h-4 text-red-500" />
-                          Reactions
+                          <Meh className="w-4 h-4 text-gray-400" />
+                          <Skip className="w-4 h-4 text-red-400" />
+                          Your Reactions
                         </h3>
                         <p className="text-sm text-gray-600">
-                          <strong>Love</strong> questions you enjoy discussing, <strong>Meh</strong> for ones that are okay, or <strong>Pass</strong> to skip. Your feedback helps improve future sessions!
+                          <strong>Love</strong> the questions that spark great conversation. <strong>Meh</strong> or <strong>Pass</strong> to move on. Your feedback shapes future sessions.
                         </p>
                       </div>
 
-                      {/* Why It Matters & Book Recommendations */}
-                      <div>
-                        <h3 className="font-semibold text-gray-900 mb-2">Card Extras</h3>
-                        <p className="text-sm text-gray-600">
-                          Some cards have <strong>Why It Matters</strong> explaining why the question is valuable, and <strong>Book Recommendations</strong> for deeper exploration.
-                        </p>
-                      </div>
-
-                      {/* Navigation */}
-                      <div>
-                        <h3 className="font-semibold text-gray-900 mb-2">Navigation</h3>
-                        <p className="text-sm text-gray-600">
-                          Use <strong>Previous</strong> and <strong>Next</strong> to move between questions. The progress bar shows how far along you are in your session.
+                      {/* Pro Tip */}
+                      <div className="bg-gray-50 rounded-xl p-4 border border-gray-100">
+                        <p className="text-sm text-gray-600 italic">
+                          <strong>Pro tip:</strong> Don't rush. The best conversations happen when you slow down and really listen to each other.
                         </p>
                       </div>
                     </div>
@@ -764,9 +767,9 @@ export const StandardActiveSession: React.FC<StandardActiveSessionProps> = ({
                   <div className="px-6 py-4 border-t border-gray-100 flex-shrink-0">
                     <button
                       onClick={() => setIsHelpModalOpen(false)}
-                      className="w-full px-4 py-2.5 rounded-xl font-semibold text-white bg-primary-500 hover:bg-primary-600 transition-colors"
+                      className="w-full px-4 py-3 rounded-xl font-semibold text-white bg-gradient-to-r from-coral-500 to-primary-500 hover:from-coral-600 hover:to-primary-600 transition-all shadow-md"
                     >
-                      Got It!
+                      Let's Begin
                     </button>
                   </div>
                 </Dialog.Panel>
