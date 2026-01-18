@@ -85,11 +85,11 @@ export const SessionTypeSelector: React.FC<SessionTypeSelectorProps> = ({
               </motion.div>
               
               <h3 className="text-3xl font-black text-gray-900 mb-4">
-                Couples
+                1-on-1
               </h3>
-              
+
               <p className="text-gray-600 mb-8 leading-relaxed flex-grow text-lg">
-                Perfect for partners exploring their relationship together. Questions designed for two people.
+                For two people. First dates, longtime partners, or friends ready to connect.
               </p>
               
               <motion.button 
