@@ -708,12 +708,11 @@ export const StandardActiveSession: React.FC<StandardActiveSessionProps> = ({
                     <div className="space-y-5">
                       {/* The Philosophy - Both Share - PROMINENT */}
                       <div className="bg-gradient-to-br from-coral-50 to-primary-50 rounded-xl p-5 border-2 border-coral-200 shadow-sm">
-                        <h3 className="font-bold text-gray-900 mb-2 flex items-center gap-2 text-base">
-                          <Users className="w-5 h-5 text-coral-500" />
+                        <h3 className="font-bold text-gray-900 mb-2 text-base">
                           How It Works
                         </h3>
                         <p className="text-sm text-gray-700 leading-relaxed">
-                          Each question is for <strong>both of you</strong>. Take turns sharing your perspective—one person shares, then the other. There are no right answers, only honest ones. Both voices matter.
+                          Each question is for <strong>both of you</strong>. Take turns sharing your perspective. One person shares, then the other. It's not about being right. It's about being real.
                         </p>
                       </div>
 
@@ -773,10 +772,10 @@ export const StandardActiveSession: React.FC<StandardActiveSessionProps> = ({
                         <div className="flex-1 h-px bg-gradient-to-r from-transparent via-gray-200 to-transparent" />
                       </div>
 
-                      {/* Pro Tip - PROMINENT */}
-                      <div className="bg-gradient-to-br from-amber-50 to-orange-50 rounded-xl p-5 border-2 border-amber-200 shadow-sm">
-                        <p className="text-sm text-gray-700">
-                          <strong className="text-amber-700">Pro tip:</strong> Don't rush. The best conversations happen when you slow down and really listen to each other.
+                      {/* Pro Tip - Subtle but visible */}
+                      <div className="bg-gray-50 rounded-xl p-5 border border-gray-200">
+                        <p className="text-sm text-gray-600">
+                          <strong className="text-gray-700">Pro tip:</strong> Don't rush. The best conversations happen when you slow down and really listen to each other.
                         </p>
                       </div>
                     </div>
