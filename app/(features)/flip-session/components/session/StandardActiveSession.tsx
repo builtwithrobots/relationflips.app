@@ -7,10 +7,11 @@
 
 'use client';
 
-import React, { useState, useEffect, useCallback, useRef } from 'react';
+import React, { useState, useEffect, useCallback, useRef, Fragment } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { useRouter } from 'next/navigation';
-import { Loader2, Heart, Meh, X as Skip, ChevronLeft, ChevronRight, AlertCircle, Users } from 'lucide-react';
+import { Dialog, Transition } from '@headlessui/react';
+import { Loader2, Heart, Meh, X as Skip, ChevronLeft, ChevronRight, AlertCircle, Users, HelpCircle, Snowflake, Zap, Flame } from 'lucide-react';
 import { personalizeQuestion, type DatabaseQuestion } from '@/lib/utils/question-helpers';
 import { useAnimationConfig } from '@/hooks/useAnimationConfig';
 import { UniversalFlipCard } from '@/components/universal-flip-card/UniversalFlipCard';
@@ -113,6 +114,10 @@ export const StandardActiveSession: React.FC<StandardActiveSessionProps> = ({
   // Modal state for card enrichment
   const [isWhyItMattersOpen, setIsWhyItMattersOpen] = useState(false);
   const [isBookModalOpen, setIsBookModalOpen] = useState(false);
+
+  // Modal state for exit confirmation and help
+  const [isExitModalOpen, setIsExitModalOpen] = useState(false);
+  const [isHelpModalOpen, setIsHelpModalOpen] = useState(false);
 
   const animationStartedRef = useRef(false);
 
@@ -394,9 +399,12 @@ export const StandardActiveSession: React.FC<StandardActiveSessionProps> = ({
   };
 
   const handleExit = () => {
-    if (confirm('Exit session? Progress will be saved.')) {
-      router.push('/dashboard');
-    }
+    setIsExitModalOpen(true);
+  };
+
+  const confirmExit = () => {
+    setIsExitModalOpen(false);
+    router.push('/dashboard');
   };
 
   // ============================================================================
@@ -451,9 +459,22 @@ export const StandardActiveSession: React.FC<StandardActiveSessionProps> = ({
               disabled={isTransitioning}
             />
 
-            <button onClick={handleExit} className="p-2 text-gray-500 hover:text-gray-700 hover:bg-gray-100 rounded-lg transition-colors">
-              <Skip className="w-5 h-5" />
-            </button>
+            <div className="flex items-center gap-1">
+              <button
+                onClick={() => setIsHelpModalOpen(true)}
+                className="p-2 text-gray-500 hover:text-gray-700 bg-gray-100 hover:bg-gray-200 rounded-lg transition-colors"
+                aria-label="Help"
+              >
+                <HelpCircle className="w-5 h-5" />
+              </button>
+              <button
+                onClick={handleExit}
+                className="p-2 text-gray-500 hover:text-gray-700 bg-gray-100 hover:bg-gray-200 rounded-lg transition-colors"
+                aria-label="Exit session"
+              >
+                <Skip className="w-5 h-5" />
+              </button>
+            </div>
           </div>
 
           {/* Progress bar */}
@@ -474,8 +495,8 @@ export const StandardActiveSession: React.FC<StandardActiveSessionProps> = ({
       </div>
 
       {/* Card Area with Discard Pile */}
-      <div className="pt-28 pb-32 px-4">
-        <div className="max-w-md mx-auto relative" style={{ aspectRatio: '5/7', maxHeight: '60vh' }}>
+      <div className="fixed inset-0 top-[88px] bottom-[72px] sm:top-[96px] sm:bottom-[80px] flex items-center justify-center px-4 py-4">
+        <div className="w-full max-w-md relative" style={{ aspectRatio: '5/7', maxHeight: '100%' }}>
           <DiscardPile
             discardPile={discardPile}
             droppingCard={droppingCard}
@@ -508,55 +529,57 @@ export const StandardActiveSession: React.FC<StandardActiveSessionProps> = ({
       </div>
 
       {/* Controls */}
-      <div className="fixed bottom-0 left-0 right-0 bg-white border-t border-gray-200 p-4 pb-8">
+      <div className="fixed bottom-0 left-0 right-0 bg-white border-t border-gray-200 p-3 sm:p-4 pb-6 sm:pb-8">
         <div className="max-w-2xl mx-auto">
-          <div className="flex items-center justify-center gap-3 mb-4">
-            <motion.button
-              onClick={() => handleVote('love')}
-              disabled={isVoting || isTransitioning}
-              className={`flex items-center justify-center gap-2 px-6 py-3 rounded-xl font-semibold transition-all ${currentVote === 'love' ? 'bg-primary-500 text-white' : 'bg-white border-2 border-gray-300 text-gray-700 hover:border-primary-500'} ${(isVoting || isTransitioning) ? 'opacity-50 cursor-not-allowed' : ''}`}
-              whileHover={{ scale: isVoting || isTransitioning ? 1 : 1.05 }}
-              whileTap={{ scale: isVoting || isTransitioning ? 1 : 0.95 }}
-            >
-              <Heart className={`w-5 h-5 ${currentVote === 'love' ? 'fill-white' : ''}`} />
-              <span>Love</span>
-            </motion.button>
-            <motion.button
-              onClick={() => handleVote('meh')}
-              disabled={isVoting || isTransitioning}
-              className={`flex items-center justify-center gap-2 px-6 py-3 rounded-xl font-semibold transition-all ${currentVote === 'meh' ? 'bg-gray-500 text-white' : 'bg-white border-2 border-gray-300 text-gray-700 hover:border-gray-500'} ${(isVoting || isTransitioning) ? 'opacity-50 cursor-not-allowed' : ''}`}
-              whileHover={{ scale: isVoting || isTransitioning ? 1 : 1.05 }}
-              whileTap={{ scale: isVoting || isTransitioning ? 1 : 0.95 }}
-            >
-              <Meh className="w-5 h-5" />
-              <span>Meh</span>
-            </motion.button>
-            <motion.button
-              onClick={() => handleVote('skip')}
-              disabled={isVoting || isTransitioning}
-              className={`flex items-center justify-center gap-2 px-6 py-3 rounded-xl font-semibold transition-all ${currentVote === 'skip' ? 'bg-red-500 text-white' : 'bg-white border-2 border-gray-300 text-gray-700 hover:border-red-500'} ${(isVoting || isTransitioning) ? 'opacity-50 cursor-not-allowed' : ''}`}
-              whileHover={{ scale: isVoting || isTransitioning ? 1 : 1.05 }}
-              whileTap={{ scale: isVoting || isTransitioning ? 1 : 0.95 }}
-            >
-              <Skip className="w-5 h-5" />
-              <span>Pass</span>
-            </motion.button>
-          </div>
           <div className="flex items-center justify-between">
             <button
               onClick={handlePrevious}
               disabled={currentIndex === 0 || isTransitioning}
-              className={`flex items-center gap-2 px-4 py-2 rounded-lg font-medium transition-colors ${(currentIndex === 0 || isTransitioning) ? 'text-gray-400 cursor-not-allowed' : 'text-gray-700 hover:bg-gray-100'}`}
+              className={`flex items-center gap-1 p-2 sm:px-3 sm:py-2 rounded-lg font-medium transition-colors ${(currentIndex === 0 || isTransitioning) ? 'text-gray-400 cursor-not-allowed' : 'text-gray-700 hover:bg-gray-100'}`}
             >
               <ChevronLeft className="w-5 h-5" />
-              <span>Previous</span>
+              <span className="hidden sm:inline">Previous</span>
             </button>
+
+            <div className="flex items-center gap-1.5 sm:gap-2">
+              <motion.button
+                onClick={() => handleVote('love')}
+                disabled={isVoting || isTransitioning}
+                className={`flex items-center justify-center gap-1 sm:gap-2 px-3 sm:px-5 py-2 sm:py-2.5 rounded-xl font-semibold transition-all ${currentVote === 'love' ? 'bg-primary-500 text-white' : 'bg-white border-2 border-gray-300 text-gray-700 hover:border-primary-500'} ${(isVoting || isTransitioning) ? 'opacity-50 cursor-not-allowed' : ''}`}
+                whileHover={{ scale: isVoting || isTransitioning ? 1 : 1.05 }}
+                whileTap={{ scale: isVoting || isTransitioning ? 1 : 0.95 }}
+              >
+                <Heart className={`w-5 h-5 ${currentVote === 'love' ? 'fill-white' : ''}`} />
+                <span className="hidden sm:inline">Love</span>
+              </motion.button>
+              <motion.button
+                onClick={() => handleVote('meh')}
+                disabled={isVoting || isTransitioning}
+                className={`flex items-center justify-center gap-1 sm:gap-2 px-3 sm:px-5 py-2 sm:py-2.5 rounded-xl font-semibold transition-all ${currentVote === 'meh' ? 'bg-gray-500 text-white' : 'bg-white border-2 border-gray-300 text-gray-700 hover:border-gray-500'} ${(isVoting || isTransitioning) ? 'opacity-50 cursor-not-allowed' : ''}`}
+                whileHover={{ scale: isVoting || isTransitioning ? 1 : 1.05 }}
+                whileTap={{ scale: isVoting || isTransitioning ? 1 : 0.95 }}
+              >
+                <Meh className="w-5 h-5" />
+                <span className="hidden sm:inline">Meh</span>
+              </motion.button>
+              <motion.button
+                onClick={() => handleVote('skip')}
+                disabled={isVoting || isTransitioning}
+                className={`flex items-center justify-center gap-1 sm:gap-2 px-3 sm:px-5 py-2 sm:py-2.5 rounded-xl font-semibold transition-all ${currentVote === 'skip' ? 'bg-red-500 text-white' : 'bg-white border-2 border-gray-300 text-gray-700 hover:border-red-500'} ${(isVoting || isTransitioning) ? 'opacity-50 cursor-not-allowed' : ''}`}
+                whileHover={{ scale: isVoting || isTransitioning ? 1 : 1.05 }}
+                whileTap={{ scale: isVoting || isTransitioning ? 1 : 0.95 }}
+              >
+                <Skip className="w-5 h-5" />
+                <span className="hidden sm:inline">Pass</span>
+              </motion.button>
+            </div>
+
             <button
               onClick={handleNext}
               disabled={isTransitioning}
-              className={`flex items-center gap-2 px-4 py-2 rounded-lg font-medium transition-colors ${isTransitioning ? 'text-gray-400 cursor-not-allowed' : 'text-gray-700 hover:bg-gray-100'}`}
+              className={`flex items-center gap-1 p-2 sm:px-3 sm:py-2 rounded-lg font-medium transition-colors ${isTransitioning ? 'text-gray-400 cursor-not-allowed' : 'text-gray-700 hover:bg-gray-100'}`}
             >
-              <span>Next</span>
+              <span className="hidden sm:inline">Next</span>
               <ChevronRight className="w-5 h-5" />
             </button>
           </div>
@@ -578,6 +601,183 @@ export const StandardActiveSession: React.FC<StandardActiveSessionProps> = ({
         onClose={() => setIsBookModalOpen(false)}
         book={currentQuestion?.assignedBook || null}
       />
+
+      {/* Exit Confirmation Modal */}
+      <Transition appear show={isExitModalOpen} as={Fragment}>
+        <Dialog as="div" className="relative z-[9999]" onClose={() => setIsExitModalOpen(false)}>
+          <Transition.Child
+            as={Fragment}
+            enter="ease-out duration-200"
+            enterFrom="opacity-0"
+            enterTo="opacity-100"
+            leave="ease-in duration-150"
+            leaveFrom="opacity-100"
+            leaveTo="opacity-0"
+          >
+            <div className="fixed inset-0 bg-black/60 backdrop-blur-sm" />
+          </Transition.Child>
+
+          <div className="fixed inset-0 overflow-hidden">
+            <div className="flex min-h-full items-center justify-center p-4">
+              <Transition.Child
+                as={Fragment}
+                enter="ease-out duration-200"
+                enterFrom="opacity-0 scale-95"
+                enterTo="opacity-100 scale-100"
+                leave="ease-in duration-150"
+                leaveFrom="opacity-100 scale-100"
+                leaveTo="opacity-0 scale-95"
+              >
+                <Dialog.Panel className="w-full max-w-sm transform overflow-hidden rounded-2xl bg-white shadow-2xl transition-all">
+                  <div className="p-6">
+                    <div className="flex items-center justify-center w-12 h-12 mx-auto mb-4 rounded-full bg-coral-100">
+                      <Skip className="w-6 h-6 text-coral-600" />
+                    </div>
+                    <Dialog.Title className="text-lg font-bold text-gray-900 text-center mb-2">
+                      Exit Session?
+                    </Dialog.Title>
+                    <p className="text-sm text-gray-600 text-center mb-6">
+                      This will take you back to your dashboard. Your session progress will be saved and you can continue from where you left off later.
+                    </p>
+                    <div className="flex gap-3">
+                      <button
+                        onClick={() => setIsExitModalOpen(false)}
+                        className="flex-1 px-4 py-2.5 rounded-xl font-semibold text-gray-700 bg-gray-100 hover:bg-gray-200 transition-colors"
+                      >
+                        No, Stay
+                      </button>
+                      <button
+                        onClick={confirmExit}
+                        className="flex-1 px-4 py-2.5 rounded-xl font-semibold text-white bg-coral-500 hover:bg-coral-600 transition-colors"
+                      >
+                        Yes, Exit
+                      </button>
+                    </div>
+                  </div>
+                </Dialog.Panel>
+              </Transition.Child>
+            </div>
+          </div>
+        </Dialog>
+      </Transition>
+
+      {/* Help Modal */}
+      <Transition appear show={isHelpModalOpen} as={Fragment}>
+        <Dialog as="div" className="relative z-[9999]" onClose={() => setIsHelpModalOpen(false)}>
+          <Transition.Child
+            as={Fragment}
+            enter="ease-out duration-200"
+            enterFrom="opacity-0"
+            enterTo="opacity-100"
+            leave="ease-in duration-150"
+            leaveFrom="opacity-100"
+            leaveTo="opacity-0"
+          >
+            <div className="fixed inset-0 bg-black/60 backdrop-blur-sm" />
+          </Transition.Child>
+
+          <div className="fixed inset-0 overflow-hidden">
+            <div className="flex min-h-full items-center justify-center p-4">
+              <Transition.Child
+                as={Fragment}
+                enter="ease-out duration-200"
+                enterFrom="opacity-0 scale-95"
+                enterTo="opacity-100 scale-100"
+                leave="ease-in duration-150"
+                leaveFrom="opacity-100 scale-100"
+                leaveTo="opacity-0 scale-95"
+              >
+                <Dialog.Panel className="w-full max-w-md max-h-[85vh] transform overflow-hidden rounded-2xl bg-white shadow-2xl transition-all flex flex-col">
+                  {/* Header */}
+                  <div className="px-6 pt-6 pb-4 flex-shrink-0">
+                    <div className="flex items-center justify-between">
+                      <Dialog.Title className="text-xl font-bold text-gray-900">
+                        Welcome to RelationFlips
+                      </Dialog.Title>
+                      <button
+                        onClick={() => setIsHelpModalOpen(false)}
+                        className="p-2 text-gray-400 hover:text-gray-600 hover:bg-gray-100 rounded-lg transition-colors"
+                      >
+                        <Skip className="w-5 h-5" />
+                      </button>
+                    </div>
+                    <p className="text-sm text-gray-500 mt-1">Discover each other through meaningful conversation</p>
+                  </div>
+
+                  {/* Scrollable Content */}
+                  <div className="px-6 py-4 overflow-y-auto flex-1 min-h-0">
+                    <div className="space-y-6">
+                      {/* The Philosophy - Both Share */}
+                      <div className="bg-gradient-to-br from-coral-50 to-primary-50 rounded-xl p-4 border border-coral-100">
+                        <h3 className="font-semibold text-gray-900 mb-2 flex items-center gap-2">
+                          <Users className="w-5 h-5 text-coral-500" />
+                          How It Works
+                        </h3>
+                        <p className="text-sm text-gray-700 leading-relaxed">
+                          Each question is for <strong>both of you</strong>. Take turns sharing your perspective—one person shares, then the other. There are no right answers, only honest ones. Both voices matter.
+                        </p>
+                      </div>
+
+                      {/* Vibe Selector */}
+                      <div>
+                        <h3 className="font-semibold text-gray-900 mb-2 flex items-center gap-2">
+                          <span className="flex items-center gap-1">
+                            <Snowflake className="w-4 h-4 text-blue-500" />
+                            <Zap className="w-4 h-4 text-amber-500" />
+                            <Flame className="w-4 h-4 text-red-500" />
+                          </span>
+                          Set the Vibe
+                        </h3>
+                        <p className="text-sm text-gray-600">
+                          <strong>Chill</strong> for light conversation, <strong>Bold</strong> for deeper topics, <strong>Wild</strong> for the adventurous. Change anytime—follow your comfort level.
+                        </p>
+                      </div>
+
+                      {/* Cards */}
+                      <div>
+                        <h3 className="font-semibold text-gray-900 mb-2">The Cards</h3>
+                        <p className="text-sm text-gray-600">
+                          Tap to flip and explore. Some cards include <strong>Why It Matters</strong> for context and <strong>Recommended Reads</strong> to go deeper.
+                        </p>
+                      </div>
+
+                      {/* Reactions */}
+                      <div>
+                        <h3 className="font-semibold text-gray-900 mb-2 flex items-center gap-2">
+                          <Heart className="w-4 h-4 text-primary-500" />
+                          <Meh className="w-4 h-4 text-gray-400" />
+                          <Skip className="w-4 h-4 text-red-400" />
+                          Your Reactions
+                        </h3>
+                        <p className="text-sm text-gray-600">
+                          <strong>Love</strong> the questions that spark great conversation. <strong>Meh</strong> or <strong>Pass</strong> to move on. Your feedback shapes future sessions.
+                        </p>
+                      </div>
+
+                      {/* Pro Tip */}
+                      <div className="bg-gray-50 rounded-xl p-4 border border-gray-100">
+                        <p className="text-sm text-gray-600 italic">
+                          <strong>Pro tip:</strong> Don't rush. The best conversations happen when you slow down and really listen to each other.
+                        </p>
+                      </div>
+                    </div>
+                  </div>
+
+                  {/* Footer */}
+                  <div className="px-6 py-4 border-t border-gray-100 flex-shrink-0">
+                    <button
+                      onClick={() => setIsHelpModalOpen(false)}
+                      className="w-full px-4 py-3 rounded-xl font-semibold text-white bg-gradient-to-r from-coral-500 to-primary-500 hover:from-coral-600 hover:to-primary-600 transition-all shadow-md"
+                    >
+                      Let's Begin
+                    </button>
+                  </div>
+                </Dialog.Panel>
+              </Transition.Child>
+            </div>
+          </div>
+        </Dialog>
+      </Transition>
     </div>
   );
 };
