@@ -23,24 +23,24 @@ export const SessionTypeSelector: React.FC<SessionTypeSelectorProps> = ({
   };
 
   return (
-    <div className="min-h-screen bg-gradient-to-br from-[#ffd9c0] via-white to-[#ff6f61] flex items-center justify-center py-12 px-4">
+    <div className="min-h-screen bg-gradient-to-br from-[#ffd9c0] via-white to-[#ff6f61] flex items-center justify-center py-6 sm:py-12 px-4">
       <div className="w-full max-w-5xl">
         <motion.div
           initial={{ opacity: 0, y: -20 }}
           animate={{ opacity: 1, y: 0 }}
           transition={{ duration: 0.5 }}
-          className="text-center mb-16"
+          className="text-center mb-6 sm:mb-16"
         >
-          <h1 className="text-4xl sm:text-5xl md:text-6xl font-black text-gray-900 mb-6">
+          <h1 className="text-3xl sm:text-5xl md:text-6xl font-black text-gray-900 mb-2 sm:mb-6">
             Who's Joining?
           </h1>
-          <p className="text-xl sm:text-2xl text-gray-600 max-w-3xl mx-auto">
-            Choose your session format for personalized questions
+          <p className="text-base sm:text-2xl text-gray-600 max-w-3xl mx-auto">
+            Choose your session format
           </p>
         </motion.div>
 
-        <div className="grid lg:grid-cols-2 gap-8 lg:gap-10">
-          {/* Couples Session */}
+        <div className="grid lg:grid-cols-2 gap-4 sm:gap-8 lg:gap-10">
+          {/* 1-on-1 Session */}
           <motion.div
             initial={{ opacity: 0, y: 20 }}
             animate={{ opacity: 1, y: 0 }}
@@ -48,27 +48,27 @@ export const SessionTypeSelector: React.FC<SessionTypeSelectorProps> = ({
             whileHover={{ y: -8 }}
             whileTap={{ scale: 0.98 }}
             onClick={handleCouplesSelect}
-            className="group cursor-pointer bg-white rounded-3xl shadow-lg hover:shadow-2xl transition-all duration-300 p-8 border-2 border-transparent hover:border-coral-500"
+            className="group cursor-pointer bg-white rounded-2xl sm:rounded-3xl shadow-lg hover:shadow-2xl transition-all duration-300 p-5 sm:p-8 border-2 border-transparent hover:border-coral-500"
           >
             <div className="flex flex-col items-center text-center h-full">
-              <motion.div 
-                className="w-16 h-16 bg-gradient-to-br from-coral-500 to-coral-600 rounded-2xl flex items-center justify-center mb-6 shadow-md"
+              <motion.div
+                className="w-12 h-12 sm:w-16 sm:h-16 bg-gradient-to-br from-coral-500 to-coral-600 rounded-xl sm:rounded-2xl flex items-center justify-center mb-3 sm:mb-6 shadow-md"
                 whileHover={{ rotate: 5, scale: 1.1 }}
                 transition={{ type: "spring", stiffness: 300 }}
               >
-                <Heart className="w-9 h-9 text-white" />
+                <Heart className="w-6 h-6 sm:w-9 sm:h-9 text-white" />
               </motion.div>
-              
-              <h3 className="text-3xl font-black text-gray-900 mb-4">
+
+              <h3 className="text-2xl sm:text-3xl font-black text-gray-900 mb-2 sm:mb-4">
                 1-on-1
               </h3>
 
-              <p className="text-gray-600 mb-8 leading-relaxed flex-grow text-lg">
+              <p className="text-gray-600 mb-4 sm:mb-8 leading-relaxed flex-grow text-sm sm:text-lg">
                 For two people. First dates, longtime partners, or friends ready to connect.
               </p>
-              
-              <motion.button 
-                className="w-full bg-gradient-to-r from-coral-500 to-coral-600 hover:from-coral-600 hover:to-coral-700 text-white font-semibold py-4 px-6 rounded-xl shadow-md hover:shadow-lg transition-all"
+
+              <motion.button
+                className="w-full bg-gradient-to-r from-coral-500 to-coral-600 hover:from-coral-600 hover:to-coral-700 text-white font-semibold py-3 sm:py-4 px-6 rounded-xl shadow-md hover:shadow-lg transition-all text-sm sm:text-base"
                 whileHover={{ scale: 1.05 }}
                 whileTap={{ scale: 0.95 }}
               >
@@ -82,27 +82,27 @@ export const SessionTypeSelector: React.FC<SessionTypeSelectorProps> = ({
             initial={{ opacity: 0, y: 20 }}
             animate={{ opacity: 1, y: 0 }}
             transition={{ duration: 0.5, delay: 0.2 }}
-            className="relative bg-white/70 rounded-3xl shadow-lg transition-all duration-300 p-8 border-2 border-gray-200"
+            className="relative bg-white/70 rounded-2xl sm:rounded-3xl shadow-lg transition-all duration-300 p-5 sm:p-8 border-2 border-gray-200"
           >
             {/* Coming Soon Badge */}
-            <div className="absolute -top-3 -right-3 bg-gradient-to-r from-coral-500 to-primary-500 text-white text-xs font-bold px-3 py-1.5 rounded-full shadow-md">
+            <div className="absolute -top-2 -right-2 sm:-top-3 sm:-right-3 bg-gradient-to-r from-coral-500 to-primary-500 text-white text-[10px] sm:text-xs font-bold px-2 sm:px-3 py-1 sm:py-1.5 rounded-full shadow-md">
               Coming Soon
             </div>
 
             <div className="flex flex-col items-center text-center h-full opacity-60">
-              <div className="w-16 h-16 bg-gradient-to-br from-gray-300 to-gray-400 rounded-2xl flex items-center justify-center mb-6 shadow-md">
-                <Users className="w-9 h-9 text-white" />
+              <div className="w-12 h-12 sm:w-16 sm:h-16 bg-gradient-to-br from-gray-300 to-gray-400 rounded-xl sm:rounded-2xl flex items-center justify-center mb-3 sm:mb-6 shadow-md">
+                <Users className="w-6 h-6 sm:w-9 sm:h-9 text-white" />
               </div>
 
-              <h3 className="text-3xl font-black text-gray-500 mb-4">
+              <h3 className="text-2xl sm:text-3xl font-black text-gray-500 mb-2 sm:mb-4">
                 Group
               </h3>
 
-              <p className="text-gray-400 mb-8 leading-relaxed flex-grow text-lg">
+              <p className="text-gray-400 mb-4 sm:mb-8 leading-relaxed flex-grow text-sm sm:text-lg">
                 Fun FlipPacks for friend groups, families, and team building. 3-6 participants.
               </p>
 
-              <div className="w-full bg-gray-200 text-gray-400 font-semibold py-4 px-6 rounded-xl cursor-not-allowed">
+              <div className="w-full bg-gray-200 text-gray-400 font-semibold py-3 sm:py-4 px-6 rounded-xl cursor-not-allowed text-sm sm:text-base">
                 3-6 Participants
               </div>
             </div>
