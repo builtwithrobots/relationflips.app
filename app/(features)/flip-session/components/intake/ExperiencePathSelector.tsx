@@ -19,23 +19,20 @@ export const ExperiencePathSelector: React.FC<ExperiencePathSelectorProps> = ({
   onSelectPath
 }) => {
   return (
-    <div className="min-h-screen bg-gradient-to-br from-[#ffd9c0] via-white to-[#ff6f61] flex items-center justify-center py-12 px-4">
+    <div className="min-h-screen bg-gradient-to-br from-[#ffd9c0] via-white to-[#ff6f61] flex items-center justify-center py-6 sm:py-12 px-4">
       <div className="w-full max-w-5xl">
         <motion.div
           initial={{ opacity: 0, y: -20 }}
           animate={{ opacity: 1, y: 0 }}
           transition={{ duration: 0.5 }}
-          className="text-center mb-16"
+          className="text-center mb-6 sm:mb-16"
         >
-          <h1 className="text-4xl sm:text-5xl md:text-6xl font-black text-gray-900 mb-6">
+          <h1 className="text-2xl sm:text-5xl md:text-6xl font-black text-gray-900">
             Choose Your Session Style
           </h1>
-          <p className="text-xl sm:text-2xl text-gray-600 max-w-3xl mx-auto">
-            Jump right in or customize your experience
-          </p>
         </motion.div>
 
-        <div className="grid lg:grid-cols-2 gap-8 lg:gap-10">
+        <div className="grid lg:grid-cols-2 gap-4 sm:gap-8 lg:gap-10">
           {/* Quick Session */}
           <motion.div
             initial={{ opacity: 0, y: 20 }}
@@ -44,27 +41,19 @@ export const ExperiencePathSelector: React.FC<ExperiencePathSelectorProps> = ({
             whileHover={{ y: -8 }}
             whileTap={{ scale: 0.98 }}
             onClick={() => onSelectPath('quick')}
-            className="group cursor-pointer bg-white rounded-3xl shadow-lg hover:shadow-2xl transition-all duration-300 p-8 border-2 border-transparent hover:border-coral-500"
+            className="group cursor-pointer bg-white rounded-2xl sm:rounded-3xl shadow-lg hover:shadow-2xl transition-all duration-300 p-5 sm:p-8 border-2 border-transparent hover:border-coral-500"
           >
             <div className="flex flex-col items-center text-center h-full">
-              <motion.div 
-                className="w-16 h-16 bg-gradient-to-br from-coral-500 to-coral-600 rounded-2xl flex items-center justify-center mb-6 shadow-md"
-                whileHover={{ rotate: 5, scale: 1.1 }}
-                transition={{ type: "spring", stiffness: 300 }}
-              >
-                <Zap className="w-9 h-9 text-white" />
-              </motion.div>
-              
-              <h3 className="text-3xl font-black text-gray-900 mb-4">
+              <h3 className="text-2xl sm:text-3xl font-black text-gray-900 mb-2 sm:mb-4">
                 Quick Session
               </h3>
-              
-              <p className="text-gray-600 mb-8 leading-relaxed flex-grow text-lg">
-                Jump right in with all 12 relationship foundations. Perfect for exploring your connection comprehensively.
+
+              <p className="text-gray-600 mb-4 sm:mb-8 leading-relaxed flex-grow text-sm sm:text-lg">
+                Jump right in with all 12 foundations. Perfect for exploring your connection.
               </p>
-              
-              <motion.button 
-                className="w-full bg-gradient-to-r from-coral-500 to-coral-600 hover:from-coral-600 hover:to-coral-700 text-white font-semibold py-4 px-6 rounded-xl shadow-md hover:shadow-lg transition-all"
+
+              <motion.button
+                className="w-full bg-gradient-to-r from-coral-500 to-coral-600 hover:from-coral-600 hover:to-coral-700 text-white font-semibold py-3 sm:py-4 px-6 rounded-xl shadow-md hover:shadow-lg transition-all text-sm sm:text-base"
                 whileHover={{ scale: 1.05 }}
                 whileTap={{ scale: 0.95 }}
               >
@@ -81,27 +70,19 @@ export const ExperiencePathSelector: React.FC<ExperiencePathSelectorProps> = ({
             whileHover={{ y: -8 }}
             whileTap={{ scale: 0.98 }}
             onClick={() => onSelectPath('custom')}
-            className="group cursor-pointer bg-white rounded-3xl shadow-lg hover:shadow-2xl transition-all duration-300 p-8 border-2 border-transparent hover:border-coral-500"
+            className="group cursor-pointer bg-white rounded-2xl sm:rounded-3xl shadow-lg hover:shadow-2xl transition-all duration-300 p-5 sm:p-8 border-2 border-transparent hover:border-coral-500"
           >
             <div className="flex flex-col items-center text-center h-full">
-              <motion.div 
-                className="w-16 h-16 bg-gradient-to-br from-coral-500 to-coral-600 rounded-2xl flex items-center justify-center mb-6 shadow-md"
-                whileHover={{ rotate: -5, scale: 1.1 }}
-                transition={{ type: "spring", stiffness: 300 }}
-              >
-                <Sliders className="w-9 h-9 text-white" />
-              </motion.div>
-              
-              <h3 className="text-3xl font-black text-gray-900 mb-4">
+              <h3 className="text-2xl sm:text-3xl font-black text-gray-900 mb-2 sm:mb-4">
                 Custom Session
               </h3>
-              
-              <p className="text-gray-600 mb-8 leading-relaxed flex-grow text-lg">
-                Choose specific relationship foundations or browse expert-curated conversation recipes.
+
+              <p className="text-gray-600 mb-4 sm:mb-8 leading-relaxed flex-grow text-sm sm:text-lg">
+                Choose specific foundations or browse expert-curated conversation recipes.
               </p>
-              
-              <motion.button 
-                className="w-full bg-gradient-to-r from-coral-500 to-coral-600 hover:from-coral-600 hover:to-coral-700 text-white font-semibold py-4 px-6 rounded-xl shadow-md hover:shadow-lg transition-all"
+
+              <motion.button
+                className="w-full bg-gradient-to-r from-coral-500 to-coral-600 hover:from-coral-600 hover:to-coral-700 text-white font-semibold py-3 sm:py-4 px-6 rounded-xl shadow-md hover:shadow-lg transition-all text-sm sm:text-base"
                 whileHover={{ scale: 1.05 }}
                 whileTap={{ scale: 0.95 }}
               >
