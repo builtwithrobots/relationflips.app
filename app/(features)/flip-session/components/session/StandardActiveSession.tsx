@@ -1,9 +1,9 @@
 // File: app/(features)/flip-session/components/session/StandardActiveSession.tsx
 // Created: 2026-01-13
-// Version: 4.0.0
-// Last Version: 3.0.0
+// Version: 5.0.0
+// Last Version: 4.0.0
 // RelationFlips™ - Standard Session with UniversalFlipCard & VibeCheck
-// CHANGES: Added card enrichment - Why It Matters and Book Recommendation modals
+// CHANGES: Updated header to use ProgressDots instead of "1/10" format
 
 'use client';
 
@@ -12,6 +12,7 @@ import { motion, AnimatePresence } from 'framer-motion';
 import { useRouter } from 'next/navigation';
 import { Dialog, Transition } from '@headlessui/react';
 import { Loader2, Heart, Meh, X as Skip, ChevronLeft, ChevronRight, AlertCircle, Users, HelpCircle, Snowflake, Zap, Flame } from 'lucide-react';
+import { ProgressDots } from '@/components/navigation';
 import { personalizeQuestion, type DatabaseQuestion } from '@/lib/utils/question-helpers';
 import { useAnimationConfig } from '@/hooks/useAnimationConfig';
 import { UniversalFlipCard } from '@/components/universal-flip-card/UniversalFlipCard';
@@ -442,11 +443,11 @@ export const StandardActiveSession: React.FC<StandardActiveSessionProps> = ({
   // ============================================================================
   return (
     <div className="min-h-screen bg-gradient-to-br from-[#ffd9c0] via-white to-[#ff6f61] relative">
-      {/* Header with VibeCheck */}
-      <div className="fixed top-0 left-0 right-0 bg-white/95 backdrop-blur-sm shadow-md z-40 px-4 py-3">
+      {/* Header with VibeCheck - Frosted glass design */}
+      <div className="fixed top-0 left-0 right-0 bg-white/80 backdrop-blur-xl border-b border-white/30 shadow-sm shadow-black/5 z-40 px-4 py-3">
         <div className="max-w-4xl mx-auto">
           {/* Top row: Participants, VibeCheck, Exit */}
-          <div className="flex items-center justify-between mb-2">
+          <div className="flex items-center justify-between mb-3">
             <div className="flex items-center gap-2">
               <Users className="w-4 h-4 text-primary-500" />
               <p className="text-sm font-semibold text-gray-900">{participantNames.join(', ')}</p>
@@ -462,14 +463,14 @@ export const StandardActiveSession: React.FC<StandardActiveSessionProps> = ({
             <div className="flex items-center gap-1">
               <button
                 onClick={() => setIsHelpModalOpen(true)}
-                className="p-2 text-gray-500 hover:text-gray-700 bg-gray-100 hover:bg-gray-200 rounded-lg transition-colors"
+                className="p-2 text-gray-400 hover:text-gray-600 hover:bg-gray-100/80 rounded-xl transition-all duration-200"
                 aria-label="Help"
               >
                 <HelpCircle className="w-5 h-5" />
               </button>
               <button
                 onClick={handleExit}
-                className="p-2 text-gray-500 hover:text-gray-700 bg-gray-100 hover:bg-gray-200 rounded-lg transition-colors"
+                className="p-2 text-gray-400 hover:text-gray-600 hover:bg-gray-100/80 rounded-xl transition-all duration-200"
                 aria-label="Exit session"
               >
                 <Skip className="w-5 h-5" />
@@ -477,19 +478,13 @@ export const StandardActiveSession: React.FC<StandardActiveSessionProps> = ({
             </div>
           </div>
 
-          {/* Progress bar */}
-          <div className="flex items-center gap-2">
-            <p className="text-xs text-gray-500 min-w-[60px]">
-              {currentIndex + 1} / {QUESTIONS_PER_SESSION}
-            </p>
-            <div className="flex-1 h-1.5 bg-gray-200 rounded-full overflow-hidden">
-              <motion.div
-                className="h-full bg-gradient-to-r from-primary-500 to-primary-600"
-                initial={{ width: 0 }}
-                animate={{ width: `${progress}%` }}
-                transition={{ duration: 0.5 }}
-              />
-            </div>
+          {/* Progress dots - centered */}
+          <div className="flex items-center justify-center">
+            <ProgressDots
+              currentStep={currentIndex}
+              totalSteps={QUESTIONS_PER_SESSION}
+              size="sm"
+            />
           </div>
         </div>
       </div>
@@ -528,8 +523,8 @@ export const StandardActiveSession: React.FC<StandardActiveSessionProps> = ({
         </div>
       </div>
 
-      {/* Controls */}
-      <div className="fixed bottom-0 left-0 right-0 bg-white border-t border-gray-200 p-3 sm:p-4 pb-6 sm:pb-8">
+      {/* Controls - Frosted glass footer */}
+      <div className="fixed bottom-0 left-0 right-0 bg-white/80 backdrop-blur-xl border-t border-white/30 shadow-sm shadow-black/5 p-3 sm:p-4 pb-6 sm:pb-8">
         <div className="max-w-2xl mx-auto">
           <div className="flex items-center justify-between">
             <button

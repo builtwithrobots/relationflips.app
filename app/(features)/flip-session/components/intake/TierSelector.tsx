@@ -1,18 +1,16 @@
 // File: app/(features)/flip-session/components/intake/TierSelector.tsx
 // Created: 2025-09-24
-// Version: 7.1.4
-// Last Version: 7.1.3
+// Version: 8.0.0
+// Last Version: 7.1.4
 // RelationFlips™ - Tier selector for Standard and Plus
-// CHANGES v7.1.4: Green badges, all active buttons "Start FlipSession", removed trial notices, "Plus" branding
+// CHANGES v8.0.0: Added elegant header with progress dots
 
 'use client';
 
 import React, { useEffect, useState } from 'react';
 import { motion } from 'framer-motion';
 import { useRouter } from 'next/navigation';
-import { 
-  Crown, 
-  Sparkles, 
+import {
   Check,
   Clock,
   Calendar,
@@ -21,11 +19,14 @@ import {
 } from 'lucide-react';
 import { AnimatedBackground } from '@/components/backgrounds/AnimatedBackground';
 import { useAuth, useUser } from '@clerk/nextjs';
+import { IntakeHeader } from '@/components/navigation';
 
 interface TierSelectorProps {
   selectedTier: 'trial' | 'standard' | 'plus' | 'journal' | null;
   onSelectTier: (tier: 'trial' | 'standard' | 'plus' | 'journal') => void;
   onContinue: () => void;
+  currentStep?: number;
+  totalSteps?: number;
 }
 
 interface UserOwnership {
@@ -40,9 +41,10 @@ interface UserOwnership {
 export const TierSelector: React.FC<TierSelectorProps> = ({
   selectedTier,
   onSelectTier,
-  onContinue
+  onContinue,
+  currentStep = 0,
+  totalSteps = 5
 }) => {
-  console.log('🚀 DEPLOY TEST v7.1.4 - Green badges, Start FlipSession buttons, no notices, Plus branding');
   
   const { user } = useUser();
   const { isSignedIn, isLoaded } = useAuth();
@@ -143,15 +145,22 @@ export const TierSelector: React.FC<TierSelectorProps> = ({
       particles="subtle"
       enableParallax={true}
     >
-      <div className="min-h-screen flex items-center justify-center py-6 sm:py-12 px-4">
+      {/* Header with progress dots - no back button on first step */}
+      <IntakeHeader
+        currentStep={currentStep}
+        totalSteps={totalSteps}
+        showBack={false}
+      />
+
+      <div className="min-h-screen flex items-center justify-center pt-20 pb-6 sm:pt-24 sm:pb-12 px-4">
         <div className="w-full max-w-6xl">
           <motion.div
             initial={{ opacity: 0, y: -20 }}
             animate={{ opacity: 1, y: 0 }}
             transition={{ duration: 0.5 }}
-            className="text-center mb-6 sm:mb-16"
+            className="text-center mb-6 sm:mb-12"
           >
-            <h1 className="text-2xl sm:text-5xl md:text-6xl font-black text-gray-900">
+            <h1 className="text-2xl sm:text-4xl md:text-5xl font-black text-gray-900">
               Choose Your FlipSession Experience
             </h1>
           </motion.div>
