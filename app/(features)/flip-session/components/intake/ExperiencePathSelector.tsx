@@ -9,7 +9,6 @@
 
 import React from 'react';
 import { motion } from 'framer-motion';
-import { Zap, Sliders } from 'lucide-react';
 
 interface ExperiencePathSelectorProps {
   onSelectPath: (path: 'quick' | 'custom') => void;
