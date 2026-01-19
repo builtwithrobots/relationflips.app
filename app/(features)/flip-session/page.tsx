@@ -1,13 +1,13 @@
 // File: app/(features)/flip-session/page.tsx
 // Created: 2024-12-13
-// Version: 10.0.0
-// Last Version: 9.0.0
+// Version: 11.0.0
+// Last Version: 10.0.0
 // RelationFlips™ - Complete intake flow (Standard Only)
-// CHANGES: Commented out Plus routing for Standard-only deployment
+// CHANGES: Added elegant header/footer navigation with progress dots
 
 'use client';
 
-import React, { useState } from 'react';
+import React, { useState, useMemo } from 'react';
 import { TierSelector } from './components/intake/TierSelector';
 import { ExperiencePathSelector } from './components/intake/ExperiencePathSelector';
 import { DeckSelector } from './components/intake/DeckSelector';
@@ -31,6 +31,10 @@ interface SessionData {
   vibe: VibeLevel | null;
 }
 
+// Step configuration for progress tracking
+const QUICK_PATH_STEPS: IntakeStep[] = ['tier', 'path', 'type', 'participants', 'vibe'];
+const CUSTOM_PATH_STEPS: IntakeStep[] = ['tier', 'path', 'deck', 'type', 'participants', 'vibe'];
+
 export default function FlipSessionPage() {
   const [currentStep, setCurrentStep] = useState<IntakeStep>('tier');
   const [sessionData, setSessionData] = useState<SessionData>({
@@ -41,6 +45,25 @@ export default function FlipSessionPage() {
     participantNames: [],
     vibe: null
   });
+
+  // Compute current step index and total steps based on path selection
+  const stepInfo = useMemo(() => {
+    const steps = sessionData.path === 'custom' ? CUSTOM_PATH_STEPS : QUICK_PATH_STEPS;
+    const currentIndex = steps.indexOf(currentStep);
+    return {
+      steps,
+      currentIndex: currentIndex >= 0 ? currentIndex : 0,
+      totalSteps: steps.length
+    };
+  }, [currentStep, sessionData.path]);
+
+  // BACK NAVIGATION
+  const handleBack = () => {
+    const { steps, currentIndex } = stepInfo;
+    if (currentIndex > 0) {
+      setCurrentStep(steps[currentIndex - 1]);
+    }
+  };
 
   // TIER SELECTION
   const handleTierSelect = (tier: TierSelection) => {
@@ -141,6 +164,8 @@ export default function FlipSessionPage() {
         selectedTier={sessionData.tier}
         onSelectTier={handleTierSelect}
         onContinue={handleTierContinue}
+        currentStep={stepInfo.currentIndex}
+        totalSteps={stepInfo.totalSteps}
       />
     );
   }
@@ -149,6 +174,9 @@ export default function FlipSessionPage() {
     return (
       <ExperiencePathSelector
         onSelectPath={handlePathSelect}
+        currentStep={stepInfo.currentIndex}
+        totalSteps={stepInfo.totalSteps}
+        onBack={handleBack}
       />
     );
   }
@@ -157,6 +185,9 @@ export default function FlipSessionPage() {
     return (
       <DeckSelector
         onContinue={handleDeckContinue}
+        currentStep={stepInfo.currentIndex}
+        totalSteps={stepInfo.totalSteps}
+        onBack={handleBack}
       />
     );
   }
@@ -165,6 +196,9 @@ export default function FlipSessionPage() {
     return (
       <SessionTypeSelector
         onSelectType={handleTypeSelect}
+        currentStep={stepInfo.currentIndex}
+        totalSteps={stepInfo.totalSteps}
+        onBack={handleBack}
       />
     );
   }
@@ -174,6 +208,9 @@ export default function FlipSessionPage() {
       <ParticipantInput
         participantCount={sessionData.participantCount}
         onContinue={handleParticipantsSubmit}
+        currentStep={stepInfo.currentIndex}
+        totalSteps={stepInfo.totalSteps}
+        onBack={handleBack}
       />
     );
   }
@@ -182,6 +219,9 @@ export default function FlipSessionPage() {
     return (
       <VibeSelector
         onSelectVibe={handleVibeSelect}
+        currentStep={stepInfo.currentIndex}
+        totalSteps={stepInfo.totalSteps}
+        onBack={handleBack}
       />
     );
   }
