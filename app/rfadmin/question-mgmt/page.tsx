@@ -1,9 +1,9 @@
 // File: app/rfadmin/question-mgmt/page.tsx
 // Created: 2024-12-23
-// Version: 1.0.1
-// Last Version: 1.0.0
+// Version: 1.1.0
+// Last Version: 1.0.1
 // RelationFlips™ - Question Management Hub
-// CHANGES: Fixed DuplicatesTab - added missing onDuplicateCountChange prop
+// CHANGES: Added UploadTab component for bulk question uploads
 
 'use client';
 
@@ -15,6 +15,7 @@ import { BrowseTab } from './components/browse-tab';
 import { DuplicatesTab } from './components/duplicates-tab';
 import { ExportTab } from './components/export-tab';
 import { BuildTab } from './components/build-tab';
+import { UploadTab } from './components/upload-tab';
 
 const MOTIVATIONAL_MESSAGES = [
   "Hey {username}, you're building something incredible today.",
@@ -181,15 +182,7 @@ export default function QuestionManagementPage() {
           </TabsContent>
 
           <TabsContent value="upload" className="mt-0">
-            <div className="bg-white rounded-lg border border-gray-200 p-12 text-center">
-              <Upload className="w-16 h-16 text-gray-400 mx-auto mb-4" />
-              <h3 className="text-lg font-semibold text-gray-900 mb-2">
-                CSV Upload - Coming Soon
-              </h3>
-              <p className="text-gray-600">
-                Bulk question upload feature will be available in Phase 2B
-              </p>
-            </div>
+            <UploadTab />
           </TabsContent>
 
           <TabsContent value="export" className="mt-0">
