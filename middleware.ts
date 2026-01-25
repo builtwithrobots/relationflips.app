@@ -13,6 +13,25 @@ import type { NextRequest } from 'next/server';
 // IP WHITELIST PROTECTION
 // ================================================================
 
+// Get IP from request headers (works with proxies/load balancers)
+function getClientIp(request: NextRequest): string {
+  // Check X-Forwarded-For first (Cloudflare, proxies, load balancers)
+  const forwardedFor = request.headers.get('x-forwarded-for');
+  if (forwardedFor) {
+    // X-Forwarded-For can be a comma-separated list; take the first one
+    return forwardedFor.split(',')[0].trim();
+  }
+
+  // Check X-Real-IP (some proxies use this)
+  const realIp = request.headers.get('x-real-ip');
+  if (realIp) {
+    return realIp.trim();
+  }
+
+  // Fallback (Vercel always provides X-Forwarded-For)
+  return 'unknown';
+}
+
 function checkIPWhitelist(request: NextRequest): NextResponse | null {
   // ================================================================
   // IP BLOCKING DISABLED
@@ -70,18 +89,38 @@ export default clerkMiddleware(async (auth, request) => {
     return NextResponse.next();
   }
 
+  // Special handling for launch-updates: allow whitelisted IPs even without auth
+  if (isLaunchUpdatesRoute(request)) {
+    if (!userId) {
+      // Check if IP is whitelisted
+      const clientIp = getClientIp(request);
+      const whitelist = process.env.IP_WHITELIST?.split(',').map(ip => ip.trim()) || [];
+      const isWhitelisted = whitelist.includes(clientIp) ||
+                           whitelist.includes('*') ||
+                           clientIp === '127.0.0.1' ||
+                           clientIp === '::1';
+
+      if (isWhitelisted) {
+        console.log('✅ Middleware: Whitelisted IP accessing /launch-updates without auth:', clientIp);
+        return NextResponse.next();
+      }
+
+      // Not whitelisted and not authenticated → redirect to sign-in
+      const signInUrl = new URL('/sign-in', request.url);
+      signInUrl.searchParams.set('redirect_url', pathname);
+      return NextResponse.redirect(signInUrl);
+    }
+
+    // User is authenticated → allow access to launch-updates
+    return NextResponse.next();
+  }
+
   // All other routes require authentication
   if (!userId) {
     // Redirect to sign-in for unauthenticated users
     const signInUrl = new URL('/sign-in', request.url);
     signInUrl.searchParams.set('redirect_url', pathname);
     return NextResponse.redirect(signInUrl);
-  }
-
-  // User is authenticated - check if they're accessing launch-updates route
-  if (isLaunchUpdatesRoute(request)) {
-    // Allow authenticated users to access launch-updates page
-    return NextResponse.next();
   }
 
   // For all other routes, check if user is admin

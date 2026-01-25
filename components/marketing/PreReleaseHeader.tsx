@@ -1,10 +1,10 @@
 // File: components/marketing/PreReleaseHeader.tsx
 // Created: 2026-01-25
-// Version: 1.2.0
-// Last Version: 1.1.0
+// Version: 1.3.0
+// Last Version: 1.2.0
 // RelationFlips™ - Pre-Release Landing Page Header
-// CHANGES v1.2.0: Confirmed user account display - shows UserButton & "View Status" when signed in
-// Purpose: Pre-launch header with account access and waitlist status for returning users
+// CHANGES v1.3.0: Show Launch Updates link for whitelisted IPs (even unauthenticated)
+// Purpose: Pre-launch header with IP-based access to launch updates
 
 'use client';
 
@@ -23,6 +23,31 @@ export function PreReleaseHeader() {
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const [isCheckingIp, setIsCheckingIp] = useState(false);
   const [showAccessDenied, setShowAccessDenied] = useState(false);
+  const [isIpWhitelisted, setIsIpWhitelisted] = useState(false);
+  const [ipCheckComplete, setIpCheckComplete] = useState(false);
+
+  // Check IP whitelist on mount
+  useEffect(() => {
+    async function checkIpOnMount() {
+      try {
+        const response = await fetch('/api/auth/ip-check', {
+          method: 'GET',
+          credentials: 'include',
+        });
+        const data = await response.json();
+
+        if (data.approved) {
+          setIsIpWhitelisted(true);
+        }
+      } catch (error) {
+        console.error('IP check on mount failed:', error);
+      } finally {
+        setIpCheckComplete(true);
+      }
+    }
+
+    checkIpOnMount();
+  }, []);
 
   useEffect(() => {
     const handleScroll = () => {
@@ -207,29 +232,41 @@ export function PreReleaseHeader() {
           <div className="flex items-center gap-4">
             {/* Desktop CTA */}
             <div className="hidden md:flex items-center gap-4">
-              <SignedOut>
-                <SignUpButton mode="modal" forceRedirectUrl="/launch-updates">
-                  <button className="px-6 py-2.5 text-sm font-semibold text-white bg-gradient-to-r from-coral-500 to-coral-600 rounded-lg hover:from-coral-600 hover:to-coral-700 shadow-md hover:shadow-lg transition-all duration-200">
-                    Join Waitlist
-                  </button>
-                </SignUpButton>
-              </SignedOut>
-
-              <SignedIn>
+              {/* Show Launch Updates link if IP is whitelisted */}
+              {isIpWhitelisted ? (
                 <Link
                   href="/launch-updates"
                   className="px-6 py-2.5 text-sm font-semibold text-white bg-gradient-to-r from-coral-500 to-coral-600 rounded-lg hover:from-coral-600 hover:to-coral-700 shadow-md hover:shadow-lg transition-all duration-200"
                 >
-                  View Status
+                  Launch Updates
                 </Link>
-                <UserButton
-                  appearance={{
-                    elements: {
-                      avatarBox: 'w-9 h-9',
-                    },
-                  }}
-                />
-              </SignedIn>
+              ) : (
+                <>
+                  <SignedOut>
+                    <SignUpButton mode="modal" forceRedirectUrl="/launch-updates">
+                      <button className="px-6 py-2.5 text-sm font-semibold text-white bg-gradient-to-r from-coral-500 to-coral-600 rounded-lg hover:from-coral-600 hover:to-coral-700 shadow-md hover:shadow-lg transition-all duration-200">
+                        Join Waitlist
+                      </button>
+                    </SignUpButton>
+                  </SignedOut>
+
+                  <SignedIn>
+                    <Link
+                      href="/launch-updates"
+                      className="px-6 py-2.5 text-sm font-semibold text-white bg-gradient-to-r from-coral-500 to-coral-600 rounded-lg hover:from-coral-600 hover:to-coral-700 shadow-md hover:shadow-lg transition-all duration-200"
+                    >
+                      View Status
+                    </Link>
+                    <UserButton
+                      appearance={{
+                        elements: {
+                          avatarBox: 'w-9 h-9',
+                        },
+                      }}
+                    />
+                  </SignedIn>
+                </>
+              )}
             </div>
 
             {/* Mobile Menu Button */}
@@ -277,34 +314,47 @@ export function PreReleaseHeader() {
                 </button>
 
                 <div className="pt-4 border-t border-gray-200">
-                  <SignedOut>
-                    <SignUpButton mode="modal" forceRedirectUrl="/launch-updates">
-                      <button className="w-full px-6 py-3 text-base font-semibold text-white bg-gradient-to-r from-coral-500 to-coral-600 rounded-xl hover:from-coral-600 hover:to-coral-700 shadow-lg hover:shadow-xl transition-all duration-200">
-                        Join Waitlist
-                      </button>
-                    </SignUpButton>
-                  </SignedOut>
+                  {/* Show Launch Updates link if IP is whitelisted */}
+                  {isIpWhitelisted ? (
+                    <Link
+                      href="/launch-updates"
+                      className="w-full text-center px-6 py-3 text-base font-semibold text-white bg-gradient-to-r from-coral-500 to-coral-600 rounded-xl hover:from-coral-600 hover:to-coral-700 shadow-lg hover:shadow-xl transition-all duration-200 block"
+                      onClick={() => setMobileMenuOpen(false)}
+                    >
+                      Launch Updates
+                    </Link>
+                  ) : (
+                    <>
+                      <SignedOut>
+                        <SignUpButton mode="modal" forceRedirectUrl="/launch-updates">
+                          <button className="w-full px-6 py-3 text-base font-semibold text-white bg-gradient-to-r from-coral-500 to-coral-600 rounded-xl hover:from-coral-600 hover:to-coral-700 shadow-lg hover:shadow-xl transition-all duration-200">
+                            Join Waitlist
+                          </button>
+                        </SignUpButton>
+                      </SignedOut>
 
-                  <SignedIn>
-                    <div className="flex flex-col gap-4">
-                      <Link
-                        href="/launch-updates"
-                        className="w-full text-center px-6 py-3 text-base font-semibold text-white bg-gradient-to-r from-coral-500 to-coral-600 rounded-xl hover:from-coral-600 hover:to-coral-700 shadow-lg hover:shadow-xl transition-all duration-200"
-                        onClick={() => setMobileMenuOpen(false)}
-                      >
-                        View Status
-                      </Link>
-                      <div className="flex justify-center">
-                        <UserButton
-                          appearance={{
-                            elements: {
-                              avatarBox: 'w-12 h-12',
-                            },
-                          }}
-                        />
-                      </div>
-                    </div>
-                  </SignedIn>
+                      <SignedIn>
+                        <div className="flex flex-col gap-4">
+                          <Link
+                            href="/launch-updates"
+                            className="w-full text-center px-6 py-3 text-base font-semibold text-white bg-gradient-to-r from-coral-500 to-coral-600 rounded-xl hover:from-coral-600 hover:to-coral-700 shadow-lg hover:shadow-xl transition-all duration-200"
+                            onClick={() => setMobileMenuOpen(false)}
+                          >
+                            View Status
+                          </Link>
+                          <div className="flex justify-center">
+                            <UserButton
+                              appearance={{
+                                elements: {
+                                  avatarBox: 'w-12 h-12',
+                                },
+                              }}
+                            />
+                          </div>
+                        </div>
+                      </SignedIn>
+                    </>
+                  )}
                 </div>
               </div>
             </Container>
