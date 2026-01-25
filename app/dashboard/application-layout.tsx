@@ -1,16 +1,16 @@
 // File: app/dashboard/application-layout.tsx
 // Created: 2024-12-10
-// Version: 2.4.0
-// Last Version: 2.3.0
+// Version: 2.5.0
+// Last Version: 2.4.0
 // RelationFlips™ - Mobile-First Dashboard Layout (Elite Refactor)
-// CHANGES v2.4.0: Removed redundant Home link (authenticated users redirect from / to /dashboard)
+// CHANGES v2.5.0: Added marketing page links (Pricing, Features, Store) for site navigation
 
 'use client';
 
 import { useState, useEffect } from 'react';
 import { useUser, useAuth } from '@clerk/nextjs';
 import { usePathname } from 'next/navigation';
-import { Home, TrendingUp, Sparkles, Settings, HelpCircle, Zap, Bug, Shield, BookOpen } from 'lucide-react';
+import { Home, TrendingUp, Sparkles, Settings, HelpCircle, Zap, Bug, Shield, BookOpen, CreditCard, Star, ShoppingBag, Info } from 'lucide-react';
 import { MobileBottomNav } from '@/components/dashboard/mobile-bottom-nav';
 import { MobileHeader } from '@/components/dashboard/mobile-header';
 import { MobileSidebar } from '@/components/dashboard/mobile-sidebar';
@@ -35,6 +35,10 @@ const baseNavigationConfig: NavItem[] = [
   { name: 'My Library', href: '/dashboard/library', icon: BookOpen },
   { name: 'Insights', href: '/dashboard/insights', icon: Sparkles, badge: 'Plus' },
   { name: 'Settings', href: '/dashboard/settings', icon: Settings, primary: true },
+  { name: 'Pricing', href: '/pricing', icon: CreditCard },
+  { name: 'Features', href: '/features', icon: Star },
+  { name: 'Store', href: '/store', icon: ShoppingBag },
+  { name: 'About', href: '/about', icon: Info },
   { name: 'Bugs', href: '/bugs', icon: Bug },
   { name: 'Support', href: '/support', icon: HelpCircle },
   { name: "What's New", href: '/changelog', icon: Zap },
