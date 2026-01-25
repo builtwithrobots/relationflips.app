@@ -86,6 +86,40 @@ export default clerkMiddleware(async (auth, request) => {
 
   // Allow public routes (no auth required)
   if (isPublicRoute(request)) {
+    // Special case: Redirect non-admins visiting / to /waitlist
+    if (pathname === '/') {
+      if (!userId) {
+        // Not authenticated → redirect to /waitlist
+        return NextResponse.redirect(new URL('/waitlist', request.url));
+      }
+
+      // Check if user is admin
+      let isAdmin = false;
+      try {
+        const token = await getToken({ template: 'rf-defaultv2' });
+        if (token) {
+          const base64Url = token.split('.')[1];
+          const base64 = base64Url.replace(/-/g, '+').replace(/_/g, '/');
+          const jsonPayload = decodeURIComponent(
+            Buffer.from(base64, 'base64')
+              .toString('utf-8')
+              .split('')
+              .map((c) => '%' + ('00' + c.charCodeAt(0).toString(16)).slice(-2))
+              .join('')
+          );
+          const claims = JSON.parse(jsonPayload);
+          isAdmin = claims.role === 'admin';
+        }
+      } catch (error) {
+        console.error('Error checking admin status:', error);
+      }
+
+      // Non-admin authenticated user → redirect to /waitlist
+      if (!isAdmin) {
+        return NextResponse.redirect(new URL('/waitlist', request.url));
+      }
+    }
+
     return NextResponse.next();
   }
 
