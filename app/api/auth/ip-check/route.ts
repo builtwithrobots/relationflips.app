@@ -33,11 +33,23 @@ export async function GET(request: NextRequest) {
     // Get whitelist from environment variable (comma-separated IPs)
     const whitelist = process.env.IP_WHITELIST?.split(',').map(ip => ip.trim()) || [];
 
+    // SERVER-SIDE LOGGING
+    console.log('='.repeat(60));
+    console.log('🔍 IP CHECK REQUEST');
+    console.log('Client IP detected:', clientIp);
+    console.log('IP_WHITELIST env var:', process.env.IP_WHITELIST || '(not set)');
+    console.log('Parsed whitelist array:', whitelist);
+    console.log('X-Forwarded-For header:', request.headers.get('x-forwarded-for'));
+    console.log('X-Real-IP header:', request.headers.get('x-real-ip'));
+    console.log('='.repeat(60));
+
     // Check if IP is in whitelist
     const isWhitelisted = whitelist.includes(clientIp) ||
                          whitelist.includes('*') || // Allow all if wildcard
                          clientIp === '127.0.0.1' || // Always allow localhost
                          clientIp === '::1'; // IPv6 localhost
+
+    console.log('✅ Is IP whitelisted?', isWhitelisted);
 
     if (isWhitelisted) {
       // Set a cookie to remember this IP is approved (7 days)
@@ -57,10 +69,13 @@ export async function GET(request: NextRequest) {
       });
     }
 
+    console.log('❌ Access denied for IP:', clientIp);
+
     return NextResponse.json({
       approved: false,
       message: 'IP not whitelisted',
-      clientIp: process.env.NODE_ENV === 'development' ? clientIp : undefined, // Only show IP in dev
+      clientIp: clientIp, // Always show IP for debugging (remove after launch)
+      whitelist: whitelist, // Show whitelist for debugging (remove after launch)
     });
   } catch (error) {
     console.error('IP check error:', error);
