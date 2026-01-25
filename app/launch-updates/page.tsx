@@ -12,37 +12,39 @@ import { CheckCircle, Sparkles, Gift, Users, Mail, Rocket, Code, TestTube, Bell 
 export default async function LaunchUpdatesPage() {
   const { userId, getToken } = await auth();
 
-  // Redirect to sign-in if not authenticated
-  if (!userId) {
-    redirect('/sign-in?redirect_url=/launch-updates');
-  }
+  // Note: This page can be accessed by:
+  // 1. Authenticated users (waitlist members)
+  // 2. Whitelisted IPs (without authentication)
+  // Middleware handles the access control
 
   // Check if user is admin - redirect admins to dashboard
   let isAdmin = false;
-  try {
-    const token = await getToken({ template: 'rf-defaultv2' });
+  if (userId) {
+    try {
+      const token = await getToken({ template: 'rf-defaultv2' });
 
-    if (token) {
-      const base64Url = token.split('.')[1];
-      const base64 = base64Url.replace(/-/g, '+').replace(/_/g, '/');
-      const jsonPayload = decodeURIComponent(
-        Buffer.from(base64, 'base64')
-          .toString('utf-8')
-          .split('')
-          .map((c) => '%' + ('00' + c.charCodeAt(0).toString(16)).slice(-2))
-          .join('')
-      );
+      if (token) {
+        const base64Url = token.split('.')[1];
+        const base64 = base64Url.replace(/-/g, '+').replace(/_/g, '/');
+        const jsonPayload = decodeURIComponent(
+          Buffer.from(base64, 'base64')
+            .toString('utf-8')
+            .split('')
+            .map((c) => '%' + ('00' + c.charCodeAt(0).toString(16)).slice(-2))
+            .join('')
+        );
 
-      const claims = JSON.parse(jsonPayload);
-      isAdmin = claims.role === 'admin';
+        const claims = JSON.parse(jsonPayload);
+        isAdmin = claims.role === 'admin';
+      }
+    } catch (error) {
+      console.error('Error checking admin status:', error);
     }
-  } catch (error) {
-    console.error('Error checking admin status:', error);
-  }
 
-  // Redirect admins to dashboard (they have full site access)
-  if (isAdmin) {
-    redirect('/dashboard');
+    // Redirect admins to dashboard (they have full site access)
+    if (isAdmin) {
+      redirect('/dashboard');
+    }
   }
 
   return (
