@@ -1,9 +1,9 @@
 // File: app/layout.tsx
 // Created: 2024-11-30
-// Version: 3.3.0
-// Last Version: 3.2.1
+// Version: 3.4.0
+// Last Version: 3.3.0
 // RelationFlips™ - Root Layout with PostHog Analytics & Cookie Consent
-// CHANGES v3.3.0: Updated to use PHProvider from PostHog v2.0.0 (clean setup, official pattern)
+// CHANGES v3.4.0: Pass isAdmin to ConditionalFooter for pre-release access control
 
 import type { Metadata } from "next";
 import { ClerkProvider } from "@clerk/nextjs";
