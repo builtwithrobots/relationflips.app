@@ -22,8 +22,8 @@ function getClientIp(request: NextRequest): string {
     return realIp.trim();
   }
 
-  // Fallback to remote address
-  return request.ip || 'unknown';
+  // Fallback (Vercel always provides X-Forwarded-For)
+  return 'unknown';
 }
 
 export async function GET(request: NextRequest) {
