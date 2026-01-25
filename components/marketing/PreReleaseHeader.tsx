@@ -1,10 +1,10 @@
 // File: components/marketing/PreReleaseHeader.tsx
 // Created: 2026-01-25
-// Version: 1.1.0
-// Last Version: 1.0.0
+// Version: 1.2.0
+// Last Version: 1.1.0
 // RelationFlips™ - Pre-Release Landing Page Header
-// CHANGES v1.1.0: Added IP whitelist authentication - click logo to check IP access
-// Purpose: Simplified header for pre-launch waitlist campaign
+// CHANGES v1.2.0: Confirmed user account display - shows UserButton & "View Status" when signed in
+// Purpose: Pre-launch header with account access and waitlist status for returning users
 
 'use client';
 
