@@ -1,14 +1,13 @@
 // File: components/ConditionalHeader.tsx
 // Created: 2024-12-10
-// Version: 1.6.0
-// Last Version: 1.5.0
+// Version: 1.7.0
+// Last Version: 1.6.0
 // RelationFlips™ - Conditional Header
-// CHANGES v1.6.0: Only show PreReleaseHeader to unauthenticated users (fixes redirect loop)
+// CHANGES v1.7.0: Only show production header to admin users (pre-release for all non-admins)
 
 'use client';
 
 import { usePathname } from 'next/navigation';
-import { useAuth } from '@clerk/nextjs';
 import { Header } from '@/components/marketing/Header';
 import { PreReleaseHeader } from '@/components/marketing/PreReleaseHeader';
 
@@ -18,7 +17,6 @@ interface ConditionalHeaderProps {
 
 export function ConditionalHeader({ isAdmin }: ConditionalHeaderProps) {
   const pathname = usePathname();
-  const { isSignedIn } = useAuth();
 
   // Hide header on dashboard, sign-in, sign-up, blocked, rfadmin, and flip-session routes
   const hideHeader = pathname?.startsWith('/dashboard') ||
@@ -32,9 +30,10 @@ export function ConditionalHeader({ isAdmin }: ConditionalHeaderProps) {
     return null;
   }
 
-  // Show PreReleaseHeader ONLY on landing page and waitlist AND only if user is NOT signed in
-  // This ensures authenticated users always see the production header
-  const showPreReleaseHeader = (pathname === '/' || pathname === '/waitlist') && !isSignedIn;
+  // Show PreReleaseHeader ONLY on landing page and waitlist AND only if user is NOT admin
+  // This ensures ONLY admin users see the production header
+  // Regular authenticated users still see the pre-release landing page
+  const showPreReleaseHeader = (pathname === '/' || pathname === '/waitlist') && !isAdmin;
 
   if (showPreReleaseHeader) {
     return <PreReleaseHeader />;

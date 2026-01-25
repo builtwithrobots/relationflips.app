@@ -90,7 +90,7 @@ export default async function RootLayout({
             <CartProvider>
               <ConditionalHeader isAdmin={isAdmin} />
               {children}
-              <ConditionalFooter />
+              <ConditionalFooter isAdmin={isAdmin} />
               <CookieConsent />
             </CartProvider>
           </PHProvider>
