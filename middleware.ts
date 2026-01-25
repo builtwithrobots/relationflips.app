@@ -47,10 +47,11 @@ const isPublicRoute = createRouteMatcher([
   '/pricing',
   '/about',
   '/api/webhooks(.*)',
+  '/api/auth/ip-check', // IP whitelist check API (must be public - called before auth)
   '/blocked',
   // These pages don't exist yet, but links reference them
   '/docs',
-  '/community', 
+  '/community',
   '/terms-of-service',
   '/contact',
   '/faq',
