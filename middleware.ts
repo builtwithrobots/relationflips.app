@@ -14,54 +14,24 @@ import type { NextRequest } from 'next/server';
 // ================================================================
 
 function checkIPWhitelist(request: NextRequest): NextResponse | null {
-  // IP blocking disabled - now using pre-release landing page instead
-  // See /app/page.tsx and PreReleaseHeader for new access control
-  return null;
+  // ================================================================
+  // IP BLOCKING DISABLED
+  // ================================================================
+  // Old system redirected all non-whitelisted IPs to /blocked page
+  //
+  // NEW APPROACH:
+  // - Everyone can access the site and see the pre-release landing page
+  // - Users sign up via Clerk and join the waitlist
+  // - Optional: Whitelisted IPs can click the logo to bypass landing page
+  //   (See /app/api/auth/ip-check/route.ts and PreReleaseHeader.tsx)
+  //
+  // To re-enable IP blocking:
+  // 1. Uncomment the code in git history (commit before this change)
+  // 2. Set NEXT_PUBLIC_DEV_MODE=true in environment variables
+  // 3. Set ALLOWED_IPS=ip1,ip2,ip3 in environment variables
+  // ================================================================
 
-  // OLD CODE (disabled):
-  // Only enforce in dev mode
-  // const devMode = process.env.NEXT_PUBLIC_DEV_MODE === 'true';
-  // if (!devMode) return null;
-
-  // Allow the blocked page itself (avoid redirect loop)
-  if (request.nextUrl.pathname === '/blocked') {
-    return null;
-  }
-
-  // ✅ Allow webhook endpoints - they use signature verification instead of IP whitelist
-  // Stripe and Clerk webhooks come from multiple IPs that can change
-  if (request.nextUrl.pathname.startsWith('/api/webhooks')) {
-    console.log('✅ Webhook endpoint - skipping IP check (signature verification used instead)');
-    return null;
-  }
-
-  // Get allowed IPs from environment
-  const allowedIPs = process.env.ALLOWED_IPS?.split(',').map(ip => ip.trim()) || [];
-  
-  // Get visitor's real IP (Vercel provides these headers)
-  const forwardedFor = request.headers.get('x-forwarded-for');
-  const realIP = request.headers.get('x-real-ip');
-  
-  // x-forwarded-for can be comma-separated, take the first one
-  const visitorIP = forwardedFor 
-    ? forwardedFor.split(',')[0].trim()
-    : realIP || 'unknown';
-
-  console.log('🔒 IP Check:', {
-    visitorIP,
-    allowedIPs,
-    devMode,
-    path: request.nextUrl.pathname
-  });
-
-  // Check if visitor IP is in whitelist
-  if (!allowedIPs.includes(visitorIP)) {
-    console.log('❌ IP blocked:', visitorIP);
-    return NextResponse.redirect(new URL('/blocked', request.url));
-  }
-
-  console.log('✅ IP allowed:', visitorIP);
-  return null; // Allow through
+  return null; // Allow all traffic through
 }
 
 // ================================================================
