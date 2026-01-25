@@ -12,8 +12,8 @@ import { useState, useEffect } from 'react';
 import { useRouter } from 'next/navigation';
 import Link from 'next/link';
 import { SignUpButton, SignedIn, SignedOut, UserButton, useAuth } from '@clerk/nextjs';
-import { motion, AnimatePresence } from 'framer-motion';
-import { MessageSquareHeart, Menu, X, Loader2 } from 'lucide-react';
+import { motion } from 'framer-motion';
+import { MessageSquareHeart, Menu, X } from 'lucide-react';
 import { Container } from '@/components/ui/Container';
 
 export function PreReleaseHeader() {
@@ -21,8 +21,6 @@ export function PreReleaseHeader() {
   const { isSignedIn } = useAuth();
   const [isScrolled, setIsScrolled] = useState(false);
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
-  const [isCheckingIp, setIsCheckingIp] = useState(false);
-  const [showAccessDenied, setShowAccessDenied] = useState(false);
   const [isIpWhitelisted, setIsIpWhitelisted] = useState(false);
   const [ipCheckComplete, setIpCheckComplete] = useState(false);
 
@@ -73,86 +71,14 @@ export function PreReleaseHeader() {
     }
   };
 
-  // Handle logo click - check IP whitelist
-  const handleLogoClick = async (e: React.MouseEvent) => {
+  // Handle logo click - redirect to home page
+  const handleLogoClick = (e: React.MouseEvent) => {
     e.preventDefault();
-
-    // If already checking, ignore
-    if (isCheckingIp) return;
-
-    setIsCheckingIp(true);
-    setShowAccessDenied(false);
-
-    try {
-      console.log('🔍 Checking IP whitelist...');
-      const response = await fetch('/api/auth/ip-check', {
-        method: 'GET',
-        credentials: 'include', // Include cookies
-      });
-
-      console.log('📡 Response status:', response.status);
-      const data = await response.json();
-      console.log('📦 Response data:', data);
-
-      if (data.approved) {
-        // IP approved - redirect based on authentication status
-        if (isSignedIn) {
-          // User is signed in → go to dashboard
-          router.push('/dashboard');
-        } else {
-          // User not signed in → go to pricing page (shows production header with sign-in option)
-          router.push('/pricing');
-        }
-      } else {
-        // IP not approved - show brief message and scroll to top
-        setShowAccessDenied(true);
-        window.scrollTo({ top: 0, behavior: 'smooth' });
-
-        // Hide message after 3 seconds
-        setTimeout(() => {
-          setShowAccessDenied(false);
-        }, 3000);
-      }
-    } catch (error) {
-      console.error('IP check failed:', error);
-      // Show access denied message on error (API might be failing)
-      setShowAccessDenied(true);
-      window.scrollTo({ top: 0, behavior: 'smooth' });
-
-      // Hide message after 3 seconds
-      setTimeout(() => {
-        setShowAccessDenied(false);
-      }, 3000);
-    } finally {
-      setIsCheckingIp(false);
-    }
+    router.push('/');
   };
 
   return (
-    <>
-      {/* Access Denied Toast */}
-      <AnimatePresence>
-        {showAccessDenied && (
-          <motion.div
-            initial={{ opacity: 0, y: -100 }}
-            animate={{ opacity: 1, y: 0 }}
-            exit={{ opacity: 0, y: -100 }}
-            className="fixed top-20 left-1/2 -translate-x-1/2 z-[100] max-w-md"
-          >
-            <div className="bg-white border-2 border-coral-200 rounded-xl shadow-2xl p-4 flex items-center gap-3">
-              <div className="flex-shrink-0 w-10 h-10 bg-coral-100 rounded-full flex items-center justify-center">
-                <MessageSquareHeart className="w-5 h-5 text-coral-600" />
-              </div>
-              <div className="flex-1">
-                <p className="text-sm font-semibold text-gray-900">Access Restricted</p>
-                <p className="text-xs text-gray-600">Join the waitlist for early access</p>
-              </div>
-            </div>
-          </motion.div>
-        )}
-      </AnimatePresence>
-
-      <header
+    <header
         className={`
           sticky top-0 z-50
           transition-all duration-200 ease-in-out
@@ -171,30 +97,19 @@ export function PreReleaseHeader() {
               ${isScrolled ? 'py-3' : 'py-6'}
             `}
           >
-            {/* LEFT: Logo - Click to check IP whitelist */}
+            {/* LEFT: Logo - Click to go home */}
             <button
               onClick={handleLogoClick}
-              disabled={isCheckingIp}
-              className="flex items-center gap-2 cursor-pointer hover:opacity-80 transition-opacity disabled:opacity-50"
+              className="flex items-center gap-2 cursor-pointer hover:opacity-80 transition-opacity"
               aria-label="Home"
             >
-              {isCheckingIp ? (
-                <Loader2
-                  className={`
-                    text-coral-500 animate-spin
-                    transition-all duration-200 ease-in-out
-                    ${isScrolled ? 'w-7 h-7' : 'w-9 h-9'}
-                  `}
-                />
-              ) : (
-                <MessageSquareHeart
-                  className={`
-                    text-coral-500
-                    transition-all duration-200 ease-in-out
-                    ${isScrolled ? 'w-7 h-7' : 'w-9 h-9'}
-                  `}
-                />
-              )}
+              <MessageSquareHeart
+                className={`
+                  text-coral-500
+                  transition-all duration-200 ease-in-out
+                  ${isScrolled ? 'w-7 h-7' : 'w-9 h-9'}
+                `}
+              />
               <span
                 className={`
                   font-bold text-gray-900
@@ -362,6 +277,5 @@ export function PreReleaseHeader() {
         )}
       </nav>
     </header>
-    </>
   );
 }
