@@ -2,14 +2,34 @@
 
 ## Overview
 
-The IP Whitelist feature allows approved IP addresses to bypass the pre-release landing page and access the live RelationFlips application before public launch.
+The IP Whitelist feature is an **optional** tool that allows approved IP addresses (like your team) to bypass the pre-release landing page and access the live RelationFlips application before public launch.
+
+**Note**: This feature is entirely optional. The landing page is accessible to everyone by default - users can sign up and join the waitlist without any IP restrictions.
 
 ## How It Works
 
 1. **User clicks the RelationFlips logo** in the pre-release header
 2. System checks their IP address against the whitelist
-3. If approved → Redirects to `/dashboard` (live site)
-4. If denied → Shows brief "Access Restricted" message
+3. **If approved:**
+   - User is signed in → Redirects to `/dashboard`
+   - User is NOT signed in → Redirects to `/pricing` (shows production site header with sign-in option)
+4. **If not approved** → Shows brief "Access Restricted" toast message
+
+## Important: Middleware Configuration
+
+The `/api/auth/ip-check` endpoint **must be public** (not require authentication) for this feature to work. This is already configured in `middleware.ts`:
+
+```typescript
+const isPublicRoute = createRouteMatcher([
+  '/',
+  '/sign-in(.*)',
+  '/sign-up(.*)',
+  // ... other routes ...
+  '/api/auth/ip-check', // ← Required for IP whitelist feature
+]);
+```
+
+**Why?** The IP check happens *before* authentication. If this route requires auth, Clerk will redirect to sign-in and the feature won't work.
 
 ## Configuration
 

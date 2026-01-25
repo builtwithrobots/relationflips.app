@@ -4,6 +4,26 @@ Welcome to the RelationFlips launch documentation. This folder contains everythi
 
 ---
 
+## 🎯 Current Implementation Status
+
+**Pre-Release Setup (Active)**:
+- ✅ Landing page visible to all users (no IP restrictions)
+- ✅ Users can sign up and join the waitlist
+- ✅ Pre-release header/footer on `/` and `/waitlist` routes only
+- ✅ Production header/footer on all other routes (`/pricing`, `/store`, etc.)
+- ✅ Optional: IP whitelist feature (team can click logo to bypass landing page)
+
+**What Changed from Original Plan**:
+- ❌ Old IP blocking middleware **disabled** (was redirecting everyone to `/blocked`)
+- ✅ New approach: Open landing page + optional IP whitelist for team access
+- ✅ Middleware no longer blocks IPs - everyone can access the site
+
+**At Launch**:
+- Simply set `showPreReleaseHeader = false` in `ConditionalHeader.tsx`
+- No need to manage IP whitelists or environment variables (unless you want to keep the feature)
+
+---
+
 ## 📋 Documentation Overview
 
 ### 1. [LAUNCH_GUIDE.md](./LAUNCH_GUIDE.md)

@@ -4,7 +4,11 @@
 
 This guide walks you through the complete process of launching RelationFlips from the pre-release waitlist campaign to the live production application.
 
-**Current State**: Pre-release landing page with IP whitelist authentication
+**Current State**: Pre-release landing page accessible to all users
+- ✅ Everyone can view the landing page and join the waitlist
+- ✅ Optional IP whitelist feature for team access (click logo to bypass)
+- ✅ No IP blocking - old middleware IP restrictions disabled
+
 **Target State**: Full production application accessible to all users
 
 ---
@@ -142,7 +146,9 @@ npm run db:seed:prod
 
 **Remove/Update Pre-Release Variables:**
 ```bash
-# Remove IP whitelist (or set to empty)
+# OPTIONAL: Remove IP whitelist (or set to empty)
+# Note: IP_WHITELIST is optional - only used for team access during pre-release
+# If not set, the logo click feature simply won't work (landing page still functions normally)
 IP_WHITELIST=
 
 # Verify Clerk production keys
