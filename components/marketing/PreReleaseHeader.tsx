@@ -59,12 +59,15 @@ export function PreReleaseHeader() {
     setShowAccessDenied(false);
 
     try {
+      console.log('🔍 Checking IP whitelist...');
       const response = await fetch('/api/auth/ip-check', {
         method: 'GET',
         credentials: 'include', // Include cookies
       });
 
+      console.log('📡 Response status:', response.status);
       const data = await response.json();
+      console.log('📦 Response data:', data);
 
       if (data.approved) {
         // IP approved - redirect based on authentication status
@@ -87,8 +90,14 @@ export function PreReleaseHeader() {
       }
     } catch (error) {
       console.error('IP check failed:', error);
-      // Silently fail - don't disrupt user experience
-      setShowAccessDenied(false);
+      // Show access denied message on error (API might be failing)
+      setShowAccessDenied(true);
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+
+      // Hide message after 3 seconds
+      setTimeout(() => {
+        setShowAccessDenied(false);
+      }, 3000);
     } finally {
       setIsCheckingIp(false);
     }
