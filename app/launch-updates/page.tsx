@@ -8,6 +8,7 @@ import { auth } from '@clerk/nextjs/server';
 import { redirect } from 'next/navigation';
 import { Container } from '@/components/ui/Container';
 import { CheckCircle, Sparkles, Gift, Users, Mail, Rocket, Code, TestTube, Bell } from 'lucide-react';
+import { NewsletterOptIn } from '@/components/waitlist/NewsletterOptIn';
 
 export default async function LaunchUpdatesPage() {
   const { userId, getToken } = await auth();
@@ -279,8 +280,11 @@ export default async function LaunchUpdatesPage() {
             </div>
           </div>
 
+          {/* Newsletter Opt-In */}
+          <NewsletterOptIn />
+
           {/* Latest Updates Section */}
-          <div className="bg-white rounded-2xl shadow-xl border-2 border-gray-200 overflow-hidden mb-8">
+          <div className="bg-white rounded-2xl shadow-xl border-2 border-gray-200 overflow-hidden mb-8 mt-8">
             <div className="bg-gradient-to-r from-gray-700 to-gray-800 p-6">
               <h2 className="text-2xl font-bold text-white text-center flex items-center justify-center gap-3">
                 <Mail className="w-7 h-7" />
