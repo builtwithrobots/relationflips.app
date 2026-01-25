@@ -15,6 +15,8 @@ The IP Whitelist feature is an **optional** tool that allows approved IP address
    - User is NOT signed in → Redirects to `/pricing` (shows production site header with sign-in option)
 4. **If not approved** → Shows brief "Access Restricted" toast message
 
+**Important**: Once a user signs in, they will always see the production header/footer, even on the landing page (`/`). This ensures authenticated users can access the full production site without seeing the pre-release landing page again.
+
 ## Important: Middleware Configuration
 
 The `/api/auth/ip-check` endpoint **must be public** (not require authentication) for this feature to work. This is already configured in `middleware.ts`:

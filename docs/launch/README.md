@@ -9,7 +9,8 @@ Welcome to the RelationFlips launch documentation. This folder contains everythi
 **Pre-Release Setup (Active)**:
 - ✅ Landing page visible to all users (no IP restrictions)
 - ✅ Users can sign up and join the waitlist
-- ✅ Pre-release header/footer on `/` and `/waitlist` routes only
+- ✅ Pre-release header/footer shown ONLY to unauthenticated users on `/` and `/waitlist`
+- ✅ Authenticated users always see production header/footer (even on `/`)
 - ✅ Production header/footer on all other routes (`/pricing`, `/store`, etc.)
 - ✅ Optional: IP whitelist feature (team can click logo to bypass landing page)
 
