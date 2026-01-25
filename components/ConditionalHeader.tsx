@@ -30,10 +30,10 @@ export function ConditionalHeader({ isAdmin }: ConditionalHeaderProps) {
     return null;
   }
 
-  // Show PreReleaseHeader ONLY on landing page and waitlist AND only if user is NOT admin
+  // Show PreReleaseHeader ONLY on waitlist and launch-updates AND only if user is NOT admin
   // This ensures ONLY admin users see the production header
-  // Regular authenticated users still see the pre-release landing page
-  const showPreReleaseHeader = (pathname === '/' || pathname === '/waitlist') && !isAdmin;
+  // Regular users see the pre-release header on public waitlist and gated launch-updates pages
+  const showPreReleaseHeader = (pathname === '/waitlist' || pathname === '/launch-updates') && !isAdmin;
 
   if (showPreReleaseHeader) {
     return <PreReleaseHeader />;
