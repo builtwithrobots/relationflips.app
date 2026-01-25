@@ -30,10 +30,10 @@ export function ConditionalFooter({ isAdmin }: ConditionalFooterProps) {
     return null;
   }
 
-  // Show PreReleaseFooter ONLY on landing page and waitlist AND only if user is NOT admin
+  // Show PreReleaseFooter ONLY on waitlist and launch-updates AND only if user is NOT admin
   // This ensures ONLY admin users see the production footer
-  // Regular authenticated users still see the pre-release landing page
-  const showPreReleaseFooter = (pathname === '/' || pathname === '/waitlist') && !isAdmin;
+  // Regular users see the pre-release footer on public waitlist and gated launch-updates pages
+  const showPreReleaseFooter = (pathname === '/waitlist' || pathname === '/launch-updates') && !isAdmin;
 
   if (showPreReleaseFooter) {
     return <PreReleaseFooter />;

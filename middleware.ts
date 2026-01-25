@@ -41,6 +41,7 @@ function checkIPWhitelist(request: NextRequest): NextResponse | null {
 // Routes accessible without authentication (public to all)
 const isPublicRoute = createRouteMatcher([
   '/',
+  '/waitlist', // Public marketing landing page
   '/sign-in(.*)',
   '/sign-up(.*)',
   '/api/webhooks(.*)',
@@ -48,8 +49,8 @@ const isPublicRoute = createRouteMatcher([
 ]);
 
 // Routes accessible to authenticated non-admin users (pre-release holding area)
-const isWaitlistRoute = createRouteMatcher([
-  '/waitlist',
+const isLaunchUpdatesRoute = createRouteMatcher([
+  '/launch-updates',
 ]);
 
 // All other routes require admin access during pre-release
@@ -77,9 +78,9 @@ export default clerkMiddleware(async (auth, request) => {
     return NextResponse.redirect(signInUrl);
   }
 
-  // User is authenticated - check if they're accessing waitlist route
-  if (isWaitlistRoute(request)) {
-    // Allow authenticated users to access waitlist page
+  // User is authenticated - check if they're accessing launch-updates route
+  if (isLaunchUpdatesRoute(request)) {
+    // Allow authenticated users to access launch-updates page
     return NextResponse.next();
   }
 
@@ -116,11 +117,11 @@ export default clerkMiddleware(async (auth, request) => {
     console.error('❌ Middleware JWT decode error:', error);
   }
 
-  // PRE-RELEASE RESTRICTION: Only admins can access routes beyond / and /waitlist
+  // PRE-RELEASE RESTRICTION: Only admins can access routes beyond public routes
   if (!isAdmin) {
     console.log('❌ Middleware: Non-admin user attempting to access:', pathname);
-    console.log('   Redirecting to /waitlist');
-    return NextResponse.redirect(new URL('/waitlist', request.url));
+    console.log('   Redirecting to /launch-updates');
+    return NextResponse.redirect(new URL('/launch-updates', request.url));
   }
 
   console.log('✅ Middleware: Admin access granted to:', pathname);

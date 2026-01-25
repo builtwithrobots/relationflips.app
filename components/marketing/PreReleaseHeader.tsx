@@ -208,7 +208,7 @@ export function PreReleaseHeader() {
             {/* Desktop CTA */}
             <div className="hidden md:flex items-center gap-4">
               <SignedOut>
-                <SignUpButton mode="modal" forceRedirectUrl="/waitlist">
+                <SignUpButton mode="modal" forceRedirectUrl="/launch-updates">
                   <button className="px-6 py-2.5 text-sm font-semibold text-white bg-gradient-to-r from-coral-500 to-coral-600 rounded-lg hover:from-coral-600 hover:to-coral-700 shadow-md hover:shadow-lg transition-all duration-200">
                     Join Waitlist
                   </button>
@@ -217,7 +217,7 @@ export function PreReleaseHeader() {
 
               <SignedIn>
                 <Link
-                  href="/waitlist"
+                  href="/launch-updates"
                   className="px-6 py-2.5 text-sm font-semibold text-white bg-gradient-to-r from-coral-500 to-coral-600 rounded-lg hover:from-coral-600 hover:to-coral-700 shadow-md hover:shadow-lg transition-all duration-200"
                 >
                   View Status
@@ -278,7 +278,7 @@ export function PreReleaseHeader() {
 
                 <div className="pt-4 border-t border-gray-200">
                   <SignedOut>
-                    <SignUpButton mode="modal" forceRedirectUrl="/waitlist">
+                    <SignUpButton mode="modal" forceRedirectUrl="/launch-updates">
                       <button className="w-full px-6 py-3 text-base font-semibold text-white bg-gradient-to-r from-coral-500 to-coral-600 rounded-xl hover:from-coral-600 hover:to-coral-700 shadow-lg hover:shadow-xl transition-all duration-200">
                         Join Waitlist
                       </button>
@@ -288,7 +288,7 @@ export function PreReleaseHeader() {
                   <SignedIn>
                     <div className="flex flex-col gap-4">
                       <Link
-                        href="/waitlist"
+                        href="/launch-updates"
                         className="w-full text-center px-6 py-3 text-base font-semibold text-white bg-gradient-to-r from-coral-500 to-coral-600 rounded-xl hover:from-coral-600 hover:to-coral-700 shadow-lg hover:shadow-xl transition-all duration-200"
                         onClick={() => setMobileMenuOpen(false)}
                       >
