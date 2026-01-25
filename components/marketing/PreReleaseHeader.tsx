@@ -18,11 +18,12 @@ import { Container } from '@/components/ui/Container';
 
 export function PreReleaseHeader() {
   const router = useRouter();
-  const { isSignedIn } = useAuth();
+  const { isSignedIn, userId, getToken } = useAuth();
   const [isScrolled, setIsScrolled] = useState(false);
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const [isIpWhitelisted, setIsIpWhitelisted] = useState(false);
   const [ipCheckComplete, setIpCheckComplete] = useState(false);
+  const [isAdmin, setIsAdmin] = useState(false);
 
   // Check IP whitelist on mount
   useEffect(() => {
@@ -46,6 +47,40 @@ export function PreReleaseHeader() {
 
     checkIpOnMount();
   }, []);
+
+  // Check if user is admin
+  useEffect(() => {
+    async function checkAdminStatus() {
+      if (!userId) {
+        setIsAdmin(false);
+        return;
+      }
+
+      try {
+        const token = await getToken({ template: 'rf-defaultv2' });
+
+        if (token) {
+          const base64Url = token.split('.')[1];
+          const base64 = base64Url.replace(/-/g, '+').replace(/_/g, '/');
+          const jsonPayload = decodeURIComponent(
+            Buffer.from(base64, 'base64')
+              .toString('utf-8')
+              .split('')
+              .map((c) => '%' + ('00' + c.charCodeAt(0).toString(16)).slice(-2))
+              .join('')
+          );
+
+          const claims = JSON.parse(jsonPayload);
+          setIsAdmin(claims.role === 'admin');
+        }
+      } catch (error) {
+        console.error('Error checking admin status:', error);
+        setIsAdmin(false);
+      }
+    }
+
+    checkAdminStatus();
+  }, [userId, getToken]);
 
   useEffect(() => {
     const handleScroll = () => {
@@ -147,30 +182,22 @@ export function PreReleaseHeader() {
           <div className="flex items-center gap-4">
             {/* Desktop CTA */}
             <div className="hidden md:flex items-center gap-4">
-              {/* Show Launch Updates link if IP is whitelisted */}
-              {isIpWhitelisted ? (
-                <Link
-                  href="/launch-updates"
-                  className="px-6 py-2.5 text-sm font-semibold text-white bg-gradient-to-r from-coral-500 to-coral-600 rounded-lg hover:from-coral-600 hover:to-coral-700 shadow-md hover:shadow-lg transition-all duration-200"
-                >
-                  Launch Updates
-                </Link>
-              ) : (
-                <>
-                  <SignedOut>
-                    <SignUpButton mode="modal" forceRedirectUrl="/launch-updates">
-                      <button className="px-6 py-2.5 text-sm font-semibold text-white bg-gradient-to-r from-coral-500 to-coral-600 rounded-lg hover:from-coral-600 hover:to-coral-700 shadow-md hover:shadow-lg transition-all duration-200">
-                        Join Waitlist
-                      </button>
-                    </SignUpButton>
-                  </SignedOut>
+              <SignedOut>
+                <SignUpButton mode="modal" forceRedirectUrl="/launch-updates">
+                  <button className="px-6 py-2.5 text-sm font-semibold text-white bg-gradient-to-r from-coral-500 to-coral-600 rounded-lg hover:from-coral-600 hover:to-coral-700 shadow-md hover:shadow-lg transition-all duration-200">
+                    Join Waitlist
+                  </button>
+                </SignUpButton>
+              </SignedOut>
 
-                  <SignedIn>
+              <SignedIn>
+                {isAdmin ? (
+                  <>
                     <Link
-                      href="/launch-updates"
-                      className="px-6 py-2.5 text-sm font-semibold text-white bg-gradient-to-r from-coral-500 to-coral-600 rounded-lg hover:from-coral-600 hover:to-coral-700 shadow-md hover:shadow-lg transition-all duration-200"
+                      href="/dashboard"
+                      className="px-6 py-2.5 text-sm font-semibold text-gray-700 hover:text-coral-500 transition-colors duration-200"
                     >
-                      View Status
+                      Dashboard
                     </Link>
                     <UserButton
                       appearance={{
@@ -179,8 +206,34 @@ export function PreReleaseHeader() {
                         },
                       }}
                     />
-                  </SignedIn>
-                </>
+                  </>
+                ) : (
+                  <>
+                    <Link
+                      href="/launch-updates"
+                      className="px-6 py-2.5 text-sm font-semibold text-white bg-gradient-to-r from-coral-500 to-coral-600 rounded-lg hover:from-coral-600 hover:to-coral-700 shadow-md hover:shadow-lg transition-all duration-200"
+                    >
+                      Launch Updates
+                    </Link>
+                    <UserButton
+                      appearance={{
+                        elements: {
+                          avatarBox: 'w-9 h-9',
+                        },
+                      }}
+                    />
+                  </>
+                )}
+              </SignedIn>
+
+              {/* Show Launch Updates for whitelisted IPs (even if not signed in) */}
+              {!isSignedIn && isIpWhitelisted && (
+                <Link
+                  href="/launch-updates"
+                  className="px-6 py-2.5 text-sm font-semibold text-white bg-gradient-to-r from-coral-500 to-coral-600 rounded-lg hover:from-coral-600 hover:to-coral-700 shadow-md hover:shadow-lg transition-all duration-200"
+                >
+                  Launch Updates
+                </Link>
               )}
             </div>
 
@@ -229,8 +282,47 @@ export function PreReleaseHeader() {
                 </button>
 
                 <div className="pt-4 border-t border-gray-200">
-                  {/* Show Launch Updates link if IP is whitelisted */}
-                  {isIpWhitelisted ? (
+                  <SignedOut>
+                    <SignUpButton mode="modal" forceRedirectUrl="/launch-updates">
+                      <button className="w-full px-6 py-3 text-base font-semibold text-white bg-gradient-to-r from-coral-500 to-coral-600 rounded-xl hover:from-coral-600 hover:to-coral-700 shadow-lg hover:shadow-xl transition-all duration-200">
+                        Join Waitlist
+                      </button>
+                    </SignUpButton>
+                  </SignedOut>
+
+                  <SignedIn>
+                    <div className="flex flex-col gap-4">
+                      {isAdmin ? (
+                        <Link
+                          href="/dashboard"
+                          className="w-full text-center px-6 py-3 text-base font-semibold text-white bg-gradient-to-r from-coral-500 to-coral-600 rounded-xl hover:from-coral-600 hover:to-coral-700 shadow-lg hover:shadow-xl transition-all duration-200"
+                          onClick={() => setMobileMenuOpen(false)}
+                        >
+                          Dashboard
+                        </Link>
+                      ) : (
+                        <Link
+                          href="/launch-updates"
+                          className="w-full text-center px-6 py-3 text-base font-semibold text-white bg-gradient-to-r from-coral-500 to-coral-600 rounded-xl hover:from-coral-600 hover:to-coral-700 shadow-lg hover:shadow-xl transition-all duration-200"
+                          onClick={() => setMobileMenuOpen(false)}
+                        >
+                          Launch Updates
+                        </Link>
+                      )}
+                      <div className="flex justify-center">
+                        <UserButton
+                          appearance={{
+                            elements: {
+                              avatarBox: 'w-12 h-12',
+                            },
+                          }}
+                        />
+                      </div>
+                    </div>
+                  </SignedIn>
+
+                  {/* Show Launch Updates for whitelisted IPs (even if not signed in) */}
+                  {!isSignedIn && isIpWhitelisted && (
                     <Link
                       href="/launch-updates"
                       className="w-full text-center px-6 py-3 text-base font-semibold text-white bg-gradient-to-r from-coral-500 to-coral-600 rounded-xl hover:from-coral-600 hover:to-coral-700 shadow-lg hover:shadow-xl transition-all duration-200 block"
@@ -238,37 +330,6 @@ export function PreReleaseHeader() {
                     >
                       Launch Updates
                     </Link>
-                  ) : (
-                    <>
-                      <SignedOut>
-                        <SignUpButton mode="modal" forceRedirectUrl="/launch-updates">
-                          <button className="w-full px-6 py-3 text-base font-semibold text-white bg-gradient-to-r from-coral-500 to-coral-600 rounded-xl hover:from-coral-600 hover:to-coral-700 shadow-lg hover:shadow-xl transition-all duration-200">
-                            Join Waitlist
-                          </button>
-                        </SignUpButton>
-                      </SignedOut>
-
-                      <SignedIn>
-                        <div className="flex flex-col gap-4">
-                          <Link
-                            href="/launch-updates"
-                            className="w-full text-center px-6 py-3 text-base font-semibold text-white bg-gradient-to-r from-coral-500 to-coral-600 rounded-xl hover:from-coral-600 hover:to-coral-700 shadow-lg hover:shadow-xl transition-all duration-200"
-                            onClick={() => setMobileMenuOpen(false)}
-                          >
-                            View Status
-                          </Link>
-                          <div className="flex justify-center">
-                            <UserButton
-                              appearance={{
-                                elements: {
-                                  avatarBox: 'w-12 h-12',
-                                },
-                              }}
-                            />
-                          </div>
-                        </div>
-                      </SignedIn>
-                    </>
                   )}
                 </div>
               </div>
