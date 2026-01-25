@@ -11,13 +11,14 @@
 import { useState, useEffect } from 'react';
 import { useRouter } from 'next/navigation';
 import Link from 'next/link';
-import { SignUpButton, SignedIn, SignedOut, UserButton } from '@clerk/nextjs';
+import { SignUpButton, SignedIn, SignedOut, UserButton, useAuth } from '@clerk/nextjs';
 import { motion, AnimatePresence } from 'framer-motion';
 import { MessageSquareHeart, Menu, X, Loader2 } from 'lucide-react';
 import { Container } from '@/components/ui/Container';
 
 export function PreReleaseHeader() {
   const router = useRouter();
+  const { isSignedIn } = useAuth();
   const [isScrolled, setIsScrolled] = useState(false);
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const [isCheckingIp, setIsCheckingIp] = useState(false);
@@ -66,8 +67,14 @@ export function PreReleaseHeader() {
       const data = await response.json();
 
       if (data.approved) {
-        // IP approved - redirect to dashboard
-        router.push('/dashboard');
+        // IP approved - redirect based on authentication status
+        if (isSignedIn) {
+          // User is signed in → go to dashboard
+          router.push('/dashboard');
+        } else {
+          // User not signed in → go to pricing page (shows production header with sign-in option)
+          router.push('/pricing');
+        }
       } else {
         // IP not approved - show brief message and scroll to top
         setShowAccessDenied(true);
