@@ -1,21 +1,27 @@
 // File: components/marketing/PreReleaseHeader.tsx
 // Created: 2026-01-25
-// Version: 1.0.0
+// Version: 1.1.0
+// Last Version: 1.0.0
 // RelationFlips™ - Pre-Release Landing Page Header
+// CHANGES v1.1.0: Added IP whitelist authentication - click logo to check IP access
 // Purpose: Simplified header for pre-launch waitlist campaign
 
 'use client';
 
 import { useState, useEffect } from 'react';
+import { useRouter } from 'next/navigation';
 import Link from 'next/link';
 import { SignUpButton, SignedIn, SignedOut, UserButton } from '@clerk/nextjs';
-import { motion } from 'framer-motion';
-import { MessageSquareHeart, Menu, X } from 'lucide-react';
+import { motion, AnimatePresence } from 'framer-motion';
+import { MessageSquareHeart, Menu, X, Loader2 } from 'lucide-react';
 import { Container } from '@/components/ui/Container';
 
 export function PreReleaseHeader() {
+  const router = useRouter();
   const [isScrolled, setIsScrolled] = useState(false);
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
+  const [isCheckingIp, setIsCheckingIp] = useState(false);
+  const [showAccessDenied, setShowAccessDenied] = useState(false);
 
   useEffect(() => {
     const handleScroll = () => {
@@ -41,45 +47,123 @@ export function PreReleaseHeader() {
     }
   };
 
+  // Handle logo click - check IP whitelist
+  const handleLogoClick = async (e: React.MouseEvent) => {
+    e.preventDefault();
+
+    // If already checking, ignore
+    if (isCheckingIp) return;
+
+    setIsCheckingIp(true);
+    setShowAccessDenied(false);
+
+    try {
+      const response = await fetch('/api/auth/ip-check', {
+        method: 'GET',
+        credentials: 'include', // Include cookies
+      });
+
+      const data = await response.json();
+
+      if (data.approved) {
+        // IP approved - redirect to dashboard
+        router.push('/dashboard');
+      } else {
+        // IP not approved - show brief message and scroll to top
+        setShowAccessDenied(true);
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+
+        // Hide message after 3 seconds
+        setTimeout(() => {
+          setShowAccessDenied(false);
+        }, 3000);
+      }
+    } catch (error) {
+      console.error('IP check failed:', error);
+      // Silently fail - don't disrupt user experience
+      setShowAccessDenied(false);
+    } finally {
+      setIsCheckingIp(false);
+    }
+  };
+
   return (
-    <header
-      className={`
-        sticky top-0 z-50
-        transition-all duration-200 ease-in-out
-        ${
-          isScrolled
-            ? 'bg-white/95 backdrop-blur-md shadow-sm border-b border-gray-200/50'
-            : 'bg-transparent'
-        }
-      `}
-    >
-      <nav>
-        <Container
-          className={`
-            relative flex items-center justify-between
-            transition-all duration-200 ease-in-out
-            ${isScrolled ? 'py-3' : 'py-6'}
-          `}
-        >
-          {/* LEFT: Logo */}
-          <Link href="/" aria-label="Home" className="flex items-center gap-2">
-            <MessageSquareHeart
-              className={`
-                text-coral-500
-                transition-all duration-200 ease-in-out
-                ${isScrolled ? 'w-7 h-7' : 'w-9 h-9'}
-              `}
-            />
-            <span
-              className={`
-                font-bold text-gray-900
-                transition-all duration-200 ease-in-out
-                ${isScrolled ? 'text-xl' : 'text-2xl'}
-              `}
+    <>
+      {/* Access Denied Toast */}
+      <AnimatePresence>
+        {showAccessDenied && (
+          <motion.div
+            initial={{ opacity: 0, y: -100 }}
+            animate={{ opacity: 1, y: 0 }}
+            exit={{ opacity: 0, y: -100 }}
+            className="fixed top-20 left-1/2 -translate-x-1/2 z-[100] max-w-md"
+          >
+            <div className="bg-white border-2 border-coral-200 rounded-xl shadow-2xl p-4 flex items-center gap-3">
+              <div className="flex-shrink-0 w-10 h-10 bg-coral-100 rounded-full flex items-center justify-center">
+                <MessageSquareHeart className="w-5 h-5 text-coral-600" />
+              </div>
+              <div className="flex-1">
+                <p className="text-sm font-semibold text-gray-900">Access Restricted</p>
+                <p className="text-xs text-gray-600">Join the waitlist for early access</p>
+              </div>
+            </div>
+          </motion.div>
+        )}
+      </AnimatePresence>
+
+      <header
+        className={`
+          sticky top-0 z-50
+          transition-all duration-200 ease-in-out
+          ${
+            isScrolled
+              ? 'bg-white/95 backdrop-blur-md shadow-sm border-b border-gray-200/50'
+              : 'bg-transparent'
+          }
+        `}
+      >
+        <nav>
+          <Container
+            className={`
+              relative flex items-center justify-between
+              transition-all duration-200 ease-in-out
+              ${isScrolled ? 'py-3' : 'py-6'}
+            `}
+          >
+            {/* LEFT: Logo - Click to check IP whitelist */}
+            <button
+              onClick={handleLogoClick}
+              disabled={isCheckingIp}
+              className="flex items-center gap-2 cursor-pointer hover:opacity-80 transition-opacity disabled:opacity-50"
+              aria-label="Home"
             >
-              RelationFlips
-            </span>
-          </Link>
+              {isCheckingIp ? (
+                <Loader2
+                  className={`
+                    text-coral-500 animate-spin
+                    transition-all duration-200 ease-in-out
+                    ${isScrolled ? 'w-7 h-7' : 'w-9 h-9'}
+                  `}
+                />
+              ) : (
+                <MessageSquareHeart
+                  className={`
+                    text-coral-500
+                    transition-all duration-200 ease-in-out
+                    ${isScrolled ? 'w-7 h-7' : 'w-9 h-9'}
+                  `}
+                />
+              )}
+              <span
+                className={`
+                  font-bold text-gray-900
+                  transition-all duration-200 ease-in-out
+                  ${isScrolled ? 'text-xl' : 'text-2xl'}
+                `}
+              >
+                RelationFlips
+              </span>
+            </button>
 
           {/* CENTER: Desktop Navigation */}
           <div className="hidden md:flex items-center gap-8">
@@ -212,5 +296,6 @@ export function PreReleaseHeader() {
         )}
       </nav>
     </header>
+    </>
   );
 }
