@@ -14,9 +14,14 @@ import type { NextRequest } from 'next/server';
 // ================================================================
 
 function checkIPWhitelist(request: NextRequest): NextResponse | null {
+  // IP blocking disabled - now using pre-release landing page instead
+  // See /app/page.tsx and PreReleaseHeader for new access control
+  return null;
+
+  // OLD CODE (disabled):
   // Only enforce in dev mode
-  const devMode = process.env.NEXT_PUBLIC_DEV_MODE === 'true';
-  if (!devMode) return null;
+  // const devMode = process.env.NEXT_PUBLIC_DEV_MODE === 'true';
+  // if (!devMode) return null;
 
   // Allow the blocked page itself (avoid redirect loop)
   if (request.nextUrl.pathname === '/blocked') {
