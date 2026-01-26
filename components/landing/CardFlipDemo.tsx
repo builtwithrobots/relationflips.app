@@ -1,15 +1,16 @@
 // File: components/landing/CardFlipDemo.tsx
 // Created: 2026-01-25
-// Version: 2.0.0
-// Last Version: 1.0.0
+// Version: 3.0.0
+// Last Version: 2.0.0
 // RelationFlips™ - Landing Page Card Flip Demo
-// CHANGES v2.0.0: Updated to use UniversalFlipCard with brand default settings from deck testing
+// CHANGES v3.0.0: Integrated with centralized animation theme system - uses brand defaults from database
 // Purpose: Interactive card flip demonstration for hero section
 
 'use client';
 
 import { UniversalFlipCard, DiscardPile } from '@/components/universal-flip-card';
 import { useCardAnimation } from '@/components/universal-flip-card/hooks';
+import { useAnimationTheme } from '@/lib/animation-theme';
 import type { VibeLevel } from '@/components/universal-flip-card/types';
 
 interface CardFlipDemoProps {
@@ -35,6 +36,9 @@ const DEMO_CARDS = [
 ];
 
 export function CardFlipDemo({ className = '' }: CardFlipDemoProps) {
+  // Fetch brand default settings from centralized animation theme system
+  const { config, isEnabled } = useAnimationTheme('card-flip-demo');
+
   // Use the same hook as deck testing with brand default settings
   const {
     currentCard,
@@ -48,13 +52,8 @@ export function CardFlipDemo({ className = '' }: CardFlipDemoProps) {
     cards: DEMO_CARDS,
     currentVibe: 'chill', // Start with chill vibe
     autoPlay: true,
-    initialPileSize: 0 // Brand default from deck testing
+    initialPileSize: 0
   });
-
-  // Brand default discard pile settings from deck testing
-  const maxVisible = 20;
-  const cardSpacing = 3;
-  const pileYOffset = 20;
 
   return (
     <div className={`relative ${className}`}>
@@ -71,17 +70,36 @@ export function CardFlipDemo({ className = '' }: CardFlipDemoProps) {
                 cardRotation={cardRotation}
                 animationState={animationState}
                 onFlip={handleFlip}
-                // No animationOverrides - uses brand defaults
+                // Pass brand default settings from centralized theme
+                animationOverrides={{
+                  entry: {
+                    duration: config.entry.duration,
+                    distance: config.entry.distance,
+                    ease: config.entry.ease
+                  },
+                  flip: {
+                    duration: config.flip.duration,
+                    ease: config.flip.ease
+                  },
+                  exit: {
+                    duration: config.exit.duration,
+                    distance: config.exit.distance
+                  },
+                  pile: {
+                    stagger: config.pile.stagger
+                  },
+                  rest: config.rest
+                }}
               />
               <DiscardPile
                 discardPile={discardPile}
                 droppingCard={droppingCard}
                 droppingCardOffset={droppingCardOffset}
                 isMobile={false}
-                maxVisible={maxVisible}
-                spacing={cardSpacing}
-                yOffset={pileYOffset}
-                // No animationOverrides - uses brand defaults
+                // Use brand default pile settings from centralized theme
+                maxVisible={config.pile.maxVisible}
+                spacing={config.pile.spacing}
+                yOffset={config.pile.yOffset}
               />
             </>
           )}
