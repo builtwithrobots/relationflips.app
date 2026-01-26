@@ -15,6 +15,7 @@ import { ConditionalFooter } from "@/components/ConditionalFooter";
 import { CartProvider } from "@/contexts/CartContext";
 import { PHProvider } from "./providers/posthog";
 import { CookieConsent } from "@/components/cookie-consent";
+import { AnimationThemeProvider } from "@/lib/animation-theme";
 
 const inter = Inter({ 
   subsets: ["latin"],
@@ -87,12 +88,14 @@ export default async function RootLayout({
       <html lang="en" className={inter.variable}>
         <body className="antialiased">
           <PHProvider>
-            <CartProvider>
-              <ConditionalHeader isAdmin={isAdmin} />
-              {children}
-              <ConditionalFooter isAdmin={isAdmin} />
-              <CookieConsent />
-            </CartProvider>
+            <AnimationThemeProvider>
+              <CartProvider>
+                <ConditionalHeader isAdmin={isAdmin} />
+                {children}
+                <ConditionalFooter isAdmin={isAdmin} />
+                <CookieConsent />
+              </CartProvider>
+            </AnimationThemeProvider>
           </PHProvider>
         </body>
       </html>
