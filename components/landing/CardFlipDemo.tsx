@@ -1,44 +1,68 @@
 // File: components/landing/CardFlipDemo.tsx
 // Created: 2026-01-25
-// Version: 4.0.0
-// Last Version: 3.0.0
+// Version: 5.0.0
+// Last Version: 4.0.0
 // RelationFlips™ - Landing Page Card Flip Demo
-// CHANGES v4.0.0: Switched to useAnimationConfig hook to match flip-session behavior
+// CHANGES v5.0.0: Fetch real questions from database spanning all 12 foundations
 // Purpose: Interactive card flip demonstration for hero section
 
 'use client';
 
+import { useState, useEffect } from 'react';
 import { UniversalFlipCard, DiscardPile } from '@/components/universal-flip-card';
 import { useCardAnimation } from '@/components/universal-flip-card/hooks';
 import { useAnimationConfig } from '@/hooks/useAnimationConfig';
 import type { VibeLevel } from '@/components/universal-flip-card/types';
+import type { CardData } from '@/components/universal-flip-card/hooks/useCardAnimation';
 
 interface CardFlipDemoProps {
   className?: string;
 }
 
-// Demo cards for landing page (same foundations as deck testing)
-const DEMO_CARDS = [
-  // Chill vibe
-  { id: '1', question: "What moment in our relationship are you most grateful for?", foundation: "Communication", vibe: 'chill' as VibeLevel },
-  { id: '2', question: "What's your favorite memory of us laughing together?", foundation: "Intimacy", vibe: 'chill' as VibeLevel },
-  { id: '3', question: "When do you feel most connected to me?", foundation: "Trust", vibe: 'chill' as VibeLevel },
-
-  // Bold vibe
-  { id: '4', question: "What does feeling safe together mean to you?", foundation: "Safety", vibe: 'bold' as VibeLevel },
-  { id: '5', question: "How can we make date nights more intentional?", foundation: "Honesty", vibe: 'bold' as VibeLevel },
-  { id: '6', question: "What boundary do you need me to respect more?", foundation: "Boundaries", vibe: 'bold' as VibeLevel },
-
-  // Wild vibe
-  { id: '7', question: "What adventure should we take together?", foundation: "Playfulness", vibe: 'wild' as VibeLevel },
-  { id: '8', question: "What's the silliest thing we've ever done?", foundation: "Humor", vibe: 'wild' as VibeLevel },
-  { id: '9', question: "Where do you see us in 5 years?", foundation: "Vision", vibe: 'wild' as VibeLevel },
-];
-
 export function CardFlipDemo({ className = '' }: CardFlipDemoProps) {
+  // Fetch questions from database
+  const [questions, setQuestions] = useState<CardData[]>([]);
+  const [questionsLoading, setQuestionsLoading] = useState(true);
+  const [questionsError, setQuestionsError] = useState<string | null>(null);
+
   // Fetch brand default settings from centralized animation theme system
   // Use the same hook as flip-session for consistency
-  const { config, animationOverrides, isLoading } = useAnimationConfig('card-flip-demo');
+  const { config, animationOverrides, isLoading: configLoading } = useAnimationConfig('card-flip-demo');
+
+  // Fetch questions on mount
+  useEffect(() => {
+    async function fetchQuestions() {
+      try {
+        setQuestionsLoading(true);
+        setQuestionsError(null);
+
+        const response = await fetch('/api/questions/landing');
+
+        if (!response.ok) {
+          throw new Error('Failed to fetch questions');
+        }
+
+        const data = await response.json();
+
+        // Transform API response to CardData format
+        const cards: CardData[] = data.questions.map((q: any) => ({
+          id: q.id,
+          question: q.question,
+          foundation: q.foundation,
+          vibe: q.vibe as VibeLevel
+        }));
+
+        setQuestions(cards);
+      } catch (error) {
+        console.error('Error fetching landing questions:', error);
+        setQuestionsError('Failed to load questions');
+      } finally {
+        setQuestionsLoading(false);
+      }
+    }
+
+    fetchQuestions();
+  }, []);
 
   // Use the same hook as deck testing with brand default settings
   const {
@@ -50,8 +74,7 @@ export function CardFlipDemo({ className = '' }: CardFlipDemoProps) {
     animationState,
     handleFlip
   } = useCardAnimation({
-    cards: DEMO_CARDS,
-    currentVibe: 'chill', // Start with chill vibe
+    cards: questions,
     autoPlay: true,
     initialPileSize: 0,
     // Pass brand default randomness from centralized config
@@ -76,13 +99,29 @@ export function CardFlipDemo({ className = '' }: CardFlipDemoProps) {
     } : undefined
   });
 
-  // Show loading state while config loads
-  if (isLoading || !config) {
+  // Show loading state while config or questions load
+  if (configLoading || questionsLoading || !config || questions.length === 0) {
     return (
       <div className={`relative ${className}`}>
         <div className="w-full flex justify-center">
           <div className="relative w-[380px] h-[532px] flex items-center justify-center">
             <div className="text-gray-400">Loading...</div>
+          </div>
+        </div>
+      </div>
+    );
+  }
+
+  // Show error state if questions failed to load
+  if (questionsError) {
+    return (
+      <div className={`relative ${className}`}>
+        <div className="w-full flex justify-center">
+          <div className="relative w-[380px] h-[532px] flex items-center justify-center">
+            <div className="text-red-500 text-center">
+              <p>Failed to load questions</p>
+              <p className="text-sm text-gray-500 mt-2">Please refresh the page</p>
+            </div>
           </div>
         </div>
       </div>
