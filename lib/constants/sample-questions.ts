@@ -59,7 +59,7 @@ export const WAITLIST_HERO_QUESTIONS: SampleQuestion[] = [
   },
   {
     id: 'sample-intimacy-2',
-    question: 'What's your ideal way to spend quality time together?',
+    question: 'What\'s your ideal way to spend quality time together?',
     foundation: 'intimacy',
     vibe: 'chill'
   },
@@ -73,7 +73,7 @@ export const WAITLIST_HERO_QUESTIONS: SampleQuestion[] = [
   },
   {
     id: 'sample-safety-2',
-    question: 'How can I better support you when you're stressed?',
+    question: 'How can I better support you when you\'re stressed?',
     foundation: 'safety',
     vibe: 'bold'
   },
@@ -109,7 +109,7 @@ export const WAITLIST_HERO_QUESTIONS: SampleQuestion[] = [
   // Playfulness Foundation
   {
     id: 'sample-playfulness-1',
-    question: 'What's something silly that always makes you laugh?',
+    question: 'What\'s something silly that always makes you laugh?',
     foundation: 'playfulness',
     vibe: 'chill'
   },
@@ -137,7 +137,7 @@ export const WAITLIST_HERO_QUESTIONS: SampleQuestion[] = [
   // Honesty Foundation
   {
     id: 'sample-honesty-1',
-    question: 'What's something you've been thinking about but haven't shared?',
+    question: 'What\'s something you\'ve been thinking about but haven\'t shared?',
     foundation: 'honesty',
     vibe: 'bold'
   },
@@ -151,13 +151,13 @@ export const WAITLIST_HERO_QUESTIONS: SampleQuestion[] = [
   // Humor Foundation
   {
     id: 'sample-humor-1',
-    question: 'What's your favorite inside joke we have?',
+    question: 'What\'s your favorite inside joke we have?',
     foundation: 'humor',
     vibe: 'chill'
   },
   {
     id: 'sample-humor-2',
-    question: 'What's the funniest memory we've shared together?',
+    question: 'What\'s the funniest memory we\'ve shared together?',
     foundation: 'humor',
     vibe: 'chill'
   },
@@ -185,7 +185,7 @@ export const WAITLIST_HERO_QUESTIONS: SampleQuestion[] = [
   },
   {
     id: 'sample-integrity-2',
-    question: 'What's a principle you'd never compromise on?',
+    question: 'What\'s a principle you\'d never compromise on?',
     foundation: 'integrity',
     vibe: 'bold'
   }
