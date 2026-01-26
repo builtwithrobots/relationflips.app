@@ -30,6 +30,8 @@ export interface AnimationPreset {
   pile_max_visible: number;
   pile_spacing: number;
   pile_y_offset: number;
+  pile_max_skew: number | null;
+  pile_max_rotation: number | null;
 
   // Easing curve (cubic-bezier values)
   easing_curve: number[];
