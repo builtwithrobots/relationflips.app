@@ -79,6 +79,10 @@ export interface AnimationConfig {
     spacing: number;
     yOffset: number;
     stagger: number;
+    randomness: {
+      maxSkew: number;
+      maxRotation: number;
+    };
   };
   rest: number;
 }
@@ -127,6 +131,10 @@ export function presetToConfig(
       spacing: preset.pile_spacing,
       yOffset: preset.pile_y_offset,
       stagger: preset.stagger_delay * scaleFactor,
+      randomness: {
+        maxSkew: preset.pile_max_skew ?? 2.5,
+        maxRotation: preset.pile_max_rotation ?? 2.0,
+      },
     },
     rest: preset.rest_duration * 1000, // Convert to milliseconds
   };
@@ -152,6 +160,10 @@ export const DEFAULT_ANIMATION_CONFIG: AnimationConfig = {
     spacing: 3,
     yOffset: 2,
     stagger: 0.03,
+    randomness: {
+      maxSkew: 2.5,
+      maxRotation: 2.0,
+    },
   },
   rest: 1500,
 };

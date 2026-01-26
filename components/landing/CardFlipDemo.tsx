@@ -53,6 +53,11 @@ export function CardFlipDemo({ className = '' }: CardFlipDemoProps) {
     currentVibe: 'chill', // Start with chill vibe
     autoPlay: true,
     initialPileSize: 0,
+    // Pass brand default randomness from centralized config
+    pileRandomness: {
+      maxSkew: config.pile.randomness.maxSkew,
+      maxRotation: config.pile.randomness.maxRotation
+    },
     // Pass brand default timing from centralized config to hook
     animationConfig: {
       entry: {
@@ -101,7 +106,11 @@ export function CardFlipDemo({ className = '' }: CardFlipDemoProps) {
                     distance: config.exit.distance
                   },
                   pile: {
-                    stagger: config.pile.stagger
+                    stagger: config.pile.stagger,
+                    randomness: {
+                      skewY: config.pile.randomness.maxSkew,
+                      rotation: config.pile.randomness.maxRotation
+                    }
                   },
                   rest: config.rest
                 }}
