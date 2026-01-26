@@ -65,6 +65,8 @@ const isPublicRoute = createRouteMatcher([
   '/sign-up(.*)',
   '/api/webhooks(.*)',
   '/api/auth/ip-check', // IP whitelist check API (must be public - called before auth)
+  '/api/questions/landing', // Public API for hero component questions
+  '/api/animation-theme/config/(.*)', // Public API for animation configs
 ]);
 
 // Routes accessible to authenticated non-admin users (pre-release holding area)
