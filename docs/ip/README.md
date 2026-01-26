@@ -67,6 +67,25 @@ Interactive AI assistants that help admins create and refine system prompts.
 
 ---
 
+### 4. VibeCheck™ Technology
+
+Proprietary real-time intensity adjustment system for conversation sessions.
+
+- **[VibeCheck™ Technology v1.0](./vibecheck/vibecheck-technology-v1.md)**
+  - Type: Core product technology (not AI, but major IP)
+  - Purpose: Real-time conversation intensity switching (Chill/Bold/Wild)
+  - Features: Pre-load architecture, shared index model, zero-latency switching
+  - Key IP:
+    - Shared index across all 3 vibes (patent potential)
+    - Pre-load + instant switch pattern (unique architecture)
+    - Orchestrated 2.5s animation sequence (animation masking)
+    - Vibe-aware anti-stale algorithm (contextual tracking)
+    - Pile randomization with visual feedback
+  - Files: 14 implementation files, ~3500+ lines
+  - Patent Status: Trade secret (pending formal filing)
+
+---
+
 ## AI Models Used
 
 All prompts currently use:
