@@ -166,13 +166,13 @@ export const WAITLIST_HERO_QUESTIONS: SampleQuestion[] = [
   {
     id: 'sample-emotional-intelligence-1',
     question: 'How do you typically process difficult emotions?',
-    foundation: 'emotional-intelligence',
+    foundation: 'emotional_intelligence',
     vibe: 'bold'
   },
   {
     id: 'sample-emotional-intelligence-2',
     question: 'What emotion have you been feeling most lately?',
-    foundation: 'emotional-intelligence',
+    foundation: 'emotional_intelligence',
     vibe: 'chill'
   },
 

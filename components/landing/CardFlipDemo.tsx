@@ -1,17 +1,16 @@
 // File: components/landing/CardFlipDemo.tsx
 // Created: 2026-01-25
-// Version: 6.0.0
-// Last Version: 5.0.0
+// Version: 7.0.0
+// Last Version: 6.0.0
 // RelationFlips™ - Landing Page Card Flip Demo
-// CHANGES v6.0.0: Use hardcoded sample questions (no database dependency)
+// CHANGES v7.0.0: Remove animation API call, use hardcoded config only
 // Purpose: Interactive card flip demonstration for hero section
 
 'use client';
 
-import { useState, useMemo } from 'react';
+import { useMemo } from 'react';
 import { UniversalFlipCard, DiscardPile } from '@/components/universal-flip-card';
 import { useCardAnimation } from '@/components/universal-flip-card/hooks';
-import { useAnimationConfig } from '@/hooks/useAnimationConfig';
 import { getShuffledSampleQuestions, DEFAULT_ANIMATION_CONFIG } from '@/lib/constants/sample-questions';
 import type { CardData } from '@/components/universal-flip-card/hooks/useCardAnimation';
 
@@ -39,13 +38,10 @@ export function CardFlipDemo({ className = '' }: CardFlipDemoProps) {
     }));
   }, []);
 
-  // Fetch brand default settings from centralized animation theme system
-  // Falls back to DEFAULT_ANIMATION_CONFIG if API fails
-  const { config: apiConfig, animationOverrides: apiOverrides, isLoading: configLoading } = useAnimationConfig('card-flip-demo');
-
-  // Use API config if available, otherwise fallback to default
-  const config = apiConfig || DEFAULT_ANIMATION_CONFIG;
-  const animationOverrides = apiOverrides || {
+  // Use hardcoded animation config (no API dependency)
+  // This ensures /waitlist works instantly without any backend calls
+  const config = DEFAULT_ANIMATION_CONFIG;
+  const animationOverrides = {
     flip: { duration: config.flip.duration },
     entry: { duration: config.entry.duration },
     exit: { duration: config.exit.duration },
@@ -72,13 +68,13 @@ export function CardFlipDemo({ className = '' }: CardFlipDemoProps) {
     cards: questions,
     autoPlay: true,
     initialPileSize: 0,
-    // Pass brand default randomness from centralized config
-    pileRandomness: config ? {
+    // Pass hardcoded randomness values
+    pileRandomness: {
       maxSkew: config.pile.maxSkew,
       maxRotation: config.pile.maxRotation
-    } : undefined,
-    // Pass brand default timing from centralized config to hook
-    animationConfig: config ? {
+    },
+    // Pass hardcoded animation timing to hook
+    animationConfig: {
       entry: {
         duration: config.entry.duration,
         settleDelay: 0.1 // Brief pause after settling before flip
@@ -91,11 +87,8 @@ export function CardFlipDemo({ className = '' }: CardFlipDemoProps) {
         duration: config.flip.duration
       },
       rest: config.rest
-    } : undefined
+    }
   });
-
-  // No loading state needed - we have hardcoded questions and default config
-  // Component works immediately without database or API dependencies
 
   return (
     <div className={`relative ${className}`}>
@@ -112,19 +105,19 @@ export function CardFlipDemo({ className = '' }: CardFlipDemoProps) {
                 cardRotation={cardRotation}
                 animationState={animationState}
                 onFlip={handleFlip}
-                // Pass brand default settings from centralized theme
-                animationOverrides={animationOverrides ?? undefined}
+                // Pass hardcoded animation settings
+                animationOverrides={animationOverrides}
               />
               <DiscardPile
                 discardPile={discardPile}
                 droppingCard={droppingCard}
                 droppingCardOffset={droppingCardOffset}
                 isMobile={false}
-                // Use brand default pile settings from centralized theme
+                // Use hardcoded pile settings
                 maxVisible={config.pile.maxVisible}
                 spacing={config.pile.spacing}
                 yOffset={config.pile.yOffset}
-                animationOverrides={animationOverrides ?? undefined}
+                animationOverrides={animationOverrides}
               />
             </>
           )}
