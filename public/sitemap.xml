@@ -1,0 +1,115 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+File: public/sitemap.xml
+Created: 2026-01-26
+Version: 1.0.0
+RelationFlips™ - Search Engine Sitemap
+
+CRITICAL: This file must be placed in the /public directory
+Accessible at: https://relationflips.app/sitemap.xml
+
+PURPOSE: Tells search engines which pages exist and how often to crawl them
+-->
+
+<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9"
+        xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+        xsi:schemaLocation="http://www.sitemaps.org/schemas/sitemap/0.9
+        http://www.sitemaps.org/schemas/sitemap/0.9/sitemap.xsd">
+
+  <!-- 
+  =============================================================================
+  PRIMARY PAGE - Waitlist (Pre-Launch)
+  =============================================================================
+  Priority: 1.0 = Most important page
+  Change Frequency: Weekly (during pre-launch updates)
+  Last Modified: Update this date whenever you make changes
+  -->
+  <url>
+    <loc>https://relationflips.app/waitlist</loc>
+    <lastmod>2026-01-26</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>1.0</priority>
+  </url>
+
+  <!-- 
+  =============================================================================
+  LEGAL PAGES (if they exist)
+  =============================================================================
+  Priority: 0.3 = Low priority but must be indexed
+  Change Frequency: Monthly (rarely change)
+  -->
+  <url>
+    <loc>https://relationflips.app/privacy</loc>
+    <lastmod>2026-01-26</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.3</priority>
+  </url>
+
+  <!-- Uncomment if you have a separate terms page -->
+  <!-- 
+  <url>
+    <loc>https://relationflips.app/terms</loc>
+    <lastmod>2026-01-26</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.3</priority>
+  </url>
+  -->
+
+  <!-- 
+  =============================================================================
+  LAUNCH DAY CHANGES (Future)
+  =============================================================================
+  When you launch and move content from /waitlist to /, update as follows:
+  
+  1. Change the primary URL from /waitlist to /
+  2. Update lastmod date to launch date
+  3. Keep priority at 1.0
+  4. Add new product pages (pricing, features, etc.)
+  
+  Example after launch:
+  
+  <url>
+    <loc>https://relationflips.app/</loc>
+    <lastmod>2026-XX-XX</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>1.0</priority>
+  </url>
+  
+  <url>
+    <loc>https://relationflips.app/pricing</loc>
+    <lastmod>2026-XX-XX</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.8</priority>
+  </url>
+  
+  =============================================================================
+  -->
+
+</urlset>
+
+<!-- 
+=============================================================================
+PRIORITY GUIDE:
+=============================================================================
+1.0 = Most important (homepage, main product page)
+0.8 = Very important (pricing, features, key landing pages)
+0.5 = Important (blog posts, category pages)
+0.3 = Low priority (legal pages, support docs)
+
+CHANGE FREQUENCY GUIDE:
+=============================================================================
+always   = Changes on every access (not recommended)
+hourly   = Changes multiple times per day
+daily    = Changes once per day
+weekly   = Changes once per week (most common for active pages)
+monthly  = Changes once per month (legal pages, static content)
+yearly   = Rarely changes (archived content)
+never    = Never changes (archived, static pages)
+
+MAINTENANCE:
+=============================================================================
+- Update lastmod dates when you make significant page changes
+- Google Search Console will show you if there are sitemap errors
+- Resubmit sitemap to Google Search Console after major updates
+=============================================================================
+-->
