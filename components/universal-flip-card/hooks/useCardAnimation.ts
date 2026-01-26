@@ -157,17 +157,6 @@ export function useCardAnimation({
     }, config.entry.duration * 1000);
   }, [cards.length, config.entry.duration, config.entry.settleDelay]);
 
-  // Auto-play
-  useEffect(() => {
-    if (!isAutoPlaying || animationState !== 'showing' || !currentCard) return;
-
-    const timer = setTimeout(() => {
-      handleNextCard();
-    }, config.rest);
-
-    return () => clearTimeout(timer);
-  }, [isAutoPlaying, animationState, currentCardIndex, currentCard, config.rest, handleNextCard]);
-
   const handleNextCard = useCallback(() => {
     if (!currentCard) return;
 
@@ -226,6 +215,17 @@ export function useCardAnimation({
       }, config.exit.duration * 1000);
     }, config.flip.duration * 1000);
   }, [currentCard, pileRandomness, config]);
+
+  // Auto-play
+  useEffect(() => {
+    if (!isAutoPlaying || animationState !== 'showing' || !currentCard) return;
+
+    const timer = setTimeout(() => {
+      handleNextCard();
+    }, config.rest);
+
+    return () => clearTimeout(timer);
+  }, [isAutoPlaying, animationState, currentCardIndex, currentCard, config.rest, handleNextCard]);
 
   const handleFlip = useCallback(() => {
     setCardRotation(prev => prev === 0 ? 180 : 0);
