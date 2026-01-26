@@ -4,12 +4,13 @@
 
 This guide walks you through the complete process of launching RelationFlips from the pre-release waitlist campaign to the live production application.
 
-**Current State**: Pre-release landing page accessible to all users
-- ✅ Everyone can view the landing page and join the waitlist
-- ✅ Optional IP whitelist feature for team access (click logo to bypass)
-- ✅ No IP blocking - old middleware IP restrictions disabled
+**Current State**: Pre-release with gated access
+- ✅ Everyone can view `/waitlist` landing page and sign up via Clerk
+- ✅ Authenticated non-admin users can access `/launch-updates` to see waitlist status
+- ✅ Only admin users can access the full site (`/`, `/dashboard`, `/pricing`, etc.)
+- ⚠️ IP whitelist partially deprecated (removed from header 2026-01-26, still in middleware)
 
-**Target State**: Full production application accessible to all users
+**Target State**: Full production application accessible to all authenticated users
 
 ---
 
@@ -144,18 +145,16 @@ npm run db:seed:prod
 
 #### 1.2 Environment Variables Review
 
-**Remove/Update Pre-Release Variables:**
+**Remove Pre-Release Variables:**
 ```bash
-# OPTIONAL: Remove IP whitelist (or set to empty)
-# Note: IP_WHITELIST is optional - only used for team access during pre-release
-# If not set, the logo click feature simply won't work (landing page still functions normally)
-IP_WHITELIST=
+# Remove IP whitelist (no longer used)
+# Delete this variable from Vercel dashboard
 
 # Verify Clerk production keys
 CLERK_SECRET_KEY=sk_live_... # Must be LIVE key
 NEXT_PUBLIC_CLERK_PUBLISHABLE_KEY=pk_live_... # Must be LIVE key
 
-# Update redirect URLs
+# Update redirect URLs for production
 NEXT_PUBLIC_CLERK_SIGN_IN_FORCE_REDIRECT_URL=/dashboard
 NEXT_PUBLIC_CLERK_SIGN_UP_FORCE_REDIRECT_URL=/dashboard
 
@@ -179,10 +178,39 @@ RATE_LIMIT_WINDOW_MS=60000
 
 #### 1.3 Update ConditionalHeader/Footer
 
+**Current Implementation:**
+
+```typescript
+// components/ConditionalHeader.tsx (CURRENT PRE-RELEASE CODE)
+export function ConditionalHeader({ isAdmin }: ConditionalHeaderProps) {
+  const pathname = usePathname();
+
+  const hideHeader = pathname?.startsWith('/dashboard') ||
+                     pathname?.startsWith('/sign-in') ||
+                     pathname?.startsWith('/sign-up') ||
+                     pathname?.startsWith('/blocked') ||
+                     pathname?.startsWith('/rfadmin') ||
+                     pathname?.startsWith('/flip-session');
+
+  if (hideHeader) {
+    return null;
+  }
+
+  // Shows PreReleaseHeader on /waitlist and /launch-updates for non-admin users
+  const showPreReleaseHeader = (pathname === '/waitlist' || pathname === '/launch-updates') && !isAdmin;
+
+  if (showPreReleaseHeader) {
+    return <PreReleaseHeader />;
+  }
+
+  return <Header isAdmin={isAdmin} />;
+}
+```
+
 **Option A: Disable Pre-Release Header/Footer** (Recommended)
 
 ```typescript
-// components/ConditionalHeader.tsx
+// components/ConditionalHeader.tsx (FOR LAUNCH)
 export function ConditionalHeader({ isAdmin }: ConditionalHeaderProps) {
   const pathname = usePathname();
 
@@ -198,7 +226,7 @@ export function ConditionalHeader({ isAdmin }: ConditionalHeaderProps) {
   }
 
   // LAUNCH: Set to false to disable pre-release header
-  const showPreReleaseHeader = false; // Changed from: pathname === '/' || pathname === '/waitlist'
+  const showPreReleaseHeader = false;
 
   if (showPreReleaseHeader) {
     return <PreReleaseHeader />;
@@ -209,8 +237,8 @@ export function ConditionalHeader({ isAdmin }: ConditionalHeaderProps) {
 ```
 
 ```typescript
-// components/ConditionalFooter.tsx
-export function ConditionalFooter() {
+// components/ConditionalFooter.tsx (FOR LAUNCH)
+export function ConditionalFooter({ isAdmin }: ConditionalFooterProps) {
   const pathname = usePathname();
 
   const hideFooter = pathname?.startsWith('/dashboard') ||
@@ -225,7 +253,7 @@ export function ConditionalFooter() {
   }
 
   // LAUNCH: Set to false to disable pre-release footer
-  const showPreReleaseFooter = false; // Changed from: pathname === '/' || pathname === '/waitlist'
+  const showPreReleaseFooter = false;
 
   if (showPreReleaseFooter) {
     return <PreReleaseFooter />;
@@ -238,7 +266,7 @@ export function ConditionalFooter() {
 **Option B: Remove Pre-Release Components Entirely**
 
 ```typescript
-// components/ConditionalHeader.tsx
+// components/ConditionalHeader.tsx (ALTERNATIVE)
 export function ConditionalHeader({ isAdmin }: ConditionalHeaderProps) {
   const pathname = usePathname();
 
@@ -257,7 +285,80 @@ export function ConditionalHeader({ isAdmin }: ConditionalHeaderProps) {
 }
 ```
 
-#### 1.4 Update Landing Page (/app/page.tsx)
+#### 1.4 Update Middleware Access Control (middleware.ts)
+
+**Critical:** The middleware currently restricts most routes to admin-only access. For launch, you need to remove these restrictions.
+
+**Current Pre-Release Restrictions:**
+
+```typescript
+// middleware.ts (CURRENT PRE-RELEASE CODE)
+
+// 1. Non-admins visiting / are redirected to /waitlist (lines 88-123)
+if (pathname === '/') {
+  if (!userId) {
+    return NextResponse.redirect(new URL('/waitlist', request.url));
+  }
+  // Check if admin...
+  if (!isAdmin) {
+    return NextResponse.redirect(new URL('/waitlist', request.url));
+  }
+}
+
+// 2. IP whitelist check for /launch-updates (lines 126-150)
+if (isLaunchUpdatesRoute(request)) {
+  if (!userId) {
+    // Check IP whitelist and allow unauthenticated access...
+  }
+}
+
+// 3. Admin-only restriction for all other routes (lines 193-198)
+if (!isAdmin) {
+  return NextResponse.redirect(new URL('/launch-updates', request.url));
+}
+```
+
+**For Launch - Remove These Restrictions:**
+
+```typescript
+// middleware.ts (FOR LAUNCH)
+
+// Step 1: Remove the special case for / redirect (DELETE lines 88-123)
+// Just let / be handled like any other public route
+
+// Step 2: Remove IP whitelist logic for /launch-updates (DELETE lines 126-150)
+// /launch-updates should just require authentication like other routes
+
+// Step 3: Remove admin-only restriction (DELETE lines 193-198)
+// DELETE THIS BLOCK:
+// if (!isAdmin) {
+//   return NextResponse.redirect(new URL('/launch-updates', request.url));
+// }
+
+// Step 4: Update public routes to include marketing pages
+const isPublicRoute = createRouteMatcher([
+  '/',                    // Homepage now public
+  '/waitlist',            // Keep for historical access
+  '/pricing',             // Add marketing pages
+  '/about',               // Add if you have this
+  '/features',            // Add if you have this
+  '/sign-in(.*)',
+  '/sign-up(.*)',
+  '/api/webhooks(.*)',
+  // Remove: '/api/auth/ip-check' - no longer needed
+]);
+
+// Step 5: Remove IP whitelist environment variable
+// Delete IP_WHITELIST from Vercel dashboard
+```
+
+**After these changes:**
+- ✅ Unauthenticated users can access public marketing pages
+- ✅ Authenticated users (admin or not) can access the app
+- ✅ No more redirects to `/waitlist` or `/launch-updates`
+- ✅ Clean, production-ready access control
+
+#### 1.5 Update Landing Page (/app/page.tsx)
 
 **Replace pre-release landing page with production homepage:**
 
@@ -277,7 +378,7 @@ export function ConditionalHeader({ isAdmin }: ConditionalHeaderProps) {
 4. Remove "First 100 Founders" banner
 5. Update copy from future tense → present tense
 
-#### 1.5 Deploy to Staging
+#### 1.6 Deploy to Staging
 
 ```bash
 # 1. Create staging environment
