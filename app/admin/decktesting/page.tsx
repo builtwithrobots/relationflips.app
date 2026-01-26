@@ -43,15 +43,16 @@ const VIBE_STYLES = {
 };
 
 export default function DeckTestingPage() {
+  // Load brand defaults from ANIMATION_CONFIG (single source of truth)
   const [flipSpeed, setFlipSpeed] = useState(ANIMATION_CONFIG.flip.duration);
   const [discardSpeed, setDiscardSpeed] = useState(ANIMATION_CONFIG.exit.duration);
   const [entrySpeed, setEntrySpeed] = useState(ANIMATION_CONFIG.entry.duration);
   const [autoPlaySpeed, setAutoPlaySpeed] = useState(ANIMATION_CONFIG.rest);
-  
-  const [maxVisible, setMaxVisible] = useState(20);
-  const [cardSpacing, setCardSpacing] = useState(3);
-  const [pileYOffset, setPileYOffset] = useState(20);
-  const [initialPileSize, setInitialPileSize] = useState(0);
+
+  const [maxVisible, setMaxVisible] = useState(ANIMATION_CONFIG.discardPile.maxVisible);
+  const [cardSpacing, setCardSpacing] = useState(ANIMATION_CONFIG.discardPile.spacing);
+  const [pileYOffset, setPileYOffset] = useState(ANIMATION_CONFIG.discardPile.yOffset);
+  const [initialPileSize, setInitialPileSize] = useState(ANIMATION_CONFIG.discardPile.initialSize);
   
   const [showRefresh, setShowRefresh] = useState(false);
   const [refreshKey, setRefreshKey] = useState(0);
@@ -105,14 +106,15 @@ export default function DeckTestingPage() {
   }, [initialPileSize, maxVisible, cardSpacing, pileYOffset]);
 
   const handleReset = () => {
+    // Reset to brand defaults from ANIMATION_CONFIG
     setFlipSpeed(ANIMATION_CONFIG.flip.duration);
     setDiscardSpeed(ANIMATION_CONFIG.exit.duration);
     setEntrySpeed(ANIMATION_CONFIG.entry.duration);
     setAutoPlaySpeed(ANIMATION_CONFIG.rest);
-    setMaxVisible(20);
-    setCardSpacing(3);
-    setPileYOffset(20);
-    setInitialPileSize(0);
+    setMaxVisible(ANIMATION_CONFIG.discardPile.maxVisible);
+    setCardSpacing(ANIMATION_CONFIG.discardPile.spacing);
+    setPileYOffset(ANIMATION_CONFIG.discardPile.yOffset);
+    setInitialPileSize(ANIMATION_CONFIG.discardPile.initialSize);
     triggerRefresh();
   };
 

@@ -50,9 +50,9 @@ export const DiscardPile = memo(function DiscardPile({
   droppingCard,
   droppingCardOffset,
   isMobile,
-  maxVisible = 20,
-  spacing = 3,
-  yOffset = 20,
+  maxVisible = ANIMATION_CONFIG.discardPile.maxVisible,
+  spacing = ANIMATION_CONFIG.discardPile.spacing,
+  yOffset = ANIMATION_CONFIG.discardPile.yOffset,
   animationOverrides
 }: DiscardPileProps) {
   // ADA: Respect user's reduced motion preference

@@ -36,6 +36,7 @@ const DEMO_CARDS = [
 
 export function CardFlipDemo({ className = '' }: CardFlipDemoProps) {
   // Use the same hook as deck testing with brand default settings
+  // All animation values come from ANIMATION_CONFIG (single source of truth)
   const {
     currentCard,
     discardPile,
@@ -48,13 +49,8 @@ export function CardFlipDemo({ className = '' }: CardFlipDemoProps) {
     cards: DEMO_CARDS,
     currentVibe: 'chill', // Start with chill vibe
     autoPlay: true,
-    initialPileSize: 0 // Brand default from deck testing
+    // initialPileSize uses ANIMATION_CONFIG.discardPile.initialSize by default
   });
-
-  // Brand default discard pile settings from deck testing
-  const maxVisible = 20;
-  const cardSpacing = 3;
-  const pileYOffset = 20;
 
   return (
     <div className={`relative ${className}`}>
@@ -71,17 +67,15 @@ export function CardFlipDemo({ className = '' }: CardFlipDemoProps) {
                 cardRotation={cardRotation}
                 animationState={animationState}
                 onFlip={handleFlip}
-                // No animationOverrides - uses brand defaults
+                // No overrides - uses ANIMATION_CONFIG brand defaults
               />
               <DiscardPile
                 discardPile={discardPile}
                 droppingCard={droppingCard}
                 droppingCardOffset={droppingCardOffset}
                 isMobile={false}
-                maxVisible={maxVisible}
-                spacing={cardSpacing}
-                yOffset={pileYOffset}
-                // No animationOverrides - uses brand defaults
+                // No overrides - uses ANIMATION_CONFIG brand defaults:
+                // maxVisible, spacing, yOffset all come from ANIMATION_CONFIG.discardPile
               />
             </>
           )}

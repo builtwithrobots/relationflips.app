@@ -64,7 +64,7 @@ export function useCardAnimation({
   cards,
   currentVibe,
   autoPlay = false,
-  initialPileSize = 0,
+  initialPileSize = ANIMATION_CONFIG.discardPile.initialSize,
   pileRandomness
 }: UseCardAnimationProps) {
   const [currentCardIndex, setCurrentCardIndex] = useState(0);
