@@ -409,14 +409,21 @@ _________________________________________________________________
 - [ ] New landing page content written (if redesigning)
 - [ ] CTAs updated: "Join Waitlist" → "Get Started"
 - [ ] "First 100 Founders" banner removed (or updated)
-- [ ] IP whitelist functionality tested
-- [ ] IP whitelist removal planned for launch day
+
+### Code Changes for Launch
+- [ ] `ConditionalHeader.tsx` updated: Set `showPreReleaseHeader = false`
+- [ ] `ConditionalFooter.tsx` updated: Set `showPreReleaseFooter = false`
+- [ ] Middleware IP whitelist logic removed (lines 126-150 in middleware.ts)
+- [ ] Middleware admin-only restriction removed (lines 193-198 in middleware.ts)
+- [ ] Middleware home page redirect removed (lines 88-123 in middleware.ts)
+- [ ] Public routes updated in middleware to include marketing pages (`/pricing`, etc.)
 
 ### Environment Variables for Launch
-- [ ] `IP_WHITELIST` set to empty string or removed
+- [ ] `IP_WHITELIST` removed from Vercel environment variables
 - [ ] `CLERK_SECRET_KEY` set to LIVE key (sk_live_...)
 - [ ] `NEXT_PUBLIC_CLERK_PUBLISHABLE_KEY` set to LIVE key (pk_live_...)
 - [ ] All third-party API keys switched to production
+- [ ] Redirect URLs updated (SIGN_IN/SIGN_UP_FORCE_REDIRECT_URL)
 
 **Notes**:
 ```

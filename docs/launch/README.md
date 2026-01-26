@@ -7,21 +7,25 @@ Welcome to the RelationFlips launch documentation. This folder contains everythi
 ## 🎯 Current Implementation Status
 
 **Pre-Release Setup (Active)**:
-- ✅ Landing page visible to all users (no IP restrictions)
-- ✅ Users can sign up and join the waitlist
-- ✅ Pre-release header/footer shown ONLY to unauthenticated users on `/` and `/waitlist`
-- ✅ Authenticated users always see production header/footer (even on `/`)
-- ✅ Production header/footer on all other routes (`/pricing`, `/store`, etc.)
-- ✅ Optional: IP whitelist feature (team can click logo to bypass landing page)
+- ✅ `/waitlist` landing page visible to all users (unauthenticated)
+- ✅ Users can sign up via Clerk and join the waitlist
+- ✅ Authenticated non-admin users can access `/launch-updates` to see waitlist status
+- ✅ Pre-release header/footer shown to non-admin users on `/waitlist` and `/launch-updates`
+- ✅ Admin users see production header/footer everywhere and have full site access
+- ✅ All routes except `/waitlist` and `/launch-updates` require admin authentication during pre-release
+- ⚠️ IP whitelist partially deprecated (removed from header 2026-01-26, still in middleware for `/launch-updates`)
 
-**What Changed from Original Plan**:
-- ❌ Old IP blocking middleware **disabled** (was redirecting everyone to `/blocked`)
-- ✅ New approach: Open landing page + optional IP whitelist for team access
-- ✅ Middleware no longer blocks IPs - everyone can access the site
+**Access Control During Pre-Release**:
+- **Unauthenticated users:** Can only access `/waitlist` and sign-up pages
+- **Authenticated non-admin users:** Can access `/waitlist` and `/launch-updates` only
+- **Admin users:** Full access to entire site
 
 **At Launch**:
-- Simply set `showPreReleaseHeader = false` in `ConditionalHeader.tsx`
-- No need to manage IP whitelists or environment variables (unless you want to keep the feature)
+1. Set `showPreReleaseHeader = false` in `ConditionalHeader.tsx` and `ConditionalFooter.tsx`
+2. Remove IP whitelist check from middleware (lines 126-150)
+3. Remove admin-only restriction from middleware (lines 193-198)
+4. Update `isPublicRoute` matcher to include marketing pages (`/pricing`, etc.)
+5. Remove `IP_WHITELIST` environment variable
 
 ---
 
