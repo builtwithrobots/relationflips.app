@@ -5,7 +5,7 @@
 // Purpose: Fetch showcase questions for /waitlist hero component
 
 import { NextResponse } from 'next/server';
-import { createClient } from '@/lib/supabase/server';
+import { createServerSupabaseClient } from '@/lib/supabase/server';
 
 const FOUNDATIONS = [
   'Trust', 'Communication', 'Intimacy', 'Safety', 'Boundaries',
@@ -15,7 +15,7 @@ const FOUNDATIONS = [
 
 export async function GET() {
   try {
-    const supabase = await createClient();
+    const supabase = await createServerSupabaseClient();
 
     // Fetch one random question from each foundation with mixed vibes
     // For now: random selection. Later: refactor to use specific question IDs
