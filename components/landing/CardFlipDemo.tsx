@@ -52,7 +52,22 @@ export function CardFlipDemo({ className = '' }: CardFlipDemoProps) {
     cards: DEMO_CARDS,
     currentVibe: 'chill', // Start with chill vibe
     autoPlay: true,
-    initialPileSize: 0
+    initialPileSize: 0,
+    // Pass brand default timing from centralized config to hook
+    animationConfig: {
+      entry: {
+        duration: config.entry.duration,
+        settleDelay: 0.1 // Brief pause after settling before flip
+      },
+      exit: {
+        duration: config.exit.duration,
+        delayBeforeNext: 0.15 // Brief pause for pile to settle
+      },
+      flip: {
+        duration: config.flip.duration
+      },
+      rest: config.rest
+    }
   });
 
   return (

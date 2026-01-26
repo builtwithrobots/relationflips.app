@@ -1,9 +1,9 @@
 // File: components/universal-flip-card/hooks/useCardAnimation.ts
 // Created: 2024-12-05
-// Version: 2.2.0
-// Last Version: 2.1.1
+// Version: 2.3.0
+// Last Version: 2.2.0
 // RelationFlips™ - Card Animation Hook
-// CHANGE: Fixed bottom card disappearing - use state instead of refs for droppingCard to ensure atomic updates
+// CHANGE: Added animationConfig parameter to support centralized brand default settings
 
 import { useState, useEffect, useCallback } from 'react';
 import type { VibeLevel, CardAnimationState, DiscardCard } from '../types';
@@ -35,12 +35,28 @@ export interface PileRandomnessConfig {
   maxRotation?: number;  // Max rotation in degrees (default: 2)
 }
 
+export interface AnimationConfigOverride {
+  entry?: {
+    duration: number;
+    settleDelay?: number;
+  };
+  exit?: {
+    duration: number;
+    delayBeforeNext?: number;
+  };
+  flip?: {
+    duration: number;
+  };
+  rest?: number;
+}
+
 export interface UseCardAnimationProps {
   cards: CardData[];
   currentVibe?: VibeLevel;
   autoPlay?: boolean;
   initialPileSize?: number;
   pileRandomness?: PileRandomnessConfig;
+  animationConfig?: AnimationConfigOverride;
 }
 
 // Helper to generate random skewY for pile cards
@@ -65,8 +81,25 @@ export function useCardAnimation({
   currentVibe,
   autoPlay = false,
   initialPileSize = 0,
-  pileRandomness
+  pileRandomness,
+  animationConfig
 }: UseCardAnimationProps) {
+  // Use provided config or fall back to hardcoded defaults
+  const config = {
+    entry: {
+      duration: animationConfig?.entry?.duration ?? ANIMATION_CONFIG.entry.duration,
+      settleDelay: animationConfig?.entry?.settleDelay ?? ANIMATION_CONFIG.entry.settleDelay
+    },
+    exit: {
+      duration: animationConfig?.exit?.duration ?? ANIMATION_CONFIG.exit.duration,
+      delayBeforeNext: animationConfig?.exit?.delayBeforeNext ?? ANIMATION_CONFIG.exit.delayBeforeNext
+    },
+    flip: {
+      duration: animationConfig?.flip?.duration ?? ANIMATION_CONFIG.flip.duration
+    },
+    rest: animationConfig?.rest ?? ANIMATION_CONFIG.rest
+  };
+
   const [currentCardIndex, setCurrentCardIndex] = useState(0);
   const [isAutoPlaying, setIsAutoPlaying] = useState(autoPlay);
   const [discardPile, setDiscardPile] = useState<DiscardCard[]>([]);
@@ -115,14 +148,14 @@ export function useCardAnimation({
 
     setCardRotation(180);
     setAnimationState('entering');
-    
+
     setTimeout(() => {
       setAnimationState('showing');
       setTimeout(() => {
         setCardRotation(0);
-      }, ANIMATION_CONFIG.entry.settleDelay * 1000);
-    }, ANIMATION_CONFIG.entry.duration * 1000);
-  }, [cards.length]);
+      }, config.entry.settleDelay * 1000);
+    }, config.entry.duration * 1000);
+  }, [cards.length, config.entry.duration, config.entry.settleDelay]);
 
   // Auto-play
   useEffect(() => {
@@ -130,10 +163,10 @@ export function useCardAnimation({
 
     const timer = setTimeout(() => {
       handleNextCard();
-    }, ANIMATION_CONFIG.rest);
+    }, config.rest);
 
     return () => clearTimeout(timer);
-  }, [isAutoPlaying, animationState, currentCardIndex, currentCard]);
+  }, [isAutoPlaying, animationState, currentCardIndex, currentCard, config.rest, handleNextCard]);
 
   const handleNextCard = useCallback(() => {
     if (!currentCard) return;
@@ -184,15 +217,15 @@ export function useCardAnimation({
               setAnimationState('showing');
               setTimeout(() => {
                 setCardRotation(0);
-              }, ANIMATION_CONFIG.entry.settleDelay * 1000);
-            }, ANIMATION_CONFIG.entry.duration * 1000);
+              }, config.entry.settleDelay * 1000);
+            }, config.entry.duration * 1000);
           }, 50); // Small delay ensures state is set before card mounts
 
-        }, ANIMATION_CONFIG.exit.delayBeforeNext * 1000);
+        }, config.exit.delayBeforeNext * 1000);
 
-      }, ANIMATION_CONFIG.exit.duration * 1000);
-    }, ANIMATION_CONFIG.flip.duration * 1000);
-  }, [currentCard, pileRandomness]);
+      }, config.exit.duration * 1000);
+    }, config.flip.duration * 1000);
+  }, [currentCard, pileRandomness, config]);
 
   const handleFlip = useCallback(() => {
     setCardRotation(prev => prev === 0 ? 180 : 0);
