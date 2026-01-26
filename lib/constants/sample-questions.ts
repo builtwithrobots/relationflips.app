@@ -18,6 +18,10 @@ export interface SampleQuestion {
  * Curated sample questions for the waitlist hero component
  * These span all 12 foundations with a mix of vibe levels
  *
+ * IMPORTANT: Foundation names must match UniversalFlipCard's foundationColors:
+ * - Use Title Case: 'Trust', 'Communication', 'Emotional Intelligence'
+ * - NOT lowercase: 'trust', 'emotional_intelligence'
+ *
  * Note: These can be replaced with database queries by modifying the
  * component to call /api/questions/landing instead
  */
@@ -26,13 +30,13 @@ export const WAITLIST_HERO_QUESTIONS: SampleQuestion[] = [
   {
     id: 'sample-trust-1',
     question: 'What does trust look like to you in a relationship?',
-    foundation: 'trust',
+    foundation: 'Trust',
     vibe: 'chill'
   },
   {
     id: 'sample-trust-2',
     question: 'When have you felt most trusted by someone close to you?',
-    foundation: 'trust',
+    foundation: 'Trust',
     vibe: 'chill'
   },
 
@@ -40,13 +44,13 @@ export const WAITLIST_HERO_QUESTIONS: SampleQuestion[] = [
   {
     id: 'sample-communication-1',
     question: 'How do you prefer to receive difficult feedback?',
-    foundation: 'communication',
+    foundation: 'Communication',
     vibe: 'bold'
   },
   {
     id: 'sample-communication-2',
     question: 'What topic do you wish we talked about more often?',
-    foundation: 'communication',
+    foundation: 'Communication',
     vibe: 'chill'
   },
 
@@ -54,13 +58,13 @@ export const WAITLIST_HERO_QUESTIONS: SampleQuestion[] = [
   {
     id: 'sample-intimacy-1',
     question: 'What makes you feel most connected to someone?',
-    foundation: 'intimacy',
+    foundation: 'Intimacy',
     vibe: 'chill'
   },
   {
     id: 'sample-intimacy-2',
     question: 'What\'s your ideal way to spend quality time together?',
-    foundation: 'intimacy',
+    foundation: 'Intimacy',
     vibe: 'chill'
   },
 
@@ -68,13 +72,13 @@ export const WAITLIST_HERO_QUESTIONS: SampleQuestion[] = [
   {
     id: 'sample-safety-1',
     question: 'What helps you feel emotionally safe with someone?',
-    foundation: 'safety',
+    foundation: 'Safety',
     vibe: 'chill'
   },
   {
     id: 'sample-safety-2',
     question: 'How can I better support you when you\'re stressed?',
-    foundation: 'safety',
+    foundation: 'Safety',
     vibe: 'bold'
   },
 
@@ -82,13 +86,13 @@ export const WAITLIST_HERO_QUESTIONS: SampleQuestion[] = [
   {
     id: 'sample-boundaries-1',
     question: 'What boundaries are most important to you?',
-    foundation: 'boundaries',
+    foundation: 'Boundaries',
     vibe: 'bold'
   },
   {
     id: 'sample-boundaries-2',
     question: 'How do you prefer to spend alone time?',
-    foundation: 'boundaries',
+    foundation: 'Boundaries',
     vibe: 'chill'
   },
 
@@ -96,13 +100,13 @@ export const WAITLIST_HERO_QUESTIONS: SampleQuestion[] = [
   {
     id: 'sample-respect-1',
     question: 'What actions make you feel most respected?',
-    foundation: 'respect',
+    foundation: 'Respect',
     vibe: 'chill'
   },
   {
     id: 'sample-respect-2',
     question: 'How do you show respect to people you care about?',
-    foundation: 'respect',
+    foundation: 'Respect',
     vibe: 'chill'
   },
 
@@ -110,13 +114,13 @@ export const WAITLIST_HERO_QUESTIONS: SampleQuestion[] = [
   {
     id: 'sample-playfulness-1',
     question: 'What\'s something silly that always makes you laugh?',
-    foundation: 'playfulness',
+    foundation: 'Playfulness',
     vibe: 'chill'
   },
   {
     id: 'sample-playfulness-2',
     question: 'If we could do anything spontaneous right now, what would it be?',
-    foundation: 'playfulness',
+    foundation: 'Playfulness',
     vibe: 'chill'
   },
 
@@ -124,13 +128,13 @@ export const WAITLIST_HERO_QUESTIONS: SampleQuestion[] = [
   {
     id: 'sample-vision-1',
     question: 'Where do you see yourself in 5 years?',
-    foundation: 'vision',
+    foundation: 'Vision',
     vibe: 'bold'
   },
   {
     id: 'sample-vision-2',
     question: 'What shared goals are most important to you?',
-    foundation: 'vision',
+    foundation: 'Vision',
     vibe: 'bold'
   },
 
@@ -138,13 +142,13 @@ export const WAITLIST_HERO_QUESTIONS: SampleQuestion[] = [
   {
     id: 'sample-honesty-1',
     question: 'What\'s something you\'ve been thinking about but haven\'t shared?',
-    foundation: 'honesty',
+    foundation: 'Honesty',
     vibe: 'bold'
   },
   {
     id: 'sample-honesty-2',
     question: 'How do you feel about our relationship right now?',
-    foundation: 'honesty',
+    foundation: 'Honesty',
     vibe: 'wild'
   },
 
@@ -152,13 +156,13 @@ export const WAITLIST_HERO_QUESTIONS: SampleQuestion[] = [
   {
     id: 'sample-humor-1',
     question: 'What\'s your favorite inside joke we have?',
-    foundation: 'humor',
+    foundation: 'Humor',
     vibe: 'chill'
   },
   {
     id: 'sample-humor-2',
     question: 'What\'s the funniest memory we\'ve shared together?',
-    foundation: 'humor',
+    foundation: 'Humor',
     vibe: 'chill'
   },
 
@@ -166,13 +170,13 @@ export const WAITLIST_HERO_QUESTIONS: SampleQuestion[] = [
   {
     id: 'sample-emotional-intelligence-1',
     question: 'How do you typically process difficult emotions?',
-    foundation: 'emotional_intelligence',
+    foundation: 'Emotional Intelligence',
     vibe: 'bold'
   },
   {
     id: 'sample-emotional-intelligence-2',
     question: 'What emotion have you been feeling most lately?',
-    foundation: 'emotional_intelligence',
+    foundation: 'Emotional Intelligence',
     vibe: 'chill'
   },
 
@@ -180,13 +184,13 @@ export const WAITLIST_HERO_QUESTIONS: SampleQuestion[] = [
   {
     id: 'sample-integrity-1',
     question: 'What values are you most committed to?',
-    foundation: 'integrity',
+    foundation: 'Integrity',
     vibe: 'chill'
   },
   {
     id: 'sample-integrity-2',
     question: 'What\'s a principle you\'d never compromise on?',
-    foundation: 'integrity',
+    foundation: 'Integrity',
     vibe: 'bold'
   }
 ];
