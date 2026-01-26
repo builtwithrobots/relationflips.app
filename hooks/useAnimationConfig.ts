@@ -113,7 +113,11 @@ export function useAnimationConfig(componentKey: string): UseAnimationConfigResu
     exit: { duration: config.exit.duration },
     rest: config.rest,
     pile: {
-      stagger: config.pile.stagger
+      stagger: config.pile.stagger,
+      randomness: {
+        skewY: config.pile.maxSkew,
+        rotation: config.pile.maxRotation
+      }
     }
   } : null;
 
