@@ -1,16 +1,16 @@
 // File: components/landing/CardFlipDemo.tsx
 // Created: 2026-01-25
-// Version: 3.0.0
-// Last Version: 2.0.0
+// Version: 4.0.0
+// Last Version: 3.0.0
 // RelationFlips™ - Landing Page Card Flip Demo
-// CHANGES v3.0.0: Integrated with centralized animation theme system - uses brand defaults from database
+// CHANGES v4.0.0: Switched to useAnimationConfig hook to match flip-session behavior
 // Purpose: Interactive card flip demonstration for hero section
 
 'use client';
 
 import { UniversalFlipCard, DiscardPile } from '@/components/universal-flip-card';
 import { useCardAnimation } from '@/components/universal-flip-card/hooks';
-import { useAnimationTheme } from '@/lib/animation-theme';
+import { useAnimationConfig } from '@/hooks/useAnimationConfig';
 import type { VibeLevel } from '@/components/universal-flip-card/types';
 
 interface CardFlipDemoProps {
@@ -37,7 +37,8 @@ const DEMO_CARDS = [
 
 export function CardFlipDemo({ className = '' }: CardFlipDemoProps) {
   // Fetch brand default settings from centralized animation theme system
-  const { config, isEnabled } = useAnimationTheme('card-flip-demo');
+  // Use the same hook as flip-session for consistency
+  const { config, animationOverrides, isLoading } = useAnimationConfig('card-flip-demo');
 
   // Use the same hook as deck testing with brand default settings
   const {
@@ -54,12 +55,12 @@ export function CardFlipDemo({ className = '' }: CardFlipDemoProps) {
     autoPlay: true,
     initialPileSize: 0,
     // Pass brand default randomness from centralized config
-    pileRandomness: {
-      maxSkew: config.pile.randomness.maxSkew,
-      maxRotation: config.pile.randomness.maxRotation
-    },
+    pileRandomness: config ? {
+      maxSkew: config.pile.maxSkew,
+      maxRotation: config.pile.maxRotation
+    } : undefined,
     // Pass brand default timing from centralized config to hook
-    animationConfig: {
+    animationConfig: config ? {
       entry: {
         duration: config.entry.duration,
         settleDelay: 0.1 // Brief pause after settling before flip
@@ -72,8 +73,21 @@ export function CardFlipDemo({ className = '' }: CardFlipDemoProps) {
         duration: config.flip.duration
       },
       rest: config.rest
-    }
+    } : undefined
   });
+
+  // Show loading state while config loads
+  if (isLoading || !config) {
+    return (
+      <div className={`relative ${className}`}>
+        <div className="w-full flex justify-center">
+          <div className="relative w-[380px] h-[532px] flex items-center justify-center">
+            <div className="text-gray-400">Loading...</div>
+          </div>
+        </div>
+      </div>
+    );
+  }
 
   return (
     <div className={`relative ${className}`}>
@@ -91,29 +105,7 @@ export function CardFlipDemo({ className = '' }: CardFlipDemoProps) {
                 animationState={animationState}
                 onFlip={handleFlip}
                 // Pass brand default settings from centralized theme
-                animationOverrides={{
-                  entry: {
-                    duration: config.entry.duration,
-                    distance: config.entry.distance,
-                    ease: config.entry.ease
-                  },
-                  flip: {
-                    duration: config.flip.duration,
-                    ease: config.flip.ease
-                  },
-                  exit: {
-                    duration: config.exit.duration,
-                    distance: config.exit.distance
-                  },
-                  pile: {
-                    stagger: config.pile.stagger,
-                    randomness: {
-                      skewY: config.pile.randomness.maxSkew,
-                      rotation: config.pile.randomness.maxRotation
-                    }
-                  },
-                  rest: config.rest
-                }}
+                animationOverrides={animationOverrides ?? undefined}
               />
               <DiscardPile
                 discardPile={discardPile}
@@ -124,6 +116,7 @@ export function CardFlipDemo({ className = '' }: CardFlipDemoProps) {
                 maxVisible={config.pile.maxVisible}
                 spacing={config.pile.spacing}
                 yOffset={config.pile.yOffset}
+                animationOverrides={animationOverrides ?? undefined}
               />
             </>
           )}
