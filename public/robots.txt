@@ -1,0 +1,51 @@
+# File: public/robots.txt
+# Created: 2026-01-26
+# Version: 1.0.0
+# RelationFlips™ - Search Engine Crawler Instructions
+
+# =============================================================================
+# ROBOTS.TXT - Controls what search engines can/cannot crawl
+# =============================================================================
+# This file tells search engine crawlers (Google, Bing, etc.) which pages
+# they are allowed to access and where to find your sitemap.
+#
+# CRITICAL: This file must be placed in the /public directory
+# Accessible at: https://relationflips.app/robots.txt
+# =============================================================================
+
+# Default rules for all crawlers
+User-agent: *
+
+# ALLOW - What crawlers CAN access (everything by default)
+Allow: /
+
+# DISALLOW - What crawlers CANNOT access
+Disallow: /api/              # Block API routes (private backend)
+Disallow: /rfadmin/          # Block admin portal (private)
+Disallow: /_next/            # Block Next.js internal files
+Disallow: /dashboard/        # Block user dashboard (requires auth)
+Disallow: /flip-session/     # Block session pages (requires auth)
+
+# SITEMAP - Tell crawlers where to find your sitemap
+Sitemap: https://relationflips.app/sitemap.xml
+
+# =============================================================================
+# SPECIFIC CRAWLER RULES (optional - uncomment if needed)
+# =============================================================================
+
+# Google Bot (already follows default rules above)
+# User-agent: Googlebot
+# Allow: /
+
+# Bing Bot
+# User-agent: Bingbot
+# Allow: /
+
+# =============================================================================
+# NOTES FOR LAUNCH DAY:
+# =============================================================================
+# When you launch and move content from /waitlist to /, this file needs NO changes.
+# The rules above will continue working perfectly.
+#
+# The only change you'll make is updating sitemap.xml to list / instead of /waitlist
+# =============================================================================
