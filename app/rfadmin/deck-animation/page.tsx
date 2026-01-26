@@ -24,12 +24,16 @@ import {
   Eye,
   EyeOff,
   Layers,
-  Settings2
+  Settings2,
+  Download,
+  Copy
 } from 'lucide-react';
 import { UniversalFlipCard, DiscardPile } from '@/components/universal-flip-card';
 import { useCardAnimation } from '@/components/universal-flip-card/hooks';
 import { foundationColors, getAllFoundations } from '@/components/universal-flip-card/config/foundations';
 import type { VibeLevel, AnimationOverrides } from '@/components/universal-flip-card/types';
+import { buildExportFromPreset } from '@/lib/animation-theme/export-builder';
+import { downloadExport, copyExportToClipboard } from '@/lib/animation-theme/export-schema';
 
 // Types
 interface AnimationPreset {
@@ -108,6 +112,13 @@ export default function DeckAnimationPage() {
   const [isCreating, setIsCreating] = useState(false);
   const [isSaving, setIsSaving] = useState(false);
   const [isPublishing, setIsPublishing] = useState(false);
+
+  // Export state
+  const [exportMessage, setExportMessage] = useState<string | null>(null);
+
+  // Import state
+  const [showImportModal, setShowImportModal] = useState(false);
+  const [importError, setImportError] = useState<string | null>(null);
 
   // Component modal state
   const [showAddComponentModal, setShowAddComponentModal] = useState(false);
@@ -476,6 +487,111 @@ export default function DeckAnimationPage() {
     }
   };
 
+  // Export current preset as comprehensive JSON
+  const handleExportDownload = () => {
+    if (!editingPreset) return;
+
+    try {
+      const exportData = buildExportFromPreset(editingPreset, {
+        author: 'Admin',
+        useCase: 'custom'
+      });
+      downloadExport(exportData);
+      setExportMessage('Export downloaded!');
+      setTimeout(() => setExportMessage(null), 3000);
+    } catch (error) {
+      console.error('Failed to export:', error);
+      setExportMessage('Export failed');
+      setTimeout(() => setExportMessage(null), 3000);
+    }
+  };
+
+  // Copy export to clipboard
+  const handleExportCopy = async () => {
+    if (!editingPreset) return;
+
+    try {
+      const exportData = buildExportFromPreset(editingPreset, {
+        author: 'Admin',
+        useCase: 'custom'
+      });
+      await copyExportToClipboard(exportData);
+      setExportMessage('Copied to clipboard!');
+      setTimeout(() => setExportMessage(null), 3000);
+    } catch (error) {
+      console.error('Failed to copy export:', error);
+      setExportMessage('Copy failed');
+      setTimeout(() => setExportMessage(null), 3000);
+    }
+  };
+
+  // Import from JSON file
+  const handleImportFile = (event: React.ChangeEvent<HTMLInputElement>) => {
+    const file = event.target.files?.[0];
+    if (!file) return;
+
+    const reader = new FileReader();
+    reader.onload = (e) => {
+      try {
+        const json = JSON.parse(e.target?.result as string);
+
+        // Validate export structure
+        if (!json.meta || !json.animation) {
+          setImportError('Invalid export format: missing required fields');
+          return;
+        }
+
+        // Create a new preset from the imported config
+        const importedPreset: Partial<AnimationPreset> = {
+          name: `${json.meta.name} (Imported)`,
+          description: json.meta.description || '',
+          flip_duration: json.animation.flip.duration,
+          entry_duration: json.animation.entry.duration,
+          entry_distance: json.animation.entry.distance,
+          exit_duration: json.animation.exit.duration,
+          exit_distance: json.animation.exit.distance,
+          rest_duration: json.animation.rest,
+          stagger_delay: json.animation.pile.stagger,
+          pile_max_visible: json.animation.pile.maxVisible,
+          pile_spacing: json.animation.pile.spacing,
+          pile_y_offset: json.animation.pile.yOffset,
+          pile_max_skew: json.animation.pile.randomness.maxSkew,
+          pile_max_rotation: json.animation.pile.randomness.maxRotation,
+          easing_curve: json.animation.entry.ease
+        };
+
+        // Load into form
+        setFormData({
+          name: importedPreset.name || '',
+          description: importedPreset.description || '',
+          flip_duration: importedPreset.flip_duration || 0.7,
+          entry_duration: importedPreset.entry_duration || 1.4,
+          entry_distance: importedPreset.entry_distance || -180,
+          exit_duration: importedPreset.exit_duration || 0.6,
+          exit_distance: importedPreset.exit_distance || 12,
+          rest_duration: importedPreset.rest_duration || 2500,
+          stagger_delay: importedPreset.stagger_delay || 0.02,
+          pile_max_visible: importedPreset.pile_max_visible || 20,
+          pile_spacing: importedPreset.pile_spacing || 3,
+          pile_y_offset: importedPreset.pile_y_offset || 20,
+          pile_max_skew: importedPreset.pile_max_skew || 2.5,
+          pile_max_rotation: importedPreset.pile_max_rotation || 3,
+          easing_curve: importedPreset.easing_curve || [0.16, 1, 0.3, 1]
+        });
+
+        setIsCreating(true);
+        setEditingPreset(null);
+        setShowImportModal(false);
+        setImportError(null);
+      } catch (error) {
+        console.error('Import failed:', error);
+        setImportError('Failed to parse JSON file');
+      }
+    };
+
+    reader.readAsText(file);
+  };
+
   // Toggle component enabled
   const toggleComponent = async (componentId: string, currentState: boolean) => {
     try {
@@ -641,12 +757,22 @@ export default function DeckAnimationPage() {
             <div className="bg-white rounded-xl shadow-lg p-6">
               <div className="flex items-center justify-between mb-4">
                 <h2 className="text-xl font-bold text-gray-900">Presets</h2>
-                <button
-                  onClick={startNewPreset}
-                  className="p-2 bg-coral-500 text-white rounded-lg hover:bg-coral-600"
-                >
-                  <Plus className="w-4 h-4" />
-                </button>
+                <div className="flex items-center gap-2">
+                  <button
+                    onClick={() => setShowImportModal(true)}
+                    className="p-2 bg-teal-500 text-white rounded-lg hover:bg-teal-600"
+                    title="Import JSON"
+                  >
+                    <Upload className="w-4 h-4" />
+                  </button>
+                  <button
+                    onClick={startNewPreset}
+                    className="p-2 bg-coral-500 text-white rounded-lg hover:bg-coral-600"
+                    title="New Preset"
+                  >
+                    <Plus className="w-4 h-4" />
+                  </button>
+                </div>
               </div>
 
               <div className="space-y-2">
@@ -670,6 +796,20 @@ export default function DeckAnimationPage() {
                         )}
                       </div>
                       <div className="flex items-center gap-1">
+                        <button
+                          onClick={(e) => {
+                            e.stopPropagation();
+                            const exportData = buildExportFromPreset(preset, {
+                              author: 'Admin',
+                              useCase: 'custom'
+                            });
+                            downloadExport(exportData);
+                          }}
+                          className="p-1.5 text-gray-400 hover:text-teal-600 rounded"
+                          title="Export JSON"
+                        >
+                          <Download className="w-4 h-4" />
+                        </button>
                         {!preset.is_default && (
                           <>
                             <button
@@ -963,6 +1103,38 @@ export default function DeckAnimationPage() {
                     )}
                     {isSaving ? 'Saving...' : 'Save Preset'}
                   </button>
+
+                  {/* Export Buttons */}
+                  {!isCreating && editingPreset && (
+                    <div className="space-y-2 pt-4 border-t">
+                      <p className="text-sm font-semibold text-gray-700 mb-2">Export Configuration</p>
+                      <div className="grid grid-cols-2 gap-2">
+                        <button
+                          onClick={handleExportDownload}
+                          className="flex items-center justify-center gap-2 px-4 py-3 bg-teal-500 text-white rounded-lg hover:bg-teal-600 transition-colors"
+                        >
+                          <Download className="w-4 h-4" />
+                          Download
+                        </button>
+                        <button
+                          onClick={handleExportCopy}
+                          className="flex items-center justify-center gap-2 px-4 py-3 bg-teal-500 text-white rounded-lg hover:bg-teal-600 transition-colors"
+                        >
+                          <Copy className="w-4 h-4" />
+                          Copy
+                        </button>
+                      </div>
+                      {exportMessage && (
+                        <div className="flex items-center gap-2 px-3 py-2 bg-green-50 border border-green-200 text-green-700 rounded-lg text-sm">
+                          <Check className="w-4 h-4" />
+                          {exportMessage}
+                        </div>
+                      )}
+                      <p className="text-xs text-gray-500 mt-2">
+                        Export includes animation timing, styling, foundation colors, and all visual properties for quick rebuilds.
+                      </p>
+                    </div>
+                  )}
                 </div>
               </div>
             )}
@@ -1375,6 +1547,57 @@ export default function DeckAnimationPage() {
                 <Plus className="w-4 h-4" />
                 Add Component
               </button>
+            </div>
+          </div>
+        </div>
+      )}
+
+      {/* Import JSON Modal */}
+      {showImportModal && (
+        <div className="fixed inset-0 bg-black/50 flex items-center justify-center z-50">
+          <div className="bg-white rounded-xl shadow-2xl w-full max-w-md p-6 m-4">
+            <div className="flex items-center justify-between mb-6">
+              <h2 className="text-xl font-bold text-gray-900">Import Configuration</h2>
+              <button
+                onClick={() => {
+                  setShowImportModal(false);
+                  setImportError(null);
+                }}
+                className="p-2 text-gray-400 hover:text-gray-600 rounded"
+              >
+                <X className="w-5 h-5" />
+              </button>
+            </div>
+
+            <div className="space-y-4">
+              <div className="p-4 bg-teal-50 border border-teal-200 rounded-lg">
+                <p className="text-sm text-teal-800">
+                  Import a previously exported deck animation configuration JSON file.
+                  The animation settings will be loaded into a new preset for you to review and save.
+                </p>
+              </div>
+
+              {importError && (
+                <div className="p-3 bg-red-50 border border-red-200 rounded-lg text-sm text-red-700">
+                  {importError}
+                </div>
+              )}
+
+              <div>
+                <label className="block text-sm font-medium text-gray-700 mb-2">
+                  Select JSON File
+                </label>
+                <input
+                  type="file"
+                  accept=".json,application/json"
+                  onChange={handleImportFile}
+                  className="w-full px-3 py-2 border border-gray-300 rounded-lg text-sm file:mr-4 file:py-2 file:px-4 file:rounded-lg file:border-0 file:bg-teal-50 file:text-teal-700 hover:file:bg-teal-100 file:cursor-pointer"
+                />
+              </div>
+
+              <p className="text-xs text-gray-500">
+                Supported format: JSON files exported from this admin panel
+              </p>
             </div>
           </div>
         </div>
