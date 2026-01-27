@@ -11,9 +11,9 @@
 import { useState, useEffect } from 'react';
 import { UniversalFlipCard, DiscardPile } from '@/components/universal-flip-card';
 import { useCardAnimation } from '@/components/universal-flip-card/hooks';
-import { useAnimationConfig } from '@/hooks/useAnimationConfig';
 import type { VibeLevel } from '@/components/universal-flip-card/types';
 import type { CardData } from '@/components/universal-flip-card/hooks/useCardAnimation';
+import animationConfig from '@/lib/animation-configs/card-flip-demo.json';
 
 interface CardFlipDemoProps {
   className?: string;
@@ -24,10 +24,6 @@ export function CardFlipDemo({ className = '' }: CardFlipDemoProps) {
   const [questions, setQuestions] = useState<CardData[]>([]);
   const [questionsLoading, setQuestionsLoading] = useState(true);
   const [questionsError, setQuestionsError] = useState<string | null>(null);
-
-  // Fetch brand default settings from centralized animation theme system
-  // Use the same hook as flip-session for consistency
-  const { config, animationOverrides, isLoading: configLoading } = useAnimationConfig('card-flip-demo');
 
   // Fetch questions on mount
   useEffect(() => {
@@ -77,30 +73,30 @@ export function CardFlipDemo({ className = '' }: CardFlipDemoProps) {
     cards: questions,
     autoPlay: true,
     initialPileSize: 0,
-    // Pass brand default randomness from centralized config
-    pileRandomness: config ? {
-      maxSkew: config.pile.maxSkew,
-      maxRotation: config.pile.maxRotation
-    } : undefined,
-    // Pass brand default timing from centralized config to hook
-    animationConfig: config ? {
+    // Pass brand default randomness from JSON config
+    pileRandomness: {
+      maxSkew: animationConfig.animation.pile.randomness.maxSkew,
+      maxRotation: animationConfig.animation.pile.randomness.maxRotation
+    },
+    // Pass brand default timing from JSON config to hook
+    animationConfig: {
       entry: {
-        duration: config.entry.duration,
-        settleDelay: 0.1 // Brief pause after settling before flip
+        duration: animationConfig.animation.entry.duration,
+        settleDelay: animationConfig.animation.entry.settleDelay
       },
       exit: {
-        duration: config.exit.duration,
-        delayBeforeNext: 0.15 // Brief pause for pile to settle
+        duration: animationConfig.animation.exit.duration,
+        delayBeforeNext: animationConfig.animation.exit.delayBeforeNext
       },
       flip: {
-        duration: config.flip.duration
+        duration: animationConfig.animation.flip.duration
       },
-      rest: config.rest
-    } : undefined
+      rest: animationConfig.animation.rest
+    }
   });
 
-  // Show loading state while config or questions load
-  if (configLoading || questionsLoading || !config || questions.length === 0) {
+  // Show loading state while questions load
+  if (questionsLoading || questions.length === 0) {
     return (
       <div className={`relative ${className}`}>
         <div className="w-full flex justify-center">
@@ -143,19 +139,27 @@ export function CardFlipDemo({ className = '' }: CardFlipDemoProps) {
                 cardRotation={cardRotation}
                 animationState={animationState}
                 onFlip={handleFlip}
-                // Pass brand default settings from centralized theme
-                animationOverrides={animationOverrides ?? undefined}
+                // Pass brand default settings from JSON config
+                animationOverrides={{
+                  flip: { duration: animationConfig.animation.flip.duration },
+                  entry: { duration: animationConfig.animation.entry.duration },
+                  exit: { duration: animationConfig.animation.exit.duration },
+                  rest: animationConfig.animation.rest,
+                  pile: { stagger: animationConfig.animation.pile.stagger }
+                }}
               />
               <DiscardPile
                 discardPile={discardPile}
                 droppingCard={droppingCard}
                 droppingCardOffset={droppingCardOffset}
                 isMobile={false}
-                // Use brand default pile settings from centralized theme
-                maxVisible={config.pile.maxVisible}
-                spacing={config.pile.spacing}
-                yOffset={config.pile.yOffset}
-                animationOverrides={animationOverrides ?? undefined}
+                // Use brand default pile settings from JSON config
+                maxVisible={animationConfig.animation.pile.maxVisible}
+                spacing={animationConfig.animation.pile.spacing}
+                yOffset={animationConfig.animation.pile.yOffset}
+                animationOverrides={{
+                  exit: { duration: animationConfig.animation.exit.duration }
+                }}
               />
             </>
           )}

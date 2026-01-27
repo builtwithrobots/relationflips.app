@@ -14,7 +14,6 @@ import { Dialog, Transition } from '@headlessui/react';
 import { Loader2, Heart, Meh, X as Skip, ChevronLeft, ChevronRight, AlertCircle, Users, HelpCircle, Snowflake, Zap, Flame } from 'lucide-react';
 import { ProgressDots } from '@/components/navigation';
 import { personalizeQuestion, type DatabaseQuestion } from '@/lib/utils/question-helpers';
-import { useAnimationConfig } from '@/hooks/useAnimationConfig';
 import { UniversalFlipCard } from '@/components/universal-flip-card/UniversalFlipCard';
 import { DiscardPile } from '@/components/universal-flip-card/DiscardPile';
 import { VibeCheckPillCompact } from '@/components/vibe-check';
@@ -24,6 +23,7 @@ import { getFoundationColor } from '@/components/universal-flip-card/config/foun
 import type { CardAnimationState, DiscardCard, AnimationOverrides, VibeLevel } from '@/components/universal-flip-card/types';
 import type { CardData, CardOffset } from '@/components/universal-flip-card/hooks/useCardAnimation';
 import { ANIMATION_CONFIG } from '@/components/universal-flip-card/config/animations';
+import animationConfig from '@/lib/animation-configs/standard-session.json';
 
 const QUESTIONS_PER_SESSION = 10;
 const QUESTIONS_PER_VIBE = Math.ceil(QUESTIONS_PER_SESSION * 1.5); // Extra buffer per vibe
@@ -66,25 +66,19 @@ export const StandardActiveSession: React.FC<StandardActiveSessionProps> = ({
 }) => {
   const router = useRouter();
 
-  // Fetch animation config
-  const { config: componentConfig, isLoading: configLoading } = useAnimationConfig('standard-session');
-  const { config: universalConfig, isLoading: universalConfigLoading } = useAnimationConfig('universal-flip-card');
-  const isConfigReady = !configLoading && !universalConfigLoading;
-  const animConfig = componentConfig || universalConfig || null;
-
-  // Build animation overrides from config
-  const cardAnimationOverrides: AnimationOverrides | null = animConfig ? {
-    flip: { duration: animConfig.flip.duration },
-    entry: { duration: animConfig.entry.duration },
-    exit: { duration: animConfig.exit.duration },
-    rest: animConfig.rest,
-    pile: { stagger: animConfig.pile.stagger }
-  } : null;
+  // Animation config from JSON
+  const cardAnimationOverrides: AnimationOverrides = {
+    flip: { duration: animationConfig.animation.flip.duration },
+    entry: { duration: animationConfig.animation.entry.duration },
+    exit: { duration: animationConfig.animation.exit.duration },
+    rest: animationConfig.animation.rest,
+    pile: { stagger: animationConfig.animation.pile.stagger }
+  };
 
   // Animation timing from config (with fallbacks)
-  const flipDuration = animConfig?.flip?.duration ?? ANIMATION_CONFIG.flip.duration;
-  const entryDuration = animConfig?.entry?.duration ?? ANIMATION_CONFIG.entry.duration;
-  const exitDuration = animConfig?.exit?.duration ?? ANIMATION_CONFIG.exit.duration;
+  const flipDuration = animationConfig.animation.flip.duration ?? ANIMATION_CONFIG.flip.duration;
+  const entryDuration = animationConfig.animation.entry.duration ?? ANIMATION_CONFIG.entry.duration;
+  const exitDuration = animationConfig.animation.exit.duration ?? ANIMATION_CONFIG.exit.duration;
 
   // ============================================================================
   // VIBECHECK STATE - Questions organized by vibe for instant switching
@@ -239,8 +233,8 @@ export const StandardActiveSession: React.FC<StandardActiveSessionProps> = ({
     setIsTransitioning(true);
 
     // Pre-generate offset for dropping card
-    const maxSkew = animConfig?.pile?.maxSkew ?? 2.5;
-    const maxRotation = animConfig?.pile?.maxRotation ?? 2.0;
+    const maxSkew = animationConfig.animation.pile.randomness.maxSkew;
+    const maxRotation = animationConfig.animation.pile.randomness.maxRotation;
     const targetOffset = generateRandomOffset(maxSkew, maxRotation);
 
     // Store current card for drop animation
@@ -314,8 +308,8 @@ export const StandardActiveSession: React.FC<StandardActiveSessionProps> = ({
 
     setIsTransitioning(true);
 
-    const maxSkew = animConfig?.pile?.maxSkew ?? 2.5;
-    const maxRotation = animConfig?.pile?.maxRotation ?? 2.0;
+    const maxSkew = animationConfig.animation.pile.randomness.maxSkew;
+    const maxRotation = animationConfig.animation.pile.randomness.maxRotation;
     const targetOffset = generateRandomOffset(maxSkew, maxRotation);
 
     const exitingCard: CardData = {
@@ -496,10 +490,10 @@ export const StandardActiveSession: React.FC<StandardActiveSessionProps> = ({
             discardPile={discardPile}
             droppingCard={droppingCard}
             droppingCardOffset={droppingCardOffset}
-            maxVisible={animConfig?.pile?.maxVisible ?? 5}
-            spacing={animConfig?.pile?.spacing ?? 3}
-            yOffset={animConfig?.pile?.yOffset ?? 2}
-            animationOverrides={cardAnimationOverrides ? { exit: cardAnimationOverrides.exit } : undefined}
+            maxVisible={animationConfig.animation.pile.maxVisible}
+            spacing={animationConfig.animation.pile.spacing}
+            yOffset={animationConfig.animation.pile.yOffset}
+            animationOverrides={{ exit: cardAnimationOverrides.exit }}
           />
 
           <AnimatePresence mode="wait">
@@ -516,7 +510,7 @@ export const StandardActiveSession: React.FC<StandardActiveSessionProps> = ({
                 onFlip={handleFlip}
                 onWhyItMattersClick={() => setIsWhyItMattersOpen(true)}
                 onBookClick={() => setIsBookModalOpen(true)}
-                animationOverrides={cardAnimationOverrides ?? undefined}
+                animationOverrides={cardAnimationOverrides}
               />
             )}
           </AnimatePresence>
