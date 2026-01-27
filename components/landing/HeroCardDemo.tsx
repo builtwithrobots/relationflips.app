@@ -1,9 +1,9 @@
 // File: components/landing/HeroCardDemo.tsx
 // Created: 2026-01-27
-// Version: 1.0.13
-// Last Version: 1.0.12
+// Version: 1.0.14
+// Last Version: 1.0.13
 // RelationFlips™ - Hero Section Card Demo
-// CHANGE: Fixed Turbopack parsing error by moving inline CSS to const variable
+// CHANGE: Added CSS to move foundation/vibe text higher on card
 
 'use client';
 
@@ -18,12 +18,16 @@ export interface HeroCardDemoProps {
   className?: string;
 }
 
-// Scoped CSS for hero card text sizing
+// Scoped CSS for hero card text sizing and positioning
 const HERO_CARD_STYLES = `
   .hero-card-compact .uppercase.tracking-wide,
   .hero-card-compact .uppercase.tracking-normal {
     font-size: 14px !important;
     letter-spacing: normal !important;
+  }
+  
+  .hero-card-compact > div:first-child {
+    margin-top: -8px !important;
   }
 `;
 
