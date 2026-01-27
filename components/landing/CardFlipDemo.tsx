@@ -9,6 +9,7 @@
 'use client';
 
 import { useMemo } from 'react';
+import { AnimatePresence } from 'framer-motion';
 import { UniversalFlipCard, DiscardPile } from '@/components/universal-flip-card';
 import { useCardAnimation } from '@/components/universal-flip-card/hooks';
 import type { CardData } from '@/components/universal-flip-card/hooks/useCardAnimation';
@@ -84,26 +85,28 @@ export function CardFlipDemo({ className = '' }: CardFlipDemoProps) {
             }}
           />
 
-          {currentCard && (
-            <UniversalFlipCard
-              key={currentCard.id}
-              question={currentCard.question}
-              foundation={currentCard.foundation}
-              vibe={currentCard.vibe}
-              isMobile={false}
-              cardRotation={cardRotation}
-              animationState={animationState}
-              onFlip={handleFlip}
-              // Pass brand default settings from JSON config
-              animationOverrides={{
-                flip: { duration: animationConfig.animation.flip.duration },
-                entry: { duration: animationConfig.animation.entry.duration },
-                exit: { duration: animationConfig.animation.exit.duration },
-                rest: animationConfig.animation.rest,
-                pile: { stagger: animationConfig.animation.pile.stagger }
-              }}
-            />
-          )}
+          <AnimatePresence mode="wait">
+            {currentCard && (
+              <UniversalFlipCard
+                key={currentCard.id}
+                question={currentCard.question}
+                foundation={currentCard.foundation}
+                vibe={currentCard.vibe}
+                isMobile={false}
+                cardRotation={cardRotation}
+                animationState={animationState}
+                onFlip={handleFlip}
+                // Pass brand default settings from JSON config
+                animationOverrides={{
+                  flip: { duration: animationConfig.animation.flip.duration },
+                  entry: { duration: animationConfig.animation.entry.duration },
+                  exit: { duration: animationConfig.animation.exit.duration },
+                  rest: animationConfig.animation.rest,
+                  pile: { stagger: animationConfig.animation.pile.stagger }
+                }}
+              />
+            )}
+          </AnimatePresence>
         </div>
       </div>
 
