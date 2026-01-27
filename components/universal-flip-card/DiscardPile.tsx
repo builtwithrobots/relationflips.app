@@ -1,9 +1,9 @@
 // File: components/universal-flip-card/DiscardPile.tsx
 // Created: 2024-12-05
-// Version: 2.4.0
-// Last Version: 2.3.0
+// Version: 2.5.0
+// Last Version: 2.4.0
 // RelationFlips™ - Universal Discard Pile Component
-// CHANGE: Added ADA compliance - reduced motion support, ARIA labels for screen readers
+// CHANGE: Added styling overrides support for portable export system
 
 'use client';
 
@@ -15,6 +15,14 @@ import { getFoundationColor } from './config/foundations';
 import { ANIMATION_CONFIG } from './config/animations';
 import type { DiscardCard } from './types';
 import type { CardData, CardOffset } from './hooks/useCardAnimation';
+import { DEFAULT_EXPORT_CONFIG, mergeStyling, type StylingConfiguration, type StylingOverrides } from '@/lib/animation-theme/export-schema';
+import {
+  getCardBackContainerStyle,
+  getFoundationBackStyle,
+  getVibeBackStyle,
+  getLogoIconSize,
+  getLogoIconStyle
+} from '@/lib/animation-theme/styling-utils';
 
 const pacifico = Pacifico({ 
   weight: '400',
@@ -43,6 +51,7 @@ interface DiscardPileProps {
   animationOverrides?: {
     exit?: Partial<typeof ANIMATION_CONFIG.exit>;
   };
+  stylingOverrides?: StylingOverrides;
 }
 
 export const DiscardPile = memo(function DiscardPile({
@@ -53,7 +62,8 @@ export const DiscardPile = memo(function DiscardPile({
   maxVisible = 20,
   spacing = 3,
   yOffset = 20,
-  animationOverrides
+  animationOverrides,
+  stylingOverrides
 }: DiscardPileProps) {
   // ADA: Respect user's reduced motion preference
   const prefersReducedMotion = useReducedMotion();
@@ -63,6 +73,9 @@ export const DiscardPile = memo(function DiscardPile({
     ...ANIMATION_CONFIG.exit,
     ...animationOverrides?.exit
   };
+
+  // Merge styling overrides with defaults
+  const styling = mergeStyling(DEFAULT_EXPORT_CONFIG.styling, stylingOverrides);
 
   const visibleCards = discardPile.slice(-maxVisible);
 
@@ -89,6 +102,7 @@ export const DiscardPile = memo(function DiscardPile({
             isMobile={isMobile}
             spacing={spacing}
             yOffset={yOffset}
+            styling={styling}
           />
         );
       })}
@@ -104,6 +118,7 @@ export const DiscardPile = memo(function DiscardPile({
           yOffset={yOffset}
           exitConfig={exitConfig}
           prefersReducedMotion={prefersReducedMotion ?? false}
+          styling={styling}
         />
       )}
     </div>
@@ -117,6 +132,7 @@ interface PileCardProps {
   isMobile?: boolean;
   spacing: number;
   yOffset: number;
+  styling: StylingConfiguration;
 }
 
 const PileCard = memo(
@@ -126,7 +142,8 @@ const PileCard = memo(
     zIndex,
     isMobile,
     spacing,
-    yOffset
+    yOffset,
+    styling
   }: PileCardProps) {
     const foundationColor = getFoundationColor(card.foundation);
     const y = yOffset + (position * spacing);
@@ -149,6 +166,7 @@ const PileCard = memo(
           foundation={card.foundation}
           vibe={card.vibe}
           isMobile={isMobile}
+          styling={styling}
         />
       </div>
     );
@@ -176,6 +194,7 @@ interface DroppingCardProps {
   yOffset: number;
   exitConfig: typeof ANIMATION_CONFIG.exit;
   prefersReducedMotion: boolean;
+  styling: StylingConfiguration;
 }
 
 const DroppingCard = memo(function DroppingCard({
@@ -187,7 +206,8 @@ const DroppingCard = memo(function DroppingCard({
   spacing,
   yOffset,
   exitConfig,
-  prefersReducedMotion
+  prefersReducedMotion,
+  styling
 }: DroppingCardProps) {
   const foundationColor = getFoundationColor(card.foundation);
   const finalY = yOffset + (position * spacing);
@@ -226,6 +246,7 @@ const DroppingCard = memo(function DroppingCard({
         foundation={card.foundation}
         vibe={card.vibe}
         isMobile={isMobile}
+        styling={styling}
       />
     </motion.div>
   );
@@ -235,12 +256,14 @@ interface CardContentProps {
   foundation: string;
   vibe: string;
   isMobile?: boolean;
+  styling: StylingConfiguration;
 }
 
 const CardContent = memo(function CardContent({
   foundation,
   vibe,
-  isMobile
+  isMobile,
+  styling
 }: CardContentProps) {
   // Helper to split "Emotional Intelligence" into two lines - matches UniversalFlipCard
   const formatFoundation = (foundation: string) => {
@@ -255,62 +278,40 @@ const CardContent = memo(function CardContent({
     return foundation;
   };
 
-  // EXACT MATCH to UniversalFlipCard CardBack sizing
-  // CONSISTENT SIZING: Mobile-first with larger desktop sizes
-  const containerClass = isMobile === undefined
-    ? "w-full h-full flex flex-col items-center justify-between p-6 sm:p-8 relative"
-    : isMobile
-      ? "w-full h-full flex flex-col items-center justify-between p-6 relative"
-      : "w-full h-full flex flex-col items-center justify-between p-8 relative";
-
-  // FIXED within breakpoint: w-11 h-11 on mobile, w-16 h-16 on desktop (LARGER)
-  const iconClass = isMobile === undefined
-    ? "w-11 h-11 sm:w-16 sm:h-16 text-white"
-    : isMobile
-      ? "w-11 h-11 text-white"
-      : "w-16 h-16 text-white";
-
-  // FIXED within breakpoint: text-lg on mobile, text-3xl on desktop (LARGER)
-  const foundationClass = isMobile === undefined
-    ? "text-lg sm:text-3xl text-white uppercase tracking-wider text-center mb-2 leading-tight"
-    : isMobile
-      ? "text-lg text-white uppercase tracking-wider text-center mb-2 leading-tight"
-      : "text-3xl text-white uppercase tracking-wider text-center mb-2 leading-tight";
-
-  // FIXED within breakpoint: text-xl on mobile, text-3xl on desktop (SMALLER, was text-2xl/text-5xl)
-  const vibeClass = isMobile === undefined
-    ? "text-xl sm:text-3xl text-white font-normal text-center"
-    : isMobile
-      ? "text-xl text-white font-normal text-center"
-      : "text-3xl text-white font-normal text-center";
+  // Styling: Use configuration from export schema (matches UniversalFlipCard CardBack)
+  const logoIconSize = getLogoIconSize(styling, isMobile);
+  const logoIconStyle = getLogoIconStyle(styling);
+  const foundationStyle = getFoundationBackStyle(styling, isMobile);
+  const vibeStyle = getVibeBackStyle(styling, isMobile);
 
   // Footer icon stays small
   const footerIconClass = "w-4 h-4 text-white/60";
 
   return (
-    <div className={containerClass}>
+    <div className="w-full h-full flex flex-col items-center justify-between relative" style={getCardBackContainerStyle(styling, isMobile)}>
       <div></div>
       <div className="flex flex-col items-center w-full">
         <div className="flex justify-center mb-3">
           <MessageSquareHeart
-            className={iconClass}
-            strokeWidth={2}
-            style={{ filter: 'drop-shadow(0 3px 8px rgba(0, 0, 0, 0.2))' }}
+            className="text-white"
+            strokeWidth={styling.icons.logo.strokeWidth}
+            style={{
+              width: logoIconSize.width,
+              height: logoIconSize.height,
+              ...logoIconStyle
+            }}
           />
         </div>
         <div className="w-full text-center">
           <h3
-            className={foundationClass}
-            style={{
-              ...montserratFont,
-              textShadow: '0 3px 8px rgba(0, 0, 0, 0.2)'
-            }}
+            className="uppercase tracking-wider text-center mb-2 leading-tight"
+            style={foundationStyle}
           >
             {formatFoundation(foundation)}
           </h3>
           <p
-            className={vibeClass}
-            style={{...vibeFont, textShadow: '0 3px 8px rgba(0, 0, 0, 0.2)', transform: 'rotate(-3deg)'}}
+            className="font-normal text-center"
+            style={vibeStyle}
           >
             {vibe}
           </p>

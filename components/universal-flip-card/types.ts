@@ -1,9 +1,11 @@
 // File: components/universal-flip-card/types.ts
 // Created: 2024-12-05
-// Version: 1.1.0
-// Last Version: 1.0.4
+// Version: 1.2.0
+// Last Version: 1.1.0
 // RelationFlips™ - Universal Flip Card Type Definitions
-// CHANGE: Added whyItMatters, assignedBook props and modal callbacks for card enrichment
+// CHANGE: Added stylingOverrides prop for portable export system
+
+import type { StylingOverrides } from '@/lib/animation-theme/export-schema';
 
 // ================================================================
 // CORE CARD TYPES
@@ -99,6 +101,9 @@ export interface UniversalCardProps {
 
   // Animation customization
   animationOverrides?: AnimationOverrides;
+
+  // Styling customization (for portable exports)
+  stylingOverrides?: StylingOverrides;
 }
 
 // ================================================================
