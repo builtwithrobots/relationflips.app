@@ -341,10 +341,10 @@ const CardFront = memo(function CardFront({
   const headerMarginClass = isMobile === undefined ? "flex-shrink-0 mb-4 sm:mb-5" : "flex-shrink-0 mb-4";
   const metaMarginClass = isMobile === undefined ? "flex items-center justify-between mb-3 sm:mb-4" : "flex items-center justify-between mb-3";
   const questionClass = isMobile === undefined
-    ? "text-3xl sm:text-4xl font-bold text-gray-900 leading-snug"
+    ? "text-2xl sm:text-3xl font-bold text-gray-900 leading-snug"
     : isMobile
-      ? "text-3xl font-bold text-gray-900 leading-snug"
-      : "text-4xl font-bold text-gray-900 leading-snug";
+      ? "text-2xl font-bold text-gray-900 leading-snug"
+      : "text-3xl font-bold text-gray-900 leading-snug";
   const iconClass = isMobile === undefined ? "w-4 h-4 sm:w-5 sm:h-5 text-gray-300" : "w-4 h-4 text-gray-300";
 
   return (
@@ -362,12 +362,12 @@ const CardFront = memo(function CardFront({
         <div className={headerMarginClass}>
           <div className={metaMarginClass}>
             <span
-              className="text-sm uppercase tracking-wide font-semibold"
+              className="text-base uppercase tracking-wide font-semibold"
               style={{ color: foundationColor }}
             >
               {foundation}
             </span>
-            <span className="flex items-center gap-1.5 text-sm text-gray-500 uppercase tracking-wide">
+            <span className="flex items-center gap-1.5 text-base text-gray-500 uppercase tracking-wide">
               {vibe} vibe
               {(() => {
                 const VibeIcon = getVibeIcon(vibe);
@@ -376,7 +376,7 @@ const CardFront = memo(function CardFront({
             </span>
           </div>
 
-          <h2 className={questionClass}>
+          <h2 className={`${questionClass} max-h-[280px] overflow-y-auto`}>
             {question}
           </h2>
           {questionId && (
@@ -521,7 +521,7 @@ const CardBack = memo(function CardBack({
 
           <p
             className={vibeClass}
-            style={{...vibeFont, textShadow: '0 4px 12px rgba(0,0,0,0.25)', transform: 'rotate(-3deg)'}}
+            style={{...vibeFont, textShadow: '0 3px 8px rgba(0, 0, 0, 0.2)', transform: 'rotate(-3deg)'}}
           >
             {vibe}
           </p>
