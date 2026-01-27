@@ -1,9 +1,9 @@
 // File: components/universal-flip-card/UniversalFlipCard.tsx
 // Created: 2024-12-05
-// Version: 1.4.0
-// Last Version: 1.3.0
+// Version: 1.5.0
+// Last Version: 1.4.0
 // RelationFlips™ - Universal Flip Card Component
-// CHANGE: Added ADA compliance (reduced motion, keyboard nav, ARIA labels, focus states) and improved responsiveness
+// CHANGE: Added styling overrides support for portable export system
 
 'use client';
 
@@ -14,6 +14,20 @@ import { MessageSquareHeart, ArrowLeft, ArrowRight, Snowflake, Zap, Flame, Light
 import type { UniversalCardProps, CardAnimationState } from './types';
 import { getFoundationColor } from './config/foundations';
 import { ANIMATION_CONFIG, EASE_OUT_QUART } from './config/animations';
+import { DEFAULT_EXPORT_CONFIG, mergeStyling, type StylingConfiguration } from '@/lib/animation-theme/export-schema';
+import {
+  getCardFrontContainerStyle,
+  getCardBackContainerStyle,
+  getHeaderBarStyle,
+  getQuestionStyle,
+  getFoundationFrontStyle,
+  getFoundationBackStyle,
+  getVibeFrontStyle,
+  getVibeBackStyle,
+  getLogoIconSize,
+  getVibeIconSize,
+  getLogoIconStyle
+} from '@/lib/animation-theme/styling-utils';
 
 const pacifico = Pacifico({
   weight: '400',
@@ -61,10 +75,14 @@ export const UniversalFlipCard = memo(function UniversalFlipCard({
   onWhyItMattersClick,
   onBookClick,
   className = '',
-  animationOverrides
+  animationOverrides,
+  stylingOverrides
 }: UniversalCardProps) {
   const foundationColor = getFoundationColor(foundation);
   const isExiting = animationState === 'exiting';
+
+  // Merge styling overrides with defaults
+  const styling = mergeStyling(DEFAULT_EXPORT_CONFIG.styling, stylingOverrides);
 
   // ADA: Respect user's reduced motion preference
   const prefersReducedMotion = useReducedMotion();
@@ -207,6 +225,7 @@ export const UniversalFlipCard = memo(function UniversalFlipCard({
             foundationColor={foundationColor}
             animConfig={animConfig}
             prefersReducedMotion={prefersReducedMotion ?? false}
+            styling={styling}
             onCardClick={handleCardClick}
             onKeyDown={handleKeyDown}
             onWhyItMattersClick={onWhyItMattersClick}
@@ -230,6 +249,7 @@ interface CardInnerProps {
   foundationColor: string;
   animConfig: typeof ANIMATION_CONFIG;
   prefersReducedMotion: boolean;
+  styling: StylingConfiguration;
   onCardClick: () => void;
   onKeyDown: (e: React.KeyboardEvent) => void;
   onWhyItMattersClick?: () => void;
@@ -249,6 +269,7 @@ const CardInner = memo(function CardInner({
   foundationColor,
   animConfig,
   prefersReducedMotion,
+  styling,
   onCardClick,
   onKeyDown,
   onWhyItMattersClick,
@@ -291,6 +312,7 @@ const CardInner = memo(function CardInner({
           hasBook={hasBook}
           isMobile={isMobile}
           foundationColor={foundationColor}
+          styling={styling}
           onWhyItMattersClick={onWhyItMattersClick}
           onBookClick={onBookClick}
         />
@@ -300,6 +322,7 @@ const CardInner = memo(function CardInner({
           vibe={vibe}
           isMobile={isMobile}
           foundationColor={foundationColor}
+          styling={styling}
         />
       </motion.div>
     </div>
@@ -315,6 +338,7 @@ interface CardFaceProps {
   hasBook?: boolean;
   isMobile?: boolean;
   foundationColor: string;
+  styling: StylingConfiguration;
   onWhyItMattersClick?: () => void;
   onBookClick?: () => void;
 }
@@ -328,23 +352,21 @@ const CardFront = memo(function CardFront({
   hasBook,
   isMobile,
   foundationColor,
+  styling,
   onWhyItMattersClick,
   onBookClick
 }: CardFaceProps) {
-  // Mobile-first responsive (production) with testing override
-  const headerBarClass = isMobile === undefined ? "h-3 sm:h-4" : isMobile ? "h-3" : "h-4";
-  const containerClass = isMobile === undefined
-    ? "flex flex-col h-full p-5 sm:p-6 md:p-8 pt-8 sm:pt-10"
-    : isMobile
-      ? "flex flex-col h-full p-5 pt-8"
-      : "flex flex-col h-full p-8 pt-10";
+  // Styling: Use configuration from export schema (with overrides if provided)
+  const headerBarStyle = getHeaderBarStyle(styling, isMobile, foundationColor);
+  const containerStyle = getCardFrontContainerStyle(styling, isMobile);
+  const questionStyle = getQuestionStyle(styling, isMobile);
+  const foundationStyle = getFoundationFrontStyle(styling, foundationColor);
+  const vibeStyle = getVibeFrontStyle(styling);
+  const vibeIconSize = getVibeIconSize(styling, isMobile);
+
+  // Keep basic layout classes (flexbox, spacing) that don't conflict with style config
   const headerMarginClass = isMobile === undefined ? "flex-shrink-0 mb-4 sm:mb-5" : "flex-shrink-0 mb-4";
   const metaMarginClass = isMobile === undefined ? "flex items-center justify-between mb-3 sm:mb-4" : "flex items-center justify-between mb-3";
-  const questionClass = isMobile === undefined
-    ? "text-2xl sm:text-3xl font-bold text-gray-900 leading-snug"
-    : isMobile
-      ? "text-2xl font-bold text-gray-900 leading-snug"
-      : "text-3xl font-bold text-gray-900 leading-snug";
   const iconClass = isMobile === undefined ? "w-4 h-4 sm:w-5 sm:h-5 text-gray-300" : "w-4 h-4 text-gray-300";
 
   return (
@@ -356,27 +378,27 @@ const CardFront = memo(function CardFront({
         transform: 'rotateY(0deg)'
       }}
     >
-      <div className={headerBarClass} style={{ backgroundColor: foundationColor }} />
+      <div style={headerBarStyle} />
 
-      <div className={containerClass}>
+      <div style={containerStyle}>
         <div className={headerMarginClass}>
           <div className={metaMarginClass}>
             <span
-              className="text-base uppercase tracking-wide font-semibold"
-              style={{ color: foundationColor }}
+              className="uppercase tracking-wide font-semibold"
+              style={foundationStyle}
             >
               {foundation}
             </span>
-            <span className="flex items-center gap-1.5 text-base text-gray-500 uppercase tracking-wide">
+            <span className="flex items-center gap-1.5 uppercase tracking-wide" style={vibeStyle}>
               {vibe} vibe
               {(() => {
                 const VibeIcon = getVibeIcon(vibe);
-                return <VibeIcon className="w-4 h-4" />;
+                return <VibeIcon style={{ width: vibeIconSize.width, height: vibeIconSize.height }} />;
               })()}
             </span>
           </div>
 
-          <h2 className={`${questionClass} max-h-[280px] overflow-y-auto`}>
+          <h2 className="max-h-[280px] overflow-y-auto" style={questionStyle}>
             {question}
           </h2>
           {questionId && (
@@ -434,13 +456,15 @@ interface CardBackProps {
   vibe: string;
   isMobile?: boolean;
   foundationColor: string;
+  styling: StylingConfiguration;
 }
 
 const CardBack = memo(function CardBack({
   foundation,
   vibe,
   isMobile,
-  foundationColor
+  foundationColor,
+  styling
 }: CardBackProps) {
   // Helper to split "Emotional Intelligence" into two lines
   const formatFoundation = (foundation: string) => {
@@ -455,46 +479,24 @@ const CardBack = memo(function CardBack({
     return foundation;
   };
 
-  // CONSISTENT SIZING: Mobile-first with larger desktop sizes
-  // These sizes match DiscardPile exactly and are consistent within each breakpoint
-  const containerClass = isMobile === undefined
-    ? "absolute inset-0 w-full h-full rounded-2xl shadow-2xl flex flex-col items-center justify-between px-6 py-6 sm:px-10 sm:py-8"
-    : isMobile
-      ? "absolute inset-0 w-full h-full rounded-2xl shadow-2xl flex flex-col items-center justify-between px-6 py-6"
-      : "absolute inset-0 w-full h-full rounded-2xl shadow-2xl flex flex-col items-center justify-between px-10 py-8";
-
-  // FIXED within breakpoint: w-11 h-11 on mobile, w-16 h-16 on desktop (LARGER)
-  const iconClass = isMobile === undefined
-    ? "w-11 h-11 sm:w-16 sm:h-16 text-white"
-    : isMobile
-      ? "w-11 h-11 text-white"
-      : "w-16 h-16 text-white";
-
-  // FIXED within breakpoint: text-lg on mobile, text-3xl on desktop (LARGER)
-  const foundationClass = isMobile === undefined
-    ? "text-lg sm:text-3xl text-white uppercase tracking-wider text-center mb-2 px-2 leading-tight"
-    : isMobile
-      ? "text-lg text-white uppercase tracking-wider text-center mb-2 px-2 leading-tight"
-      : "text-3xl text-white uppercase tracking-wider text-center mb-2 px-2 leading-tight";
-
-  // FIXED within breakpoint: text-xl on mobile, text-3xl on desktop (SMALLER, was text-2xl/text-5xl)
-  const vibeClass = isMobile === undefined
-    ? "text-xl sm:text-3xl text-white font-normal text-center"
-    : isMobile
-      ? "text-xl text-white font-normal text-center"
-      : "text-3xl text-white font-normal text-center";
+  // Styling: Use configuration from export schema (with overrides if provided)
+  const containerStyle = getCardBackContainerStyle(styling, isMobile, foundationColor);
+  const logoIconSize = getLogoIconSize(styling, isMobile);
+  const logoIconStyle = getLogoIconStyle(styling);
+  const foundationStyle = getFoundationBackStyle(styling, isMobile);
+  const vibeStyle = getVibeBackStyle(styling, isMobile);
 
   // Footer icon stays small
   const footerIconClass = "w-4 h-4 text-white/60";
 
   return (
     <div
-      className={containerClass}
+      className="absolute inset-0 w-full h-full rounded-2xl shadow-2xl"
       style={{
+        ...containerStyle,
         backfaceVisibility: 'hidden',
         WebkitBackfaceVisibility: 'hidden',
-        transform: 'rotateY(180deg)',
-        backgroundColor: foundationColor
+        transform: 'rotateY(180deg)'
       }}
     >
       <div></div>
@@ -502,26 +504,27 @@ const CardBack = memo(function CardBack({
       <div className="flex flex-col items-center w-full">
         <div className="flex justify-center mb-3">
           <MessageSquareHeart
-            className={iconClass}
-            strokeWidth={2}
-            style={{ filter: 'drop-shadow(0 3px 8px rgba(0, 0, 0, 0.2))' }}
+            className="text-white"
+            strokeWidth={styling.icons.logo.strokeWidth}
+            style={{
+              width: logoIconSize.width,
+              height: logoIconSize.height,
+              ...logoIconStyle
+            }}
           />
         </div>
 
         <div className="w-full text-center">
           <h3
-            className={foundationClass}
-            style={{
-              ...montserratFont,
-              textShadow: '0 3px 8px rgba(0, 0, 0, 0.2)'
-            }}
+            className="uppercase tracking-wider text-center mb-2 px-2"
+            style={foundationStyle}
           >
             {formatFoundation(foundation)}
           </h3>
 
           <p
-            className={vibeClass}
-            style={{...vibeFont, textShadow: '0 3px 8px rgba(0, 0, 0, 0.2)', transform: 'rotate(-3deg)'}}
+            className="font-normal text-center"
+            style={vibeStyle}
           >
             {vibe}
           </p>

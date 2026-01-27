@@ -126,6 +126,7 @@ export interface TypographyStyle {
   textTransform?: 'uppercase' | 'lowercase' | 'capitalize' | 'none';
   letterSpacing?: string;
   textShadow?: string;
+  transform?: string;
   useFoundationColor?: boolean;
 }
 
@@ -174,6 +175,12 @@ export interface StylingConfiguration {
   typography: TypographyConfiguration;
   icons: IconConfiguration;
 }
+
+/**
+ * Styling overrides that can be passed to components
+ * All fields are optional to allow partial overrides
+ */
+export type StylingOverrides = Partial<StylingConfiguration>;
 
 // ================================================================
 // FOUNDATION COLORS
@@ -359,40 +366,40 @@ export const DEFAULT_EXPORT_CONFIG: DeckAnimationExport = {
     cardFront: {
       background: '#ffffff',
       padding: {
-        mobile: '1.25rem',
-        desktop: '2rem'
+        mobile: '1.25rem',  // p-5
+        desktop: '2rem'      // p-8
       },
       paddingTop: {
-        mobile: '1rem',
-        desktop: '1.25rem'
+        mobile: '2rem',      // pt-8
+        desktop: '2.5rem'    // pt-10
       },
       headerBar: {
         height: {
-          mobile: '0.75rem',
-          desktop: '1rem'
+          mobile: '0.75rem', // h-3
+          desktop: '1rem'    // h-4
         }
       }
     },
     cardBack: {
       useFoundationColor: true,
       padding: {
-        mobile: '1.5rem',
-        desktop: '2.5rem'
+        mobile: '1.5rem',    // p-6
+        desktop: '2rem'      // p-8
       }
     },
     typography: {
       question: {
         fontSize: {
-          mobile: '1.5rem',
-          desktop: '1.5rem'
+          mobile: '1.5rem',   // text-2xl
+          desktop: '1.875rem' // text-3xl
         },
         fontWeight: 700,
         lineHeight: 'snug',
-        color: '#333333'
+        color: '#111827'      // text-gray-900
       },
       foundation: {
         front: {
-          fontSize: '0.875rem',
+          fontSize: '1rem',   // text-base
           fontWeight: 600,
           textTransform: 'uppercase',
           letterSpacing: '0.025em',
@@ -400,39 +407,41 @@ export const DEFAULT_EXPORT_CONFIG: DeckAnimationExport = {
         },
         back: {
           fontSize: {
-            mobile: '1rem',
-            desktop: '1.25rem'
+            mobile: '1.125rem', // text-lg
+            desktop: '1.875rem' // text-3xl
           },
           fontFamily: "system-ui, -apple-system, 'Segoe UI', sans-serif",
           fontWeight: 800,
           textTransform: 'uppercase',
           letterSpacing: '0.05em',
           color: '#ffffff',
+          lineHeight: 'tight',
           textShadow: '0 3px 8px rgba(0, 0, 0, 0.2)'
         }
       },
       vibe: {
         front: {
-          fontSize: '0.875rem',
-          color: '#6b7280',
+          fontSize: '1rem',   // text-base
+          color: '#6b7280',   // text-gray-500
           textTransform: 'uppercase',
           letterSpacing: '0.025em'
         },
         back: {
           fontSize: {
-            mobile: '1.25rem',
-            desktop: '1.875rem'
+            mobile: '1.25rem',  // text-xl
+            desktop: '1.875rem' // text-3xl
           },
           fontFamily: "'Pacifico', cursive",
           fontWeight: 400,
           color: '#ffffff',
-          textShadow: '0 4px 12px rgba(0,0,0,0.25)'
+          textShadow: '0 3px 8px rgba(0, 0, 0, 0.2)',
+          transform: 'rotate(-3deg)'
         }
       },
       branding: {
         fontSize: {
           mobile: '0.75rem',
-          desktop: '0.875rem'
+          desktop: '0.75rem'
         },
         color: {
           front: '#d4d4d4',
@@ -443,7 +452,7 @@ export const DEFAULT_EXPORT_CONFIG: DeckAnimationExport = {
     icons: {
       vibe: {
         size: {
-          mobile: '1rem',
+          mobile: '1rem',     // w-4 h-4
           desktop: '1rem'
         },
         color: {
@@ -453,8 +462,8 @@ export const DEFAULT_EXPORT_CONFIG: DeckAnimationExport = {
       },
       logo: {
         size: {
-          mobile: '2.5rem',
-          desktop: '3rem'
+          mobile: '2.75rem',  // w-11 h-11
+          desktop: '4rem'     // w-16 h-16
         },
         strokeWidth: 2,
         dropShadow: '0 3px 8px rgba(0, 0, 0, 0.2)'
@@ -651,4 +660,126 @@ export function downloadExport(exportData: DeckAnimationExport): void {
 export async function copyExportToClipboard(exportData: DeckAnimationExport): Promise<void> {
   const json = JSON.stringify(exportData, null, 2);
   await navigator.clipboard.writeText(json);
+}
+
+/**
+ * Convert ResponsiveValue or string to actual value based on isMobile
+ */
+export function resolveResponsiveValue(
+  value: string | ResponsiveValue,
+  isMobile?: boolean
+): string {
+  if (typeof value === 'string') return value;
+  if (isMobile === undefined) return value.mobile; // Default to mobile
+  return isMobile ? value.mobile : value.desktop;
+}
+
+/**
+ * Convert TypographyStyle to inline React style object
+ */
+export function typographyStyleToInline(
+  style: TypographyStyle,
+  isMobile?: boolean,
+  foundationColor?: string
+): React.CSSProperties {
+  const result: React.CSSProperties = {};
+
+  if (style.fontSize) {
+    result.fontSize = resolveResponsiveValue(style.fontSize, isMobile);
+  }
+  if (style.fontWeight) result.fontWeight = style.fontWeight;
+  if (style.lineHeight) result.lineHeight = style.lineHeight;
+  if (style.fontFamily) result.fontFamily = style.fontFamily;
+  if (style.letterSpacing) result.letterSpacing = style.letterSpacing;
+  if (style.textShadow) result.textShadow = style.textShadow;
+  if (style.transform) result.transform = style.transform;
+  if (style.textTransform) result.textTransform = style.textTransform;
+
+  // Use foundation color if specified, otherwise use explicit color
+  if (style.useFoundationColor && foundationColor) {
+    result.color = foundationColor;
+  } else if (style.color) {
+    result.color = style.color;
+  }
+
+  return result;
+}
+
+/**
+ * Get icon size from styling configuration
+ */
+export function getIconSize(
+  iconConfig: IconConfiguration['logo'] | IconConfiguration['vibe'],
+  isMobile?: boolean
+): string {
+  return resolveResponsiveValue(iconConfig.size, isMobile);
+}
+
+/**
+ * Deep merge styling overrides with base styling
+ */
+export function mergeStyling(
+  base: StylingConfiguration,
+  overrides?: StylingOverrides
+): StylingConfiguration {
+  if (!overrides) return base;
+
+  return {
+    cardFront: {
+      ...base.cardFront,
+      ...overrides.cardFront,
+      headerBar: {
+        ...base.cardFront.headerBar,
+        ...overrides.cardFront?.headerBar
+      }
+    },
+    cardBack: {
+      ...base.cardBack,
+      ...overrides.cardBack
+    },
+    typography: {
+      question: {
+        ...base.typography.question,
+        ...overrides.typography?.question
+      },
+      foundation: {
+        front: {
+          ...base.typography.foundation.front,
+          ...overrides.typography?.foundation?.front
+        },
+        back: {
+          ...base.typography.foundation.back,
+          ...overrides.typography?.foundation?.back
+        }
+      },
+      vibe: {
+        front: {
+          ...base.typography.vibe.front,
+          ...overrides.typography?.vibe?.front
+        },
+        back: {
+          ...base.typography.vibe.back,
+          ...overrides.typography?.vibe?.back
+        }
+      },
+      branding: {
+        ...base.typography.branding,
+        ...overrides.typography?.branding
+      }
+    },
+    icons: {
+      vibe: {
+        ...base.icons.vibe,
+        ...overrides.icons?.vibe
+      },
+      logo: {
+        ...base.icons.logo,
+        ...overrides.icons?.logo
+      },
+      enrichment: {
+        ...base.icons.enrichment,
+        ...overrides.icons?.enrichment
+      }
+    }
+  };
 }
