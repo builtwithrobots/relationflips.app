@@ -1,9 +1,9 @@
 // File: components/landing/HeroCardDemo.tsx
 // Created: 2026-01-27
-// Version: 1.0.1
-// Last Version: 1.0.0
+// Version: 1.0.2
+// Last Version: 1.0.1
 // RelationFlips™ - Hero Section Card Demo
-// CHANGE: Removed questionId from card display for cleaner hero presentation
+// CHANGE: Reduced pile randomness (maxSkew: 0.5, maxRotation: 1.0) for more aligned stack
 
 'use client';
 
@@ -54,8 +54,8 @@ export function HeroCardDemo({ className = '' }: HeroCardDemoProps) {
     autoPlay: true,
     initialPileSize: 0,
     pileRandomness: {
-      maxSkew: 2.5,
-      maxRotation: 2.0
+      maxSkew: 0.5,
+      maxRotation: 1.0
     }
   });
 
