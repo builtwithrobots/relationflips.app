@@ -201,7 +201,7 @@ export const StandardActiveSession: React.FC<StandardActiveSessionProps> = ({
   useEffect(() => {
     if (animationStartedRef.current) return;
 
-    if (totalQuestionsLoaded > 0 && isConfigReady) {
+    if (totalQuestionsLoaded > 0) {
       console.log('[StandardSession] Starting animation sequence...');
       animationStartedRef.current = true;
 
@@ -221,7 +221,7 @@ export const StandardActiveSession: React.FC<StandardActiveSessionProps> = ({
       };
     }
   // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [totalQuestionsLoaded, isConfigReady]);
+  }, [totalQuestionsLoaded]);
 
   // ============================================================================
   // VIBECHECK - Handle vibe change with smooth transition
@@ -405,7 +405,7 @@ export const StandardActiveSession: React.FC<StandardActiveSessionProps> = ({
   // ============================================================================
   // LOADING STATE
   // ============================================================================
-  if (loading || !isConfigReady) {
+  if (loading) {
     return (
       <div className="min-h-screen flex items-center justify-center bg-gradient-to-br from-[#ffd9c0] via-white to-[#ff6f61]">
         <motion.div initial={{ opacity: 0, scale: 0.9 }} animate={{ opacity: 1, scale: 1 }} className="text-center">
