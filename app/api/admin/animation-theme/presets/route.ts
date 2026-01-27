@@ -191,13 +191,7 @@ export async function DELETE(request: NextRequest) {
       );
     }
 
-    // First, unassign any components using this preset
-    await supabase
-      .from('component_animation_registry')
-      .update({ assigned_preset_id: null })
-      .eq('assigned_preset_id', id);
-
-    // Then delete the preset
+    // Delete the preset
     const { error } = await supabase
       .from('animation_presets')
       .delete()
