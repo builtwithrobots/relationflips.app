@@ -1,14 +1,16 @@
 // File: components/landing/HeroSection.tsx
 // Created: 2026-01-25
-// Version: 1.0.0
+// Version: 2.0.0
+// Last Version: 1.0.0
 // RelationFlips™ - Landing Page Hero Section
-// Purpose: Main hero with headline, CTA, and card demo
+// CHANGE: Integrated HeroCardDemo with auto-playing card animation
 
 'use client';
 
 import { motion } from 'framer-motion';
 import { SignUpButton, SignedIn, SignedOut } from '@clerk/nextjs';
 import { Container } from '@/components/ui/Container';
+import { HeroCardDemo } from './HeroCardDemo';
 
 export interface HeroSectionProps {
   className?: string;
@@ -89,20 +91,14 @@ export function HeroSection({ className = '' }: HeroSectionProps) {
             </div>
           </motion.div>
 
-          {/* Right: Placeholder */}
+          {/* Right: Card Demo */}
           <motion.div
             initial={{ opacity: 0, x: 50 }}
             animate={{ opacity: 1, x: 0 }}
             transition={{ duration: 0.8, ease: 'easeOut', delay: 0.2 }}
             className="flex justify-center items-center"
           >
-            <div className="w-[380px] h-[532px] bg-gradient-to-br from-coral-100 to-primary-100 rounded-2xl shadow-xl flex items-center justify-center">
-              <div className="text-center p-8">
-                <div className="text-6xl mb-4">💬</div>
-                <p className="text-xl font-semibold text-gray-700">Card Demo</p>
-                <p className="text-sm text-gray-500 mt-2">Coming Soon</p>
-              </div>
-            </div>
+            <HeroCardDemo />
           </motion.div>
         </div>
       </Container>
