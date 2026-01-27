@@ -1,63 +1,33 @@
 // File: components/landing/CardFlipDemo.tsx
 // Created: 2026-01-25
-// Version: 5.0.0
-// Last Version: 4.0.0
+// Version: 6.0.0
+// Last Version: 5.0.0
 // RelationFlips™ - Landing Page Card Flip Demo
-// CHANGES v5.0.0: Fetch real questions from database spanning all 12 foundations
+// CHANGES v6.0.0: Use hardcoded questions for waitlist hero with new animation config
 // Purpose: Interactive card flip demonstration for hero section
 
 'use client';
 
-import { useState, useEffect } from 'react';
+import { useMemo } from 'react';
 import { UniversalFlipCard, DiscardPile } from '@/components/universal-flip-card';
 import { useCardAnimation } from '@/components/universal-flip-card/hooks';
-import type { VibeLevel } from '@/components/universal-flip-card/types';
 import type { CardData } from '@/components/universal-flip-card/hooks/useCardAnimation';
-import animationConfig from '@/lib/animation-configs/card-flip-demo.json';
+import { WAITLIST_DEMO_QUESTIONS } from '@/lib/data/waitlist-demo-questions';
+import animationConfig from '@/lib/animation-configs/waitlist-hero.json';
 
 interface CardFlipDemoProps {
   className?: string;
 }
 
 export function CardFlipDemo({ className = '' }: CardFlipDemoProps) {
-  // Fetch questions from database
-  const [questions, setQuestions] = useState<CardData[]>([]);
-  const [questionsLoading, setQuestionsLoading] = useState(true);
-  const [questionsError, setQuestionsError] = useState<string | null>(null);
-
-  // Fetch questions on mount
-  useEffect(() => {
-    async function fetchQuestions() {
-      try {
-        setQuestionsLoading(true);
-        setQuestionsError(null);
-
-        const response = await fetch('/api/questions/landing');
-
-        if (!response.ok) {
-          throw new Error('Failed to fetch questions');
-        }
-
-        const data = await response.json();
-
-        // Transform API response to CardData format
-        const cards: CardData[] = data.questions.map((q: any) => ({
-          id: q.id,
-          question: q.question,
-          foundation: q.foundation,
-          vibe: q.vibe as VibeLevel
-        }));
-
-        setQuestions(cards);
-      } catch (error) {
-        console.error('Error fetching landing questions:', error);
-        setQuestionsError('Failed to load questions');
-      } finally {
-        setQuestionsLoading(false);
-      }
-    }
-
-    fetchQuestions();
+  // Use hardcoded questions for the demo
+  const questions: CardData[] = useMemo(() => {
+    return WAITLIST_DEMO_QUESTIONS.map((q) => ({
+      id: q.id,
+      question: q.question,
+      foundation: q.foundation,
+      vibe: q.vibe
+    }));
   }, []);
 
   // Use the same hook as deck testing with brand default settings
@@ -94,35 +64,6 @@ export function CardFlipDemo({ className = '' }: CardFlipDemoProps) {
       rest: animationConfig.animation.rest
     }
   });
-
-  // Show loading state while questions load
-  if (questionsLoading || questions.length === 0) {
-    return (
-      <div className={`relative ${className}`}>
-        <div className="w-full flex justify-center">
-          <div className="relative w-[380px] h-[532px] flex items-center justify-center">
-            <div className="text-gray-400">Loading...</div>
-          </div>
-        </div>
-      </div>
-    );
-  }
-
-  // Show error state if questions failed to load
-  if (questionsError) {
-    return (
-      <div className={`relative ${className}`}>
-        <div className="w-full flex justify-center">
-          <div className="relative w-[380px] h-[532px] flex items-center justify-center">
-            <div className="text-red-500 text-center">
-              <p>Failed to load questions</p>
-              <p className="text-sm text-gray-500 mt-2">Please refresh the page</p>
-            </div>
-          </div>
-        </div>
-      </div>
-    );
-  }
 
   return (
     <div className={`relative ${className}`}>
