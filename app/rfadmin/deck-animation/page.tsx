@@ -270,6 +270,7 @@ export default function DeckAnimationPage() {
     pile_y_offset: 2,
     pile_max_skew: 2.5,
     pile_max_rotation: 2.0,
+    easing_curve: [0.16, 1, 0.3, 1],
   });
 
   // Card animation hook
@@ -379,6 +380,7 @@ export default function DeckAnimationPage() {
       pile_y_offset: preset.pile_y_offset,
       pile_max_skew: Number(preset.pile_max_skew) || 2.5,
       pile_max_rotation: Number(preset.pile_max_rotation) || 2.0,
+      easing_curve: preset.easing_curve || [0.16, 1, 0.3, 1],
     });
     setEditingPreset(preset);
     setIsCreating(false);
@@ -401,6 +403,7 @@ export default function DeckAnimationPage() {
       pile_y_offset: 2,
       pile_max_skew: 2.5,
       pile_max_rotation: 2.0,
+      easing_curve: [0.16, 1, 0.3, 1],
     });
     setEditingPreset(null);
     setIsCreating(true);
