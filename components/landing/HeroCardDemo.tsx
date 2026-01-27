@@ -1,9 +1,9 @@
 // File: components/landing/HeroCardDemo.tsx
 // Created: 2026-01-27
-// Version: 1.0.9
-// Last Version: 1.0.8
+// Version: 1.0.10
+// Last Version: 1.0.9
 // RelationFlips™ - Hero Section Card Demo
-// CHANGE: Increased gap between card and controls (gap-10) to accommodate discard pile drift
+// CHANGE: Increased play/pause button width to w-16 for better visual balance
 
 'use client';
 
@@ -96,7 +96,7 @@ export function HeroCardDemo({ className = '' }: HeroCardDemoProps) {
             {/* Play/Pause - Compact */}
             <button
               onClick={() => setIsAutoPlaying(!isAutoPlaying)}
-              className="flex items-center justify-center w-12 py-4 rounded-xl bg-gradient-to-r from-coral-500 to-coral-600 hover:from-coral-600 hover:to-coral-700 text-white shadow-lg hover:shadow-xl transition-all"
+              className="flex items-center justify-center w-16 py-4 rounded-xl bg-gradient-to-r from-coral-500 to-coral-600 hover:from-coral-600 hover:to-coral-700 text-white shadow-lg hover:shadow-xl transition-all"
               aria-label={isAutoPlaying ? 'Pause card demo' : 'Play card demo'}
             >
               {isAutoPlaying ? (
