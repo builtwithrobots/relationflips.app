@@ -1,9 +1,9 @@
 // File: components/universal-flip-card/UniversalFlipCard.tsx
 // Created: 2024-12-05
-// Version: 1.5.0
-// Last Version: 1.4.0
+// Version: 1.5.1
+// Last Version: 1.5.0
 // RelationFlips™ - Universal Flip Card Component
-// CHANGE: Added styling overrides support for portable export system
+// CHANGE: Removed "vibe" text from vibe indicator, now shows only vibe level + icon
 
 'use client';
 
@@ -390,7 +390,7 @@ const CardFront = memo(function CardFront({
               {foundation}
             </span>
             <span className="flex items-center gap-1.5 uppercase tracking-wide" style={vibeStyle}>
-              {vibe} vibe
+              {vibe}
               {(() => {
                 const VibeIcon = getVibeIcon(vibe);
                 return <VibeIcon style={{ width: vibeIconSize.width, height: vibeIconSize.height }} />;
