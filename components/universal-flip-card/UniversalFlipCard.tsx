@@ -442,30 +442,38 @@ const CardBack = memo(function CardBack({
   isMobile,
   foundationColor
 }: CardBackProps) {
-  // Mobile-first responsive (production) with testing override
+  // Helper to split "Emotional Intelligence" into two lines
+  const formatFoundation = (foundation: string) => {
+    if (foundation === 'Emotional Intelligence') {
+      return (
+        <>
+          <span className="block">Emotional</span>
+          <span className="block">Intelligence</span>
+        </>
+      );
+    }
+    return foundation;
+  };
+
+  // Fixed sizes - no responsive breakpoints to ensure consistency across all states
+  // Mobile-first design with single size
   const containerClass = isMobile === undefined
     ? "absolute inset-0 w-full h-full rounded-2xl shadow-2xl flex flex-col items-center justify-between px-6 py-6 sm:px-10 sm:py-8"
     : isMobile
       ? "absolute inset-0 w-full h-full rounded-2xl shadow-2xl flex flex-col items-center justify-between px-6 py-6"
       : "absolute inset-0 w-full h-full rounded-2xl shadow-2xl flex flex-col items-center justify-between px-10 py-8";
-  const iconClass = isMobile === undefined
-    ? "w-10 h-10 sm:w-12 sm:h-12 text-white"
-    : isMobile
-      ? "w-10 h-10 text-white"
-      : "w-12 h-12 text-white";
-  const foundationClass = isMobile === undefined
-    ? "text-base sm:text-xl md:text-2xl text-white uppercase tracking-wider text-center mb-2 px-2"
-    : isMobile
-      ? "text-base text-white uppercase tracking-wider text-center mb-2 px-2"
-      : "text-xl text-white uppercase tracking-wider text-center mb-2 px-2";
-  const vibeClass = isMobile === undefined
-    ? "text-xl sm:text-3xl md:text-4xl text-white font-normal text-center"
-    : isMobile
-      ? "text-xl text-white font-normal text-center"
-      : "text-3xl text-white font-normal text-center";
-  const footerIconClass = isMobile === undefined
-    ? "w-4 h-4 sm:w-5 sm:h-5 text-white/60"
-    : "w-4 h-4 text-white/60";
+
+  // FIXED SIZES - Icon stays at w-11 h-11 in all states
+  const iconClass = "w-11 h-11 text-white";
+
+  // FIXED SIZES - Foundation name stays at text-lg in all states
+  const foundationClass = "text-lg text-white uppercase tracking-wider text-center mb-2 px-2 leading-tight";
+
+  // FIXED SIZES - Vibe stays at text-2xl in all states
+  const vibeClass = "text-2xl text-white font-normal text-center";
+
+  // Footer icon can remain small
+  const footerIconClass = "w-4 h-4 text-white/60";
 
   return (
     <div
@@ -496,7 +504,7 @@ const CardBack = memo(function CardBack({
               textShadow: '0 3px 8px rgba(0, 0, 0, 0.2)'
             }}
           >
-            {foundation}
+            {formatFoundation(foundation)}
           </h3>
 
           <p
@@ -510,7 +518,7 @@ const CardBack = memo(function CardBack({
 
       <div className="flex items-center justify-center gap-1 pb-1">
         <MessageSquareHeart className={footerIconClass} />
-        <p className="text-xs sm:text-sm text-white/60">RelationFlips™</p>
+        <p className="text-xs text-white/60">RelationFlips™</p>
       </div>
     </div>
   );
