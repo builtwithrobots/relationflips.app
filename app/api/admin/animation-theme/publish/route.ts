@@ -61,12 +61,6 @@ export async function POST(request: NextRequest) {
       return NextResponse.json({ error: 'Failed to publish preset' }, { status: 500 });
     }
 
-    // 3. Update all components without a preset to use this one
-    await supabase
-      .from('component_animation_registry')
-      .update({ assigned_preset_id: presetId })
-      .is('assigned_preset_id', null);
-
     console.log(`[Animation Theme] Preset "${preset.name}" published by admin: ${userId}`);
 
     return NextResponse.json({
