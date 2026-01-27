@@ -1,9 +1,9 @@
 // File: components/landing/HeroCardDemo.tsx
 // Created: 2026-01-27
-// Version: 1.0.0
-// Last Version: N/A (Initial Release)
+// Version: 1.0.1
+// Last Version: 1.0.0
 // RelationFlips™ - Hero Section Card Demo
-// Auto-playing card animation with vibe controls
+// CHANGE: Removed questionId from card display for cleaner hero presentation
 
 'use client';
 
@@ -69,7 +69,6 @@ export function HeroCardDemo({ className = '' }: HeroCardDemoProps) {
               question={currentCard.question}
               foundation={currentCard.foundation}
               vibe={currentCard.vibe}
-              questionId={currentCard.id}
               isMobile={isMobile}
               cardRotation={cardRotation}
               animationState={animationState}
