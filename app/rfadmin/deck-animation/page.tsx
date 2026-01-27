@@ -26,7 +26,10 @@ import {
   Layers,
   Settings2,
   Download,
-  Copy
+  Copy,
+  Snowflake,
+  Zap,
+  Flame
 } from 'lucide-react';
 import { UniversalFlipCard, DiscardPile } from '@/components/universal-flip-card';
 import { useCardAnimation } from '@/components/universal-flip-card/hooks';
@@ -192,14 +195,16 @@ export default function DeckAnimationPage() {
       }));
     }
 
-    // Fallback to generated questions
+    // Fallback to generated questions - create one for each vibe
     const vibes: VibeLevel[] = ['chill', 'bold', 'wild'];
-    return Array.from(selectedFoundations).map((foundation, index) => ({
-      id: `generated-${index}`,
-      question: FOUNDATION_QUESTIONS[foundation] || "Sample question",
-      foundation,
-      vibe: vibes[index % 3]
-    }));
+    return Array.from(selectedFoundations).flatMap((foundation) =>
+      vibes.map((vibe) => ({
+        id: `generated-${foundation}-${vibe}`,
+        question: FOUNDATION_QUESTIONS[foundation] || "Sample question",
+        foundation,
+        vibe
+      }))
+    );
   }, [selectedFoundations, dbQuestions]);
 
   // Foundation selection handlers
@@ -1126,6 +1131,49 @@ export default function DeckAnimationPage() {
                     </>
                   )}
                 </button>
+              </div>
+
+              {/* Vibe Selector */}
+              <div className="mt-6 pt-6 border-t border-gray-200">
+                <h3 className="text-sm font-semibold text-gray-700 mb-3">Vibe Filter</h3>
+                <div className="grid grid-cols-3 gap-2">
+                  <button
+                    onClick={() => setCurrentVibe('chill')}
+                    className={`flex items-center justify-center gap-1.5 px-3 py-2 rounded-lg text-sm font-medium transition-all ${
+                      currentVibe === 'chill'
+                        ? 'bg-blue-100 text-blue-700 ring-2 ring-blue-500'
+                        : 'bg-gray-100 text-gray-600 hover:bg-gray-200'
+                    }`}
+                  >
+                    <Snowflake className="w-4 h-4" />
+                    Chill
+                  </button>
+                  <button
+                    onClick={() => setCurrentVibe('bold')}
+                    className={`flex items-center justify-center gap-1.5 px-3 py-2 rounded-lg text-sm font-medium transition-all ${
+                      currentVibe === 'bold'
+                        ? 'bg-yellow-100 text-yellow-700 ring-2 ring-yellow-500'
+                        : 'bg-gray-100 text-gray-600 hover:bg-gray-200'
+                    }`}
+                  >
+                    <Zap className="w-4 h-4" />
+                    Bold
+                  </button>
+                  <button
+                    onClick={() => setCurrentVibe('wild')}
+                    className={`flex items-center justify-center gap-1.5 px-3 py-2 rounded-lg text-sm font-medium transition-all ${
+                      currentVibe === 'wild'
+                        ? 'bg-red-100 text-red-700 ring-2 ring-red-500'
+                        : 'bg-gray-100 text-gray-600 hover:bg-gray-200'
+                    }`}
+                  >
+                    <Flame className="w-4 h-4" />
+                    Wild
+                  </button>
+                </div>
+                <p className="text-xs text-gray-500 mt-2">
+                  Showing <span className="font-medium text-gray-700">{currentVibe}</span> vibe questions
+                </p>
               </div>
 
               {/* Foundation Selector */}
