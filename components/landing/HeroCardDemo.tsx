@@ -22,7 +22,7 @@ export interface HeroCardDemoProps {
 const HERO_CARD_STYLES = `
   .hero-card-compact .uppercase.tracking-wide,
   .hero-card-compact .uppercase.tracking-normal {
-    font-size: 11px !important;
+    font-size: 14px !important;
     letter-spacing: normal !important;
   }
 `;
