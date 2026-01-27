@@ -1,0 +1,41 @@
+{
+  "meta": {
+    "name": "Card Flip Demo",
+    "description": "Eye-catching animation for landing page demo",
+    "version": "1.0.0",
+    "useCase": "landing-page-demo"
+  },
+  "animation": {
+    "entry": {
+      "duration": 1.2,
+      "distance": -200,
+      "ease": [0.16, 1, 0.3, 1],
+      "settleDelay": 0.1
+    },
+    "exit": {
+      "duration": 0.5,
+      "distance": 15,
+      "ease": [0.25, 1, 0.5, 1],
+      "delayBeforeNext": 0.15
+    },
+    "flip": {
+      "duration": 0.6,
+      "ease": [0.23, 1, 0.32, 1]
+    },
+    "pile": {
+      "duration": 0.4,
+      "ease": [0.33, 1, 0.68, 1],
+      "stagger": 0.03,
+      "maxVisible": 15,
+      "spacing": 4,
+      "yOffset": 25,
+      "randomness": {
+        "maxSkew": 3,
+        "maxRotation": 4
+      }
+    },
+    "rest": 3000,
+    "autoPlay": true,
+    "respectReducedMotion": true
+  }
+}

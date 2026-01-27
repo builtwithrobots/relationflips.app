@@ -1,0 +1,41 @@
+{
+  "meta": {
+    "name": "Standard Session",
+    "description": "Animation timing optimized for flip session experience",
+    "version": "1.0.0",
+    "useCase": "active-session"
+  },
+  "animation": {
+    "entry": {
+      "duration": 1.4,
+      "distance": -180,
+      "ease": [0.16, 1, 0.3, 1],
+      "settleDelay": 0.1
+    },
+    "exit": {
+      "duration": 0.6,
+      "distance": 12,
+      "ease": [0.25, 1, 0.5, 1],
+      "delayBeforeNext": 0.15
+    },
+    "flip": {
+      "duration": 0.7,
+      "ease": [0.23, 1, 0.32, 1]
+    },
+    "pile": {
+      "duration": 0.4,
+      "ease": [0.33, 1, 0.68, 1],
+      "stagger": 0.02,
+      "maxVisible": 20,
+      "spacing": 3,
+      "yOffset": 20,
+      "randomness": {
+        "maxSkew": 2.5,
+        "maxRotation": 3
+      }
+    },
+    "rest": 2500,
+    "autoPlay": true,
+    "respectReducedMotion": true
+  }
+}
