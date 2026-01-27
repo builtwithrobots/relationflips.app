@@ -193,23 +193,19 @@ export function useCardAnimation({
 
         // Step 4: Brief pause, then new card enters
         setTimeout(() => {
-          // Reset to entering state FIRST
+          // Advance to next card AND reset animation state atomically
+          // This prevents old card from re-animating during state transition
+          setCurrentCardIndex(prev => prev + 1);
           setAnimationState('entering');
           setCardRotation(180);
 
-          // Then advance to next card (this triggers new card mount)
+          // After entry animation completes, flip to show question
           setTimeout(() => {
-            setCurrentCardIndex(prev => prev + 1);
-
-            // After entry animation completes, flip to show question
+            setAnimationState('showing');
             setTimeout(() => {
-              setAnimationState('showing');
-              setTimeout(() => {
-                setCardRotation(0);
-              }, config.entry.settleDelay * 1000);
-            }, config.entry.duration * 1000);
-          }, 50); // Small delay ensures state is set before card mounts
-
+              setCardRotation(0);
+            }, config.entry.settleDelay * 1000);
+          }, config.entry.duration * 1000);
         }, config.exit.delayBeforeNext * 1000);
 
       }, config.exit.duration * 1000);
