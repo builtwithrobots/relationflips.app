@@ -61,8 +61,8 @@ export function HeroCardDemo({ className = '' }: HeroCardDemoProps) {
 
   return (
     <div className={`flex flex-col items-center gap-6 ${className}`}>
-      {/* Card Container */}
-      <div className="relative w-full max-w-[380px] h-[532px] sm:max-w-[480px] sm:h-[672px]">
+      {/* Card Container - Fixed aspect ratio */}
+      <div className="relative w-[320px] h-[448px] sm:w-[380px] sm:h-[532px] lg:w-[420px] lg:h-[588px]">
         {currentCard && (
           <>
             <UniversalFlipCard
