@@ -58,17 +58,6 @@ interface AnimationPreset {
   published_at: string | null;
 }
 
-interface ComponentEntry {
-  id: string;
-  component_key: string;
-  display_name: string;
-  category: string;
-  assigned_preset_id: string | null;
-  scale_factor: number;
-  is_enabled: boolean;
-  preset?: { id: string; name: string; is_default: boolean } | null;
-}
-
 // All available foundations
 const ALL_FOUNDATIONS = getAllFoundations();
 
@@ -88,23 +77,12 @@ const FOUNDATION_QUESTIONS: Record<string, string> = {
   'Integrity': "What values matter most to you in our relationship?"
 };
 
-const CATEGORY_LABELS: Record<string, string> = {
-  'flip-card': 'Flip Cards',
-  'deck-pile': 'Deck Piles',
-  'selector-card': 'Selector Cards',
-  'product-card': 'Product Cards',
-  'banner': 'Banners',
-  'slideout': 'Slideouts',
-  'uncategorized': 'Uncategorized',
-};
-
 export default function DeckAnimationPage() {
   // Tab state
-  const [activeTab, setActiveTab] = useState<'presets' | 'components'>('presets');
+  const [activeTab, setActiveTab] = useState<'presets' | 'library'>('presets');
 
   // Data state
   const [presets, setPresets] = useState<AnimationPreset[]>([]);
-  const [components, setComponents] = useState<ComponentEntry[]>([]);
   const [isLoading, setIsLoading] = useState(true);
 
   // Edit state
@@ -120,17 +98,9 @@ export default function DeckAnimationPage() {
   const [showImportModal, setShowImportModal] = useState(false);
   const [importError, setImportError] = useState<string | null>(null);
 
-  // Component modal state
-  const [showAddComponentModal, setShowAddComponentModal] = useState(false);
-  const [showDeleteModal, setShowDeleteModal] = useState<ComponentEntry | null>(null);
+  // Delete confirmation state
+  const [showDeleteModal, setShowDeleteModal] = useState<AnimationPreset | null>(null);
   const [deleteConfirmText, setDeleteConfirmText] = useState('');
-  const [newComponentData, setNewComponentData] = useState({
-    component_key: '',
-    display_name: '',
-    category: 'uncategorized',
-    scale_factor: 1.0,
-  });
-  const [componentError, setComponentError] = useState('');
 
   // Preview state
   const [mobileView, setMobileView] = useState(false);
@@ -300,10 +270,7 @@ export default function DeckAnimationPage() {
   const fetchData = useCallback(async () => {
     setIsLoading(true);
     try {
-      const [presetsRes, componentsRes] = await Promise.all([
-        fetch('/api/admin/animation-theme/presets'),
-        fetch('/api/admin/animation-theme/components'),
-      ]);
+      const presetsRes = await fetch('/api/admin/animation-theme/presets');
 
       if (presetsRes.ok) {
         const data = await presetsRes.json();
@@ -331,11 +298,6 @@ export default function DeckAnimationPage() {
           });
           setEditingPreset(defaultPreset);
         }
-      }
-
-      if (componentsRes.ok) {
-        const data = await componentsRes.json();
-        setComponents(data.components || []);
       }
     } catch (error) {
       console.error('Failed to fetch data:', error);
@@ -596,115 +558,86 @@ export default function DeckAnimationPage() {
     reader.readAsText(file);
   };
 
-  // Toggle component enabled
-  const toggleComponent = async (componentId: string, currentState: boolean) => {
+  // Duplicate a preset
+  const handleDuplicatePreset = async (preset: AnimationPreset) => {
     try {
-      const res = await fetch('/api/admin/animation-theme/components', {
-        method: 'PUT',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ id: componentId, is_enabled: !currentState }),
-      });
-
-      if (res.ok) {
-        setComponents(prev =>
-          prev.map(c =>
-            c.id === componentId ? { ...c, is_enabled: !currentState } : c
-          )
-        );
-      }
-    } catch (error) {
-      console.error('Failed to toggle component:', error);
-    }
-  };
-
-  // Update component scale factor
-  const updateScaleFactor = async (componentId: string, scale_factor: number) => {
-    try {
-      const res = await fetch('/api/admin/animation-theme/components', {
-        method: 'PUT',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ id: componentId, scale_factor }),
-      });
-
-      if (res.ok) {
-        setComponents(prev =>
-          prev.map(c =>
-            c.id === componentId ? { ...c, scale_factor } : c
-          )
-        );
-      }
-    } catch (error) {
-      console.error('Failed to update scale factor:', error);
-    }
-  };
-
-  // Create new component
-  const handleCreateComponent = async () => {
-    setComponentError('');
-
-    if (!newComponentData.component_key || !newComponentData.display_name) {
-      setComponentError('Component key and display name are required');
-      return;
-    }
-
-    try {
-      const res = await fetch('/api/admin/animation-theme/components', {
+      const res = await fetch('/api/admin/animation-theme/presets', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
-          action: 'create',
-          ...newComponentData,
+          name: `${preset.name} (Copy)`,
+          description: preset.description,
+          flip_duration: preset.flip_duration,
+          entry_duration: preset.entry_duration,
+          entry_distance: preset.entry_distance,
+          exit_duration: preset.exit_duration,
+          exit_distance: preset.exit_distance,
+          rest_duration: preset.rest_duration,
+          stagger_delay: preset.stagger_delay,
+          pile_max_visible: preset.pile_max_visible,
+          pile_spacing: preset.pile_spacing,
+          pile_y_offset: preset.pile_y_offset,
+          pile_max_skew: preset.pile_max_skew,
+          pile_max_rotation: preset.pile_max_rotation,
+          easing_curve: preset.easing_curve,
         }),
       });
 
-      const data = await res.json();
-
-      if (!res.ok) {
-        setComponentError(data.error || 'Failed to create component');
-        return;
+      if (res.ok) {
+        const data = await res.json();
+        setPresets(prev => [...prev, data.preset]);
+        setExportMessage('Preset duplicated!');
+        setTimeout(() => setExportMessage(null), 2000);
       }
-
-      // Add new component to list
-      setComponents(prev => [...prev, data.component]);
-      setShowAddComponentModal(false);
-      setNewComponentData({
-        component_key: '',
-        display_name: '',
-        category: 'uncategorized',
-        scale_factor: 1.0,
-      });
     } catch (error) {
-      console.error('Failed to create component:', error);
-      setComponentError('Failed to create component');
+      console.error('Failed to duplicate preset:', error);
+      setExportMessage('Duplicate failed');
+      setTimeout(() => setExportMessage(null), 2000);
     }
   };
 
-  // Delete component
-  const handleDeleteComponent = async () => {
+  // Delete preset from library view
+  const handleDeletePresetFromLibrary = async () => {
     if (!showDeleteModal) return;
 
     try {
-      const res = await fetch(
-        `/api/admin/animation-theme/components?id=${showDeleteModal.id}`,
-        { method: 'DELETE' }
-      );
+      const res = await fetch(`/api/admin/animation-theme/presets?id=${showDeleteModal.id}`, {
+        method: 'DELETE',
+      });
 
       if (res.ok) {
-        setComponents(prev => prev.filter(c => c.id !== showDeleteModal.id));
+        setPresets(prev => prev.filter(p => p.id !== showDeleteModal.id));
         setShowDeleteModal(null);
         setDeleteConfirmText('');
       }
     } catch (error) {
-      console.error('Failed to delete component:', error);
+      console.error('Failed to delete preset:', error);
     }
   };
 
-  // Group components by category
-  const componentsByCategory = components.reduce((acc, comp) => {
-    if (!acc[comp.category]) acc[comp.category] = [];
-    acc[comp.category].push(comp);
-    return acc;
-  }, {} as Record<string, ComponentEntry[]>);
+  // Export preset from library
+  const handleExportPreset = (preset: AnimationPreset) => {
+    try {
+      const exportData = buildExportFromPreset(preset, {
+        author: 'Admin',
+        useCase: 'custom'
+      });
+      downloadExport(exportData);
+      setExportMessage('Export downloaded!');
+      setTimeout(() => setExportMessage(null), 2000);
+    } catch (error) {
+      console.error('Failed to export:', error);
+      setExportMessage('Export failed');
+      setTimeout(() => setExportMessage(null), 2000);
+    }
+  };
+
+  // Load preset into editor from library
+  const handleEditFromLibrary = (preset: AnimationPreset) => {
+    setEditingPreset(preset);
+    loadPresetIntoForm(preset);
+    setActiveTab('presets');
+  };
 
   if (isLoading) {
     return (
@@ -739,15 +672,15 @@ export default function DeckAnimationPage() {
             Presets
           </button>
           <button
-            onClick={() => setActiveTab('components')}
+            onClick={() => setActiveTab('library')}
             className={`py-4 px-1 border-b-2 font-medium text-sm ${
-              activeTab === 'components'
+              activeTab === 'library'
                 ? 'border-coral-500 text-coral-600'
                 : 'border-transparent text-gray-500 hover:text-gray-700 hover:border-gray-300'
             }`}
           >
             <Layers className="w-4 h-4 inline mr-2" />
-            Components
+            Library
           </button>
         </nav>
       </div>
@@ -1330,289 +1263,143 @@ export default function DeckAnimationPage() {
         </div>
       )}
 
-      {/* Components Tab */}
-      {activeTab === 'components' && (
+      {/* Preset Library Tab */}
+      {activeTab === 'library' && (
         <div className="space-y-6">
-          {/* Add Component Button */}
-          <div className="flex justify-end">
-            <button
-              onClick={() => setShowAddComponentModal(true)}
-              className="flex items-center gap-2 px-4 py-2 bg-coral-500 text-white rounded-lg hover:bg-coral-600"
-            >
-              <Plus className="w-4 h-4" />
-              Add Component
-            </button>
+          <div className="flex items-center justify-between">
+            <h2 className="text-2xl font-bold text-gray-900">Preset Library</h2>
+            <p className="text-sm text-gray-500">
+              {presets.length} preset{presets.length !== 1 ? 's' : ''} saved
+            </p>
           </div>
 
-          {Object.entries(componentsByCategory).map(([category, categoryComponents]) => (
-            <div key={category} className="bg-white rounded-xl shadow-lg p-6">
-              <h2 className="text-lg font-bold text-gray-900 mb-4">
-                {CATEGORY_LABELS[category] || category}
-              </h2>
-
-              <div className="space-y-3">
-                {categoryComponents.map((component) => (
-                  <div
-                    key={component.id}
-                    className={`flex items-center justify-between p-4 rounded-lg border ${
-                      component.is_enabled
-                        ? 'border-gray-200 bg-white'
-                        : 'border-gray-100 bg-gray-50'
-                    }`}
-                  >
-                    <div className="flex items-center gap-4">
-                      <button
-                        onClick={() => toggleComponent(component.id, component.is_enabled)}
-                        className={`p-2 rounded-lg transition-colors ${
-                          component.is_enabled
-                            ? 'bg-green-100 text-green-600 hover:bg-green-200'
-                            : 'bg-gray-100 text-gray-400 hover:bg-gray-200'
-                        }`}
-                      >
-                        {component.is_enabled ? (
-                          <Eye className="w-5 h-5" />
-                        ) : (
-                          <EyeOff className="w-5 h-5" />
-                        )}
-                      </button>
-
-                      <div>
-                        <span
-                          className={`font-medium ${
-                            component.is_enabled ? 'text-gray-900' : 'text-gray-400'
-                          }`}
-                        >
-                          {component.display_name}
+          {/* Preset Grid */}
+          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+            {presets.map((preset) => (
+              <div
+                key={preset.id}
+                className="bg-white rounded-xl shadow-lg overflow-hidden border border-gray-200 hover:shadow-xl transition-shadow"
+              >
+                {/* Header */}
+                <div className="p-4 border-b border-gray-100">
+                  <div className="flex items-start justify-between mb-2">
+                    <h3 className="font-bold text-lg text-gray-900 flex-1 pr-2">
+                      {preset.name}
+                    </h3>
+                    <div className="flex items-center gap-1">
+                      {preset.is_default && (
+                        <span className="px-2 py-1 bg-green-100 text-green-700 text-xs font-medium rounded">
+                          Default
                         </span>
-                        <p className="text-xs text-gray-500 font-mono">
-                          {component.component_key}
-                        </p>
-                      </div>
-                    </div>
-
-                    <div className="flex items-center gap-6">
-                      {/* Scale Factor */}
-                      <div className="flex items-center gap-2">
-                        <label className="text-xs text-gray-500">Scale:</label>
-                        <input
-                          type="number"
-                          min="0.1"
-                          max="3"
-                          step="0.1"
-                          value={component.scale_factor}
-                          onChange={(e) =>
-                            updateScaleFactor(component.id, Number(e.target.value))
-                          }
-                          className="w-16 px-2 py-1 text-sm border border-gray-300 rounded"
-                          disabled={!component.is_enabled}
-                        />
-                      </div>
-
-                      {/* Preset Assignment */}
-                      <div className="flex items-center gap-2">
-                        <label className="text-xs text-gray-500">Preset:</label>
-                        <span className="text-sm font-medium text-gray-700">
-                          {component.preset?.name || 'Default'}
-                          {component.preset?.is_default && (
-                            <span className="ml-1 text-green-600">(Active)</span>
-                          )}
+                      )}
+                      {preset.is_published && (
+                        <span className="px-2 py-1 bg-blue-100 text-blue-700 text-xs font-medium rounded">
+                          Published
                         </span>
-                      </div>
-
-                      {/* Delete Button */}
-                      <button
-                        onClick={() => setShowDeleteModal(component)}
-                        className="p-2 text-gray-400 hover:text-red-600 hover:bg-red-50 rounded-lg transition-colors"
-                        title="Delete component"
-                      >
-                        <Trash2 className="w-4 h-4" />
-                      </button>
+                      )}
                     </div>
                   </div>
-                ))}
-              </div>
-            </div>
-          ))}
-        </div>
-      )}
-
-      {/* Add Component Modal */}
-      {showAddComponentModal && (
-        <div className="fixed inset-0 bg-black/50 flex items-center justify-center z-50">
-          <div className="bg-white rounded-xl shadow-2xl w-full max-w-md p-6 m-4">
-            <div className="flex items-center justify-between mb-6">
-              <h2 className="text-xl font-bold text-gray-900">Add Component</h2>
-              <button
-                onClick={() => {
-                  setShowAddComponentModal(false);
-                  setComponentError('');
-                }}
-                className="p-2 text-gray-400 hover:text-gray-600 rounded"
-              >
-                <X className="w-5 h-5" />
-              </button>
-            </div>
-
-            <div className="space-y-4">
-              <div>
-                <label className="block text-sm font-medium text-gray-700 mb-1">
-                  Component Key <span className="text-red-500">*</span>
-                </label>
-                <input
-                  type="text"
-                  placeholder="e.g., landing-hero-card"
-                  value={newComponentData.component_key}
-                  onChange={(e) =>
-                    setNewComponentData({
-                      ...newComponentData,
-                      component_key: e.target.value.toLowerCase().replace(/[^a-z0-9-]/g, '-'),
-                    })
-                  }
-                  className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-coral-500 focus:border-coral-500 font-mono text-sm"
-                />
-                <p className="text-xs text-gray-500 mt-1">
-                  Kebab-case identifier used in code
-                </p>
-              </div>
-
-              <div>
-                <label className="block text-sm font-medium text-gray-700 mb-1">
-                  Display Name <span className="text-red-500">*</span>
-                </label>
-                <input
-                  type="text"
-                  placeholder="e.g., Landing Hero Card"
-                  value={newComponentData.display_name}
-                  onChange={(e) =>
-                    setNewComponentData({
-                      ...newComponentData,
-                      display_name: e.target.value,
-                    })
-                  }
-                  className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-coral-500 focus:border-coral-500"
-                />
-              </div>
-
-              <div>
-                <label className="block text-sm font-medium text-gray-700 mb-1">
-                  Category
-                </label>
-                <select
-                  value={newComponentData.category}
-                  onChange={(e) =>
-                    setNewComponentData({
-                      ...newComponentData,
-                      category: e.target.value,
-                    })
-                  }
-                  className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-coral-500 focus:border-coral-500"
-                >
-                  {Object.entries(CATEGORY_LABELS).map(([value, label]) => (
-                    <option key={value} value={value}>
-                      {label}
-                    </option>
-                  ))}
-                </select>
-              </div>
-
-              <div>
-                <label className="block text-sm font-medium text-gray-700 mb-1">
-                  Scale Factor
-                </label>
-                <input
-                  type="number"
-                  min="0.1"
-                  max="3"
-                  step="0.1"
-                  value={newComponentData.scale_factor}
-                  onChange={(e) =>
-                    setNewComponentData({
-                      ...newComponentData,
-                      scale_factor: Number(e.target.value),
-                    })
-                  }
-                  className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-coral-500 focus:border-coral-500"
-                />
-                <p className="text-xs text-gray-500 mt-1">
-                  1.0 = normal, 1.5 = 50% slower/larger, 0.7 = 30% faster/smaller
-                </p>
-              </div>
-
-              {componentError && (
-                <div className="p-3 bg-red-50 border border-red-200 rounded-lg text-sm text-red-700">
-                  {componentError}
+                  {preset.description && (
+                    <p className="text-sm text-gray-600 line-clamp-2">
+                      {preset.description}
+                    </p>
+                  )}
                 </div>
-              )}
 
-              <button
-                onClick={handleCreateComponent}
-                className="w-full flex items-center justify-center gap-2 px-4 py-3 bg-coral-500 text-white rounded-lg hover:bg-coral-600"
-              >
-                <Plus className="w-4 h-4" />
-                Add Component
-              </button>
-            </div>
-          </div>
-        </div>
-      )}
-
-      {/* Import JSON Modal */}
-      {showImportModal && (
-        <div className="fixed inset-0 bg-black/50 flex items-center justify-center z-50">
-          <div className="bg-white rounded-xl shadow-2xl w-full max-w-md p-6 m-4">
-            <div className="flex items-center justify-between mb-6">
-              <h2 className="text-xl font-bold text-gray-900">Import Configuration</h2>
-              <button
-                onClick={() => {
-                  setShowImportModal(false);
-                  setImportError(null);
-                }}
-                className="p-2 text-gray-400 hover:text-gray-600 rounded"
-              >
-                <X className="w-5 h-5" />
-              </button>
-            </div>
-
-            <div className="space-y-4">
-              <div className="p-4 bg-teal-50 border border-teal-200 rounded-lg">
-                <p className="text-sm text-teal-800">
-                  Import a previously exported deck animation configuration JSON file.
-                  The animation settings will be loaded into a new preset for you to review and save.
-                </p>
-              </div>
-
-              {importError && (
-                <div className="p-3 bg-red-50 border border-red-200 rounded-lg text-sm text-red-700">
-                  {importError}
+                {/* Animation Settings Preview */}
+                <div className="p-4 bg-gray-50">
+                  <div className="grid grid-cols-2 gap-3 text-xs">
+                    <div>
+                      <span className="text-gray-500">Flip:</span>
+                      <span className="ml-1 font-medium text-gray-900">
+                        {preset.flip_duration}s
+                      </span>
+                    </div>
+                    <div>
+                      <span className="text-gray-500">Entry:</span>
+                      <span className="ml-1 font-medium text-gray-900">
+                        {preset.entry_duration}s
+                      </span>
+                    </div>
+                    <div>
+                      <span className="text-gray-500">Exit:</span>
+                      <span className="ml-1 font-medium text-gray-900">
+                        {preset.exit_duration}s
+                      </span>
+                    </div>
+                    <div>
+                      <span className="text-gray-500">Rest:</span>
+                      <span className="ml-1 font-medium text-gray-900">
+                        {preset.rest_duration}s
+                      </span>
+                    </div>
+                    <div>
+                      <span className="text-gray-500">Pile:</span>
+                      <span className="ml-1 font-medium text-gray-900">
+                        {preset.pile_max_visible} cards
+                      </span>
+                    </div>
+                    <div>
+                      <span className="text-gray-500">Spacing:</span>
+                      <span className="ml-1 font-medium text-gray-900">
+                        {preset.pile_spacing}px
+                      </span>
+                    </div>
+                  </div>
                 </div>
-              )}
 
-              <div>
-                <label className="block text-sm font-medium text-gray-700 mb-2">
-                  Select JSON File
-                </label>
-                <input
-                  type="file"
-                  accept=".json,application/json"
-                  onChange={handleImportFile}
-                  className="w-full px-3 py-2 border border-gray-300 rounded-lg text-sm file:mr-4 file:py-2 file:px-4 file:rounded-lg file:border-0 file:bg-teal-50 file:text-teal-700 hover:file:bg-teal-100 file:cursor-pointer"
-                />
+                {/* Action Buttons */}
+                <div className="p-3 bg-white border-t border-gray-100 flex items-center gap-2">
+                  <button
+                    onClick={() => handleEditFromLibrary(preset)}
+                    className="flex-1 flex items-center justify-center gap-1 px-3 py-2 bg-coral-500 text-white text-sm font-medium rounded-lg hover:bg-coral-600 transition-colors"
+                    title="Edit preset"
+                  >
+                    <Settings2 className="w-4 h-4" />
+                    Edit
+                  </button>
+                  <button
+                    onClick={() => handleDuplicatePreset(preset)}
+                    className="px-3 py-2 border border-gray-300 text-gray-700 text-sm rounded-lg hover:bg-gray-50 transition-colors"
+                    title="Duplicate preset"
+                  >
+                    <Copy className="w-4 h-4" />
+                  </button>
+                  <button
+                    onClick={() => handleExportPreset(preset)}
+                    className="px-3 py-2 border border-gray-300 text-gray-700 text-sm rounded-lg hover:bg-gray-50 transition-colors"
+                    title="Export preset"
+                  >
+                    <Download className="w-4 h-4" />
+                  </button>
+                  {!preset.is_default && (
+                    <button
+                      onClick={() => setShowDeleteModal(preset)}
+                      className="px-3 py-2 border border-gray-300 text-red-600 text-sm rounded-lg hover:bg-red-50 transition-colors"
+                      title="Delete preset"
+                    >
+                      <Trash2 className="w-4 h-4" />
+                    </button>
+                  )}
+                </div>
               </div>
-
-              <p className="text-xs text-gray-500">
-                Supported format: JSON files exported from this admin panel
-              </p>
-            </div>
+            ))}
           </div>
+
+          {presets.length === 0 && (
+            <div className="text-center py-12">
+              <p className="text-gray-500">No presets found. Create one in the Presets tab.</p>
+            </div>
+          )}
         </div>
       )}
 
-      {/* Delete Confirmation Modal */}
+      {/* Delete Preset Confirmation Modal */}
       {showDeleteModal && (
         <div className="fixed inset-0 bg-black/50 flex items-center justify-center z-50">
           <div className="bg-white rounded-xl shadow-2xl w-full max-w-md p-6 m-4">
             <div className="flex items-center justify-between mb-4">
-              <h2 className="text-xl font-bold text-gray-900">Delete Component</h2>
+              <h2 className="text-xl font-bold text-gray-900">Delete Preset</h2>
               <button
                 onClick={() => {
                   setShowDeleteModal(null);
@@ -1627,18 +1414,18 @@ export default function DeckAnimationPage() {
             <div className="space-y-4">
               <div className="p-4 bg-red-50 border border-red-200 rounded-lg">
                 <p className="text-sm text-red-800">
-                  You are about to delete <strong>{showDeleteModal.display_name}</strong>.
+                  You are about to delete <strong>{showDeleteModal.name}</strong>.
                   This action cannot be undone.
                 </p>
               </div>
 
               <div>
                 <label className="block text-sm font-medium text-gray-700 mb-1">
-                  Type <span className="font-mono text-red-600">{showDeleteModal.component_key}</span> to confirm
+                  Type <span className="font-mono text-red-600">DELETE</span> to confirm
                 </label>
                 <input
                   type="text"
-                  placeholder="Type component key to confirm"
+                  placeholder="Type DELETE to confirm"
                   value={deleteConfirmText}
                   onChange={(e) => setDeleteConfirmText(e.target.value)}
                   className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-red-500 focus:border-red-500 font-mono text-sm"
@@ -1646,12 +1433,12 @@ export default function DeckAnimationPage() {
               </div>
 
               <button
-                onClick={handleDeleteComponent}
-                disabled={deleteConfirmText !== showDeleteModal.component_key}
+                onClick={handleDeletePresetFromLibrary}
+                disabled={deleteConfirmText !== 'DELETE'}
                 className="w-full flex items-center justify-center gap-2 px-4 py-3 bg-red-600 text-white rounded-lg hover:bg-red-700 disabled:opacity-50 disabled:cursor-not-allowed"
               >
                 <Trash2 className="w-4 h-4" />
-                Delete Component
+                Delete Preset
               </button>
             </div>
           </div>
