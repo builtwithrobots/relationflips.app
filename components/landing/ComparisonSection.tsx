@@ -1,9 +1,9 @@
 // File: components/landing/ComparisonSection.tsx
 // Created: 2026-01-25
-// Version: 2.0.0
-// Last Version: 1.0.0
+// Version: 2.1.0
+// Last Version: 2.0.0
 // RelationFlips™ - Comparison Section
-// CHANGE: Added InfoPopover for feature descriptions, added VibeCheck™, updated feature names
+// CHANGE: Added Life Stage Packs and Session based recipe selection features
 
 'use client';
 
@@ -28,6 +28,8 @@ interface ComparisonRow {
 const FEATURE_DESCRIPTIONS: Record<string, string> = {
   'Hundreds of curated questions': 'Over 1,500 psychology-backed questions crafted by relationship experts, covering 12 essential foundations from Trust to Emotional Intelligence.',
   'VibeCheck™': 'Our flagship feature lets you control conversation intensity with three vibes: Chill (ease in gently), Bold (dive deeper), or Wild (go all-in). Perfect for matching your mood and comfort level.',
+  'Life Stage Packs': 'Specialized question collections tailored to your relationship phase—Engagement Period, Early Marriage, Nurturing Family. Get questions that match exactly where you are in your journey.',
+  'Session based recipe selection': 'Build custom conversation sessions by choosing which foundations matter most right now. Focus on Trust and Communication one night, explore Intimacy and Vision the next.',
   'Track your progress over time': 'Watch your relationship grow with analytics tracking which foundations you explore, conversation frequency, and patterns over weeks and months.',
   'Personalized session based insights': 'After each conversation, receive AI-powered insights analyzing communication patterns, emotional depth, and growth opportunities specific to your discussion.',
   'Always accessible on your phone': 'Your entire relationship toolkit lives in your pocket. Start conversations spontaneously whether you\'re at home, on a date, or traveling together.',
@@ -47,6 +49,20 @@ export function ComparisonSection({ className = '' }: ComparisonSectionProps) {
     { 
       feature: 'VibeCheck™',
       description: FEATURE_DESCRIPTIONS['VibeCheck™'],
+      traditional: false, 
+      relationflips: true, 
+      highlight: true 
+    },
+    { 
+      feature: 'Life Stage Packs',
+      description: FEATURE_DESCRIPTIONS['Life Stage Packs'],
+      traditional: false, 
+      relationflips: true, 
+      highlight: true 
+    },
+    { 
+      feature: 'Session based recipe selection',
+      description: FEATURE_DESCRIPTIONS['Session based recipe selection'],
       traditional: false, 
       relationflips: true, 
       highlight: true 
