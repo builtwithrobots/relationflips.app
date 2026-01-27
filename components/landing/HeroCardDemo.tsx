@@ -1,9 +1,9 @@
 // File: components/landing/HeroCardDemo.tsx
 // Created: 2026-01-27
-// Version: 1.0.4
-// Last Version: 1.0.3
+// Version: 1.0.6
+// Last Version: 1.0.5
 // RelationFlips™ - Hero Section Card Demo
-// CHANGE: Moved Play/Pause into vibe button row as icon-only button (4-column grid)
+// CHANGE: Made VibeCheck™ buttons larger and more prominent (px-5 py-4, text-base, w-5 h-5 icons)
 
 'use client';
 
@@ -88,26 +88,27 @@ export function HeroCardDemo({ className = '' }: HeroCardDemoProps) {
       </div>
 
       {/* Controls */}
-      <div className="flex flex-col items-center gap-2 w-full max-w-md">
-        {/* Vibe Selector with Play/Pause */}
-        <div className="flex flex-col items-center gap-2 w-full">
-          <p className="text-sm font-medium text-gray-700">Filter by Vibe</p>
-          <div className="grid grid-cols-4 gap-2 w-full">
-            <button
-              onClick={() => setIsAutoPlaying(!isAutoPlaying)}
-              className="flex items-center justify-center px-3 py-3 rounded-lg bg-white text-coral-600 border-2 border-coral-500 hover:bg-coral-50 transition-all shadow-sm"
-              aria-label={isAutoPlaying ? 'Pause card demo' : 'Play card demo'}
-            >
-              {isAutoPlaying ? (
-                <Pause className="w-4 h-4" />
-              ) : (
-                <Play className="w-4 h-4" />
-              )}
-            </button>
+      <div className="flex flex-col items-center gap-3 w-full max-w-md">
+        {/* Play/Pause - Compact icon button */}
+        <button
+          onClick={() => setIsAutoPlaying(!isAutoPlaying)}
+          className="flex items-center justify-center w-9 h-9 rounded-lg bg-white text-coral-600 border-2 border-coral-500 hover:bg-coral-50 transition-all shadow-sm"
+          aria-label={isAutoPlaying ? 'Pause card demo' : 'Play card demo'}
+        >
+          {isAutoPlaying ? (
+            <Pause className="w-4 h-4" />
+          ) : (
+            <Play className="w-4 h-4" />
+          )}
+        </button>
 
+        {/* VibeCheck™ Selector */}
+        <div className="flex flex-col items-center gap-2 w-full">
+          <p className="text-sm font-semibold text-gray-800">Introducing VibeCheck™ - Now You Control the Vibe!</p>
+          <div className="grid grid-cols-3 gap-2 w-full">
             <button
               onClick={() => setCurrentVibe('chill')}
-              className={`flex items-center justify-center gap-1.5 px-3 py-3 rounded-lg text-sm font-medium transition-all ${
+              className={`flex items-center justify-center gap-2 px-5 py-4 rounded-lg text-base font-semibold transition-all ${
                 currentVibe === 'chill'
                   ? 'bg-blue-500 text-white shadow-lg ring-2 ring-blue-300'
                   : 'bg-white text-gray-700 border-2 border-gray-200 hover:border-blue-300 hover:bg-blue-50'
@@ -115,13 +116,13 @@ export function HeroCardDemo({ className = '' }: HeroCardDemoProps) {
               aria-label="Show chill vibe questions"
               aria-pressed={currentVibe === 'chill'}
             >
-              <Snowflake className="w-4 h-4" />
-              <span className="hidden sm:inline">Chill</span>
+              <Snowflake className="w-5 h-5" />
+              Chill
             </button>
 
             <button
               onClick={() => setCurrentVibe('bold')}
-              className={`flex items-center justify-center gap-1.5 px-3 py-3 rounded-lg text-sm font-medium transition-all ${
+              className={`flex items-center justify-center gap-2 px-5 py-4 rounded-lg text-base font-semibold transition-all ${
                 currentVibe === 'bold'
                   ? 'bg-yellow-500 text-white shadow-lg ring-2 ring-yellow-300'
                   : 'bg-white text-gray-700 border-2 border-gray-200 hover:border-yellow-300 hover:bg-yellow-50'
@@ -129,13 +130,13 @@ export function HeroCardDemo({ className = '' }: HeroCardDemoProps) {
               aria-label="Show bold vibe questions"
               aria-pressed={currentVibe === 'bold'}
             >
-              <Zap className="w-4 h-4" />
-              <span className="hidden sm:inline">Bold</span>
+              <Zap className="w-5 h-5" />
+              Bold
             </button>
 
             <button
               onClick={() => setCurrentVibe('wild')}
-              className={`flex items-center justify-center gap-1.5 px-3 py-3 rounded-lg text-sm font-medium transition-all ${
+              className={`flex items-center justify-center gap-2 px-5 py-4 rounded-lg text-base font-semibold transition-all ${
                 currentVibe === 'wild'
                   ? 'bg-red-500 text-white shadow-lg ring-2 ring-red-300'
                   : 'bg-white text-gray-700 border-2 border-gray-200 hover:border-red-300 hover:bg-red-50'
@@ -143,15 +144,15 @@ export function HeroCardDemo({ className = '' }: HeroCardDemoProps) {
               aria-label="Show wild vibe questions"
               aria-pressed={currentVibe === 'wild'}
             >
-              <Flame className="w-4 h-4" />
-              <span className="hidden sm:inline">Wild</span>
+              <Flame className="w-5 h-5" />
+              Wild
             </button>
           </div>
         </div>
 
         {/* Hint Text */}
         <p className="text-xs text-gray-500 text-center px-4">
-          Click the card to flip • {currentVibe === 'chill' ? '12' : currentVibe === 'bold' ? '12' : '12'} questions in {currentVibe} vibe
+          Click the card to flip • 12 questions in {currentVibe} vibe
         </p>
       </div>
     </div>
