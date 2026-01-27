@@ -1,9 +1,9 @@
 // File: components/landing/HeroCardDemo.tsx
 // Created: 2026-01-27
-// Version: 1.0.6
-// Last Version: 1.0.5
+// Version: 1.0.7
+// Last Version: 1.0.6
 // RelationFlips™ - Hero Section Card Demo
-// CHANGE: Made VibeCheck™ buttons larger and more prominent (px-5 py-4, text-base, w-5 h-5 icons)
+// CHANGE: Play/Pause moved to far left of vibe buttons in single row, compact width (w-12)
 
 'use client';
 
@@ -88,65 +88,68 @@ export function HeroCardDemo({ className = '' }: HeroCardDemoProps) {
       </div>
 
       {/* Controls */}
-      <div className="flex flex-col items-center gap-3 w-full max-w-md">
-        {/* Play/Pause - Compact icon button */}
-        <button
-          onClick={() => setIsAutoPlaying(!isAutoPlaying)}
-          className="flex items-center justify-center w-9 h-9 rounded-lg bg-white text-coral-600 border-2 border-coral-500 hover:bg-coral-50 transition-all shadow-sm"
-          aria-label={isAutoPlaying ? 'Pause card demo' : 'Play card demo'}
-        >
-          {isAutoPlaying ? (
-            <Pause className="w-4 h-4" />
-          ) : (
-            <Play className="w-4 h-4" />
-          )}
-        </button>
-
-        {/* VibeCheck™ Selector */}
+      <div className="flex flex-col items-center gap-2 w-full max-w-md">
+        {/* VibeCheck™ Selector with Play/Pause */}
         <div className="flex flex-col items-center gap-2 w-full">
           <p className="text-sm font-semibold text-gray-800">Introducing VibeCheck™ - Now You Control the Vibe!</p>
-          <div className="grid grid-cols-3 gap-2 w-full">
+          <div className="flex gap-2 w-full">
+            {/* Play/Pause - Compact */}
             <button
-              onClick={() => setCurrentVibe('chill')}
-              className={`flex items-center justify-center gap-2 px-5 py-4 rounded-lg text-base font-semibold transition-all ${
-                currentVibe === 'chill'
-                  ? 'bg-blue-500 text-white shadow-lg ring-2 ring-blue-300'
-                  : 'bg-white text-gray-700 border-2 border-gray-200 hover:border-blue-300 hover:bg-blue-50'
-              }`}
-              aria-label="Show chill vibe questions"
-              aria-pressed={currentVibe === 'chill'}
+              onClick={() => setIsAutoPlaying(!isAutoPlaying)}
+              className="flex items-center justify-center w-12 py-4 rounded-lg bg-white text-coral-600 border-2 border-coral-500 hover:bg-coral-50 transition-all shadow-sm"
+              aria-label={isAutoPlaying ? 'Pause card demo' : 'Play card demo'}
             >
-              <Snowflake className="w-5 h-5" />
-              Chill
+              {isAutoPlaying ? (
+                <Pause className="w-4 h-4" />
+              ) : (
+                <Play className="w-4 h-4" />
+              )}
             </button>
 
-            <button
-              onClick={() => setCurrentVibe('bold')}
-              className={`flex items-center justify-center gap-2 px-5 py-4 rounded-lg text-base font-semibold transition-all ${
-                currentVibe === 'bold'
-                  ? 'bg-yellow-500 text-white shadow-lg ring-2 ring-yellow-300'
-                  : 'bg-white text-gray-700 border-2 border-gray-200 hover:border-yellow-300 hover:bg-yellow-50'
-              }`}
-              aria-label="Show bold vibe questions"
-              aria-pressed={currentVibe === 'bold'}
-            >
-              <Zap className="w-5 h-5" />
-              Bold
-            </button>
+            {/* Vibe Buttons */}
+            <div className="flex-1 grid grid-cols-3 gap-2">
+              <button
+                onClick={() => setCurrentVibe('chill')}
+                className={`flex items-center justify-center gap-2 px-4 py-4 rounded-lg text-base font-semibold transition-all ${
+                  currentVibe === 'chill'
+                    ? 'bg-blue-500 text-white shadow-lg ring-2 ring-blue-300'
+                    : 'bg-white text-gray-700 border-2 border-gray-200 hover:border-blue-300 hover:bg-blue-50'
+                }`}
+                aria-label="Show chill vibe questions"
+                aria-pressed={currentVibe === 'chill'}
+              >
+                <Snowflake className="w-5 h-5" />
+                Chill
+              </button>
 
-            <button
-              onClick={() => setCurrentVibe('wild')}
-              className={`flex items-center justify-center gap-2 px-5 py-4 rounded-lg text-base font-semibold transition-all ${
-                currentVibe === 'wild'
-                  ? 'bg-red-500 text-white shadow-lg ring-2 ring-red-300'
-                  : 'bg-white text-gray-700 border-2 border-gray-200 hover:border-red-300 hover:bg-red-50'
-              }`}
-              aria-label="Show wild vibe questions"
-              aria-pressed={currentVibe === 'wild'}
-            >
-              <Flame className="w-5 h-5" />
-              Wild
-            </button>
+              <button
+                onClick={() => setCurrentVibe('bold')}
+                className={`flex items-center justify-center gap-2 px-4 py-4 rounded-lg text-base font-semibold transition-all ${
+                  currentVibe === 'bold'
+                    ? 'bg-yellow-500 text-white shadow-lg ring-2 ring-yellow-300'
+                    : 'bg-white text-gray-700 border-2 border-gray-200 hover:border-yellow-300 hover:bg-yellow-50'
+                }`}
+                aria-label="Show bold vibe questions"
+                aria-pressed={currentVibe === 'bold'}
+              >
+                <Zap className="w-5 h-5" />
+                Bold
+              </button>
+
+              <button
+                onClick={() => setCurrentVibe('wild')}
+                className={`flex items-center justify-center gap-2 px-4 py-4 rounded-lg text-base font-semibold transition-all ${
+                  currentVibe === 'wild'
+                    ? 'bg-red-500 text-white shadow-lg ring-2 ring-red-300'
+                    : 'bg-white text-gray-700 border-2 border-gray-200 hover:border-red-300 hover:bg-red-50'
+                }`}
+                aria-label="Show wild vibe questions"
+                aria-pressed={currentVibe === 'wild'}
+              >
+                <Flame className="w-5 h-5" />
+                Wild
+              </button>
+            </div>
           </div>
         </div>
 
