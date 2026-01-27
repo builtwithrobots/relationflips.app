@@ -1,9 +1,9 @@
 // File: components/landing/HeroCardDemo.tsx
 // Created: 2026-01-27
-// Version: 1.0.11
-// Last Version: 1.0.10
+// Version: 1.0.12
+// Last Version: 1.0.11
 // RelationFlips™ - Hero Section Card Demo
-// CHANGE: Added styling overrides to reduce foundation/vibe text to 11px for single-line display
+// CHANGE: Added scoped CSS to reduce foundation/vibe text to 11px for single-line display
 
 'use client';
 
@@ -60,8 +60,18 @@ export function HeroCardDemo({ className = '' }: HeroCardDemoProps) {
   });
 
   return (
-    <div className={`flex flex-col items-center gap-10 ${className}`}>
-      {/* Card Container - Fixed aspect ratio with proper z-index */}
+    <>
+      {/* Global style for hero cards - reduce foundation/vibe text size */}
+      <style dangerouslySetInnerHTML={{__html: `
+        .hero-card-compact .uppercase.tracking-wide,
+        .hero-card-compact .uppercase.tracking-normal {
+          font-size: 11px !important;
+          letter-spacing: normal !important;
+        }
+      `}} />
+      
+      <div className={`flex flex-col items-center gap-10 ${className}`}>
+        {/* Card Container - Fixed aspect ratio with proper z-index */}
       <div className="relative w-[320px] h-[448px] sm:w-[360px] sm:h-[504px] lg:w-[360px] lg:h-[504px] z-10">
         {currentCard && (
           <>
@@ -73,18 +83,7 @@ export function HeroCardDemo({ className = '' }: HeroCardDemoProps) {
               cardRotation={cardRotation}
               animationState={animationState}
               onFlip={handleFlip}
-              stylingOverrides={{
-                cardFront: {
-                  foundation: {
-                    fontSize: '11px',
-                    letterSpacing: 'normal'
-                  },
-                  vibe: {
-                    fontSize: '11px',
-                    letterSpacing: 'normal'
-                  }
-                }
-              }}
+              className="hero-card-compact"
             />
             <DiscardPile
               discardPile={discardPile}
