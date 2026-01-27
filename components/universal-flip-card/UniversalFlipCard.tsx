@@ -334,17 +334,17 @@ const CardFront = memo(function CardFront({
   // Mobile-first responsive (production) with testing override
   const headerBarClass = isMobile === undefined ? "h-3 sm:h-4" : isMobile ? "h-3" : "h-4";
   const containerClass = isMobile === undefined
-    ? "flex flex-col h-full p-5 sm:p-6 md:p-8 pt-4 sm:pt-5"
+    ? "flex flex-col h-full p-5 sm:p-6 md:p-8 pt-8 sm:pt-10"
     : isMobile
-      ? "flex flex-col h-full p-5 pt-4"
-      : "flex flex-col h-full p-8 pt-5";
-  const headerMarginClass = isMobile === undefined ? "flex-shrink-0 mb-3 sm:mb-4" : "flex-shrink-0 mb-3";
-  const metaMarginClass = isMobile === undefined ? "flex items-center justify-between mb-2 sm:mb-3" : "flex items-center justify-between mb-2";
+      ? "flex flex-col h-full p-5 pt-8"
+      : "flex flex-col h-full p-8 pt-10";
+  const headerMarginClass = isMobile === undefined ? "flex-shrink-0 mb-4 sm:mb-5" : "flex-shrink-0 mb-4";
+  const metaMarginClass = isMobile === undefined ? "flex items-center justify-between mb-3 sm:mb-4" : "flex items-center justify-between mb-3";
   const questionClass = isMobile === undefined
-    ? "text-2xl sm:text-2xl md:text-3xl font-bold text-gray-900 leading-snug"
+    ? "text-3xl sm:text-4xl font-bold text-gray-900 leading-snug"
     : isMobile
-      ? "text-2xl font-bold text-gray-900 leading-snug"
-      : "text-2xl font-bold text-gray-900 leading-snug";
+      ? "text-3xl font-bold text-gray-900 leading-snug"
+      : "text-4xl font-bold text-gray-900 leading-snug";
   const iconClass = isMobile === undefined ? "w-4 h-4 sm:w-5 sm:h-5 text-gray-300" : "w-4 h-4 text-gray-300";
 
   return (
