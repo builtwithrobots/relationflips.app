@@ -1,9 +1,9 @@
 // File: components/landing/HeroCardDemo.tsx
 // Created: 2026-01-27
-// Version: 1.0.10
-// Last Version: 1.0.9
+// Version: 1.0.11
+// Last Version: 1.0.10
 // RelationFlips™ - Hero Section Card Demo
-// CHANGE: Increased play/pause button width to w-16 for better visual balance
+// CHANGE: Added styling overrides to reduce foundation/vibe text to 11px for single-line display
 
 'use client';
 
@@ -73,6 +73,18 @@ export function HeroCardDemo({ className = '' }: HeroCardDemoProps) {
               cardRotation={cardRotation}
               animationState={animationState}
               onFlip={handleFlip}
+              stylingOverrides={{
+                cardFront: {
+                  foundation: {
+                    fontSize: '11px',
+                    letterSpacing: 'normal'
+                  },
+                  vibe: {
+                    fontSize: '11px',
+                    letterSpacing: 'normal'
+                  }
+                }
+              }}
             />
             <DiscardPile
               discardPile={discardPile}
