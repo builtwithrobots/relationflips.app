@@ -9,7 +9,7 @@
   },
   "animation": {
     "entry": {
-      "duration": 1.3,
+      "duration": 0.5,
       "distance": 100,
       "ease": [
         0.16,
@@ -20,7 +20,7 @@
       "settleDelay": 0.1
     },
     "exit": {
-      "duration": 0.55,
+      "duration": 0.4,
       "distance": -150,
       "ease": [
         0.25,
@@ -49,14 +49,14 @@
       ],
       "stagger": 0.03,
       "maxVisible": 20,
-      "spacing": 1,
-      "yOffset": 2,
+      "spacing": 3,
+      "yOffset": 20,
       "randomness": {
-        "maxSkew": 0.5,
-        "maxRotation": 1
+        "maxSkew": 2.5,
+        "maxRotation": 2
       }
     },
-    "rest": 2.5,
+    "rest": 1.5,
     "autoPlay": true,
     "respectReducedMotion": true
   },
