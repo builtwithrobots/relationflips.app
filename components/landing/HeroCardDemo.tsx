@@ -1,9 +1,9 @@
 // File: components/landing/HeroCardDemo.tsx
 // Created: 2026-01-27
-// Version: 1.0.7
-// Last Version: 1.0.6
+// Version: 1.0.9
+// Last Version: 1.0.8
 // RelationFlips™ - Hero Section Card Demo
-// CHANGE: Play/Pause moved to far left of vibe buttons in single row, compact width (w-12)
+// CHANGE: Increased gap between card and controls (gap-10) to accommodate discard pile drift
 
 'use client';
 
@@ -60,7 +60,7 @@ export function HeroCardDemo({ className = '' }: HeroCardDemoProps) {
   });
 
   return (
-    <div className={`flex flex-col items-center gap-6 ${className}`}>
+    <div className={`flex flex-col items-center gap-10 ${className}`}>
       {/* Card Container - Fixed aspect ratio with proper z-index */}
       <div className="relative w-[320px] h-[448px] sm:w-[360px] sm:h-[504px] lg:w-[360px] lg:h-[504px] z-10">
         {currentCard && (
@@ -96,7 +96,7 @@ export function HeroCardDemo({ className = '' }: HeroCardDemoProps) {
             {/* Play/Pause - Compact */}
             <button
               onClick={() => setIsAutoPlaying(!isAutoPlaying)}
-              className="flex items-center justify-center w-12 py-4 rounded-lg bg-white text-coral-600 border-2 border-coral-500 hover:bg-coral-50 transition-all shadow-sm"
+              className="flex items-center justify-center w-12 py-4 rounded-xl bg-gradient-to-r from-coral-500 to-coral-600 hover:from-coral-600 hover:to-coral-700 text-white shadow-lg hover:shadow-xl transition-all"
               aria-label={isAutoPlaying ? 'Pause card demo' : 'Play card demo'}
             >
               {isAutoPlaying ? (
