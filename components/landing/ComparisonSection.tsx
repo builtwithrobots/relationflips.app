@@ -1,14 +1,16 @@
 // File: components/landing/ComparisonSection.tsx
 // Created: 2026-01-25
-// Version: 1.0.0
+// Version: 2.0.0
+// Last Version: 1.0.0
 // RelationFlips™ - Comparison Section
-// Purpose: "Beyond Physical Cards" - Traditional vs. Digital comparison
+// CHANGE: Added InfoPopover for feature descriptions, added VibeCheck™, updated feature names
 
 'use client';
 
 import { motion } from 'framer-motion';
 import { X, Check, Smartphone, Zap, BarChart3, Lock } from 'lucide-react';
 import { Container } from '@/components/ui/Container';
+import { InfoPopover } from '@/components/ui/InfoPopover';
 
 export interface ComparisonSectionProps {
   className?: string;
@@ -16,21 +18,79 @@ export interface ComparisonSectionProps {
 
 interface ComparisonRow {
   feature: string;
+  description: string;
   traditional: boolean;
   relationflips: boolean;
   highlight?: boolean;
 }
 
+// Feature descriptions for info popovers
+const FEATURE_DESCRIPTIONS: Record<string, string> = {
+  'Hundreds of curated questions': 'Over 1,500 psychology-backed questions crafted by relationship experts, covering 12 essential foundations from Trust to Emotional Intelligence.',
+  'VibeCheck™': 'Our flagship feature lets you control conversation intensity with three vibes: Chill (ease in gently), Bold (dive deeper), or Wild (go all-in). Perfect for matching your mood and comfort level.',
+  'Track your progress over time': 'Watch your relationship grow with analytics tracking which foundations you explore, conversation frequency, and patterns over weeks and months.',
+  'Personalized session based insights': 'After each conversation, receive AI-powered insights analyzing communication patterns, emotional depth, and growth opportunities specific to your discussion.',
+  'Always accessible on your phone': 'Your entire relationship toolkit lives in your pocket. Start conversations spontaneously whether you\'re at home, on a date, or traveling together.',
+  'Regular content updates': 'Fresh questions added monthly based on latest relationship research, user feedback, and seasonal themes. Your deck evolves as relationships do.',
+  'Speech-To-Text': 'Capture authentic responses without breaking eye contact. Speak naturally and we\'ll transcribe—perfect for deeper conversations where writing disrupts connection.',
+  'Private & secure': 'End-to-end encryption protects your conversations. Your intimate discussions stay between you and your partner, never sold or shared.',
+};
+
 export function ComparisonSection({ className = '' }: ComparisonSectionProps) {
   const comparisons: ComparisonRow[] = [
-    { feature: 'Hundreds of curated questions', traditional: true, relationflips: true },
-    { feature: 'Track your progress over time', traditional: false, relationflips: true, highlight: true },
-    { feature: 'Personalized insights & recommendations', traditional: false, relationflips: true, highlight: true },
-    { feature: 'Always accessible on your phone', traditional: false, relationflips: true },
-    { feature: 'Never lose or damage cards', traditional: false, relationflips: true },
-    { feature: 'Regular content updates', traditional: false, relationflips: true, highlight: true },
-    { feature: 'Voice note responses', traditional: false, relationflips: true, highlight: true },
-    { feature: 'Private & secure', traditional: true, relationflips: true },
+    { 
+      feature: 'Hundreds of curated questions',
+      description: FEATURE_DESCRIPTIONS['Hundreds of curated questions'],
+      traditional: true, 
+      relationflips: true 
+    },
+    { 
+      feature: 'VibeCheck™',
+      description: FEATURE_DESCRIPTIONS['VibeCheck™'],
+      traditional: false, 
+      relationflips: true, 
+      highlight: true 
+    },
+    { 
+      feature: 'Track your progress over time',
+      description: FEATURE_DESCRIPTIONS['Track your progress over time'],
+      traditional: false, 
+      relationflips: true, 
+      highlight: true 
+    },
+    { 
+      feature: 'Personalized session based insights',
+      description: FEATURE_DESCRIPTIONS['Personalized session based insights'],
+      traditional: false, 
+      relationflips: true, 
+      highlight: true 
+    },
+    { 
+      feature: 'Always accessible on your phone',
+      description: FEATURE_DESCRIPTIONS['Always accessible on your phone'],
+      traditional: false, 
+      relationflips: true 
+    },
+    { 
+      feature: 'Regular content updates',
+      description: FEATURE_DESCRIPTIONS['Regular content updates'],
+      traditional: false, 
+      relationflips: true, 
+      highlight: true 
+    },
+    { 
+      feature: 'Speech-To-Text',
+      description: FEATURE_DESCRIPTIONS['Speech-To-Text'],
+      traditional: false, 
+      relationflips: true, 
+      highlight: true 
+    },
+    { 
+      feature: 'Private & secure',
+      description: FEATURE_DESCRIPTIONS['Private & secure'],
+      traditional: true, 
+      relationflips: true 
+    },
   ];
 
   const benefits = [
@@ -113,6 +173,7 @@ export function ComparisonSection({ className = '' }: ComparisonSectionProps) {
                     <span className={`text-gray-700 ${row.highlight ? 'font-semibold' : ''}`}>
                       {row.feature}
                     </span>
+                    <InfoPopover content={row.description} />
                   </div>
                   <div className="flex justify-center items-center">
                     {row.traditional ? (
