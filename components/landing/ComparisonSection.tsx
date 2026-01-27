@@ -1,9 +1,9 @@
 // File: components/landing/ComparisonSection.tsx
 // Created: 2026-01-25
-// Version: 2.1.0
-// Last Version: 2.0.0
+// Version: 2.1.1
+// Last Version: 2.1.0
 // RelationFlips™ - Comparison Section
-// CHANGE: Added Life Stage Packs and Session based recipe selection features
+// FIX: Added relative positioning and overflow-visible to fix InfoPopover display
 
 'use client';
 
@@ -158,7 +158,7 @@ export function ComparisonSection({ className = '' }: ComparisonSectionProps) {
           transition={{ duration: 0.6, delay: 0.2 }}
           className="max-w-4xl mx-auto mb-16"
         >
-          <div className="bg-white rounded-2xl shadow-xl border-2 border-gray-200 overflow-hidden">
+          <div className="bg-white rounded-2xl shadow-xl border-2 border-gray-200 overflow-visible">
             {/* Table Header */}
             <div className="grid grid-cols-3 gap-4 bg-gray-50 p-6 border-b-2 border-gray-200">
               <div className="text-sm font-semibold text-gray-500 uppercase tracking-wide">
@@ -173,7 +173,7 @@ export function ComparisonSection({ className = '' }: ComparisonSectionProps) {
             </div>
 
             {/* Table Rows */}
-            <div className="divide-y divide-gray-200">
+            <div className="divide-y divide-gray-200 overflow-visible">
               {comparisons.map((row, index) => (
                 <motion.div
                   key={index}
@@ -183,9 +183,9 @@ export function ComparisonSection({ className = '' }: ComparisonSectionProps) {
                   transition={{ duration: 0.4, delay: index * 0.05 }}
                   className={`grid grid-cols-3 gap-4 p-6 ${
                     row.highlight ? 'bg-coral-50/50' : ''
-                  }`}
+                  } relative`}
                 >
-                  <div className="flex items-center">
+                  <div className="flex items-center relative">
                     <span className={`text-gray-700 ${row.highlight ? 'font-semibold' : ''}`}>
                       {row.feature}
                     </span>
