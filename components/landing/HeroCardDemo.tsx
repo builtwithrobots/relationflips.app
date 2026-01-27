@@ -1,9 +1,9 @@
 // File: components/landing/HeroCardDemo.tsx
 // Created: 2026-01-27
-// Version: 1.0.2
-// Last Version: 1.0.1
+// Version: 1.0.3
+// Last Version: 1.0.2
 // RelationFlips™ - Hero Section Card Demo
-// CHANGE: Reduced pile randomness (maxSkew: 0.5, maxRotation: 1.0) for more aligned stack
+// CHANGE: Reduced card size to 360×504px (maintains 3:4.2 ratio), added z-10 to prevent header overlap
 
 'use client';
 
@@ -61,8 +61,8 @@ export function HeroCardDemo({ className = '' }: HeroCardDemoProps) {
 
   return (
     <div className={`flex flex-col items-center gap-6 ${className}`}>
-      {/* Card Container - Fixed aspect ratio */}
-      <div className="relative w-[320px] h-[448px] sm:w-[380px] sm:h-[532px] lg:w-[420px] lg:h-[588px]">
+      {/* Card Container - Fixed aspect ratio with proper z-index */}
+      <div className="relative w-[320px] h-[448px] sm:w-[360px] sm:h-[504px] lg:w-[360px] lg:h-[504px] z-10">
         {currentCard && (
           <>
             <UniversalFlipCard
