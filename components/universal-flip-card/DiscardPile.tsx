@@ -310,7 +310,7 @@ const CardContent = memo(function CardContent({
           </h3>
           <p
             className={vibeClass}
-            style={{...vibeFont, textShadow: '0 4px 12px rgba(0,0,0,0.25)', transform: 'rotate(-3deg)'}}
+            style={{...vibeFont, textShadow: '0 3px 8px rgba(0, 0, 0, 0.2)', transform: 'rotate(-3deg)'}}
           >
             {vibe}
           </p>
