@@ -242,66 +242,73 @@ const CardContent = memo(function CardContent({
   vibe,
   isMobile
 }: CardContentProps) {
-  // Match UniversalFlipCard back sizing exactly - tri-state logic
+  // Helper to split "Emotional Intelligence" into two lines - matches UniversalFlipCard
+  const formatFoundation = (foundation: string) => {
+    if (foundation === 'Emotional Intelligence') {
+      return (
+        <>
+          <span className="block">Emotional</span>
+          <span className="block">Intelligence</span>
+        </>
+      );
+    }
+    return foundation;
+  };
+
+  // EXACT MATCH to UniversalFlipCard CardBack sizing
+  // CONSISTENT SIZING: Mobile-first with larger desktop sizes
   const containerClass = isMobile === undefined
     ? "w-full h-full flex flex-col items-center justify-between p-6 sm:p-8 relative"
     : isMobile
       ? "w-full h-full flex flex-col items-center justify-between p-6 relative"
       : "w-full h-full flex flex-col items-center justify-between p-8 relative";
-  
-  const iconClass = isMobile === undefined 
-    ? "w-10 h-10 sm:w-12 sm:h-12 text-white"
-    : isMobile 
-      ? "w-10 h-10 text-white"
-      : "w-12 h-12 text-white";
-  
+
+  // FIXED within breakpoint: w-11 h-11 on mobile, w-14 h-14 on desktop
+  const iconClass = isMobile === undefined
+    ? "w-11 h-11 sm:w-14 sm:h-14 text-white"
+    : isMobile
+      ? "w-11 h-11 text-white"
+      : "w-14 h-14 text-white";
+
+  // FIXED within breakpoint: text-lg on mobile, text-2xl on desktop
   const foundationClass = isMobile === undefined
-    ? "text-lg sm:text-2xl md:text-3xl text-white uppercase tracking-wider text-center mb-2"
+    ? "text-lg sm:text-2xl text-white uppercase tracking-wider text-center mb-2 leading-tight"
     : isMobile
-      ? "text-lg text-white uppercase tracking-wider text-center mb-2"
-      : "text-2xl text-white uppercase tracking-wider text-center mb-2";
-  
+      ? "text-lg text-white uppercase tracking-wider text-center mb-2 leading-tight"
+      : "text-2xl text-white uppercase tracking-wider text-center mb-2 leading-tight";
+
+  // FIXED within breakpoint: text-2xl on mobile, text-4xl on desktop
   const vibeClass = isMobile === undefined
-    ? "text-xl sm:text-3xl md:text-4xl text-white font-normal text-right"
+    ? "text-2xl sm:text-4xl text-white font-normal text-center"
     : isMobile
-      ? "text-xl text-white font-normal text-right"
-      : "text-3xl text-white font-normal text-right";
-  
-  const footerIconClass = isMobile === undefined
-    ? "w-4 h-4 sm:w-5 sm:h-5 text-white/60"
-    : isMobile
-      ? "w-4 h-4 text-white/60"
-      : "w-5 h-5 text-white/60";
-  
+      ? "text-2xl text-white font-normal text-center"
+      : "text-4xl text-white font-normal text-center";
+
+  // Footer icon stays small
+  const footerIconClass = "w-4 h-4 text-white/60";
+
   return (
     <div className={containerClass}>
       <div></div>
-      <div className="flex flex-col items-center">
+      <div className="flex flex-col items-center w-full">
         <div className="flex justify-center mb-3">
-          <MessageSquareHeart 
+          <MessageSquareHeart
             className={iconClass}
             strokeWidth={2}
             style={{ filter: 'drop-shadow(0 3px 8px rgba(0, 0, 0, 0.2))' }}
           />
         </div>
-        <div className="inline-block">
-          <h3 
+        <div className="w-full text-center">
+          <h3
             className={foundationClass}
             style={{
               ...montserratFont,
               textShadow: '0 3px 8px rgba(0, 0, 0, 0.2)'
             }}
           >
-            {foundation.includes(' ') ? (
-              <>
-                {foundation.split(' ')[0]}<br />
-                {foundation.split(' ').slice(1).join(' ')}
-              </>
-            ) : (
-              foundation
-            )}
+            {formatFoundation(foundation)}
           </h3>
-          <p 
+          <p
             className={vibeClass}
             style={{...vibeFont, textShadow: '0 4px 12px rgba(0,0,0,0.25)'}}
           >
@@ -311,7 +318,7 @@ const CardContent = memo(function CardContent({
       </div>
       <div className="flex items-center justify-center gap-1 pb-2">
         <MessageSquareHeart className={footerIconClass} />
-        <p className="text-xs sm:text-sm text-white/60">RelationFlips™</p>
+        <p className="text-xs text-white/60">RelationFlips™</p>
       </div>
     </div>
   );

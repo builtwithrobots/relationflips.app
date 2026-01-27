@@ -455,24 +455,36 @@ const CardBack = memo(function CardBack({
     return foundation;
   };
 
-  // Fixed sizes - no responsive breakpoints to ensure consistency across all states
-  // Mobile-first design with single size
+  // CONSISTENT SIZING: Mobile-first with larger desktop sizes
+  // These sizes match DiscardPile exactly and are consistent within each breakpoint
   const containerClass = isMobile === undefined
     ? "absolute inset-0 w-full h-full rounded-2xl shadow-2xl flex flex-col items-center justify-between px-6 py-6 sm:px-10 sm:py-8"
     : isMobile
       ? "absolute inset-0 w-full h-full rounded-2xl shadow-2xl flex flex-col items-center justify-between px-6 py-6"
       : "absolute inset-0 w-full h-full rounded-2xl shadow-2xl flex flex-col items-center justify-between px-10 py-8";
 
-  // FIXED SIZES - Icon stays at w-11 h-11 in all states
-  const iconClass = "w-11 h-11 text-white";
+  // FIXED within breakpoint: w-11 h-11 on mobile, w-14 h-14 on desktop
+  const iconClass = isMobile === undefined
+    ? "w-11 h-11 sm:w-14 sm:h-14 text-white"
+    : isMobile
+      ? "w-11 h-11 text-white"
+      : "w-14 h-14 text-white";
 
-  // FIXED SIZES - Foundation name stays at text-lg in all states
-  const foundationClass = "text-lg text-white uppercase tracking-wider text-center mb-2 px-2 leading-tight";
+  // FIXED within breakpoint: text-lg on mobile, text-2xl on desktop
+  const foundationClass = isMobile === undefined
+    ? "text-lg sm:text-2xl text-white uppercase tracking-wider text-center mb-2 px-2 leading-tight"
+    : isMobile
+      ? "text-lg text-white uppercase tracking-wider text-center mb-2 px-2 leading-tight"
+      : "text-2xl text-white uppercase tracking-wider text-center mb-2 px-2 leading-tight";
 
-  // FIXED SIZES - Vibe stays at text-2xl in all states
-  const vibeClass = "text-2xl text-white font-normal text-center";
+  // FIXED within breakpoint: text-2xl on mobile, text-4xl on desktop
+  const vibeClass = isMobile === undefined
+    ? "text-2xl sm:text-4xl text-white font-normal text-center"
+    : isMobile
+      ? "text-2xl text-white font-normal text-center"
+      : "text-4xl text-white font-normal text-center";
 
-  // Footer icon can remain small
+  // Footer icon stays small
   const footerIconClass = "w-4 h-4 text-white/60";
 
   return (
