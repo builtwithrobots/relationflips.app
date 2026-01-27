@@ -327,6 +327,7 @@ export default function DeckAnimationPage() {
             pile_y_offset: defaultPreset.pile_y_offset,
             pile_max_skew: Number(defaultPreset.pile_max_skew) || 2.5,
             pile_max_rotation: Number(defaultPreset.pile_max_rotation) || 2.0,
+            easing_curve: defaultPreset.easing_curve || [0.16, 1, 0.3, 1],
           });
           setEditingPreset(defaultPreset);
         }
