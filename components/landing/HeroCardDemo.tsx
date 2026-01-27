@@ -1,9 +1,9 @@
 // File: components/landing/HeroCardDemo.tsx
 // Created: 2026-01-27
-// Version: 1.0.14
-// Last Version: 1.0.13
+// Version: 1.0.15
+// Last Version: 1.0.14
 // RelationFlips™ - Hero Section Card Demo
-// CHANGE: Added CSS to move foundation/vibe text higher on card
+// CHANGE: Updated CSS selector to properly target foundation/vibe container positioning
 
 'use client';
 
@@ -26,7 +26,7 @@ const HERO_CARD_STYLES = `
     letter-spacing: normal !important;
   }
   
-  .hero-card-compact > div:first-child {
+  .hero-card-compact .flex.items-center.justify-between:first-of-type {
     margin-top: -8px !important;
   }
 `;
