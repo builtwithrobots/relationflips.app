@@ -70,39 +70,39 @@ export function CardFlipDemo({ className = '' }: CardFlipDemoProps) {
       {/* Card Container - Desktop size to match deck testing preview */}
       <div className="w-full flex justify-center">
         <div className="relative w-[380px] h-[532px]">
+          <DiscardPile
+            discardPile={discardPile}
+            droppingCard={droppingCard}
+            droppingCardOffset={droppingCardOffset}
+            isMobile={false}
+            // Use brand default pile settings from JSON config
+            maxVisible={animationConfig.animation.pile.maxVisible}
+            spacing={animationConfig.animation.pile.spacing}
+            yOffset={animationConfig.animation.pile.yOffset}
+            animationOverrides={{
+              exit: { duration: animationConfig.animation.exit.duration }
+            }}
+          />
+
           {currentCard && (
-            <>
-              <UniversalFlipCard
-                question={currentCard.question}
-                foundation={currentCard.foundation}
-                vibe={currentCard.vibe}
-                isMobile={false}
-                cardRotation={cardRotation}
-                animationState={animationState}
-                onFlip={handleFlip}
-                // Pass brand default settings from JSON config
-                animationOverrides={{
-                  flip: { duration: animationConfig.animation.flip.duration },
-                  entry: { duration: animationConfig.animation.entry.duration },
-                  exit: { duration: animationConfig.animation.exit.duration },
-                  rest: animationConfig.animation.rest,
-                  pile: { stagger: animationConfig.animation.pile.stagger }
-                }}
-              />
-              <DiscardPile
-                discardPile={discardPile}
-                droppingCard={droppingCard}
-                droppingCardOffset={droppingCardOffset}
-                isMobile={false}
-                // Use brand default pile settings from JSON config
-                maxVisible={animationConfig.animation.pile.maxVisible}
-                spacing={animationConfig.animation.pile.spacing}
-                yOffset={animationConfig.animation.pile.yOffset}
-                animationOverrides={{
-                  exit: { duration: animationConfig.animation.exit.duration }
-                }}
-              />
-            </>
+            <UniversalFlipCard
+              key={currentCard.id}
+              question={currentCard.question}
+              foundation={currentCard.foundation}
+              vibe={currentCard.vibe}
+              isMobile={false}
+              cardRotation={cardRotation}
+              animationState={animationState}
+              onFlip={handleFlip}
+              // Pass brand default settings from JSON config
+              animationOverrides={{
+                flip: { duration: animationConfig.animation.flip.duration },
+                entry: { duration: animationConfig.animation.entry.duration },
+                exit: { duration: animationConfig.animation.exit.duration },
+                rest: animationConfig.animation.rest,
+                pile: { stagger: animationConfig.animation.pile.stagger }
+              }}
+            />
           )}
         </div>
       </div>
