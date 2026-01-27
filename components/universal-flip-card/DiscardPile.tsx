@@ -277,12 +277,12 @@ const CardContent = memo(function CardContent({
       ? "text-lg text-white uppercase tracking-wider text-center mb-2 leading-tight"
       : "text-3xl text-white uppercase tracking-wider text-center mb-2 leading-tight";
 
-  // FIXED within breakpoint: text-2xl on mobile, text-5xl on desktop (LARGER)
+  // FIXED within breakpoint: text-xl on mobile, text-3xl on desktop (SMALLER, was text-2xl/text-5xl)
   const vibeClass = isMobile === undefined
-    ? "text-2xl sm:text-5xl text-white font-normal text-center"
+    ? "text-xl sm:text-3xl text-white font-normal text-center"
     : isMobile
-      ? "text-2xl text-white font-normal text-center"
-      : "text-5xl text-white font-normal text-center";
+      ? "text-xl text-white font-normal text-center"
+      : "text-3xl text-white font-normal text-center";
 
   // Footer icon stays small
   const footerIconClass = "w-4 h-4 text-white/60";
@@ -310,7 +310,7 @@ const CardContent = memo(function CardContent({
           </h3>
           <p
             className={vibeClass}
-            style={{...vibeFont, textShadow: '0 4px 12px rgba(0,0,0,0.25)'}}
+            style={{...vibeFont, textShadow: '0 4px 12px rgba(0,0,0,0.25)', transform: 'rotate(-3deg)'}}
           >
             {vibe}
           </p>
