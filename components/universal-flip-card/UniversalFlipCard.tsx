@@ -463,26 +463,26 @@ const CardBack = memo(function CardBack({
       ? "absolute inset-0 w-full h-full rounded-2xl shadow-2xl flex flex-col items-center justify-between px-6 py-6"
       : "absolute inset-0 w-full h-full rounded-2xl shadow-2xl flex flex-col items-center justify-between px-10 py-8";
 
-  // FIXED within breakpoint: w-11 h-11 on mobile, w-14 h-14 on desktop
+  // FIXED within breakpoint: w-11 h-11 on mobile, w-16 h-16 on desktop (LARGER)
   const iconClass = isMobile === undefined
-    ? "w-11 h-11 sm:w-14 sm:h-14 text-white"
+    ? "w-11 h-11 sm:w-16 sm:h-16 text-white"
     : isMobile
       ? "w-11 h-11 text-white"
-      : "w-14 h-14 text-white";
+      : "w-16 h-16 text-white";
 
-  // FIXED within breakpoint: text-lg on mobile, text-2xl on desktop
+  // FIXED within breakpoint: text-lg on mobile, text-3xl on desktop (LARGER)
   const foundationClass = isMobile === undefined
-    ? "text-lg sm:text-2xl text-white uppercase tracking-wider text-center mb-2 px-2 leading-tight"
+    ? "text-lg sm:text-3xl text-white uppercase tracking-wider text-center mb-2 px-2 leading-tight"
     : isMobile
       ? "text-lg text-white uppercase tracking-wider text-center mb-2 px-2 leading-tight"
-      : "text-2xl text-white uppercase tracking-wider text-center mb-2 px-2 leading-tight";
+      : "text-3xl text-white uppercase tracking-wider text-center mb-2 px-2 leading-tight";
 
-  // FIXED within breakpoint: text-2xl on mobile, text-4xl on desktop
+  // FIXED within breakpoint: text-2xl on mobile, text-5xl on desktop (LARGER)
   const vibeClass = isMobile === undefined
-    ? "text-2xl sm:text-4xl text-white font-normal text-center"
+    ? "text-2xl sm:text-5xl text-white font-normal text-center"
     : isMobile
       ? "text-2xl text-white font-normal text-center"
-      : "text-4xl text-white font-normal text-center";
+      : "text-5xl text-white font-normal text-center";
 
   // Footer icon stays small
   const footerIconClass = "w-4 h-4 text-white/60";
