@@ -376,7 +376,7 @@ const CardFront = memo(function CardFront({
             </span>
           </div>
 
-          <h2 className={questionClass}>
+          <h2 className={`${questionClass} max-h-[280px] overflow-y-auto`}>
             {question}
           </h2>
           {questionId && (
