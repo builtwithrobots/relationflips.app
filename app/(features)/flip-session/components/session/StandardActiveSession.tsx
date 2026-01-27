@@ -292,7 +292,7 @@ export const StandardActiveSession: React.FC<StandardActiveSessionProps> = ({
       }, exitDuration * 1000);
     }, flipDuration * 1000);
 
-  }, [currentVibe, isTransitioning, currentQuestion, cardRotation, animConfig, getCurrentQuestionText, getFoundationDisplay, flipDuration, exitDuration, entryDuration]);
+  }, [currentVibe, isTransitioning, currentQuestion, cardRotation, getCurrentQuestionText, getFoundationDisplay, flipDuration, exitDuration, entryDuration]);
 
   // ============================================================================
   // CARD NAVIGATION
@@ -364,7 +364,7 @@ export const StandardActiveSession: React.FC<StandardActiveSessionProps> = ({
       }, exitDuration * 1000);
     }, flipDuration * 1000);
 
-  }, [isTransitioning, currentQuestion, cardRotation, currentIndex, currentVibe, router, onComplete, flipDuration, exitDuration, entryDuration, animConfig, getCurrentQuestionText, getFoundationDisplay]);
+  }, [isTransitioning, currentQuestion, cardRotation, currentIndex, currentVibe, router, onComplete, flipDuration, exitDuration, entryDuration, getCurrentQuestionText, getFoundationDisplay]);
 
   const handleVote = async (voteType: VoteType) => {
     if (isVoting || isTransitioning) return;
