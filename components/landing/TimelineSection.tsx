@@ -27,7 +27,7 @@ const milestones = [
       'Start submitting questions & voting',
       'Contribute feedback for development',
     ],
-    color: 'from-purple-500 to-purple-600',
+    color: 'bg-purple-500',
     bgColor: 'bg-purple-50',
     borderColor: 'border-purple-300',
   },
@@ -43,7 +43,7 @@ const milestones = [
       'Community Deck preview',
       'Shape the final product',
     ],
-    color: 'from-pink-500 to-pink-600',
+    color: 'bg-pink-500',
     bgColor: 'bg-pink-50',
     borderColor: 'border-pink-300',
   },
@@ -58,7 +58,7 @@ const milestones = [
       'Early Adopter badge activates',
       'Public launch begins',
     ],
-    color: 'from-coral-500 to-coral-600',
+    color: 'bg-coral-500',
     bgColor: 'bg-coral-50',
     borderColor: 'border-coral-300',
   },
@@ -73,15 +73,15 @@ const milestones = [
       'Priority support',
       'Product influence & beta features',
     ],
-    color: 'from-peach-500 to-peach-600',
-    bgColor: 'bg-peach-50',
-    borderColor: 'border-peach-300',
+    color: 'bg-amber-500',
+    bgColor: 'bg-amber-50',
+    borderColor: 'border-amber-300',
   },
 ];
 
 export function TimelineSection({ className = '' }: TimelineSectionProps) {
   return (
-    <section className={`py-20 bg-gradient-to-br from-gray-50 to-white ${className}`}>
+    <section className={`py-20 bg-gray-50 ${className}`}>
       <Container>
         {/* Header */}
         <motion.div
@@ -103,7 +103,7 @@ export function TimelineSection({ className = '' }: TimelineSectionProps) {
         <div className="hidden lg:block mb-16">
           {/* Timeline Line */}
           <div className="relative">
-            <div className="absolute top-20 left-0 right-0 h-1 bg-gradient-to-r from-purple-200 via-pink-200 via-coral-200 to-peach-200" />
+            <div className="absolute top-20 left-0 right-0 h-1 bg-gray-200" />
 
             {/* Milestones */}
             <div className="grid grid-cols-4 gap-8 relative">
@@ -117,14 +117,14 @@ export function TimelineSection({ className = '' }: TimelineSectionProps) {
                   className="relative"
                 >
                   {/* Milestone Dot */}
-                  <div className={`absolute top-16 left-1/2 transform -translate-x-1/2 w-10 h-10 bg-gradient-to-br ${milestone.color} rounded-full border-4 border-white shadow-lg z-10 flex items-center justify-center`}>
+                  <div className={`absolute top-16 left-1/2 transform -translate-x-1/2 w-10 h-10 ${milestone.color} rounded-full border-4 border-white shadow-lg z-10 flex items-center justify-center`}>
                     <milestone.icon className="w-5 h-5 text-white" />
                   </div>
 
                   {/* Milestone Card */}
                   <div className={`mt-32 ${milestone.bgColor} border-2 ${milestone.borderColor} rounded-2xl p-6 hover:shadow-lg transition-all duration-300`}>
                     {/* Label */}
-                    <div className={`inline-block bg-gradient-to-br ${milestone.color} text-white px-3 py-1 rounded-full text-xs font-bold mb-3`}>
+                    <div className={`inline-block ${milestone.color} text-white px-3 py-1 rounded-full text-xs font-bold mb-3`}>
                       {milestone.label}
                     </div>
 
@@ -163,18 +163,18 @@ export function TimelineSection({ className = '' }: TimelineSectionProps) {
             >
               {/* Vertical Line */}
               {index < milestones.length - 1 && (
-                <div className={`absolute left-5 top-12 bottom-0 w-1 bg-gradient-to-b ${milestone.color}`} />
+                <div className={`absolute left-5 top-12 bottom-0 w-1 ${milestone.color}`} />
               )}
 
               {/* Milestone Dot */}
-              <div className={`absolute left-0 top-2 w-10 h-10 bg-gradient-to-br ${milestone.color} rounded-full border-4 border-white shadow-lg flex items-center justify-center`}>
+              <div className={`absolute left-0 top-2 w-10 h-10 ${milestone.color} rounded-full border-4 border-white shadow-lg flex items-center justify-center`}>
                 <milestone.icon className="w-5 h-5 text-white" />
               </div>
 
               {/* Milestone Card */}
               <div className={`${milestone.bgColor} border-2 ${milestone.borderColor} rounded-2xl p-6 hover:shadow-lg transition-all duration-300`}>
                 {/* Label */}
-                <div className={`inline-block bg-gradient-to-br ${milestone.color} text-white px-3 py-1 rounded-full text-xs font-bold mb-3`}>
+                <div className={`inline-block ${milestone.color} text-white px-3 py-1 rounded-full text-xs font-bold mb-3`}>
                   {milestone.label}
                 </div>
 

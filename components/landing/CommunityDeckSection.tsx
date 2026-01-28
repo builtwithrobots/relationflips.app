@@ -20,36 +20,36 @@ const coCreationSteps = [
     icon: Lightbulb,
     title: '💡 Share Your Questions',
     description: 'Submit questions that deepened YOUR relationship. What conversations changed everything for you and your partner?',
-    color: 'from-purple-500 to-purple-600',
-    bgColor: 'bg-purple-100',
-    textColor: 'text-purple-700',
+    color: 'bg-purple-500',
+    bgColor: 'bg-purple-50',
+    iconColor: 'text-purple-600',
   },
   {
     number: 2,
     icon: Vote,
     title: '🗳️ Shape the Deck Together',
     description: 'Vote on other early adopters\' submissions. The community decides which questions make it into the final deck.',
-    color: 'from-pink-500 to-pink-600',
-    bgColor: 'bg-pink-100',
-    textColor: 'text-pink-700',
+    color: 'bg-pink-500',
+    bgColor: 'bg-pink-50',
+    iconColor: 'text-pink-600',
   },
   {
     number: 3,
     icon: Palette,
     title: '🎨 Watch It Come to Life',
     description: 'Questions that reach the threshold automatically get added to the Community Deck. Your impact is visible.',
-    color: 'from-coral-500 to-coral-600',
-    bgColor: 'bg-coral-100',
-    textColor: 'text-coral-700',
+    color: 'bg-coral-500',
+    bgColor: 'bg-coral-50',
+    iconColor: 'text-coral-600',
   },
   {
     number: 4,
     icon: Trophy,
     title: '🏆 Exclusive Forever',
     description: 'The Community Deck is yours forever. Only Early Adopters get access - it will never be sold separately.',
-    color: 'from-peach-500 to-peach-600',
-    bgColor: 'bg-peach-100',
-    textColor: 'text-peach-700',
+    color: 'bg-amber-500',
+    bgColor: 'bg-amber-50',
+    iconColor: 'text-amber-600',
   },
 ];
 
@@ -87,15 +87,15 @@ export function CommunityDeckSection({ className = '' }: CommunityDeckSectionPro
               className="relative"
             >
               {/* Step Card */}
-              <div className={`relative bg-gradient-to-br ${step.bgColor} border-2 border-gray-200 rounded-2xl p-8 hover:border-gray-300 hover:shadow-lg transition-all duration-300 h-full`}>
+              <div className={`relative ${step.bgColor} border-2 border-gray-200 rounded-2xl p-8 hover:border-gray-300 hover:shadow-lg transition-all duration-300 h-full`}>
                 {/* Step Number Badge */}
-                <div className={`absolute -top-4 -left-4 w-12 h-12 bg-gradient-to-br ${step.color} rounded-full flex items-center justify-center text-white font-bold text-xl shadow-lg`}>
+                <div className={`absolute -top-4 -left-4 w-12 h-12 ${step.color} rounded-full flex items-center justify-center text-white font-bold text-xl shadow-lg`}>
                   {step.number}
                 </div>
 
                 {/* Icon */}
-                <div className={`inline-flex items-center justify-center w-14 h-14 bg-gradient-to-br ${step.color} rounded-xl mb-4`}>
-                  <step.icon className="w-7 h-7 text-white" />
+                <div className={`inline-flex items-center justify-center w-14 h-14 ${step.bgColor} rounded-xl mb-4`}>
+                  <step.icon className={`w-7 h-7 ${step.iconColor}`} />
                 </div>
 
                 {/* Title */}
@@ -125,12 +125,8 @@ export function CommunityDeckSection({ className = '' }: CommunityDeckSectionPro
           whileInView={{ opacity: 1, y: 0 }}
           viewport={{ once: true }}
           transition={{ duration: 0.6, delay: 0.6 }}
-          className="relative overflow-hidden rounded-2xl bg-gradient-to-r from-purple-600 via-pink-500 to-coral-500 p-10 md:p-12 shadow-2xl"
+          className="relative overflow-hidden rounded-2xl bg-coral-500 p-10 md:p-12 shadow-2xl"
         >
-          {/* Decorative Background Elements */}
-          <div className="absolute top-0 right-0 w-64 h-64 bg-white/10 rounded-full blur-3xl -mr-32 -mt-32" />
-          <div className="absolute bottom-0 left-0 w-64 h-64 bg-white/10 rounded-full blur-3xl -ml-32 -mb-32" />
-
           <div className="relative z-10 text-center max-w-3xl mx-auto">
             <p className="text-2xl md:text-3xl font-bold text-white leading-relaxed">
               "This isn't just early access. This is ownership. You're building something that becomes part of RelationFlips forever."
@@ -167,7 +163,7 @@ export function CommunityDeckSection({ className = '' }: CommunityDeckSectionPro
           whileInView={{ opacity: 1, y: 0 }}
           viewport={{ once: true }}
           transition={{ duration: 0.6, delay: 1 }}
-          className="mt-16 rounded-2xl bg-gradient-to-br from-gray-100 to-gray-200 border-2 border-dashed border-gray-300 p-12 text-center"
+          className="mt-16 rounded-2xl bg-gray-100 border-2 border-dashed border-gray-300 p-12 text-center"
         >
           <div className="max-w-md mx-auto">
             <div className="w-20 h-20 bg-gray-300 rounded-full mx-auto mb-4 flex items-center justify-center">
