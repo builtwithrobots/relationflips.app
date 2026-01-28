@@ -188,7 +188,7 @@ export function SandboxHighlight({ className = '' }: SandboxHighlightProps) {
           whileInView={{ opacity: 1, y: 0 }}
           viewport={{ once: true }}
           transition={{ duration: 0.6, delay: 0.8 }}
-          className="mt-16 rounded-2xl bg-gradient-to-br from-gray-100 to-gray-200 border-2 border-dashed border-gray-300 p-12 text-center"
+          className="mt-16 rounded-2xl bg-gray-100 border-2 border-dashed border-gray-300 p-12 text-center"
         >
           <div className="max-w-md mx-auto">
             <div className="w-20 h-20 bg-gray-300 rounded-full mx-auto mb-4 flex items-center justify-center">

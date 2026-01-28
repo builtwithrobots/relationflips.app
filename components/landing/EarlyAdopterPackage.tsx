@@ -7,7 +7,7 @@
 'use client';
 
 import { motion } from 'framer-motion';
-import { Gamepad2, Lightbulb, Rocket, Gem, TrendingUp, Heart } from 'lucide-react';
+import { Play, Users, Infinity, Heart } from 'lucide-react';
 import { Container } from '@/components/ui/Container';
 
 export interface EarlyAdopterPackageProps {
@@ -16,54 +16,36 @@ export interface EarlyAdopterPackageProps {
 
 const valueCards = [
   {
-    icon: Gamepad2,
-    title: '🎮 Sandbox Access (Available Immediately)',
+    icon: Play,
+    title: 'Use It TODAY',
     benefits: [
-      'Use RelationFlips with your partner right now',
+      'Sandbox access immediately after payment',
       'Curated test batch questions across 12 foundations',
       'Real FlipSession experience on any device',
-      'Contribute feedback for development',
+      'Contribute feedback during development',
       'No waiting for launch',
     ],
   },
   {
-    icon: Lightbulb,
-    title: '💡 Help Build the Community Deck',
+    icon: Users,
+    title: 'Help Build It',
     benefits: [
       'Submit your own question ideas',
-      'Vote on others\' submissions',
-      'Shape the product together',
-      'Exclusive deck access forever',
+      'Vote on community submissions',
+      'Early access before March 15 launch',
+      'Shape the final product with us',
+      'Exclusive Community Deck access forever',
     ],
   },
   {
-    icon: Rocket,
-    title: '🚀 Full Product - Before Public Launch',
+    icon: Infinity,
+    title: 'Own It Forever',
     benefits: [
-      'All 1,000+ expert questions',
-      'All 12 relationship foundations',
-      'Complete feature set',
-      'Early access before March 15',
-    ],
-  },
-  {
-    icon: Gem,
-    title: '💎 Lifetime Early Adopter Perks',
-    benefits: [
-      'Standard Tier: $24.99 value (you paid $15.99 - save $9)',
-      'Plus Premium: 30 days FREE ($20 value)',
-      'Community Deck: Exclusive access forever',
+      'Standard Tier lifetime access ($24.99 value for $15.99)',
+      'Plus Premium 30-day trial ($20 value FREE)',
+      'Continuous product updates (>1,000 questions growing)',
       'Early Adopter badge & priority support',
-    ],
-  },
-  {
-    icon: TrendingUp,
-    title: '📈 Continuous Growth & Updates',
-    benefits: [
-      'Regular additions to FlipDeck (currently >1,000 questions)',
-      'New features as we evolve',
-      'Lifetime access to all Standard updates',
-      'Product grows, your price stays locked',
+      'Your price locked in forever',
     ],
   },
 ];
@@ -89,7 +71,7 @@ export function EarlyAdopterPackage({ className = '' }: EarlyAdopterPackageProps
         </motion.div>
 
         {/* Value Cards Grid */}
-        <div className="grid md:grid-cols-2 lg:grid-cols-3 gap-6 mb-16">
+        <div className="grid md:grid-cols-3 gap-6 mb-16">
           {valueCards.map((card, index) => (
             <motion.div
               key={index}
@@ -97,11 +79,11 @@ export function EarlyAdopterPackage({ className = '' }: EarlyAdopterPackageProps
               whileInView={{ opacity: 1, y: 0 }}
               viewport={{ once: true }}
               transition={{ duration: 0.5, delay: index * 0.1 }}
-              className="relative bg-gradient-to-br from-gray-50 to-white border-2 border-gray-100 rounded-2xl p-6 hover:border-coral-300 hover:shadow-lg transition-all duration-300 group"
+              className="relative bg-white border-2 border-gray-200 rounded-2xl p-6 hover:border-coral-300 hover:shadow-lg transition-all duration-300 group"
             >
               {/* Icon */}
-              <div className="inline-flex items-center justify-center w-12 h-12 bg-gradient-to-br from-coral-500 to-peach-500 rounded-xl mb-4 group-hover:scale-110 transition-transform">
-                <card.icon className="w-6 h-6 text-white" />
+              <div className="inline-flex items-center justify-center w-12 h-12 bg-coral-50 rounded-xl mb-4 group-hover:scale-110 transition-transform">
+                <card.icon className="w-6 h-6 text-coral-500" />
               </div>
 
               {/* Title */}
@@ -128,11 +110,8 @@ export function EarlyAdopterPackage({ className = '' }: EarlyAdopterPackageProps
           whileInView={{ opacity: 1, y: 0 }}
           viewport={{ once: true }}
           transition={{ duration: 0.6 }}
-          className="relative overflow-hidden rounded-3xl bg-gradient-to-br from-coral-500 via-coral-600 to-peach-500 p-10 md:p-12 shadow-2xl"
+          className="relative overflow-hidden rounded-3xl bg-coral-500 p-10 md:p-12 shadow-2xl"
         >
-          {/* Decorative Background Elements */}
-          <div className="absolute top-0 right-0 w-64 h-64 bg-white/10 rounded-full blur-3xl -mr-32 -mt-32" />
-          <div className="absolute bottom-0 left-0 w-64 h-64 bg-white/10 rounded-full blur-3xl -ml-32 -mb-32" />
 
           <div className="relative z-10 max-w-4xl mx-auto text-center">
             {/* Pricing */}
@@ -176,7 +155,7 @@ export function EarlyAdopterPackage({ className = '' }: EarlyAdopterPackageProps
           whileInView={{ opacity: 1, y: 0 }}
           viewport={{ once: true }}
           transition={{ duration: 0.6, delay: 0.2 }}
-          className="mt-12 rounded-2xl bg-gradient-to-br from-gray-100 to-gray-200 border-2 border-dashed border-gray-300 p-12 text-center"
+          className="mt-12 rounded-2xl bg-gray-100 border-2 border-dashed border-gray-300 p-12 text-center"
         >
           <div className="max-w-md mx-auto">
             <div className="w-20 h-20 bg-gray-300 rounded-full mx-auto mb-4 flex items-center justify-center">

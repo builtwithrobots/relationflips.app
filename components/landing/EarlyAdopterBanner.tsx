@@ -45,16 +45,17 @@ export function EarlyAdopterBanner({ className = '' }: EarlyAdopterBannerProps) 
   }
 
   return (
-    <AnimatePresence>
-      {isVisible && (
-        <motion.div
-          initial={{ y: -100, opacity: 0 }}
-          animate={{ y: 0, opacity: 1 }}
-          exit={{ y: -100, opacity: 0 }}
-          transition={{ duration: 0.3 }}
-          className={`fixed top-0 left-0 right-0 z-50 ${className}`}
-        >
-          <div className="relative bg-gradient-to-r from-purple-600 via-pink-500 to-coral-500 shadow-lg">
+    <>
+      <AnimatePresence>
+        {isVisible && (
+          <motion.div
+            initial={{ y: -100, opacity: 0 }}
+            animate={{ y: 0, opacity: 1 }}
+            exit={{ y: -100, opacity: 0 }}
+            transition={{ duration: 0.3 }}
+            className={`fixed top-0 left-0 right-0 z-50 ${className}`}
+          >
+            <div className="relative bg-gradient-to-r from-purple-600 via-pink-500 to-coral-500 shadow-lg">
             {/* Banner Content */}
             <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
               <div className="flex items-center justify-between py-3 gap-4">
@@ -99,11 +100,12 @@ export function EarlyAdopterBanner({ className = '' }: EarlyAdopterBannerProps) 
               style={{ originX: 0 }}
             />
           </div>
-
-          {/* Spacer to prevent content jump */}
-          <div className="h-12" aria-hidden="true" />
         </motion.div>
-      )}
-    </AnimatePresence>
+        )}
+      </AnimatePresence>
+
+      {/* Spacer to prevent content overlap - always present */}
+      {isVisible && <div className="h-12" aria-hidden="true" />}
+    </>
   );
 }

@@ -24,11 +24,8 @@ export function FinalCTA({ className = '' }: FinalCTAProps) {
           whileInView={{ opacity: 1, y: 0 }}
           viewport={{ once: true }}
           transition={{ duration: 0.6 }}
-          className="relative overflow-hidden rounded-3xl bg-gradient-to-br from-coral-500 via-coral-600 to-peach-500 p-12 md:p-16 shadow-2xl"
+          className="relative overflow-hidden rounded-3xl bg-coral-500 p-12 md:p-16 shadow-2xl"
         >
-          {/* Decorative Background Elements */}
-          <div className="absolute top-0 right-0 w-96 h-96 bg-white/10 rounded-full blur-3xl -mr-48 -mt-48" />
-          <div className="absolute bottom-0 left-0 w-96 h-96 bg-white/10 rounded-full blur-3xl -ml-48 -mb-48" />
 
           {/* Content */}
           <div className="relative z-10 max-w-4xl mx-auto text-center">
