@@ -39,7 +39,7 @@ export function HeroSection({ className = '' }: HeroSectionProps) {
             </h1>
 
             <p className="text-lg sm:text-xl text-gray-700 mb-8 leading-relaxed max-w-2xl mx-auto lg:mx-0">
-              RelationFlips™ brings meaningful conversations to your relationship through beautifully designed cards covering 12 essential foundations.
+              RelationFlips™ brings meaningful conversations to your relationship through beautifully designed cards. Join early adopters using it TODAY.
             </p>
 
             {/* CTA Buttons */}
@@ -50,7 +50,7 @@ export function HeroSection({ className = '' }: HeroSectionProps) {
                   forceRedirectUrl="/waitlist"
                 >
                   <button className="px-8 py-4 text-lg font-semibold text-white bg-gradient-to-r from-coral-500 to-coral-600 rounded-xl hover:from-coral-600 hover:to-coral-700 shadow-lg hover:shadow-xl transition-all duration-200 transform hover:scale-105">
-                    Join the Waitlist
+                    Pre-Launch Portal
                   </button>
                 </SignUpButton>
               </SignedOut>

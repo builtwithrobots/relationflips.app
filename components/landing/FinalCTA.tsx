@@ -45,83 +45,79 @@ export function FinalCTA({ className = '' }: FinalCTAProps) {
 
             {/* Headline */}
             <h2 className="text-3xl sm:text-4xl md:text-5xl font-bold text-white mb-6 leading-tight">
-              Ready to Transform Your Relationship?
+              Be Part of the Build Process
             </h2>
 
-            <p className="text-xl text-white/90 mb-8 max-w-2xl mx-auto leading-relaxed">
-              Join the waitlist today and be among the first to experience RelationFlips.
-              Get early access, exclusive pricing, and lifetime benefits.
+            <p className="text-xl text-white/90 mb-4 max-w-2xl mx-auto leading-relaxed">
+              Join early adopters transforming their relationships through meaningful conversations.
             </p>
+            <p className="text-lg text-white/80 mb-8 max-w-2xl mx-auto">
+              Sandbox access, community co-creation, and lifetime benefits for just $15.99.
+            </p>
+
+            {/* Pricing Display */}
+            <div className="mb-8">
+              <div className="inline-block bg-white/20 backdrop-blur-sm rounded-2xl px-6 py-4 mb-3">
+                <div className="flex items-baseline justify-center gap-2">
+                  <span className="text-sm text-white/80">Early Adopter:</span>
+                  <span className="text-4xl font-bold text-white">$15.99</span>
+                </div>
+                <p className="text-white/70 text-xs mt-1 line-through">Regular Price: $24.99 at Launch</p>
+              </div>
+              <p className="text-white/90 font-semibold">
+                Limited Time Early Adopter Pricing
+              </p>
+            </div>
 
             {/* Benefits List */}
-            <div className="flex flex-col sm:flex-row items-center justify-center gap-6 mb-10 text-white">
-              <div className="flex items-center gap-2">
-                <Sparkles className="w-5 h-5" />
-                <span className="font-semibold">Early Access</span>
+            <div className="grid grid-cols-1 sm:grid-cols-3 gap-6 mb-10 max-w-3xl mx-auto">
+              <div className="text-center">
+                <div className="text-white font-bold mb-2">✅ Use It TODAY</div>
+                <div className="text-white/80 text-sm space-y-1">
+                  <p>Sandbox access now</p>
+                  <p>Test batch questions ready</p>
+                </div>
               </div>
-              <div className="flex items-center gap-2">
-                <Sparkles className="w-5 h-5" />
-                <span className="font-semibold">Founder Pricing</span>
+              <div className="text-center">
+                <div className="text-white font-bold mb-2">✅ Help Build It</div>
+                <div className="text-white/80 text-sm space-y-1">
+                  <p>Community Deck</p>
+                  <p>Submit & vote</p>
+                </div>
               </div>
-              <div className="flex items-center gap-2">
-                <Sparkles className="w-5 h-5" />
-                <span className="font-semibold">40% Commission</span>
+              <div className="text-center">
+                <div className="text-white font-bold mb-2">✅ Own It Forever</div>
+                <div className="text-white/80 text-sm space-y-1">
+                  <p>Lifetime benefits</p>
+                  <p>Never pay again</p>
+                </div>
               </div>
             </div>
 
-            {/* CTA Buttons */}
-            <div className="flex flex-col sm:flex-row gap-4 justify-center items-center">
-              <SignedOut>
-                <SignUpButton
-                  mode="modal"
-                  forceRedirectUrl="/waitlist"
-                >
-                  <motion.button
-                    whileHover={{ scale: 1.05 }}
-                    whileTap={{ scale: 0.95 }}
-                    className="group px-10 py-5 text-lg font-bold text-coral-600 bg-white rounded-xl shadow-2xl hover:shadow-3xl transition-all duration-200 flex items-center gap-2"
-                  >
-                    Join the Waitlist
-                    <ArrowRight className="w-5 h-5 group-hover:translate-x-1 transition-transform" />
-                  </motion.button>
-                </SignUpButton>
-              </SignedOut>
-
-              <SignedIn>
-                <motion.a
-                  href="/waitlist"
-                  whileHover={{ scale: 1.05 }}
-                  whileTap={{ scale: 0.95 }}
-                  className="group px-10 py-5 text-lg font-bold text-coral-600 bg-white rounded-xl shadow-2xl hover:shadow-3xl transition-all duration-200 flex items-center gap-2"
-                >
-                  View Waitlist Status
-                  <ArrowRight className="w-5 h-5 group-hover:translate-x-1 transition-transform" />
-                </motion.a>
-              </SignedIn>
+            {/* CTA Button */}
+            <div className="flex justify-center items-center">
+              <motion.button
+                whileHover={{ scale: 1.05 }}
+                whileTap={{ scale: 0.95 }}
+                className="group px-10 py-5 text-lg font-bold text-coral-600 bg-white rounded-xl shadow-2xl hover:shadow-3xl transition-all duration-200 flex items-center gap-2"
+                onClick={() => {
+                  // Will integrate Stripe in Phase 2
+                  alert('Stripe integration coming in Phase 2!');
+                }}
+              >
+                Become an Early Adopter - $15.99
+                <ArrowRight className="w-5 h-5 group-hover:translate-x-1 transition-transform" />
+              </motion.button>
             </div>
 
-            {/* Fine Print */}
-            <p className="mt-8 text-sm text-white/80">
-              No credit card required • Join 1,000+ couples on the waitlist
+            {/* Social Proof */}
+            <p className="mt-8 text-white/90 font-medium">
+              Early adopters are using RelationFlips right now 💕
             </p>
-
-            {/* Founder Program Notice */}
-            <motion.div
-              initial={{ opacity: 0 }}
-              whileInView={{ opacity: 1 }}
-              viewport={{ once: true }}
-              transition={{ duration: 0.6, delay: 0.4 }}
-              className="mt-8 inline-block bg-white/20 backdrop-blur-sm rounded-full px-6 py-3"
-            >
-              <p className="text-white font-semibold flex items-center gap-2">
-                <Sparkles className="w-4 h-4" />
-                First 100 founders get lifetime benefits
-              </p>
-            </motion.div>
           </div>
         </motion.div>
 
-        {/* Social Proof */}
+        {/* Additional Social Proof */}
         <motion.div
           initial={{ opacity: 0, y: 20 }}
           whileInView={{ opacity: 1, y: 0 }}
@@ -141,8 +137,8 @@ export function FinalCTA({ className = '' }: FinalCTAProps) {
               ))}
             </div>
             <div className="text-left">
-              <p className="text-gray-900 font-bold">1,000+ couples waiting</p>
-              <p className="text-gray-600 text-sm">Join them and get early access</p>
+              <p className="text-gray-900 font-bold">Early adopters using it now 💕</p>
+              <p className="text-gray-600 text-sm">Be part of the build process</p>
             </div>
           </div>
         </motion.div>
