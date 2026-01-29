@@ -1,8 +1,10 @@
 // File: components/landing/EarlyAdopterBanner.tsx
 // Created: 2026-01-28
-// Version: 1.0.0
-// RelationFlips™ - Early Adopter Sticky Banner
-// Purpose: Dismissible top banner that scrolls to Early Adopter package section
+// Version: 2.0.0
+// Last Version: 1.0.0
+// RelationFlips™ - Early Adopter Banner
+// CHANGES v2.0.0: Changed from fixed positioning to normal flow, improved slide animations, removed spacer
+// Purpose: Dismissible top banner that scrolls away naturally and scrolls to Early Adopter section
 
 'use client';
 
@@ -45,20 +47,16 @@ export function EarlyAdopterBanner({ className = '' }: EarlyAdopterBannerProps) 
   }
 
   return (
-    <>
-      {/* Spacer to prevent content overlap - always present even when dismissed */}
-      <div className="h-12" aria-hidden="true" />
-
-      <AnimatePresence>
-        {isVisible && (
-          <motion.div
-            initial={{ y: -100, opacity: 0 }}
-            animate={{ y: 0, opacity: 1 }}
-            exit={{ y: -100, opacity: 0 }}
-            transition={{ duration: 0.3 }}
-            className={`fixed top-0 left-0 right-0 z-50 ${className}`}
-          >
-            <div className="relative bg-gradient-to-r from-purple-600 via-pink-500 to-coral-500 shadow-lg">
+    <AnimatePresence mode="wait">
+      {isVisible && (
+        <motion.div
+          initial={{ height: 0, opacity: 0 }}
+          animate={{ height: 'auto', opacity: 1 }}
+          exit={{ height: 0, opacity: 0 }}
+          transition={{ duration: 0.3, ease: 'easeInOut' }}
+          className={`relative overflow-hidden ${className}`}
+        >
+          <div className="bg-gradient-to-r from-purple-600 via-pink-500 to-coral-500 shadow-lg">
             {/* Banner Content */}
             <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
               <div className="flex items-center justify-between py-3 gap-4">
@@ -104,8 +102,7 @@ export function EarlyAdopterBanner({ className = '' }: EarlyAdopterBannerProps) 
             />
           </div>
         </motion.div>
-        )}
-      </AnimatePresence>
-    </>
+      )}
+    </AnimatePresence>
   );
 }
