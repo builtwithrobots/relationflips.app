@@ -1,9 +1,9 @@
 // File: components/landing/ProblemSolution.tsx
 // Created: 2026-01-25
-// Version: 1.6.0
-// Last Version: 1.5.0
+// Version: 1.7.0
+// Last Version: 1.6.0
 // RelationFlips™ - Problem/Solution Section
-// CHANGES v1.6.0: Made InsightEngine™ a pulsing clickable link that scrolls to ComparisonSection
+// CHANGES v1.7.0: Reordered solutions to separate VibeCheck™ and InsightEngine™ pulsing links for better UX
 // Purpose: Articulate the problem RelationFlips solves
 
 'use client';
@@ -28,15 +28,15 @@ export function ProblemSolution({ className = '' }: ProblemSolutionProps) {
 
   const solutions = [
     { text: 'Curated questions that spark real conversations' },
-    { text: 'Experience ', bold: 'anywhere', text2: ' without physical card chaos' },
-    { text: 'Guidance across 12 relationship foundations' },
-    { text: 'Clear path to deeper connection and growth' },
     { 
       text: 'Adjust ', 
       boldLink: 'VibeCheck™', 
       text2: ' intensity in real-time to keep both partners engaged',
       scrollTo: 'vibecheck-feature'
     },
+    { text: 'Experience ', bold: 'anywhere', text2: ' without physical card chaos' },
+    { text: 'Guidance across 12 relationship foundations' },
+    { text: 'Clear path to deeper connection and growth' },
     { 
       text: '', 
       boldLink: 'InsightEngine™', 
