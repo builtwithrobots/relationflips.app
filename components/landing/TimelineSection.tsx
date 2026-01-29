@@ -1,9 +1,9 @@
 // File: components/landing/TimelineSection.tsx
 // Created: 2026-01-28
-// Version: 1.4.1
-// Last Version: 1.4.0
+// Version: 1.4.2
+// Last Version: 1.4.1
 // RelationFlips™ - Timeline Section
-// CHANGES v1.4.1: Balanced spacing above/below milestone dots for better visual harmony
+// CHANGES v1.4.2: Reduced gap between header text and timeline for tighter composition
 // Purpose: Early Adopter journey visualization with immediate sandbox emphasis
 
 'use client';
@@ -84,13 +84,13 @@ export function TimelineSection({ className = '' }: TimelineSectionProps) {
       <div className="absolute inset-0 relationflips-bg-coral-peach-animated opacity-40 -z-10" />
 
       <Container>
-        {/* Header - Increased bottom margin for balanced spacing */}
+        {/* Header - Reduced bottom margin for tighter composition */}
         <motion.div
           initial={{ opacity: 0, y: 20 }}
           whileInView={{ opacity: 1, y: 0 }}
           viewport={{ once: true }}
           transition={{ duration: 0.6 }}
-          className="text-center max-w-3xl mx-auto mb-20"
+          className="text-center max-w-3xl mx-auto mb-12"
         >
           <h2 className="text-4xl sm:text-5xl font-bold text-gray-900 mb-6">
             Test Drive RelationFlips™ Today!
