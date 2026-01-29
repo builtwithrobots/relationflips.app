@@ -1,9 +1,9 @@
 // File: components/landing/TimelineSection.tsx
 // Created: 2026-01-28
-// Version: 1.2.0
-// Last Version: 1.1.0
+// Version: 1.3.0
+// Last Version: 1.2.0
 // RelationFlips™ - Timeline Section
-// CHANGES v1.2.0: Merged Sandbox messaging - updated headline, subheadline, added CTA button
+// CHANGES v1.3.0: Added animated coral/peach background (same as Hero) at 40% opacity
 // Purpose: Early Adopter journey visualization with immediate sandbox emphasis
 
 'use client';
@@ -79,7 +79,10 @@ const milestones = [
 
 export function TimelineSection({ className = '' }: TimelineSectionProps) {
   return (
-    <section className={`py-20 bg-gray-50 ${className}`}>
+    <section className={`relative py-20 overflow-hidden ${className}`}>
+      {/* Animated Coral/Peach Background - Same as Hero at 40% opacity */}
+      <div className="absolute inset-0 relationflips-bg-coral-peach-animated opacity-40 -z-10" />
+
       <Container>
         {/* Header */}
         <motion.div
@@ -93,7 +96,7 @@ export function TimelineSection({ className = '' }: TimelineSectionProps) {
             Test Drive RelationFlips™ Today!
           </h2>
           <p className="text-xl text-gray-700 leading-relaxed">
-            You don't have to wait for launch. Sign up for free pre-launch updates. Early adopters get access to our <strong>sandbox</strong> with access to test questions, app functionality, and community deck building with voting. Start meaningful conversations with your partner right away!
+            You don't have to wait for launch. Sign up for waitlist access and get access to our <strong>sandbox</strong>. You'll have full access to test batch questions and app functionality so you can start meaningful conversations with your partner immediately.
           </p>
         </motion.div>
 
