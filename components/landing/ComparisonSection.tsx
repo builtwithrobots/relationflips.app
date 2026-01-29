@@ -1,15 +1,15 @@
 // File: components/landing/ComparisonSection.tsx
 // Created: 2026-01-25
-// Version: 2.4.0
-// Last Version: 2.3.0
+// Version: 2.5.0
+// Last Version: 2.4.0
 // RelationFlips™ - Comparison Section
-// CHANGES v2.4.0: Added animated coral/peach background (same as Hero) at 40% opacity for visual separation
+// CHANGES v2.5.0: Removed redundant benefits grid (already covered in comparison table)
 
 'use client';
 
 import { useState, useEffect } from 'react';
 import { motion } from 'framer-motion';
-import { X, Check, Smartphone, Zap, BarChart3, Lock } from 'lucide-react';
+import { X, Check } from 'lucide-react';
 import { Container } from '@/components/ui/Container';
 import { InfoPopover } from '@/components/ui/InfoPopover';
 
@@ -159,29 +159,6 @@ export function ComparisonSection({ className = '' }: ComparisonSectionProps) {
     },
   ];
 
-  const benefits = [
-    {
-      icon: Smartphone,
-      title: 'Always With You',
-      description: 'Access your relationship toolkit anywhere, anytime on any device',
-    },
-    {
-      icon: Zap,
-      title: 'Constantly Evolving',
-      description: 'Regular updates with new questions, features, and insights',
-    },
-    {
-      icon: BarChart3,
-      title: 'Track Your Growth',
-      description: 'See your relationship journey with analytics and progress tracking',
-    },
-    {
-      icon: Lock,
-      title: 'Private & Secure',
-      description: 'Your conversations stay between you and your partner',
-    },
-  ];
-
   return (
     <section id="comparison" className={`relative py-20 overflow-hidden ${className}`}>
       {/* Animated Coral/Peach Background - Same as Hero at 40% opacity */}
@@ -209,7 +186,7 @@ export function ComparisonSection({ className = '' }: ComparisonSectionProps) {
           whileInView={{ opacity: 1, y: 0 }}
           viewport={{ once: true }}
           transition={{ duration: 0.6, delay: 0.2 }}
-          className="max-w-4xl mx-auto mb-16"
+          className="max-w-4xl mx-auto"
         >
           <div className="bg-white rounded-2xl shadow-xl border-2 border-gray-200 overflow-visible">
             {/* Table Header */}
@@ -281,26 +258,6 @@ export function ComparisonSection({ className = '' }: ComparisonSectionProps) {
             </div>
           </div>
         </motion.div>
-
-        {/* Benefits Grid */}
-        <div className="grid sm:grid-cols-2 lg:grid-cols-4 gap-8 max-w-6xl mx-auto">
-          {benefits.map((benefit, index) => (
-            <motion.div
-              key={index}
-              initial={{ opacity: 0, y: 20 }}
-              whileInView={{ opacity: 1, y: 0 }}
-              viewport={{ once: true }}
-              transition={{ duration: 0.5, delay: 0.4 + index * 0.1 }}
-              className="text-center"
-            >
-              <div className="inline-flex items-center justify-center w-16 h-16 bg-gradient-to-br from-coral-100 to-peach-100 rounded-2xl mb-4">
-                <benefit.icon className="w-8 h-8 text-coral-600" />
-              </div>
-              <h3 className="text-lg font-bold text-gray-900 mb-2">{benefit.title}</h3>
-              <p className="text-gray-600">{benefit.description}</p>
-            </motion.div>
-          ))}
-        </div>
       </Container>
     </section>
   );
