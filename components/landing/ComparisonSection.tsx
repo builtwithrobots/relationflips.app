@@ -1,9 +1,9 @@
 // File: components/landing/ComparisonSection.tsx
 // Created: 2026-01-25
-// Version: 2.6.2
-// Last Version: 2.6.1
+// Version: 2.6.3
+// Last Version: 2.6.2
 // RelationFlips™ - Comparison Section
-// CHANGES v2.6.2: Reduced shadow opacity to 0.08 for more subtle effect
+// CHANGES v2.6.3: Removed scroll-triggered animations on comparison table rows for more immediate appearance
 
 'use client';
 
@@ -202,7 +202,7 @@ export function ComparisonSection({ className = '' }: ComparisonSectionProps) {
               </div>
             </div>
 
-            {/* Table Rows */}
+            {/* Table Rows - NO scroll animations */}
             <div className="divide-y divide-gray-200 overflow-visible">
               {comparisons.map((row, index) => {
                 const isPulsing = row.id === 'vibecheck-feature' || row.id === 'insightengine-feature';
@@ -214,10 +214,6 @@ export function ComparisonSection({ className = '' }: ComparisonSectionProps) {
                   <motion.div
                     key={index}
                     id={row.id}
-                    initial={{ opacity: 0, x: -20 }}
-                    whileInView={{ opacity: 1, x: 0 }}
-                    viewport={{ once: true }}
-                    transition={{ duration: 0.4, delay: index * 0.05 }}
                     animate={isPulsing ? {
                       scale: [1, 1.02, 1],
                     } : {}}
