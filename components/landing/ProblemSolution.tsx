@@ -1,9 +1,9 @@
 // File: components/landing/ProblemSolution.tsx
 // Created: 2026-01-25
-// Version: 1.8.1
-// Last Version: 1.8.0
+// Version: 1.8.2
+// Last Version: 1.8.1
 // RelationFlips™ - Problem/Solution Section
-// CHANGES v1.8.1: Restored VibeCheck™ and InsightEngine™ pulsing links, removed bottom CTA
+// CHANGES v1.8.2: 6 problems + 6 simple solutions, VibeCheck™/InsightEngine™ pulsing links in paragraph only
 // Purpose: Articulate the problem RelationFlips solves
 
 'use client';
@@ -51,13 +51,17 @@ export function ProblemSolution({ className = '' }: ProblemSolutionProps) {
     'Hard to find time for meaningful connection',
     'Unsure how to deepen intimacy and trust',
     'Want to be more intentional but don\'t know where to start',
+    'Worried your partner will shut down if you push the conversation too deep',
+    'You have great conversations but unsure what patterns or themes are emerging',
   ];
 
   const solutions = [
     'Curated questions that spark real conversations',
-    'Structured sessions that fit your schedule',
+    'Adjust question intensity in real-time to keep both partners engaged',
+    'Experience anywhere without physical card chaos',
     'Guidance across 12 relationship foundations',
     'Clear path to deeper connection and growth',
+    'AI analyzes your sessions and reveals relationship patterns you might miss',
   ];
 
   return (
