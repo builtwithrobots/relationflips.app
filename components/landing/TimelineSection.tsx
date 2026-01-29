@@ -93,7 +93,7 @@ export function TimelineSection({ className = '' }: TimelineSectionProps) {
             Test Drive RelationFlips™ Today!
           </h2>
           <p className="text-xl text-gray-700 leading-relaxed">
-            You don't have to wait for launch. Sign up for waitlist access and get access to our <strong>sandbox</strong>. You'll have full access to test batch questions and app functionality so you can start meaningful conversations with your partner immediately.
+            You don't have to wait for launch. Sign up for pre-launch updates and get access to our <strong>sandbox</strong>. You'll have full access to test batch questions and app functionality so you can start meaningful conversations with your partner immediately.
           </p>
         </motion.div>
 
