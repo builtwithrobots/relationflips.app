@@ -1,9 +1,9 @@
 // File: components/landing/ProblemSolution.tsx
 // Created: 2026-01-25
-// Version: 1.3.0
-// Last Version: 1.2.0
+// Version: 1.4.0
+// Last Version: 1.3.0
 // RelationFlips™ - Problem/Solution Section
-// CHANGES v1.3.0: Added VibeCheck problem/solution pair with bold VibeCheck™ branding
+// CHANGES v1.4.0: Added InsightEngine™ problem/solution pair with bold branding
 // Purpose: Articulate the problem RelationFlips solves
 
 'use client';
@@ -23,6 +23,7 @@ export function ProblemSolution({ className = '' }: ProblemSolutionProps) {
     'Unsure how to deepen intimacy and trust',
     'Want to be more intentional but don\'t know where to start',
     'Worried your partner will shut down if you push the conversation too deep',
+    'You have great conversations but unsure what patterns or themes are emerging',
   ];
 
   const solutions = [
@@ -31,6 +32,7 @@ export function ProblemSolution({ className = '' }: ProblemSolutionProps) {
     { text: 'Guidance across 12 relationship foundations' },
     { text: 'Clear path to deeper connection and growth' },
     { text: 'Adjust ', bold: 'VibeCheck™', text2: ' intensity in real-time to keep both partners engaged' },
+    { text: '', bold: 'InsightEngine™', text2: ' analyzes your sessions and reveals relationship patterns you might miss' },
   ];
 
   return (
