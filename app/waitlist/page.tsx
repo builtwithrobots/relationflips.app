@@ -1,12 +1,11 @@
 // File: app/waitlist/page.tsx
 // Created: 2026-01-25
-// Version: 5.0.0
-// Last Version: 4.0.0
+// Version: 5.1.0
+// Last Version: 5.0.0
 // RelationFlips™ - Public Waitlist Landing Page
-// CHANGES v5.0.0: Reorganized component order, removed EarlyAdopterPackage and CommunityDeckSection
+// CHANGES v5.1.0: Removed EarlyAdopterBanner (now rendered in layout.tsx for better positioning)
 // Purpose: Pre-launch marketing page with streamlined Early Adopter flow
 
-import { EarlyAdopterBanner } from '@/components/landing/EarlyAdopterBanner';
 import { HeroSection } from '@/components/landing/HeroSection';
 import { ProblemSolution } from '@/components/landing/ProblemSolution';
 import { FoundationsGrid } from '@/components/landing/FoundationsGrid';
@@ -20,12 +19,10 @@ export default function WaitlistPage() {
   // Public pre-launch landing page with Early Adopter program
   // Everyone can see this during pre-release
   // After signup, users are redirected to /launch-updates
+  // Note: EarlyAdopterBanner now renders in layout.tsx above header
 
   return (
     <main className="min-h-screen">
-      {/* Sticky Early Adopter Banner */}
-      <EarlyAdopterBanner />
-
       {/* Hero Section with Card Demo */}
       <HeroSection />
 
