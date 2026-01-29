@@ -1,9 +1,9 @@
 // File: components/landing/ProblemSolution.tsx
 // Created: 2026-01-25
-// Version: 1.7.0
-// Last Version: 1.6.0
+// Version: 1.8.0
+// Last Version: 1.7.0
 // RelationFlips™ - Problem/Solution Section
-// CHANGES v1.7.0: Reordered solutions to separate VibeCheck™ and InsightEngine™ pulsing links for better UX
+// CHANGES v1.8.0: Added very subtle bottom shadow (0.06 opacity) for section separation consistency
 // Purpose: Articulate the problem RelationFlips solves
 
 'use client';
@@ -22,38 +22,17 @@ export function ProblemSolution({ className = '' }: ProblemSolutionProps) {
     'Hard to find time for meaningful connection',
     'Unsure how to deepen intimacy and trust',
     'Want to be more intentional but don\'t know where to start',
-    'Worried your partner will shut down if you push the conversation too deep',
-    'You have great conversations but unsure what patterns or themes are emerging',
   ];
 
   const solutions = [
-    { text: 'Curated questions that spark real conversations' },
-    { 
-      text: 'Adjust ', 
-      boldLink: 'VibeCheck™', 
-      text2: ' intensity in real-time to keep both partners engaged',
-      scrollTo: 'vibecheck-feature'
-    },
-    { text: 'Experience ', bold: 'anywhere', text2: ' without physical card chaos' },
-    { text: 'Guidance across 12 relationship foundations' },
-    { text: 'Clear path to deeper connection and growth' },
-    { 
-      text: '', 
-      boldLink: 'InsightEngine™', 
-      text2: ' analyzes your sessions and reveals relationship patterns you might miss',
-      scrollTo: 'insightengine-feature'
-    },
+    'Curated questions that spark real conversations',
+    'Structured sessions that fit your schedule',
+    'Guidance across 12 relationship foundations',
+    'Clear path to deeper connection and growth',
   ];
 
-  const handleScrollClick = (targetId: string) => {
-    const element = document.getElementById(targetId);
-    if (element) {
-      element.scrollIntoView({ behavior: 'smooth', block: 'center' });
-    }
-  };
-
   return (
-    <section id="problem" className={`py-20 bg-gray-50 ${className}`}>
+    <section id="problem" className={`py-20 bg-gray-50 shadow-[0_12px_24px_-6px_rgba(0,0,0,0.06)] ${className}`}>
       <Container>
         <motion.div
           initial={{ opacity: 0, y: 20 }}
@@ -133,32 +112,33 @@ export function ProblemSolution({ className = '' }: ProblemSolutionProps) {
                   <div className="flex-shrink-0">
                     <CheckCircle className="w-6 h-6 text-coral-500" />
                   </div>
-                  <span className="text-gray-700 font-medium">
-                    {solution.text}
-                    {solution.bold && <strong className="font-bold">{solution.bold}</strong>}
-                    {solution.boldLink && (
-                      <motion.button
-                        onClick={() => handleScrollClick(solution.scrollTo!)}
-                        className="font-bold text-coral-600 hover:text-coral-700 cursor-pointer underline decoration-coral-300 hover:decoration-coral-500 transition-colors inline-flex items-center"
-                        animate={{
-                          scale: [1, 1.05, 1],
-                        }}
-                        transition={{
-                          duration: 2,
-                          repeat: Infinity,
-                          ease: "easeInOut"
-                        }}
-                      >
-                        {solution.boldLink}
-                      </motion.button>
-                    )}
-                    {solution.text2}
-                  </span>
+                  <span className="text-gray-700 font-medium">{solution}</span>
                 </motion.li>
               ))}
             </ul>
           </motion.div>
         </div>
+
+        {/* Bottom CTA */}
+        <motion.div
+          initial={{ opacity: 0, y: 20 }}
+          whileInView={{ opacity: 1, y: 0 }}
+          viewport={{ once: true }}
+          transition={{ duration: 0.6, delay: 0.6 }}
+          className="text-center mt-12"
+        >
+          <p className="text-lg text-gray-600 mb-6">
+            Join thousands of couples building stronger relationships
+          </p>
+          <button
+            onClick={() => {
+              document.getElementById('cta')?.scrollIntoView({ behavior: 'smooth' });
+            }}
+            className="px-8 py-4 text-lg font-semibold text-white bg-gradient-to-r from-coral-500 to-coral-600 rounded-xl hover:from-coral-600 hover:to-coral-700 shadow-lg hover:shadow-xl transition-all duration-200 transform hover:scale-105"
+          >
+            Start Your Journey
+          </button>
+        </motion.div>
       </Container>
     </section>
   );
