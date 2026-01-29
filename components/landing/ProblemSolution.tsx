@@ -1,7 +1,9 @@
 // File: components/landing/ProblemSolution.tsx
 // Created: 2026-01-25
-// Version: 1.0.0
+// Version: 1.2.0
+// Last Version: 1.1.0
 // RelationFlips™ - Problem/Solution Section
+// CHANGES v1.2.0: Made "anywhere" bold for emphasis on digital flexibility
 // Purpose: Articulate the problem RelationFlips solves
 
 'use client';
@@ -23,10 +25,10 @@ export function ProblemSolution({ className = '' }: ProblemSolutionProps) {
   ];
 
   const solutions = [
-    'Curated questions that spark real conversations',
-    'Structured sessions that fit your schedule',
-    'Guidance across 12 relationship foundations',
-    'Clear path to deeper connection and growth',
+    { text: 'Curated questions that spark real conversations' },
+    { text: 'Experience ', bold: 'anywhere', text2: ' without physical card chaos' },
+    { text: 'Guidance across 12 relationship foundations' },
+    { text: 'Clear path to deeper connection and growth' },
   ];
 
   return (
@@ -110,33 +112,16 @@ export function ProblemSolution({ className = '' }: ProblemSolutionProps) {
                   <div className="flex-shrink-0">
                     <CheckCircle className="w-6 h-6 text-coral-500" />
                   </div>
-                  <span className="text-gray-700 font-medium">{solution}</span>
+                  <span className="text-gray-700 font-medium">
+                    {solution.text}
+                    {solution.bold && <strong className="font-bold">{solution.bold}</strong>}
+                    {solution.text2}
+                  </span>
                 </motion.li>
               ))}
             </ul>
           </motion.div>
         </div>
-
-        {/* Bottom CTA */}
-        <motion.div
-          initial={{ opacity: 0, y: 20 }}
-          whileInView={{ opacity: 1, y: 0 }}
-          viewport={{ once: true }}
-          transition={{ duration: 0.6, delay: 0.6 }}
-          className="text-center mt-12"
-        >
-          <p className="text-lg text-gray-600 mb-6">
-            Join thousands of couples building stronger relationships
-          </p>
-          <button
-            onClick={() => {
-              document.getElementById('cta')?.scrollIntoView({ behavior: 'smooth' });
-            }}
-            className="px-8 py-4 text-lg font-semibold text-white bg-gradient-to-r from-coral-500 to-coral-600 rounded-xl hover:from-coral-600 hover:to-coral-700 shadow-lg hover:shadow-xl transition-all duration-200 transform hover:scale-105"
-          >
-            Start Your Journey
-          </button>
-        </motion.div>
       </Container>
     </section>
   );
