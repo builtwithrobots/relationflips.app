@@ -1,10 +1,10 @@
 // File: components/landing/TimelineSection.tsx
 // Created: 2026-01-28
-// Version: 1.1.0
-// Last Version: 1.0.0
+// Version: 1.2.0
+// Last Version: 1.1.0
 // RelationFlips™ - Timeline Section
-// CHANGES v1.1.0: Made all timeline boxes equal height, removed bottom CTA section
-// Purpose: Early Adopter journey visualization with milestones
+// CHANGES v1.2.0: Merged Sandbox messaging - updated headline, subheadline, added CTA button
+// Purpose: Early Adopter journey visualization with immediate sandbox emphasis
 
 'use client';
 
@@ -90,15 +90,15 @@ export function TimelineSection({ className = '' }: TimelineSectionProps) {
           className="text-center max-w-3xl mx-auto mb-16"
         >
           <h2 className="text-4xl sm:text-5xl font-bold text-gray-900 mb-6">
-            Your Early Adopter Journey
+            Test Drive RelationFlips™ Today!
           </h2>
           <p className="text-xl text-gray-700 leading-relaxed">
-            From today through launch and beyond - here's what you can expect as an Early Adopter
+            You don't have to wait for launch. Sign up for waitlist access and get access to our <strong>sandbox</strong>. You'll have full access to test batch questions and app functionality so you can start meaningful conversations with your partner immediately.
           </p>
         </motion.div>
 
         {/* Desktop: Horizontal Timeline */}
-        <div className="hidden lg:block">
+        <div className="hidden lg:block mb-12">
           {/* Timeline Line */}
           <div className="relative">
             <div className="absolute top-20 left-0 right-0 h-1 bg-gray-200" />
@@ -148,7 +148,7 @@ export function TimelineSection({ className = '' }: TimelineSectionProps) {
         </div>
 
         {/* Mobile & Tablet: Vertical Timeline */}
-        <div className="lg:hidden space-y-8">
+        <div className="lg:hidden space-y-8 mb-12">
           {milestones.map((milestone, index) => (
             <motion.div
               key={index}
@@ -193,6 +193,29 @@ export function TimelineSection({ className = '' }: TimelineSectionProps) {
             </motion.div>
           ))}
         </div>
+
+        {/* CTA Button */}
+        <motion.div
+          initial={{ opacity: 0, y: 20 }}
+          whileInView={{ opacity: 1, y: 0 }}
+          viewport={{ once: true }}
+          transition={{ duration: 0.6, delay: 0.6 }}
+          className="text-center"
+        >
+          <motion.button
+            whileHover={{ scale: 1.05 }}
+            whileTap={{ scale: 0.95 }}
+            className="px-10 py-5 text-lg font-bold text-white bg-gradient-to-r from-coral-500 to-coral-600 rounded-xl shadow-xl hover:shadow-2xl transition-all duration-200"
+            onClick={() => {
+              const element = document.getElementById('early-adopter-package');
+              if (element) {
+                element.scrollIntoView({ behavior: 'smooth', block: 'start' });
+              }
+            }}
+          >
+            Get Sandbox Access - $15.99
+          </motion.button>
+        </motion.div>
       </Container>
     </section>
   );
