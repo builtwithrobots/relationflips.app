@@ -142,23 +142,6 @@ export function SandboxHighlight({ className = '' }: SandboxHighlightProps) {
           </div>
         </motion.div>
 
-        {/* Value Prop Quote */}
-        <motion.div
-          initial={{ opacity: 0, y: 20 }}
-          whileInView={{ opacity: 1, y: 0 }}
-          viewport={{ once: true }}
-          transition={{ duration: 0.6, delay: 0.4 }}
-          className="max-w-3xl mx-auto mt-12 text-center"
-        >
-          <blockquote className="relative">
-            <div className="text-6xl text-coral-300 leading-none mb-4">"</div>
-            <p className="text-xl md:text-2xl text-gray-800 font-medium italic leading-relaxed">
-              Nothing is more motivating than a test drive. Use RelationFlips with your partner today and share your experiences with others...
-            </p>
-            <div className="text-6xl text-coral-300 leading-none mt-4 text-right">"</div>
-          </blockquote>
-        </motion.div>
-
         {/* CTA */}
         <motion.div
           initial={{ opacity: 0, y: 20 }}

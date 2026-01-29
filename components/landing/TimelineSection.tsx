@@ -17,7 +17,6 @@ export interface TimelineSectionProps {
 const milestones = [
   {
     icon: Gamepad2,
-    emoji: '🎮',
     label: 'TODAY',
     title: 'Sandbox Access',
     benefits: [
@@ -33,7 +32,6 @@ const milestones = [
   },
   {
     icon: Rocket,
-    emoji: '🚀',
     label: 'BEFORE LAUNCH',
     title: 'Early Access (Exclusive Preview)',
     benefits: [
@@ -49,7 +47,6 @@ const milestones = [
   },
   {
     icon: Gem,
-    emoji: '💎',
     label: 'MARCH 15',
     title: 'Launch Day',
     benefits: [
@@ -64,7 +61,6 @@ const milestones = [
   },
   {
     icon: Infinity,
-    emoji: '♾️',
     label: 'FOREVER',
     title: 'Lifetime Benefits',
     benefits: [
@@ -129,8 +125,7 @@ export function TimelineSection({ className = '' }: TimelineSectionProps) {
                     </div>
 
                     {/* Title */}
-                    <h3 className="text-lg font-bold text-gray-900 mb-4 flex items-center gap-2">
-                      <span className="text-2xl">{milestone.emoji}</span>
+                    <h3 className="text-lg font-bold text-gray-900 mb-4">
                       {milestone.title}
                     </h3>
 
@@ -179,8 +174,7 @@ export function TimelineSection({ className = '' }: TimelineSectionProps) {
                 </div>
 
                 {/* Title */}
-                <h3 className="text-lg font-bold text-gray-900 mb-4 flex items-center gap-2">
-                  <span className="text-2xl">{milestone.emoji}</span>
+                <h3 className="text-lg font-bold text-gray-900 mb-4">
                   {milestone.title}
                 </h3>
 
