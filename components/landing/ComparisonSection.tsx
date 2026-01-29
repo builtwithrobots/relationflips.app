@@ -1,9 +1,9 @@
 // File: components/landing/ComparisonSection.tsx
 // Created: 2026-01-25
-// Version: 2.3.0
-// Last Version: 2.2.0
+// Version: 2.4.0
+// Last Version: 2.3.0
 // RelationFlips™ - Comparison Section
-// CHANGES v2.3.0: Added InsightEngine™ row with pulse animation and highlight, updated InfoPopover descriptions
+// CHANGES v2.4.0: Added animated coral/peach background (same as Hero) at 40% opacity for visual separation
 
 'use client';
 
@@ -183,7 +183,10 @@ export function ComparisonSection({ className = '' }: ComparisonSectionProps) {
   ];
 
   return (
-    <section id="comparison" className={`py-20 bg-white ${className}`}>
+    <section id="comparison" className={`relative py-20 overflow-hidden ${className}`}>
+      {/* Animated Coral/Peach Background - Same as Hero at 40% opacity */}
+      <div className="absolute inset-0 relationflips-bg-coral-peach-animated opacity-40 -z-10" />
+
       <Container>
         <motion.div
           initial={{ opacity: 0, y: 20 }}
