@@ -1,9 +1,9 @@
 // File: components/landing/ProblemSolution.tsx
 // Created: 2026-01-25
-// Version: 1.4.0
-// Last Version: 1.3.0
+// Version: 1.5.0
+// Last Version: 1.4.0
 // RelationFlips™ - Problem/Solution Section
-// CHANGES v1.4.0: Added InsightEngine™ problem/solution pair with bold branding
+// CHANGES v1.5.0: Made VibeCheck™ a pulsing clickable link that scrolls to ComparisonSection
 // Purpose: Articulate the problem RelationFlips solves
 
 'use client';
@@ -31,9 +31,21 @@ export function ProblemSolution({ className = '' }: ProblemSolutionProps) {
     { text: 'Experience ', bold: 'anywhere', text2: ' without physical card chaos' },
     { text: 'Guidance across 12 relationship foundations' },
     { text: 'Clear path to deeper connection and growth' },
-    { text: 'Adjust ', bold: 'VibeCheck™', text2: ' intensity in real-time to keep both partners engaged' },
+    { 
+      text: 'Adjust ', 
+      boldLink: 'VibeCheck™', 
+      text2: ' intensity in real-time to keep both partners engaged',
+      scrollTo: 'vibecheck-feature'
+    },
     { text: '', bold: 'InsightEngine™', text2: ' analyzes your sessions and reveals relationship patterns you might miss' },
   ];
+
+  const handleVibeCheckClick = () => {
+    const element = document.getElementById('vibecheck-feature');
+    if (element) {
+      element.scrollIntoView({ behavior: 'smooth', block: 'center' });
+    }
+  };
 
   return (
     <section id="problem" className={`py-20 bg-gray-50 ${className}`}>
@@ -119,6 +131,22 @@ export function ProblemSolution({ className = '' }: ProblemSolutionProps) {
                   <span className="text-gray-700 font-medium">
                     {solution.text}
                     {solution.bold && <strong className="font-bold">{solution.bold}</strong>}
+                    {solution.boldLink && (
+                      <motion.button
+                        onClick={handleVibeCheckClick}
+                        className="font-bold text-coral-600 hover:text-coral-700 cursor-pointer underline decoration-coral-300 hover:decoration-coral-500 transition-colors inline-flex items-center"
+                        animate={{
+                          scale: [1, 1.05, 1],
+                        }}
+                        transition={{
+                          duration: 2,
+                          repeat: Infinity,
+                          ease: "easeInOut"
+                        }}
+                      >
+                        {solution.boldLink}
+                      </motion.button>
+                    )}
                     {solution.text2}
                   </span>
                 </motion.li>
