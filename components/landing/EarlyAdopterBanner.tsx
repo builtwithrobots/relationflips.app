@@ -1,16 +1,16 @@
 // File: components/landing/EarlyAdopterBanner.tsx
 // Created: 2026-01-28
-// Version: 2.1.0
-// Last Version: 2.0.0
+// Version: 2.2.0
+// Last Version: 2.1.0
 // RelationFlips™ - Early Adopter Banner
-// CHANGES v2.1.0: Reduced vertical padding from py-3 to py-2 for slimmer ~40px banner height
+// CHANGES v2.2.0: Removed Sparkles icon from banner
 // Purpose: Dismissible top banner that scrolls away naturally and scrolls to Early Adopter section
 
 'use client';
 
 import { useState, useEffect } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
-import { X, Sparkles } from 'lucide-react';
+import { X } from 'lucide-react';
 
 export interface EarlyAdopterBannerProps {
   className?: string;
@@ -60,11 +60,6 @@ export function EarlyAdopterBanner({ className = '' }: EarlyAdopterBannerProps) 
             {/* Banner Content */}
             <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
               <div className="flex items-center justify-between py-2 gap-4">
-                {/* Left: Icon */}
-                <div className="flex-shrink-0 hidden sm:flex items-center justify-center">
-                  <Sparkles className="w-5 h-5 text-white" />
-                </div>
-
                 {/* Center: Message */}
                 <button
                   onClick={handleScrollToPackage}
