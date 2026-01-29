@@ -1,9 +1,9 @@
 // File: components/landing/ComparisonSection.tsx
 // Created: 2026-01-25
-// Version: 2.2.0
-// Last Version: 2.1.1
+// Version: 2.3.0
+// Last Version: 2.2.0
 // RelationFlips™ - Comparison Section
-// CHANGES v2.2.0: Added pulsing animation and highlight to VibeCheck™ row, added scroll-to ID
+// CHANGES v2.3.0: Added InsightEngine™ row with pulse animation and highlight, updated InfoPopover descriptions
 
 'use client';
 
@@ -34,6 +34,7 @@ const FEATURE_DESCRIPTIONS: Record<string, string> = {
   'Session based recipe selection': 'Build custom conversation sessions by choosing which foundations matter most right now. Focus on Trust and Communication one night, explore Intimacy and Vision the next.',
   'Track your progress over time': 'Watch your relationship grow with analytics tracking which foundations you explore, conversation frequency, and patterns over weeks and months.',
   'Personalized session based insights': 'After each conversation, receive AI-powered insights analyzing communication patterns, emotional depth, and growth opportunities specific to your discussion.',
+  'InsightEngine™': 'Sophisticated AI-powered relationship intelligence that analyzes your FlipSession™ conversations to reveal patterns, strengths, and growth opportunities. Get personalized insights after each session and trends over time. It\'s like having a relationship coach in your pocket.',
   'Always accessible on your phone': 'Your entire relationship toolkit lives in your pocket. Start conversations spontaneously whether you\'re at home, on a date, or traveling together.',
   'Regular content updates': 'Fresh questions added monthly based on latest relationship research, user feedback, and seasonal themes. Your deck evolves as relationships do.',
   'Speech-To-Text': 'Capture authentic responses without breaking eye contact. Speak naturally and we\'ll transcribe—perfect for deeper conversations where writing disrupts connection.',
@@ -42,18 +43,22 @@ const FEATURE_DESCRIPTIONS: Record<string, string> = {
 
 export function ComparisonSection({ className = '' }: ComparisonSectionProps) {
   const [highlightVibeCheck, setHighlightVibeCheck] = useState(false);
+  const [highlightInsightEngine, setHighlightInsightEngine] = useState(false);
 
-  // Listen for scroll events to VibeCheck feature
+  // Listen for scroll events to featured rows
   useEffect(() => {
     const observer = new IntersectionObserver(
       (entries) => {
         entries.forEach((entry) => {
-          if (entry.isIntersecting && entry.target.id === 'vibecheck-feature') {
-            setHighlightVibeCheck(true);
-            // Remove highlight after 3 seconds
-            setTimeout(() => {
-              setHighlightVibeCheck(false);
-            }, 3000);
+          if (entry.isIntersecting) {
+            if (entry.target.id === 'vibecheck-feature') {
+              setHighlightVibeCheck(true);
+              setTimeout(() => setHighlightVibeCheck(false), 3000);
+            }
+            if (entry.target.id === 'insightengine-feature') {
+              setHighlightInsightEngine(true);
+              setTimeout(() => setHighlightInsightEngine(false), 3000);
+            }
           }
         });
       },
@@ -64,14 +69,14 @@ export function ComparisonSection({ className = '' }: ComparisonSectionProps) {
     );
 
     const vibeCheckElement = document.getElementById('vibecheck-feature');
-    if (vibeCheckElement) {
-      observer.observe(vibeCheckElement);
-    }
+    const insightEngineElement = document.getElementById('insightengine-feature');
+    
+    if (vibeCheckElement) observer.observe(vibeCheckElement);
+    if (insightEngineElement) observer.observe(insightEngineElement);
 
     return () => {
-      if (vibeCheckElement) {
-        observer.unobserve(vibeCheckElement);
-      }
+      if (vibeCheckElement) observer.unobserve(vibeCheckElement);
+      if (insightEngineElement) observer.unobserve(insightEngineElement);
     };
   }, []);
 
@@ -117,6 +122,14 @@ export function ComparisonSection({ className = '' }: ComparisonSectionProps) {
       traditional: false, 
       relationflips: true, 
       highlight: true 
+    },
+    { 
+      feature: 'InsightEngine™',
+      description: FEATURE_DESCRIPTIONS['InsightEngine™'],
+      traditional: false, 
+      relationflips: true, 
+      highlight: true,
+      id: 'insightengine-feature'
     },
     { 
       feature: 'Always accessible on your phone',
@@ -211,52 +224,57 @@ export function ComparisonSection({ className = '' }: ComparisonSectionProps) {
 
             {/* Table Rows */}
             <div className="divide-y divide-gray-200 overflow-visible">
-              {comparisons.map((row, index) => (
-                <motion.div
-                  key={index}
-                  id={row.id}
-                  initial={{ opacity: 0, x: -20 }}
-                  whileInView={{ opacity: 1, x: 0 }}
-                  viewport={{ once: true }}
-                  transition={{ duration: 0.4, delay: index * 0.05 }}
-                  animate={row.id === 'vibecheck-feature' ? {
-                    scale: [1, 1.02, 1],
-                  } : {}}
-                  className={`grid grid-cols-3 gap-4 p-6 ${
-                    row.highlight ? 'bg-coral-50/50' : ''
-                  } ${
-                    row.id === 'vibecheck-feature' && highlightVibeCheck 
-                      ? 'ring-2 ring-coral-400 ring-offset-2 rounded-lg' 
-                      : ''
-                  } relative transition-all duration-300`}
-                  style={{
-                    animationDuration: row.id === 'vibecheck-feature' ? '2s' : undefined,
-                    animationIterationCount: row.id === 'vibecheck-feature' ? 'infinite' : undefined,
-                    animationTimingFunction: row.id === 'vibecheck-feature' ? 'ease-in-out' : undefined,
-                  }}
-                >
-                  <div className="flex items-center relative">
-                    <span className={`text-gray-700 ${row.highlight ? 'font-semibold' : ''}`}>
-                      {row.feature}
-                    </span>
-                    <InfoPopover content={row.description} />
-                  </div>
-                  <div className="flex justify-center items-center">
-                    {row.traditional ? (
-                      <Check className="w-6 h-6 text-gray-400" />
-                    ) : (
-                      <X className="w-6 h-6 text-gray-300" />
-                    )}
-                  </div>
-                  <div className="flex justify-center items-center">
-                    {row.relationflips ? (
-                      <Check className="w-6 h-6 text-coral-500" />
-                    ) : (
-                      <X className="w-6 h-6 text-gray-300" />
-                    )}
-                  </div>
-                </motion.div>
-              ))}
+              {comparisons.map((row, index) => {
+                const isPulsing = row.id === 'vibecheck-feature' || row.id === 'insightengine-feature';
+                const isHighlighted = 
+                  (row.id === 'vibecheck-feature' && highlightVibeCheck) ||
+                  (row.id === 'insightengine-feature' && highlightInsightEngine);
+
+                return (
+                  <motion.div
+                    key={index}
+                    id={row.id}
+                    initial={{ opacity: 0, x: -20 }}
+                    whileInView={{ opacity: 1, x: 0 }}
+                    viewport={{ once: true }}
+                    transition={{ duration: 0.4, delay: index * 0.05 }}
+                    animate={isPulsing ? {
+                      scale: [1, 1.02, 1],
+                    } : {}}
+                    className={`grid grid-cols-3 gap-4 p-6 ${
+                      row.highlight ? 'bg-coral-50/50' : ''
+                    } ${
+                      isHighlighted ? 'ring-2 ring-coral-400 ring-offset-2 rounded-lg' : ''
+                    } relative transition-all duration-300`}
+                    style={{
+                      animationDuration: isPulsing ? '2s' : undefined,
+                      animationIterationCount: isPulsing ? 'infinite' : undefined,
+                      animationTimingFunction: isPulsing ? 'ease-in-out' : undefined,
+                    }}
+                  >
+                    <div className="flex items-center relative">
+                      <span className={`text-gray-700 ${row.highlight ? 'font-semibold' : ''}`}>
+                        {row.feature}
+                      </span>
+                      <InfoPopover content={row.description} />
+                    </div>
+                    <div className="flex justify-center items-center">
+                      {row.traditional ? (
+                        <Check className="w-6 h-6 text-gray-400" />
+                      ) : (
+                        <X className="w-6 h-6 text-gray-300" />
+                      )}
+                    </div>
+                    <div className="flex justify-center items-center">
+                      {row.relationflips ? (
+                        <Check className="w-6 h-6 text-coral-500" />
+                      ) : (
+                        <X className="w-6 h-6 text-gray-300" />
+                      )}
+                    </div>
+                  </motion.div>
+                );
+              })}
             </div>
           </div>
         </motion.div>
