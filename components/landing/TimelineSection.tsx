@@ -1,7 +1,9 @@
 // File: components/landing/TimelineSection.tsx
 // Created: 2026-01-28
-// Version: 1.0.0
+// Version: 1.1.0
+// Last Version: 1.0.0
 // RelationFlips™ - Timeline Section
+// CHANGES v1.1.0: Made all timeline boxes equal height, removed bottom CTA section
 // Purpose: Early Adopter journey visualization with milestones
 
 'use client';
@@ -96,12 +98,12 @@ export function TimelineSection({ className = '' }: TimelineSectionProps) {
         </motion.div>
 
         {/* Desktop: Horizontal Timeline */}
-        <div className="hidden lg:block mb-16">
+        <div className="hidden lg:block">
           {/* Timeline Line */}
           <div className="relative">
             <div className="absolute top-20 left-0 right-0 h-1 bg-gray-200" />
 
-            {/* Milestones */}
+            {/* Milestones - Equal Height Grid */}
             <div className="grid grid-cols-4 gap-8 relative">
               {milestones.map((milestone, index) => (
                 <motion.div
@@ -110,17 +112,17 @@ export function TimelineSection({ className = '' }: TimelineSectionProps) {
                   whileInView={{ opacity: 1, y: 0 }}
                   viewport={{ once: true }}
                   transition={{ duration: 0.5, delay: index * 0.15 }}
-                  className="relative"
+                  className="relative flex flex-col"
                 >
                   {/* Milestone Dot */}
                   <div className={`absolute top-16 left-1/2 transform -translate-x-1/2 w-10 h-10 ${milestone.color} rounded-full border-4 border-white shadow-lg z-10 flex items-center justify-center`}>
                     <milestone.icon className="w-5 h-5 text-white" />
                   </div>
 
-                  {/* Milestone Card */}
-                  <div className={`mt-32 ${milestone.bgColor} border-2 ${milestone.borderColor} rounded-2xl p-6 hover:shadow-lg transition-all duration-300`}>
+                  {/* Milestone Card - Flex grow for equal height */}
+                  <div className={`mt-32 ${milestone.bgColor} border-2 ${milestone.borderColor} rounded-2xl p-6 hover:shadow-lg transition-all duration-300 flex flex-col h-full`}>
                     {/* Label */}
-                    <div className={`inline-block ${milestone.color} text-white px-3 py-1 rounded-full text-xs font-bold mb-3`}>
+                    <div className={`inline-block ${milestone.color} text-white px-3 py-1 rounded-full text-xs font-bold mb-3 self-start`}>
                       {milestone.label}
                     </div>
 
@@ -129,8 +131,8 @@ export function TimelineSection({ className = '' }: TimelineSectionProps) {
                       {milestone.title}
                     </h3>
 
-                    {/* Benefits */}
-                    <ul className="space-y-2">
+                    {/* Benefits - Flex grow to fill space */}
+                    <ul className="space-y-2 flex-grow">
                       {milestone.benefits.map((benefit, i) => (
                         <li key={i} className="flex items-start gap-2 text-sm text-gray-700">
                           <span className="text-coral-500 font-bold mt-0.5">•</span>
@@ -191,32 +193,6 @@ export function TimelineSection({ className = '' }: TimelineSectionProps) {
             </motion.div>
           ))}
         </div>
-
-        {/* Bottom CTA */}
-        <motion.div
-          initial={{ opacity: 0, y: 20 }}
-          whileInView={{ opacity: 1, y: 0 }}
-          viewport={{ once: true }}
-          transition={{ duration: 0.6, delay: 0.6 }}
-          className="text-center mt-16"
-        >
-          <p className="text-lg text-gray-600 mb-6">
-            Start your journey today for just $15.99
-          </p>
-          <motion.button
-            whileHover={{ scale: 1.05 }}
-            whileTap={{ scale: 0.95 }}
-            className="px-10 py-5 text-lg font-bold text-white bg-gradient-to-r from-coral-500 to-coral-600 rounded-xl shadow-xl hover:shadow-2xl transition-all duration-200"
-            onClick={() => {
-              const element = document.getElementById('early-adopter-package');
-              if (element) {
-                element.scrollIntoView({ behavior: 'smooth', block: 'start' });
-              }
-            }}
-          >
-            Become an Early Adopter - $15.99
-          </motion.button>
-        </motion.div>
       </Container>
     </section>
   );
