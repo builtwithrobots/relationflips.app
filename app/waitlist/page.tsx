@@ -1,16 +1,15 @@
 // File: app/waitlist/page.tsx
 // Created: 2026-01-25
-// Version: 5.3.0
-// Last Version: 5.2.0
+// Version: 5.4.0
+// Last Version: 5.3.0
 // RelationFlips™ - Public Waitlist Landing Page
-// CHANGES v5.3.0: Removed FeaturesSection to eliminate redundancy with ComparisonSection
+// CHANGES v5.4.0: Removed SandboxHighlight (merged into TimelineSection for streamlined flow)
 // Purpose: Pre-launch marketing page with streamlined Early Adopter flow
 
 import { HeroSection } from '@/components/landing/HeroSection';
 import { ProblemSolution } from '@/components/landing/ProblemSolution';
 import { ComparisonSection } from '@/components/landing/ComparisonSection';
 import { FoundationsGrid } from '@/components/landing/FoundationsGrid';
-import { SandboxHighlight } from '@/components/landing/SandboxHighlight';
 import { TimelineSection } from '@/components/landing/TimelineSection';
 import { FinalCTA } from '@/components/landing/FinalCTA';
 
@@ -35,10 +34,8 @@ export default function WaitlistPage() {
       {/* 12 Foundations Grid - Psychology-backed framework */}
       <FoundationsGrid />
 
-      {/* Sandbox Highlight - Test Drive RelationFlips Today */}
-      <SandboxHighlight />
-
-      {/* Timeline Section - Your Early Adopter Journey */}
+      {/* Timeline Section - Test Drive Today + Early Adopter Journey */}
+      {/* Merged: Sandbox messaging + Timeline visualization */}
       <TimelineSection />
 
       {/* Final CTA with Early Adopter Pricing */}
