@@ -1,9 +1,9 @@
 // File: components/landing/ComparisonSection.tsx
 // Created: 2026-01-25
-// Version: 2.5.0
-// Last Version: 2.4.0
+// Version: 2.6.0
+// Last Version: 2.5.0
 // RelationFlips™ - Comparison Section
-// CHANGES v2.5.0: Removed redundant benefits grid (already covered in comparison table)
+// CHANGES v2.6.0: Added visible bottom shadow for section separation
 
 'use client';
 
@@ -160,7 +160,7 @@ export function ComparisonSection({ className = '' }: ComparisonSectionProps) {
   ];
 
   return (
-    <section id="comparison" className={`relative py-20 overflow-hidden ${className}`}>
+    <section id="comparison" className={`relative py-20 overflow-hidden shadow-[0_12px_24px_-6px_rgba(0,0,0,0.12)] ${className}`}>
       {/* Animated Coral/Peach Background - Same as Hero at 40% opacity */}
       <div className="absolute inset-0 relationflips-bg-coral-peach-animated opacity-40 -z-10" />
 
