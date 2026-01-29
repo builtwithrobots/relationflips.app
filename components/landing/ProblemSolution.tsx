@@ -1,9 +1,9 @@
 // File: components/landing/ProblemSolution.tsx
 // Created: 2026-01-25
-// Version: 1.8.3
-// Last Version: 1.8.2
+// Version: 1.8.4
+// Last Version: 1.8.3
 // RelationFlips™ - Problem/Solution Section
-// CHANGES v1.8.3: Pulsing links inline in solutions list (not paragraph), 6 problems + 6 solutions
+// CHANGES v1.8.4: Changed InsightEngine™ to Relationship Insight Engine
 // Purpose: Articulate the problem RelationFlips solves
 
 'use client';
@@ -39,7 +39,7 @@ export function ProblemSolution({ className = '' }: ProblemSolutionProps) {
     { text: 'Clear path to deeper connection and growth' },
     { 
       text: '', 
-      boldLink: 'InsightEngine™', 
+      boldLink: 'Relationship Insight Engine', 
       text2: ' analyzes your sessions and reveals relationship patterns you might miss',
       scrollTo: 'insightengine-feature'
     },
