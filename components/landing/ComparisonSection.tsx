@@ -1,9 +1,12 @@
 // File: components/landing/ComparisonSection.tsx
 // Created: 2026-01-25
-// Version: 2.6.3
-// Last Version: 2.6.2
+// Version: 2.7.0
+// Last Version: 2.6.3
 // RelationFlips™ - Comparison Section
-// CHANGES v2.6.3: Removed scroll-triggered animations on comparison table rows for more immediate appearance
+// CHANGES v2.7.0: 
+// - Orange pulsing text for VibeCheck/InsightEngine features (removed ring highlight)
+// - All features same style (removed bold)
+// - Sticky header that freezes at top while table scrolls
 
 'use client';
 
@@ -189,8 +192,8 @@ export function ComparisonSection({ className = '' }: ComparisonSectionProps) {
           className="max-w-4xl mx-auto"
         >
           <div className="bg-white rounded-2xl shadow-xl border-2 border-gray-200 overflow-visible">
-            {/* Table Header */}
-            <div className="grid grid-cols-3 gap-4 bg-gray-50 p-6 border-b-2 border-gray-200">
+            {/* Sticky Table Header */}
+            <div className="sticky top-0 z-10 grid grid-cols-3 gap-4 bg-gray-50 p-6 border-b-2 border-gray-200">
               <div className="text-sm font-semibold text-gray-500 uppercase tracking-wide">
                 Feature
               </div>
@@ -202,7 +205,7 @@ export function ComparisonSection({ className = '' }: ComparisonSectionProps) {
               </div>
             </div>
 
-            {/* Table Rows - NO scroll animations */}
+            {/* Table Rows - All features same style, orange pulsing for highlighted */}
             <div className="divide-y divide-gray-200 overflow-visible">
               {comparisons.map((row, index) => {
                 const isPulsing = row.id === 'vibecheck-feature' || row.id === 'insightengine-feature';
@@ -211,27 +214,29 @@ export function ComparisonSection({ className = '' }: ComparisonSectionProps) {
                   (row.id === 'insightengine-feature' && highlightInsightEngine);
 
                 return (
-                  <motion.div
+                  <div
                     key={index}
                     id={row.id}
-                    animate={isPulsing ? {
-                      scale: [1, 1.02, 1],
-                    } : {}}
                     className={`grid grid-cols-3 gap-4 p-6 ${
                       row.highlight ? 'bg-coral-50/50' : ''
-                    } ${
-                      isHighlighted ? 'ring-2 ring-coral-400 ring-offset-2 rounded-lg' : ''
                     } relative transition-all duration-300`}
-                    style={{
-                      animationDuration: isPulsing ? '2s' : undefined,
-                      animationIterationCount: isPulsing ? 'infinite' : undefined,
-                      animationTimingFunction: isPulsing ? 'ease-in-out' : undefined,
-                    }}
                   >
                     <div className="flex items-center relative">
-                      <span className={`text-gray-700 ${row.highlight ? 'font-semibold' : ''}`}>
+                      <motion.span 
+                        className={`text-gray-700 ${
+                          isHighlighted ? 'text-coral-600' : ''
+                        }`}
+                        animate={isHighlighted && isPulsing ? {
+                          scale: [1, 1.05, 1],
+                        } : {}}
+                        transition={{
+                          duration: 2,
+                          repeat: Infinity,
+                          ease: "easeInOut"
+                        }}
+                      >
                         {row.feature}
-                      </span>
+                      </motion.span>
                       <InfoPopover content={row.description} />
                     </div>
                     <div className="flex justify-center items-center">
@@ -248,7 +253,7 @@ export function ComparisonSection({ className = '' }: ComparisonSectionProps) {
                         <X className="w-6 h-6 text-gray-300" />
                       )}
                     </div>
-                  </motion.div>
+                  </div>
                 );
               })}
             </div>
