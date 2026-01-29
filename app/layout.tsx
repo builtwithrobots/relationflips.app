@@ -1,9 +1,9 @@
 // File: app/layout.tsx
 // Created: 2024-11-30
-// Version: 3.4.0
-// Last Version: 3.3.0
+// Version: 3.5.1
+// Last Version: 3.5.0
 // RelationFlips™ - Root Layout with PostHog Analytics & Cookie Consent
-// CHANGES v3.4.0: Pass isAdmin to ConditionalFooter for pre-release access control
+// CHANGES v3.5.1: Use BannerWrapper component for client-side /waitlist detection (fixed pathname bug)
 
 import type { Metadata } from "next";
 import { ClerkProvider } from "@clerk/nextjs";
@@ -12,6 +12,7 @@ import { Inter } from "next/font/google";
 import "./globals.css";
 import { ConditionalHeader } from "@/components/ConditionalHeader";
 import { ConditionalFooter } from "@/components/ConditionalFooter";
+import { BannerWrapper } from "@/components/landing/BannerWrapper";
 import { CartProvider } from "@/contexts/CartContext";
 import { PHProvider } from "./providers/posthog";
 import { CookieConsent } from "@/components/cookie-consent";
@@ -88,8 +89,14 @@ export default async function RootLayout({
         <body className="antialiased">
           <PHProvider>
             <CartProvider>
+              {/* Early Adopter Banner - Client-side wrapper shows only on /waitlist */}
+              <BannerWrapper />
+              
+              {/* Conditional Header - Naturally positioned below banner when visible */}
               <ConditionalHeader isAdmin={isAdmin} />
+              
               {children}
+              
               <ConditionalFooter isAdmin={isAdmin} />
               <CookieConsent />
             </CartProvider>
