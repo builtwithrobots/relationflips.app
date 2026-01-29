@@ -1,9 +1,9 @@
 // File: components/landing/TimelineSection.tsx
 // Created: 2026-01-28
-// Version: 1.3.0
-// Last Version: 1.2.0
+// Version: 1.4.0
+// Last Version: 1.3.0
 // RelationFlips™ - Timeline Section
-// CHANGES v1.3.0: Added animated coral/peach background (same as Hero) at 40% opacity
+// CHANGES v1.4.0: Improved timeline line visibility (darker + shadow), better vertical spacing/alignment
 // Purpose: Early Adopter journey visualization with immediate sandbox emphasis
 
 'use client';
@@ -102,11 +102,11 @@ export function TimelineSection({ className = '' }: TimelineSectionProps) {
 
         {/* Desktop: Horizontal Timeline */}
         <div className="hidden lg:block mb-12">
-          {/* Timeline Line */}
+          {/* Timeline Line - Darker with shadow for better visibility against animated background */}
           <div className="relative">
-            <div className="absolute top-20 left-0 right-0 h-1 bg-gray-200" />
+            <div className="absolute top-16 left-0 right-0 h-1 bg-gray-400 shadow-[0_0_8px_rgba(255,255,255,0.8)]" />
 
-            {/* Milestones - Equal Height Grid */}
+            {/* Milestones - Equal Height Grid with improved spacing */}
             <div className="grid grid-cols-4 gap-8 relative">
               {milestones.map((milestone, index) => (
                 <motion.div
@@ -117,13 +117,13 @@ export function TimelineSection({ className = '' }: TimelineSectionProps) {
                   transition={{ duration: 0.5, delay: index * 0.15 }}
                   className="relative flex flex-col"
                 >
-                  {/* Milestone Dot */}
-                  <div className={`absolute top-16 left-1/2 transform -translate-x-1/2 w-10 h-10 ${milestone.color} rounded-full border-4 border-white shadow-lg z-10 flex items-center justify-center`}>
+                  {/* Milestone Dot - Adjusted positioning for better alignment */}
+                  <div className={`absolute top-12 left-1/2 transform -translate-x-1/2 w-10 h-10 ${milestone.color} rounded-full border-4 border-white shadow-lg z-10 flex items-center justify-center`}>
                     <milestone.icon className="w-5 h-5 text-white" />
                   </div>
 
-                  {/* Milestone Card - Flex grow for equal height */}
-                  <div className={`mt-32 ${milestone.bgColor} border-2 ${milestone.borderColor} rounded-2xl p-6 hover:shadow-lg transition-all duration-300 flex flex-col h-full`}>
+                  {/* Milestone Card - Increased margin-top for better spacing from dot */}
+                  <div className={`mt-28 ${milestone.bgColor} border-2 ${milestone.borderColor} rounded-2xl p-6 hover:shadow-lg transition-all duration-300 flex flex-col h-full`}>
                     {/* Label */}
                     <div className={`inline-block ${milestone.color} text-white px-3 py-1 rounded-full text-xs font-bold mb-3 self-start`}>
                       {milestone.label}
@@ -161,9 +161,9 @@ export function TimelineSection({ className = '' }: TimelineSectionProps) {
               transition={{ duration: 0.5, delay: index * 0.1 }}
               className="relative pl-12"
             >
-              {/* Vertical Line */}
+              {/* Vertical Line - Uses milestone color with subtle shadow */}
               {index < milestones.length - 1 && (
-                <div className={`absolute left-5 top-12 bottom-0 w-1 ${milestone.color}`} />
+                <div className={`absolute left-5 top-12 bottom-0 w-1 ${milestone.color} shadow-[0_0_6px_rgba(255,255,255,0.6)]`} />
               )}
 
               {/* Milestone Dot */}
