@@ -1,9 +1,9 @@
 // File: components/landing/HeroSection.tsx
 // Created: 2026-01-25
-// Version: 2.1.1
-// Last Version: 2.1.0
+// Version: 2.1.2
+// Last Version: 2.1.1
 // RelationFlips™ - Landing Page Hero Section
-// CHANGES v2.1.1: Reduced shadow opacity to 0.08 for more subtle effect
+// CHANGES v2.1.2: Reduced shadow opacity to 0.06 for very subtle effect
 
 'use client';
 
@@ -18,7 +18,7 @@ export interface HeroSectionProps {
 
 export function HeroSection({ className = '' }: HeroSectionProps) {
   return (
-    <section className={`relative overflow-hidden shadow-[0_12px_24px_-6px_rgba(0,0,0,0.08)] ${className}`}>
+    <section className={`relative overflow-hidden shadow-[0_12px_24px_-6px_rgba(0,0,0,0.06)] ${className}`}>
       {/* Animated Coral/Peach Background */}
       <div className="absolute inset-0 relationflips-bg-coral-peach-animated -z-10" />
 
