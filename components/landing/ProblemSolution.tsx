@@ -1,9 +1,9 @@
 // File: components/landing/ProblemSolution.tsx
 // Created: 2026-01-25
-// Version: 1.2.0
-// Last Version: 1.1.0
+// Version: 1.3.0
+// Last Version: 1.2.0
 // RelationFlips™ - Problem/Solution Section
-// CHANGES v1.2.0: Made "anywhere" bold for emphasis on digital flexibility
+// CHANGES v1.3.0: Added VibeCheck problem/solution pair with bold VibeCheck™ branding
 // Purpose: Articulate the problem RelationFlips solves
 
 'use client';
@@ -22,6 +22,7 @@ export function ProblemSolution({ className = '' }: ProblemSolutionProps) {
     'Hard to find time for meaningful connection',
     'Unsure how to deepen intimacy and trust',
     'Want to be more intentional but don\'t know where to start',
+    'Worried your partner will shut down if you push the conversation too deep',
   ];
 
   const solutions = [
@@ -29,6 +30,7 @@ export function ProblemSolution({ className = '' }: ProblemSolutionProps) {
     { text: 'Experience ', bold: 'anywhere', text2: ' without physical card chaos' },
     { text: 'Guidance across 12 relationship foundations' },
     { text: 'Clear path to deeper connection and growth' },
+    { text: 'Adjust ', bold: 'VibeCheck™', text2: ' intensity in real-time to keep both partners engaged' },
   ];
 
   return (
