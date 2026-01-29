@@ -1,12 +1,13 @@
 // File: components/landing/ComparisonSection.tsx
 // Created: 2026-01-25
-// Version: 2.1.1
-// Last Version: 2.1.0
+// Version: 2.2.0
+// Last Version: 2.1.1
 // RelationFlips™ - Comparison Section
-// FIX: Added relative positioning and overflow-visible to fix InfoPopover display
+// CHANGES v2.2.0: Added pulsing animation and highlight to VibeCheck™ row, added scroll-to ID
 
 'use client';
 
+import { useState, useEffect } from 'react';
 import { motion } from 'framer-motion';
 import { X, Check, Smartphone, Zap, BarChart3, Lock } from 'lucide-react';
 import { Container } from '@/components/ui/Container';
@@ -22,6 +23,7 @@ interface ComparisonRow {
   traditional: boolean;
   relationflips: boolean;
   highlight?: boolean;
+  id?: string;
 }
 
 // Feature descriptions for info popovers
@@ -39,6 +41,40 @@ const FEATURE_DESCRIPTIONS: Record<string, string> = {
 };
 
 export function ComparisonSection({ className = '' }: ComparisonSectionProps) {
+  const [highlightVibeCheck, setHighlightVibeCheck] = useState(false);
+
+  // Listen for scroll events to VibeCheck feature
+  useEffect(() => {
+    const observer = new IntersectionObserver(
+      (entries) => {
+        entries.forEach((entry) => {
+          if (entry.isIntersecting && entry.target.id === 'vibecheck-feature') {
+            setHighlightVibeCheck(true);
+            // Remove highlight after 3 seconds
+            setTimeout(() => {
+              setHighlightVibeCheck(false);
+            }, 3000);
+          }
+        });
+      },
+      {
+        threshold: 0.5,
+        rootMargin: '-100px 0px -100px 0px'
+      }
+    );
+
+    const vibeCheckElement = document.getElementById('vibecheck-feature');
+    if (vibeCheckElement) {
+      observer.observe(vibeCheckElement);
+    }
+
+    return () => {
+      if (vibeCheckElement) {
+        observer.unobserve(vibeCheckElement);
+      }
+    };
+  }, []);
+
   const comparisons: ComparisonRow[] = [
     { 
       feature: 'Hundreds of curated questions',
@@ -51,7 +87,8 @@ export function ComparisonSection({ className = '' }: ComparisonSectionProps) {
       description: FEATURE_DESCRIPTIONS['VibeCheck™'],
       traditional: false, 
       relationflips: true, 
-      highlight: true 
+      highlight: true,
+      id: 'vibecheck-feature'
     },
     { 
       feature: 'Life Stage Packs',
@@ -177,13 +214,26 @@ export function ComparisonSection({ className = '' }: ComparisonSectionProps) {
               {comparisons.map((row, index) => (
                 <motion.div
                   key={index}
+                  id={row.id}
                   initial={{ opacity: 0, x: -20 }}
                   whileInView={{ opacity: 1, x: 0 }}
                   viewport={{ once: true }}
                   transition={{ duration: 0.4, delay: index * 0.05 }}
+                  animate={row.id === 'vibecheck-feature' ? {
+                    scale: [1, 1.02, 1],
+                  } : {}}
                   className={`grid grid-cols-3 gap-4 p-6 ${
                     row.highlight ? 'bg-coral-50/50' : ''
-                  } relative`}
+                  } ${
+                    row.id === 'vibecheck-feature' && highlightVibeCheck 
+                      ? 'ring-2 ring-coral-400 ring-offset-2 rounded-lg' 
+                      : ''
+                  } relative transition-all duration-300`}
+                  style={{
+                    animationDuration: row.id === 'vibecheck-feature' ? '2s' : undefined,
+                    animationIterationCount: row.id === 'vibecheck-feature' ? 'infinite' : undefined,
+                    animationTimingFunction: row.id === 'vibecheck-feature' ? 'ease-in-out' : undefined,
+                  }}
                 >
                   <div className="flex items-center relative">
                     <span className={`text-gray-700 ${row.highlight ? 'font-semibold' : ''}`}>
