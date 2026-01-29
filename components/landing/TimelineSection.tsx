@@ -1,9 +1,9 @@
 // File: components/landing/TimelineSection.tsx
 // Created: 2026-01-28
-// Version: 1.4.4
-// Last Version: 1.4.3
+// Version: 1.4.5
+// Last Version: 1.4.4
 // RelationFlips™ - Timeline Section
-// CHANGES v1.4.4: Increased space below milestone dots to match space above for visual balance
+// CHANGES v1.4.5: Added visible bottom shadow for section separation
 // Purpose: Early Adopter journey visualization with immediate sandbox emphasis
 
 'use client';
@@ -79,7 +79,7 @@ const milestones = [
 
 export function TimelineSection({ className = '' }: TimelineSectionProps) {
   return (
-    <section className={`relative py-20 overflow-hidden ${className}`}>
+    <section className={`relative py-20 overflow-hidden shadow-[0_12px_24px_-6px_rgba(0,0,0,0.12)] ${className}`}>
       {/* Animated Coral/Peach Background - Same as Hero at 40% opacity */}
       <div className="absolute inset-0 relationflips-bg-coral-peach-animated opacity-40 -z-10" />
 
