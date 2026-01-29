@@ -1,9 +1,9 @@
 // File: components/landing/HeroSection.tsx
 // Created: 2026-01-25
-// Version: 2.0.0
-// Last Version: 1.0.0
+// Version: 2.1.0
+// Last Version: 2.0.0
 // RelationFlips™ - Landing Page Hero Section
-// CHANGE: Integrated HeroCardDemo with auto-playing card animation
+// CHANGES v2.1.0: Added visible bottom shadow for section separation
 
 'use client';
 
@@ -18,7 +18,7 @@ export interface HeroSectionProps {
 
 export function HeroSection({ className = '' }: HeroSectionProps) {
   return (
-    <section className={`relative overflow-hidden ${className}`}>
+    <section className={`relative overflow-hidden shadow-[0_12px_24px_-6px_rgba(0,0,0,0.12)] ${className}`}>
       {/* Animated Coral/Peach Background */}
       <div className="absolute inset-0 relationflips-bg-coral-peach-animated -z-10" />
 
