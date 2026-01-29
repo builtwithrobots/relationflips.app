@@ -1,9 +1,9 @@
 // File: components/landing/FoundationsGrid.tsx
 // Created: 2026-01-25
-// Version: 2.0.0
-// Last Version: 1.0.0
+// Version: 2.1.0
+// Last Version: 2.0.0
 // RelationFlips™ - 12 Foundations Grid
-// CHANGES v2.0.0: Updated icons per design system, mobile tabs by category, updated title
+// CHANGES v2.1.0: Added very subtle bottom shadow (0.06 opacity) for section separation consistency
 // Purpose: Showcase all 12 relationship foundations with colors
 
 'use client';
@@ -136,7 +136,7 @@ export function FoundationsGrid({ className = '' }: FoundationsGridProps) {
     : foundations.filter(f => f.category === activeCategory);
 
   return (
-    <section id="foundations" className={`py-20 bg-gray-50 ${className}`}>
+    <section id="foundations" className={`py-20 bg-gray-50 shadow-[0_12px_24px_-6px_rgba(0,0,0,0.06)] ${className}`}>
       <Container>
         <motion.div
           initial={{ opacity: 0, y: 20 }}
