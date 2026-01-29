@@ -1,14 +1,13 @@
 // File: components/landing/ProblemSolution.tsx
 // Created: 2026-01-25
-// Version: 1.8.2
-// Last Version: 1.8.1
+// Version: 1.8.3
+// Last Version: 1.8.2
 // RelationFlips™ - Problem/Solution Section
-// CHANGES v1.8.2: 6 problems + 6 simple solutions, VibeCheck™/InsightEngine™ pulsing links in paragraph only
+// CHANGES v1.8.3: Pulsing links inline in solutions list (not paragraph), 6 problems + 6 solutions
 // Purpose: Articulate the problem RelationFlips solves
 
 'use client';
 
-import { useState, useEffect } from 'react';
 import { motion } from 'framer-motion';
 import { AlertCircle, CheckCircle, Heart } from 'lucide-react';
 import { Container } from '@/components/ui/Container';
@@ -18,34 +17,6 @@ export interface ProblemSolutionProps {
 }
 
 export function ProblemSolution({ className = '' }: ProblemSolutionProps) {
-  const [highlightVibeCheck, setHighlightVibeCheck] = useState(false);
-  const [highlightInsightEngine, setHighlightInsightEngine] = useState(false);
-
-  // Pulsing animation for featured links
-  useEffect(() => {
-    const pulseInterval = setInterval(() => {
-      setHighlightVibeCheck(true);
-      setTimeout(() => setHighlightVibeCheck(false), 2000);
-    }, 4000);
-
-    const pulseInterval2 = setInterval(() => {
-      setHighlightInsightEngine(true);
-      setTimeout(() => setHighlightInsightEngine(false), 2000);
-    }, 6000);
-
-    return () => {
-      clearInterval(pulseInterval);
-      clearInterval(pulseInterval2);
-    };
-  }, []);
-
-  const handleScrollToFeature = (elementId: string) => {
-    const element = document.getElementById(elementId);
-    if (element) {
-      element.scrollIntoView({ behavior: 'smooth', block: 'center' });
-    }
-  };
-
   const problems = [
     'Conversations feel repetitive or surface-level',
     'Hard to find time for meaningful connection',
@@ -56,13 +27,30 @@ export function ProblemSolution({ className = '' }: ProblemSolutionProps) {
   ];
 
   const solutions = [
-    'Curated questions that spark real conversations',
-    'Adjust question intensity in real-time to keep both partners engaged',
-    'Experience anywhere without physical card chaos',
-    'Guidance across 12 relationship foundations',
-    'Clear path to deeper connection and growth',
-    'AI analyzes your sessions and reveals relationship patterns you might miss',
+    { text: 'Curated questions that spark real conversations' },
+    { 
+      text: 'Adjust ', 
+      boldLink: 'VibeCheck™', 
+      text2: ' intensity in real-time to keep both partners engaged',
+      scrollTo: 'vibecheck-feature'
+    },
+    { text: 'Experience anywhere without physical card chaos' },
+    { text: 'Guidance across 12 relationship foundations' },
+    { text: 'Clear path to deeper connection and growth' },
+    { 
+      text: '', 
+      boldLink: 'InsightEngine™', 
+      text2: ' analyzes your sessions and reveals relationship patterns you might miss',
+      scrollTo: 'insightengine-feature'
+    },
   ];
+
+  const handleScrollClick = (targetId: string) => {
+    const element = document.getElementById(targetId);
+    if (element) {
+      element.scrollIntoView({ behavior: 'smooth', block: 'center' });
+    }
+  };
 
   return (
     <section id="problem" className={`py-20 bg-gray-50 shadow-[0_12px_24px_-6px_rgba(0,0,0,0.06)] ${className}`}>
@@ -78,31 +66,7 @@ export function ProblemSolution({ className = '' }: ProblemSolutionProps) {
             Relationship Growth Shouldn't Be This Hard
           </h2>
           <p className="text-lg text-gray-600 max-w-3xl mx-auto">
-            Most couples want deeper connection but struggle with knowing what to talk about and how to make it happen. RelationFlips™ solves this with our{' '}
-            <motion.button
-              onClick={() => handleScrollToFeature('vibecheck-feature')}
-              animate={highlightVibeCheck ? {
-                scale: [1, 1.05, 1],
-                color: ['#6b7280', '#ff6f61', '#6b7280'],
-              } : {}}
-              transition={{ duration: 2, ease: 'easeInOut' }}
-              className="font-semibold text-coral-600 hover:text-coral-700 underline decoration-coral-400 hover:decoration-coral-600 transition-colors cursor-pointer"
-            >
-              VibeCheck™
-            </motion.button>
-            {' '}system and AI-powered{' '}
-            <motion.button
-              onClick={() => handleScrollToFeature('insightengine-feature')}
-              animate={highlightInsightEngine ? {
-                scale: [1, 1.05, 1],
-                color: ['#6b7280', '#ff6f61', '#6b7280'],
-              } : {}}
-              transition={{ duration: 2, ease: 'easeInOut' }}
-              className="font-semibold text-coral-600 hover:text-coral-700 underline decoration-coral-400 hover:decoration-coral-600 transition-colors cursor-pointer"
-            >
-              InsightEngine™
-            </motion.button>
-            .
+            Most couples want deeper connection but struggle with knowing what to talk about and how to make it happen.
           </p>
         </motion.div>
 
@@ -169,7 +133,26 @@ export function ProblemSolution({ className = '' }: ProblemSolutionProps) {
                   <div className="flex-shrink-0">
                     <CheckCircle className="w-6 h-6 text-coral-500" />
                   </div>
-                  <span className="text-gray-700 font-medium">{solution}</span>
+                  <span className="text-gray-700 font-medium">
+                    {solution.text}
+                    {solution.boldLink && (
+                      <motion.button
+                        onClick={() => handleScrollClick(solution.scrollTo!)}
+                        className="font-bold text-coral-600 hover:text-coral-700 cursor-pointer underline decoration-coral-300 hover:decoration-coral-500 transition-colors inline-flex items-center"
+                        animate={{
+                          scale: [1, 1.05, 1],
+                        }}
+                        transition={{
+                          duration: 2,
+                          repeat: Infinity,
+                          ease: "easeInOut"
+                        }}
+                      >
+                        {solution.boldLink}
+                      </motion.button>
+                    )}
+                    {solution.text2}
+                  </span>
                 </motion.li>
               ))}
             </ul>
