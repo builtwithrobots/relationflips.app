@@ -1,9 +1,9 @@
 // File: components/landing/ProblemSolution.tsx
 // Created: 2026-01-25
-// Version: 1.5.0
-// Last Version: 1.4.0
+// Version: 1.6.0
+// Last Version: 1.5.0
 // RelationFlips™ - Problem/Solution Section
-// CHANGES v1.5.0: Made VibeCheck™ a pulsing clickable link that scrolls to ComparisonSection
+// CHANGES v1.6.0: Made InsightEngine™ a pulsing clickable link that scrolls to ComparisonSection
 // Purpose: Articulate the problem RelationFlips solves
 
 'use client';
@@ -37,11 +37,16 @@ export function ProblemSolution({ className = '' }: ProblemSolutionProps) {
       text2: ' intensity in real-time to keep both partners engaged',
       scrollTo: 'vibecheck-feature'
     },
-    { text: '', bold: 'InsightEngine™', text2: ' analyzes your sessions and reveals relationship patterns you might miss' },
+    { 
+      text: '', 
+      boldLink: 'InsightEngine™', 
+      text2: ' analyzes your sessions and reveals relationship patterns you might miss',
+      scrollTo: 'insightengine-feature'
+    },
   ];
 
-  const handleVibeCheckClick = () => {
-    const element = document.getElementById('vibecheck-feature');
+  const handleScrollClick = (targetId: string) => {
+    const element = document.getElementById(targetId);
     if (element) {
       element.scrollIntoView({ behavior: 'smooth', block: 'center' });
     }
@@ -133,7 +138,7 @@ export function ProblemSolution({ className = '' }: ProblemSolutionProps) {
                     {solution.bold && <strong className="font-bold">{solution.bold}</strong>}
                     {solution.boldLink && (
                       <motion.button
-                        onClick={handleVibeCheckClick}
+                        onClick={() => handleScrollClick(solution.scrollTo!)}
                         className="font-bold text-coral-600 hover:text-coral-700 cursor-pointer underline decoration-coral-300 hover:decoration-coral-500 transition-colors inline-flex items-center"
                         animate={{
                           scale: [1, 1.05, 1],
