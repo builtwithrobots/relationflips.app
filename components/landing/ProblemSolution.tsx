@@ -1,13 +1,14 @@
 // File: components/landing/ProblemSolution.tsx
 // Created: 2026-01-25
-// Version: 1.8.0
-// Last Version: 1.7.0
+// Version: 1.8.1
+// Last Version: 1.8.0
 // RelationFlips™ - Problem/Solution Section
-// CHANGES v1.8.0: Added very subtle bottom shadow (0.06 opacity) for section separation consistency
+// CHANGES v1.8.1: Restored VibeCheck™ and InsightEngine™ pulsing links, removed bottom CTA
 // Purpose: Articulate the problem RelationFlips solves
 
 'use client';
 
+import { useState, useEffect } from 'react';
 import { motion } from 'framer-motion';
 import { AlertCircle, CheckCircle, Heart } from 'lucide-react';
 import { Container } from '@/components/ui/Container';
@@ -17,6 +18,34 @@ export interface ProblemSolutionProps {
 }
 
 export function ProblemSolution({ className = '' }: ProblemSolutionProps) {
+  const [highlightVibeCheck, setHighlightVibeCheck] = useState(false);
+  const [highlightInsightEngine, setHighlightInsightEngine] = useState(false);
+
+  // Pulsing animation for featured links
+  useEffect(() => {
+    const pulseInterval = setInterval(() => {
+      setHighlightVibeCheck(true);
+      setTimeout(() => setHighlightVibeCheck(false), 2000);
+    }, 4000);
+
+    const pulseInterval2 = setInterval(() => {
+      setHighlightInsightEngine(true);
+      setTimeout(() => setHighlightInsightEngine(false), 2000);
+    }, 6000);
+
+    return () => {
+      clearInterval(pulseInterval);
+      clearInterval(pulseInterval2);
+    };
+  }, []);
+
+  const handleScrollToFeature = (elementId: string) => {
+    const element = document.getElementById(elementId);
+    if (element) {
+      element.scrollIntoView({ behavior: 'smooth', block: 'center' });
+    }
+  };
+
   const problems = [
     'Conversations feel repetitive or surface-level',
     'Hard to find time for meaningful connection',
@@ -45,7 +74,31 @@ export function ProblemSolution({ className = '' }: ProblemSolutionProps) {
             Relationship Growth Shouldn't Be This Hard
           </h2>
           <p className="text-lg text-gray-600 max-w-3xl mx-auto">
-            Most couples want deeper connection but struggle with knowing what to talk about and how to make it happen.
+            Most couples want deeper connection but struggle with knowing what to talk about and how to make it happen. RelationFlips™ solves this with our{' '}
+            <motion.button
+              onClick={() => handleScrollToFeature('vibecheck-feature')}
+              animate={highlightVibeCheck ? {
+                scale: [1, 1.05, 1],
+                color: ['#6b7280', '#ff6f61', '#6b7280'],
+              } : {}}
+              transition={{ duration: 2, ease: 'easeInOut' }}
+              className="font-semibold text-coral-600 hover:text-coral-700 underline decoration-coral-400 hover:decoration-coral-600 transition-colors cursor-pointer"
+            >
+              VibeCheck™
+            </motion.button>
+            {' '}system and AI-powered{' '}
+            <motion.button
+              onClick={() => handleScrollToFeature('insightengine-feature')}
+              animate={highlightInsightEngine ? {
+                scale: [1, 1.05, 1],
+                color: ['#6b7280', '#ff6f61', '#6b7280'],
+              } : {}}
+              transition={{ duration: 2, ease: 'easeInOut' }}
+              className="font-semibold text-coral-600 hover:text-coral-700 underline decoration-coral-400 hover:decoration-coral-600 transition-colors cursor-pointer"
+            >
+              InsightEngine™
+            </motion.button>
+            .
           </p>
         </motion.div>
 
@@ -118,27 +171,6 @@ export function ProblemSolution({ className = '' }: ProblemSolutionProps) {
             </ul>
           </motion.div>
         </div>
-
-        {/* Bottom CTA */}
-        <motion.div
-          initial={{ opacity: 0, y: 20 }}
-          whileInView={{ opacity: 1, y: 0 }}
-          viewport={{ once: true }}
-          transition={{ duration: 0.6, delay: 0.6 }}
-          className="text-center mt-12"
-        >
-          <p className="text-lg text-gray-600 mb-6">
-            Join thousands of couples building stronger relationships
-          </p>
-          <button
-            onClick={() => {
-              document.getElementById('cta')?.scrollIntoView({ behavior: 'smooth' });
-            }}
-            className="px-8 py-4 text-lg font-semibold text-white bg-gradient-to-r from-coral-500 to-coral-600 rounded-xl hover:from-coral-600 hover:to-coral-700 shadow-lg hover:shadow-xl transition-all duration-200 transform hover:scale-105"
-          >
-            Start Your Journey
-          </button>
-        </motion.div>
       </Container>
     </section>
   );
