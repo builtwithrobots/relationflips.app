@@ -46,6 +46,9 @@ export function EarlyAdopterBanner({ className = '' }: EarlyAdopterBannerProps) 
 
   return (
     <>
+      {/* Spacer to prevent content overlap - always present even when dismissed */}
+      <div className="h-12" aria-hidden="true" />
+
       <AnimatePresence>
         {isVisible && (
           <motion.div
@@ -76,7 +79,7 @@ export function EarlyAdopterBanner({ className = '' }: EarlyAdopterBannerProps) 
 
                   {/* Desktop Copy */}
                   <p className="hidden sm:block text-sm md:text-base font-semibold text-white group-hover:text-white/90 transition-colors">
-                    🎉 Limited Time Early Adopter Pricing - Use Sandbox TODAY • $15.99 • Community Co-Creation • 30 Days Plus FREE →
+                    Limited Time Early Adopter Pricing - Use Sandbox TODAY • $15.99 • Community Co-Creation • 30 Days Plus FREE →
                   </p>
                 </button>
 
@@ -103,9 +106,6 @@ export function EarlyAdopterBanner({ className = '' }: EarlyAdopterBannerProps) 
         </motion.div>
         )}
       </AnimatePresence>
-
-      {/* Spacer to prevent content overlap - always present */}
-      {isVisible && <div className="h-12" aria-hidden="true" />}
     </>
   );
 }

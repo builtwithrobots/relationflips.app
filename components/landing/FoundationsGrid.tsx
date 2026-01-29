@@ -129,7 +129,7 @@ const categories = [
 ];
 
 export function FoundationsGrid({ className = '' }: FoundationsGridProps) {
-  const [activeCategory, setActiveCategory] = useState('all');
+  const [activeCategory, setActiveCategory] = useState('safety');
 
   const filteredFoundations = activeCategory === 'all'
     ? foundations
@@ -236,22 +236,6 @@ export function FoundationsGrid({ className = '' }: FoundationsGridProps) {
               />
             </motion.div>
           ))}
-        </motion.div>
-
-        {/* Bottom Note */}
-        <motion.div
-          initial={{ opacity: 0, y: 20 }}
-          whileInView={{ opacity: 1, y: 0 }}
-          viewport={{ once: true }}
-          transition={{ duration: 0.6, delay: 0.6 }}
-          className="text-center mt-16"
-        >
-          <div className="inline-flex items-center gap-3 bg-white rounded-full px-8 py-4 shadow-lg">
-            <Heart className="w-6 h-6 text-coral-500" />
-            <p className="text-gray-700">
-              <span className="font-bold text-coral-600">1,000+ questions</span> across all 12 foundations
-            </p>
-          </div>
         </motion.div>
       </Container>
     </section>
