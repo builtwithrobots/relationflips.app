@@ -1,16 +1,16 @@
 // File: app/waitlist/page.tsx
 // Created: 2026-01-25
-// Version: 5.1.0
-// Last Version: 5.0.0
+// Version: 5.2.0
+// Last Version: 5.1.0
 // RelationFlips™ - Public Waitlist Landing Page
-// CHANGES v5.1.0: Removed EarlyAdopterBanner (now rendered in layout.tsx for better positioning)
+// CHANGES v5.2.0: Moved ComparisonSection after ProblemSolution for better narrative flow and pulsing link payoff
 // Purpose: Pre-launch marketing page with streamlined Early Adopter flow
 
 import { HeroSection } from '@/components/landing/HeroSection';
 import { ProblemSolution } from '@/components/landing/ProblemSolution';
+import { ComparisonSection } from '@/components/landing/ComparisonSection';
 import { FoundationsGrid } from '@/components/landing/FoundationsGrid';
 import { FeaturesSection } from '@/components/landing/FeaturesSection';
-import { ComparisonSection } from '@/components/landing/ComparisonSection';
 import { SandboxHighlight } from '@/components/landing/SandboxHighlight';
 import { TimelineSection } from '@/components/landing/TimelineSection';
 import { FinalCTA } from '@/components/landing/FinalCTA';
@@ -29,14 +29,15 @@ export default function WaitlistPage() {
       {/* Problem/Solution - Relationship Growth Shouldn't Be This Hard */}
       <ProblemSolution />
 
+      {/* Traditional vs. RelationFlips Comparison - Beyond Physical Cards */}
+      {/* Positioned here for immediate payoff after VibeCheck™ & InsightEngine™ pulsing links */}
+      <ComparisonSection />
+
       {/* 12 Foundations Grid - Defaults to Safety & Regulation */}
       <FoundationsGrid />
 
       {/* Features Showcase - Everything You Need to Grow Together (4 cards) */}
       <FeaturesSection />
-
-      {/* Traditional vs. RelationFlips Comparison - Beyond Physical Cards */}
-      <ComparisonSection />
 
       {/* Sandbox Highlight - Test Drive RelationFlips Today */}
       <SandboxHighlight />
