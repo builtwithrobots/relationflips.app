@@ -174,8 +174,7 @@ export function TimelineSection({ className = '' }: TimelineSectionProps) {
                 </div>
 
                 {/* Title */}
-                <h3 className="text-lg font-bold text-gray-900 mb-4 flex items-center gap-2">
-                  <span className="text-2xl">{milestone.emoji}</span>
+                <h3 className="text-lg font-bold text-gray-900 mb-4">
                   {milestone.title}
                 </h3>
 
