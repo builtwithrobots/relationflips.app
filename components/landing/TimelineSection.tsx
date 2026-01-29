@@ -1,9 +1,9 @@
 // File: components/landing/TimelineSection.tsx
 // Created: 2026-01-28
-// Version: 1.4.0
-// Last Version: 1.3.0
+// Version: 1.4.1
+// Last Version: 1.4.0
 // RelationFlips™ - Timeline Section
-// CHANGES v1.4.0: Improved timeline line visibility (darker + shadow), better vertical spacing/alignment
+// CHANGES v1.4.1: Balanced spacing above/below milestone dots for better visual harmony
 // Purpose: Early Adopter journey visualization with immediate sandbox emphasis
 
 'use client';
@@ -84,13 +84,13 @@ export function TimelineSection({ className = '' }: TimelineSectionProps) {
       <div className="absolute inset-0 relationflips-bg-coral-peach-animated opacity-40 -z-10" />
 
       <Container>
-        {/* Header */}
+        {/* Header - Increased bottom margin for balanced spacing */}
         <motion.div
           initial={{ opacity: 0, y: 20 }}
           whileInView={{ opacity: 1, y: 0 }}
           viewport={{ once: true }}
           transition={{ duration: 0.6 }}
-          className="text-center max-w-3xl mx-auto mb-16"
+          className="text-center max-w-3xl mx-auto mb-20"
         >
           <h2 className="text-4xl sm:text-5xl font-bold text-gray-900 mb-6">
             Test Drive RelationFlips™ Today!
@@ -106,7 +106,7 @@ export function TimelineSection({ className = '' }: TimelineSectionProps) {
           <div className="relative">
             <div className="absolute top-16 left-0 right-0 h-1 bg-gray-400 shadow-[0_0_8px_rgba(255,255,255,0.8)]" />
 
-            {/* Milestones - Equal Height Grid with improved spacing */}
+            {/* Milestones - Equal Height Grid with balanced spacing */}
             <div className="grid grid-cols-4 gap-8 relative">
               {milestones.map((milestone, index) => (
                 <motion.div
@@ -117,13 +117,13 @@ export function TimelineSection({ className = '' }: TimelineSectionProps) {
                   transition={{ duration: 0.5, delay: index * 0.15 }}
                   className="relative flex flex-col"
                 >
-                  {/* Milestone Dot - Adjusted positioning for better alignment */}
+                  {/* Milestone Dot - Balanced positioning */}
                   <div className={`absolute top-12 left-1/2 transform -translate-x-1/2 w-10 h-10 ${milestone.color} rounded-full border-4 border-white shadow-lg z-10 flex items-center justify-center`}>
                     <milestone.icon className="w-5 h-5 text-white" />
                   </div>
 
-                  {/* Milestone Card - Increased margin-top for better spacing from dot */}
-                  <div className={`mt-28 ${milestone.bgColor} border-2 ${milestone.borderColor} rounded-2xl p-6 hover:shadow-lg transition-all duration-300 flex flex-col h-full`}>
+                  {/* Milestone Card - Reduced margin-top for balanced spacing */}
+                  <div className={`mt-24 ${milestone.bgColor} border-2 ${milestone.borderColor} rounded-2xl p-6 hover:shadow-lg transition-all duration-300 flex flex-col h-full`}>
                     {/* Label */}
                     <div className={`inline-block ${milestone.color} text-white px-3 py-1 rounded-full text-xs font-bold mb-3 self-start`}>
                       {milestone.label}
