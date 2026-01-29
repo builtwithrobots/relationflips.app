@@ -1,12 +1,14 @@
 // File: components/landing/ComparisonSection.tsx
 // Created: 2026-01-25
-// Version: 2.7.0
-// Last Version: 2.6.3
+// Version: 2.7.1
+// Last Version: 2.7.0
 // RelationFlips™ - Comparison Section
-// CHANGES v2.7.0: 
-// - Orange pulsing text for VibeCheck/InsightEngine features (removed ring highlight)
-// - All features same style (removed bold)
-// - Sticky header that freezes at top while table scrolls
+// CHANGES v2.7.1:
+// - All features now bold
+// - VibeCheck™ and Relationship Insight Engine coral and pulsing when linked to
+// - Renamed InsightEngine™ to Relationship Insight Engine
+// - Life Stage Packs shows checkmark for Traditional Cards
+// - Removed "Personalized session based insights" row
 
 'use client';
 
@@ -36,8 +38,7 @@ const FEATURE_DESCRIPTIONS: Record<string, string> = {
   'Life Stage Packs': 'Specialized question collections tailored to your relationship phase—Engagement Period, Early Marriage, Nurturing Family. Get questions that match exactly where you are in your journey.',
   'Session based recipe selection': 'Build custom conversation sessions by choosing which foundations matter most right now. Focus on Trust and Communication one night, explore Intimacy and Vision the next.',
   'Track your progress over time': 'Watch your relationship grow with analytics tracking which foundations you explore, conversation frequency, and patterns over weeks and months.',
-  'Personalized session based insights': 'After each conversation, receive AI-powered insights analyzing communication patterns, emotional depth, and growth opportunities specific to your discussion.',
-  'InsightEngine™': 'Sophisticated AI-powered relationship intelligence that analyzes your FlipSession™ conversations to reveal patterns, strengths, and growth opportunities. Get personalized insights after each session and trends over time. It\'s like having a relationship coach in your pocket.',
+  'Relationship Insight Engine': 'Sophisticated AI-powered relationship intelligence that analyzes your FlipSession™ conversations to reveal patterns, strengths, and growth opportunities. Get personalized insights after each session and trends over time. It\'s like having a relationship coach in your pocket.',
   'Always accessible on your phone': 'Your entire relationship toolkit lives in your pocket. Start conversations spontaneously whether you\'re at home, on a date, or traveling together.',
   'Regular content updates': 'Fresh questions added monthly based on latest relationship research, user feedback, and seasonal themes. Your deck evolves as relationships do.',
   'Speech-To-Text': 'Capture authentic responses without breaking eye contact. Speak naturally and we\'ll transcribe—perfect for deeper conversations where writing disrupts connection.',
@@ -101,7 +102,7 @@ export function ComparisonSection({ className = '' }: ComparisonSectionProps) {
     { 
       feature: 'Life Stage Packs',
       description: FEATURE_DESCRIPTIONS['Life Stage Packs'],
-      traditional: false, 
+      traditional: true, 
       relationflips: true, 
       highlight: true 
     },
@@ -120,15 +121,8 @@ export function ComparisonSection({ className = '' }: ComparisonSectionProps) {
       highlight: true 
     },
     { 
-      feature: 'Personalized session based insights',
-      description: FEATURE_DESCRIPTIONS['Personalized session based insights'],
-      traditional: false, 
-      relationflips: true, 
-      highlight: true 
-    },
-    { 
-      feature: 'InsightEngine™',
-      description: FEATURE_DESCRIPTIONS['InsightEngine™'],
+      feature: 'Relationship Insight Engine',
+      description: FEATURE_DESCRIPTIONS['Relationship Insight Engine'],
       traditional: false, 
       relationflips: true, 
       highlight: true,
@@ -205,7 +199,7 @@ export function ComparisonSection({ className = '' }: ComparisonSectionProps) {
               </div>
             </div>
 
-            {/* Table Rows - All features same style, orange pulsing for highlighted */}
+            {/* Table Rows - All features bold, coral pulsing for highlighted */}
             <div className="divide-y divide-gray-200 overflow-visible">
               {comparisons.map((row, index) => {
                 const isPulsing = row.id === 'vibecheck-feature' || row.id === 'insightengine-feature';
@@ -223,8 +217,8 @@ export function ComparisonSection({ className = '' }: ComparisonSectionProps) {
                   >
                     <div className="flex items-center relative">
                       <motion.span 
-                        className={`text-gray-700 ${
-                          isHighlighted ? 'text-coral-600' : ''
+                        className={`font-bold ${
+                          isHighlighted ? 'text-coral-600' : 'text-gray-700'
                         }`}
                         animate={isHighlighted && isPulsing ? {
                           scale: [1, 1.05, 1],
