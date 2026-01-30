@@ -18,36 +18,10 @@ import {
 import { CheckCircle, Code, Bell, TestTube, Users, Rocket, Sparkles, Gift } from 'lucide-react';
 
 export default async function LaunchUpdatesPage() {
-  const { userId, getToken } = await auth();
+  const { userId } = await auth();
 
-  // Check if user is admin - redirect admins to dashboard
-  let isAdmin = false;
-  if (userId) {
-    try {
-      const token = await getToken({ template: 'rf-defaultv2' });
-
-      if (token) {
-        const base64Url = token.split('.')[1];
-        const base64 = base64Url.replace(/-/g, '+').replace(/_/g, '/');
-        const jsonPayload = decodeURIComponent(
-          Buffer.from(base64, 'base64')
-            .toString('utf-8')
-            .split('')
-            .map((c) => '%' + ('00' + c.charCodeAt(0).toString(16)).slice(-2))
-            .join('')
-        );
-
-        const claims = JSON.parse(jsonPayload);
-        isAdmin = claims.role === 'admin';
-      }
-    } catch (error) {
-      console.error('Error checking admin status:', error);
-    }
-
-    if (isAdmin) {
-      redirect('/dashboard');
-    }
-  }
+  // Note: Admins can view this page for testing/preview
+  // Middleware still enforces authentication
 
   // Data for components
   // TODO: Fetch from Supabase instead of hardcoded values
