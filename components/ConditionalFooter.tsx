@@ -1,9 +1,9 @@
 // File: components/ConditionalFooter.tsx
 // Created: 2024-12-10
-// Version: 1.6.0
-// Last Version: 1.5.0
+// Version: 1.7.0
+// Last Version: 1.6.0
 // RelationFlips™ - Conditional Footer
-// CHANGES v1.6.0: Only show production footer to admin users (pre-release for all non-admins)
+// CHANGES v1.7.0: Added /flipsession-beta to hideFooter routes for immersive beta experience
 
 'use client';
 
@@ -18,13 +18,14 @@ interface ConditionalFooterProps {
 export function ConditionalFooter({ isAdmin }: ConditionalFooterProps) {
   const pathname = usePathname();
 
-  // Hide footer on dashboard, sign-in, sign-up, blocked, rfadmin, and flip-session routes
+  // Hide footer on dashboard, sign-in, sign-up, blocked, rfadmin, flip-session, and flipsession-beta routes
   const hideFooter = pathname?.startsWith('/dashboard') ||
                      pathname?.startsWith('/sign-in') ||
                      pathname?.startsWith('/sign-up') ||
                      pathname?.startsWith('/blocked') ||
                      pathname?.startsWith('/rfadmin') ||
-                     pathname?.startsWith('/flip-session');
+                     pathname?.startsWith('/flip-session') ||
+                     pathname?.startsWith('/flipsession-beta');
 
   if (hideFooter) {
     return null;
