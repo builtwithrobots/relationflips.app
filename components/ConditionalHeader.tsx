@@ -1,9 +1,9 @@
 // File: components/ConditionalHeader.tsx
 // Created: 2024-12-10
-// Version: 1.8.0
-// Last Version: 1.7.0
+// Version: 1.9.0
+// Last Version: 1.8.0
 // RelationFlips™ - Conditional Header
-// CHANGES v1.8.0: Pass isAdmin to PreReleaseHeader to show Updates button for authorized users
+// CHANGES v1.9.0: Added /flipsession-beta to hideHeader routes for immersive beta experience
 
 'use client';
 
@@ -18,13 +18,14 @@ interface ConditionalHeaderProps {
 export function ConditionalHeader({ isAdmin }: ConditionalHeaderProps) {
   const pathname = usePathname();
 
-  // Hide header on dashboard, sign-in, sign-up, blocked, rfadmin, and flip-session routes
+  // Hide header on dashboard, sign-in, sign-up, blocked, rfadmin, flip-session, and flipsession-beta routes
   const hideHeader = pathname?.startsWith('/dashboard') ||
                      pathname?.startsWith('/sign-in') ||
                      pathname?.startsWith('/sign-up') ||
                      pathname?.startsWith('/blocked') ||
                      pathname?.startsWith('/rfadmin') ||
-                     pathname?.startsWith('/flip-session');
+                     pathname?.startsWith('/flip-session') ||
+                     pathname?.startsWith('/flipsession-beta');
 
   if (hideHeader) {
     return null;
