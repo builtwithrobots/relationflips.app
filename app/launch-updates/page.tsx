@@ -1,9 +1,9 @@
 // File: app/launch-updates/page.tsx
 // Created: 2026-01-25
-// Version: 2.0.1
-// Last Version: 2.0.0
+// Version: 2.1.0
+// Last Version: 2.0.1
 // RelationFlips™ - Pre-Release Launch Updates Page
-// CHANGES v2.0.1: Added 'use client' to fix icon component serialization error
+// CHANGES v2.1.0: Added admin-only "Test FlipSession Beta" button
 
 'use client';
 
@@ -15,11 +15,18 @@ import {
   WaitlistStatusCard,
   UpdatesFeed,
 } from '@/components/launch-updates';
-import { CheckCircle, Code, Bell, TestTube, Users, Rocket, Sparkles, Gift } from 'lucide-react';
+import { CheckCircle, Code, Bell, TestTube, Users, Rocket, Sparkles, Gift, Beaker } from 'lucide-react';
+import { useUser } from '@clerk/nextjs';
+import Link from 'next/link';
 
 export default function LaunchUpdatesPage() {
+  const { user } = useUser();
+
   // Note: Admins can view this page for testing/preview
   // Middleware still enforces authentication
+
+  // Check if user is admin
+  const isAdmin = user?.publicMetadata?.role === 'admin';
 
   // Data for components
   // TODO: Fetch from Supabase instead of hardcoded values
@@ -127,6 +134,20 @@ export default function LaunchUpdatesPage() {
       <Container className="py-16 md:py-24">
         <div className="max-w-4xl mx-auto">
           <SuccessHeader />
+
+          {/* Admin-only FlipSession Beta Test Button */}
+          {isAdmin && (
+            <div className="mb-8 flex justify-center">
+              <Link
+                href="/flipsession-beta"
+                className="group inline-flex items-center gap-3 px-6 py-3.5 bg-gradient-to-r from-purple-500 to-indigo-600 text-white rounded-xl shadow-lg hover:shadow-xl transition-all duration-300 hover:scale-105"
+              >
+                <Beaker className="w-5 h-5 group-hover:rotate-12 transition-transform duration-300" />
+                <span className="font-semibold">Test FlipSession Beta</span>
+                <span className="px-2 py-0.5 bg-white/20 rounded-md text-xs font-medium">ADMIN</span>
+              </Link>
+            </div>
+          )}
 
           <LaunchProgressCard
             progressPercentage={progressPercentage}
