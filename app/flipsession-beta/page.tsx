@@ -1,12 +1,15 @@
 // File: app/flipsession-beta/page.tsx
 // Created: 2026-01-30
-// Version: 1.0.0
+// Version: 1.1.0
+// Last Version: 1.0.0
 // RelationFlips™ - FlipSession Beta (Sandbox-Curated Questions for Early Adopters)
 // Purpose: Identical to /flip-session but uses sandbox-curated questions only
+// CHANGES v1.1.0: Added escape/exit routing back to /launch-updates page
 
 'use client';
 
 import React, { useState, useMemo } from 'react';
+import { useRouter } from 'next/navigation';
 import { TierSelector } from '../(features)/flip-session/components/intake/TierSelector';
 import { ExperiencePathSelector } from '../(features)/flip-session/components/intake/ExperiencePathSelector';
 import { DeckSelector } from '../(features)/flip-session/components/intake/DeckSelector';
@@ -33,6 +36,7 @@ const QUICK_PATH_STEPS: IntakeStep[] = ['tier', 'path', 'type', 'participants', 
 const CUSTOM_PATH_STEPS: IntakeStep[] = ['tier', 'path', 'deck', 'type', 'participants', 'vibe'];
 
 export default function FlipSessionBetaPage() {
+  const router = useRouter();
   const [currentStep, setCurrentStep] = useState<IntakeStep>('tier');
   const [sessionData, setSessionData] = useState<SessionData>({
     tier: null,
@@ -141,17 +145,9 @@ export default function FlipSessionBetaPage() {
     setCurrentStep('session');
   };
 
-  // SESSION EXIT
+  // SESSION EXIT - Route back to launch-updates page
   const handleSessionExit = () => {
-    setCurrentStep('tier');
-    setSessionData({
-      tier: null,
-      path: null,
-      foundations: [],
-      participantCount: 2,
-      participantNames: [],
-      vibe: null
-    });
+    router.push('/launch-updates');
   };
 
   // RENDER CURRENT STEP
