@@ -1,9 +1,9 @@
 // File: components/cookie-consent.tsx
 // Created: 2026-01-09
-// Version: 2.1.0
-// Last Version: 2.0.1
-// RelationFlips™ - Cookie Consent Banner
-// CHANGES v2.1.0: Bottom bar on desktop/tablet, slide-up on mobile (matching InfoPopover pattern)
+// Version: 3.0.0
+// Last Version: 2.1.0
+// RelationFlips™ - Cookie Consent Banner (Elite Sticky Bottom Banner)
+// CHANGES v3.0.0: Elite sticky bottom banner - horizontal on desktop, vertical on mobile, non-blocking, thumb-friendly
 
 'use client';
 
@@ -67,78 +67,100 @@ export function CookieConsent() {
   if (!isVisible) return null;
 
   return (
-    <>
-      {/* Backdrop - Only on mobile */}
+    <div 
+      className={`
+        fixed 
+        bottom-0 left-0 right-0
+        md:bottom-4 md:left-1/2 md:-translate-x-1/2 md:max-w-6xl md:mx-4
+        z-50 
+        transition-transform duration-300 ease-out
+        ${isClosing ? 'translate-y-full' : 'translate-y-0'}
+      `}
+    >
+      {/* Mobile: Card with margins and rounded corners */}
+      {/* Desktop: Full-width banner with top border */}
       <div 
         className={`
-          fixed inset-0 bg-black/30 backdrop-blur-sm z-40 sm:hidden
-          transition-opacity duration-300
-          ${isClosing ? 'opacity-0' : 'opacity-100'}
-        `}
-        onClick={closeWithAnimation}
-      />
-
-      {/* Modal - Slide-up on mobile, bottom bar on desktop */}
-      <div 
-        className={`
-          fixed 
-          inset-x-0 bottom-0 
-          sm:bottom-4 sm:left-1/2 sm:-translate-x-1/2 sm:max-w-2xl
-          z-50 
           bg-white 
-          rounded-t-3xl sm:rounded-2xl 
-          shadow-2xl 
-          p-6 sm:p-8 
-          mx-0 sm:mx-4
-          relative overflow-hidden
-          transition-all duration-300 ease-out
-          ${isClosing 
-            ? 'translate-y-full sm:translate-y-0 sm:scale-95 sm:opacity-0' 
-            : 'translate-y-0 sm:scale-100 sm:opacity-100'
-          }
+          shadow-2xl
+          
+          mx-4 mb-4 rounded-2xl p-4
+          md:mx-0 md:mb-0 md:rounded-none md:rounded-t-lg md:border-t-2 md:border-coral-500 md:px-6 md:py-4
+          
+          relative
         `}
       >
-          {/* Gradient accent bar */}
-          <div className="absolute top-0 left-0 right-0 h-1 bg-gradient-to-r from-coral-500 via-peach-400 to-teal-500" />
-
-          {/* Icon & Title */}
-          <div className="flex items-start gap-3 mb-4">
-            <div className="flex-shrink-0 p-3 bg-coral-100 rounded-xl">
-              <Shield className="w-6 h-6 text-coral-600" />
+        {/* Desktop Layout: Horizontal - Icon + Text + Buttons in one row */}
+        <div className="hidden md:flex md:items-center md:gap-6">
+          {/* Icon + Text */}
+          <div className="flex items-center gap-3 flex-1">
+            <div className="flex-shrink-0 p-2 bg-coral-100 rounded-lg">
+              <Shield className="w-5 h-5 text-coral-600" />
             </div>
             <div>
-              <h3 className="text-lg font-bold text-gray-900">
-                We value your privacy
+              <h3 className="text-sm font-bold text-gray-900">
+                We use cookies
               </h3>
-              <p className="text-sm text-gray-600 mt-1">
-                We use cookies and session recordings to improve your experience.
+              <p className="text-xs text-gray-600">
+                To improve your experience and analyze usage.{' '}
+                <span className="font-semibold text-gray-900">Your conversations stay private.</span>
               </p>
             </div>
           </div>
 
-          {/* Key message */}
-          <p className="text-sm font-semibold text-gray-900 mb-4 pl-14">
-            Your conversations stay private.
-          </p>
-
           {/* Buttons */}
-          <div className="flex flex-col sm:flex-row gap-3 pl-0 sm:pl-14">
+          <div className="flex items-center gap-3">
+            <button
+              onClick={handleDecline}
+              className="px-6 py-2 text-sm font-medium text-gray-700 bg-white border-2 border-gray-200 hover:border-coral-300 hover:bg-coral-50 rounded-lg transition-all duration-200"
+            >
+              Decline
+            </button>
             <button
               onClick={handleAccept}
-              className="flex-1 bg-gradient-to-r from-coral-500 to-coral-600 hover:from-coral-600 hover:to-coral-700 text-white font-semibold rounded-xl py-3 px-6 transition-all duration-200 shadow-md hover:shadow-lg"
+              className="px-6 py-2 text-sm font-semibold text-white bg-gradient-to-r from-coral-500 to-coral-600 hover:from-coral-600 hover:to-coral-700 rounded-lg transition-all duration-200 shadow-md hover:shadow-lg"
             >
               Accept
             </button>
-            
+          </div>
+        </div>
+
+        {/* Mobile Layout: Vertical - Icon + Text stacked, Buttons below */}
+        <div className="md:hidden">
+          {/* Icon + Text */}
+          <div className="flex items-start gap-3 mb-4">
+            <div className="flex-shrink-0 p-2 bg-coral-100 rounded-lg">
+              <Shield className="w-5 h-5 text-coral-600" />
+            </div>
+            <div>
+              <h3 className="text-sm font-bold text-gray-900 mb-1">
+                We use cookies
+              </h3>
+              <p className="text-xs text-gray-600">
+                To improve your experience and analyze usage.{' '}
+                <span className="font-semibold text-gray-900">Your conversations stay private.</span>
+              </p>
+            </div>
+          </div>
+
+          {/* Buttons - Full width, stacked */}
+          <div className="flex flex-col gap-2">
+            <button
+              onClick={handleAccept}
+              className="w-full py-3 text-sm font-semibold text-white bg-gradient-to-r from-coral-500 to-coral-600 hover:from-coral-600 hover:to-coral-700 rounded-lg transition-all duration-200 shadow-md hover:shadow-lg"
+            >
+              Accept
+            </button>
             <button
               onClick={handleDecline}
-              className="flex-1 bg-white border-2 border-gray-200 hover:border-coral-300 hover:bg-coral-50 text-gray-700 font-medium rounded-xl py-3 px-6 transition-all duration-200"
+              className="w-full py-3 text-sm font-medium text-gray-700 bg-white border-2 border-gray-200 hover:border-coral-300 hover:bg-coral-50 rounded-lg transition-all duration-200"
             >
               Decline
             </button>
           </div>
+        </div>
       </div>
-    </>
+    </div>
   );
 }
 
