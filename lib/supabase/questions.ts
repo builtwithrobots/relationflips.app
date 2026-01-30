@@ -1,10 +1,10 @@
 // File: lib/supabase/questions.ts
 // Created: 2026-01-13
-// Version: 2.0.0
-// Last Version: 1.0.0
+// Version: 3.0.0
+// Last Version: 2.0.0
 // RelationFlips™ - Question Database Service
 // Purpose: Query questions with foundation+vibe filtering, directed question handling
-// CHANGES: Added anti-stale algorithm - excludes recently-seen questions per user
+// CHANGES v3.0.0: Added getSandboxSessionQuestions for /flipsession-beta Early Adopter testing
 
 import { createServerSupabaseClient } from './server';
 
@@ -182,6 +182,96 @@ export async function getStandardSessionQuestions(
     if (excludedIds.length > 0) {
       console.log('[AntiStale] Retrying without exclusions...');
       return getStandardSessionQuestions(foundations, vibe, participantCount, count);
+    }
+    return [];
+  }
+
+  // Randomly shuffle and select
+  const shuffled = data.sort(() => Math.random() - 0.5);
+  return shuffled.slice(0, count);
+}
+
+/**
+ * Get sandbox-curated questions for /flipsession-beta (Early Adopter testing)
+ * Identical to getStandardSessionQuestions but filters to is_sandbox_curated = true
+ *
+ * Anti-stale algorithm: If userId provided, excludes questions seen in last 30 days
+ *
+ * @param foundations - Array of foundation names to filter by (null = all)
+ * @param vibe - Vibe level (chill, bold, wild) - pass null to get all vibes
+ * @param participantCount - Number of participants
+ * @param count - Number of questions to return
+ * @param userId - Optional user ID for anti-stale filtering
+ */
+export async function getSandboxSessionQuestions(
+  foundations: string[] | null,
+  vibe: 'chill' | 'bold' | 'wild' | null,
+  participantCount: number,
+  count: number,
+  userId?: string
+): Promise<DatabaseQuestion[]> {
+  const supabase = await createServerSupabaseClient();
+
+  // Step 1: Get excluded question IDs if userId provided (anti-stale)
+  let excludedIds: string[] = [];
+  if (userId) {
+    const lookbackDate = new Date();
+    lookbackDate.setDate(lookbackDate.getDate() - ANTI_STALE_LOOKBACK_DAYS);
+
+    const { data: historyData } = await supabase
+      .from('user_question_history')
+      .select('question_id')
+      .eq('user_id', userId)
+      .gte('seen_at', lookbackDate.toISOString())
+      .limit(ANTI_STALE_MAX_EXCLUSIONS);
+
+    if (historyData && historyData.length > 0) {
+      excludedIds = historyData.map(h => h.question_id);
+      console.log(`[AntiStale][Sandbox] Excluding ${excludedIds.length} recently-seen questions for user`);
+    }
+  }
+
+  // Step 2: Build the main query
+  let query = supabase
+    .from('questions')
+    .select('id, question_text, foundation, vibe, directed, template_if_directed, character_count, book_recommendation, combo_key, created_at, why_it_matters')
+    .eq('content_status', 'published')
+    .eq('is_sandbox_curated', true); // ← ONLY DIFFERENCE: Filter to sandbox-curated questions
+
+  // Filter by vibe if specified (null = all vibes for VibeCheck pre-fetch)
+  if (vibe) {
+    query = query.eq('vibe', vibe);
+  }
+
+  // Filter by foundations if specified
+  if (foundations && foundations.length > 0) {
+    query = query.in('foundation', foundations);
+  }
+
+  // For Standard: prefer non-directed questions for simplicity
+  // (directed questions work better with voice/turn-taking in Plus)
+  query = query.is('directed', null);
+
+  // Exclude recently-seen questions (anti-stale)
+  if (excludedIds.length > 0) {
+    // Supabase doesn't have direct "not in" - use filter
+    query = query.not('id', 'in', `(${excludedIds.join(',')})`);
+  }
+
+  const { data, error } = await query;
+
+  if (error) {
+    console.error('❌ Error fetching sandbox questions:', error);
+    return [];
+  }
+
+  if (!data || data.length === 0) {
+    console.warn('⚠️ No sandbox questions found for criteria:', { foundations, vibe });
+
+    // Fallback: If anti-stale excluded too many, try without exclusions
+    if (excludedIds.length > 0) {
+      console.log('[AntiStale][Sandbox] Retrying without exclusions...');
+      return getSandboxSessionQuestions(foundations, vibe, participantCount, count);
     }
     return [];
   }

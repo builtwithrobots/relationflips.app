@@ -1,0 +1,789 @@
+// File: app/flipsession-beta/components/session/SandboxActiveSession.tsx
+// Created: 2026-01-30
+// Version: 1.0.0
+// RelationFlips™ - Sandbox Session with UniversalFlipCard & VibeCheck (FlipSession Beta)
+// Purpose: Identical to StandardActiveSession but fetches from /api/questions/sandbox
+
+'use client';
+
+import React, { useState, useEffect, useCallback, useRef, Fragment } from 'react';
+import { motion, AnimatePresence } from 'framer-motion';
+import { useRouter } from 'next/navigation';
+import { Dialog, Transition } from '@headlessui/react';
+import { Loader2, Heart, Meh, X as Skip, ChevronLeft, ChevronRight, AlertCircle, Users, HelpCircle, Snowflake, Zap, Flame } from 'lucide-react';
+import { ProgressDots } from '@/components/navigation';
+import { personalizeQuestion, type DatabaseQuestion } from '@/lib/utils/question-helpers';
+import { UniversalFlipCard } from '@/components/universal-flip-card/UniversalFlipCard';
+import { DiscardPile } from '@/components/universal-flip-card/DiscardPile';
+import { VibeCheckPillCompact } from '@/components/vibe-check';
+import { WhyItMattersModal } from '@/components/cards/WhyItMattersModal';
+import { CardBookModal } from '@/components/cards/CardBookModal';
+import { getFoundationColor } from '@/components/universal-flip-card/config/foundations';
+import type { CardAnimationState, DiscardCard, AnimationOverrides, VibeLevel } from '@/components/universal-flip-card/types';
+import type { CardData, CardOffset } from '@/components/universal-flip-card/hooks/useCardAnimation';
+import { ANIMATION_CONFIG } from '@/components/universal-flip-card/config/animations';
+import animationConfig from '@/lib/animation-configs/standard-session.json';
+
+const QUESTIONS_PER_SESSION = 10;
+const QUESTIONS_PER_VIBE = Math.ceil(QUESTIONS_PER_SESSION * 1.5); // Extra buffer per vibe
+
+interface SandboxActiveSessionProps {
+  sessionId: string;
+  participantNames: string[];
+  foundations: string[];
+  participantCount: number;
+  initialVibe: VibeLevel;
+  onComplete: () => void;
+}
+
+type VoteType = 'love' | 'meh' | 'skip' | null;
+
+// Questions organized by vibe for instant switching
+interface QuestionsByVibe {
+  chill: DatabaseQuestion[];
+  bold: DatabaseQuestion[];
+  wild: DatabaseQuestion[];
+}
+
+// Helper to generate random offset for pile cards
+function generateRandomOffset(maxSkew: number = 2.5, maxRotation: number = 2.0) {
+  return {
+    x: 0,
+    y: 0,
+    rotation: (Math.random() - 0.5) * (maxRotation * 2),
+    skewY: (Math.random() - 0.5) * (maxSkew * 2)
+  };
+}
+
+export const SandboxActiveSession: React.FC<SandboxActiveSessionProps> = ({
+  sessionId,
+  participantNames,
+  foundations,
+  participantCount,
+  initialVibe,
+  onComplete
+}) => {
+  const router = useRouter();
+
+  // Animation config from JSON
+  const cardAnimationOverrides: AnimationOverrides = {
+    flip: { duration: animationConfig.animation.flip.duration },
+    entry: { duration: animationConfig.animation.entry.duration },
+    exit: { duration: animationConfig.animation.exit.duration },
+    rest: animationConfig.animation.rest,
+    pile: { stagger: animationConfig.animation.pile.stagger }
+  };
+
+  // Animation timing from config (with fallbacks)
+  const flipDuration = animationConfig.animation.flip.duration ?? ANIMATION_CONFIG.flip.duration;
+  const entryDuration = animationConfig.animation.entry.duration ?? ANIMATION_CONFIG.entry.duration;
+  const exitDuration = animationConfig.animation.exit.duration ?? ANIMATION_CONFIG.exit.duration;
+
+  // ============================================================================
+  // VIBECHECK STATE - Questions organized by vibe for instant switching
+  // ============================================================================
+  const [questionsByVibe, setQuestionsByVibe] = useState<QuestionsByVibe>({
+    chill: [],
+    bold: [],
+    wild: []
+  });
+  const [currentVibe, setCurrentVibe] = useState<VibeLevel>(initialVibe);
+  const [currentIndex, setCurrentIndex] = useState(0); // Shared index across all vibes (Option A)
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState<string | null>(null);
+
+  // Animation state
+  const [cardRotation, setCardRotation] = useState<number>(180);
+  const [animationState, setAnimationState] = useState<CardAnimationState>('entering');
+  const [discardPile, setDiscardPile] = useState<DiscardCard[]>([]);
+  const [isTransitioning, setIsTransitioning] = useState(false);
+
+  // Dropping card state
+  const [droppingCard, setDroppingCard] = useState<CardData | null>(null);
+  const [droppingCardOffset, setDroppingCardOffset] = useState<CardOffset | null>(null);
+
+  const [votes, setVotes] = useState<Record<number, VoteType>>({});
+  const [isVoting, setIsVoting] = useState(false);
+
+  // Modal state for card enrichment
+  const [isWhyItMattersOpen, setIsWhyItMattersOpen] = useState(false);
+  const [isBookModalOpen, setIsBookModalOpen] = useState(false);
+
+  // Modal state for exit confirmation and help
+  const [isExitModalOpen, setIsExitModalOpen] = useState(false);
+  const [isHelpModalOpen, setIsHelpModalOpen] = useState(false);
+
+  const animationStartedRef = useRef(false);
+
+  // ============================================================================
+  // COMPUTED VALUES
+  // ============================================================================
+  const questions = questionsByVibe[currentVibe];
+  const currentQuestion = questions[currentIndex % questions.length]; // Wrap around if needed
+  const progress = ((currentIndex + 1) / QUESTIONS_PER_SESSION) * 100;
+  const currentVote = votes[currentIndex];
+  const totalQuestionsLoaded = questionsByVibe.chill.length + questionsByVibe.bold.length + questionsByVibe.wild.length;
+
+  // Get current question text with personalization
+  const getCurrentQuestionText = useCallback((): string => {
+    if (!currentQuestion) return '';
+    return personalizeQuestion(currentQuestion.question_text, participantNames);
+  }, [currentQuestion, participantNames]);
+
+  // Get foundation display (Title Case)
+  const getFoundationDisplay = useCallback((): string => {
+    if (!currentQuestion?.foundation) return '';
+    return currentQuestion.foundation
+      .split(' ')
+      .map(word => word.charAt(0).toUpperCase() + word.slice(1).toLowerCase())
+      .join(' ');
+  }, [currentQuestion?.foundation]);
+
+  // ============================================================================
+  // LOAD QUESTIONS - Pre-fetch ALL vibes for instant VibeCheck switching
+  // ============================================================================
+  useEffect(() => {
+    async function loadAllVibeQuestions() {
+      setLoading(true);
+      setError(null);
+
+      try {
+        console.log('[VibeCheck][Sandbox] Pre-fetching sandbox questions for all vibes...');
+
+        const response = await fetch('/api/questions/sandbox', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            foundations: foundations.length > 0 ? foundations.map(f => f.toLowerCase()) : null,
+            participantCount,
+            count: QUESTIONS_PER_VIBE,
+            allVibes: true // Fetch all vibes at once
+          })
+        });
+
+        if (!response.ok) {
+          const errorData = await response.json();
+          throw new Error(errorData.error || 'Failed to load questions');
+        }
+
+        const { questions: vibeQuestions, totalCount } = await response.json();
+
+        if (!vibeQuestions || totalCount === 0) {
+          throw new Error('No questions found');
+        }
+
+        console.log(`[VibeCheck][Sandbox] Loaded ${totalCount} sandbox questions across all vibes:`, {
+          chill: vibeQuestions.chill?.length || 0,
+          bold: vibeQuestions.bold?.length || 0,
+          wild: vibeQuestions.wild?.length || 0
+        });
+
+        setQuestionsByVibe({
+          chill: vibeQuestions.chill || [],
+          bold: vibeQuestions.bold || [],
+          wild: vibeQuestions.wild || []
+        });
+        setLoading(false);
+      } catch (err: any) {
+        console.error('❌ Failed to load sandbox questions:', err);
+        setError(err.message || 'Failed to load sandbox questions. Please ensure some questions are marked as sandbox-curated.');
+        setLoading(false);
+      }
+    }
+
+    loadAllVibeQuestions();
+  }, [foundations, participantCount]);
+
+  // ============================================================================
+  // START ANIMATION - After questions loaded AND config ready
+  // ============================================================================
+  useEffect(() => {
+    if (animationStartedRef.current) return;
+
+    if (totalQuestionsLoaded > 0) {
+      console.log('[StandardSession] Starting animation sequence...');
+      animationStartedRef.current = true;
+
+      const currentEntryDuration = entryDuration;
+
+      const entryTimer = setTimeout(() => {
+        setAnimationState('showing');
+      }, currentEntryDuration * 1000);
+
+      const flipTimer = setTimeout(() => {
+        setCardRotation(0);
+      }, (currentEntryDuration * 1000) + 400);
+
+      return () => {
+        clearTimeout(entryTimer);
+        clearTimeout(flipTimer);
+      };
+    }
+  // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [totalQuestionsLoaded]);
+
+  // ============================================================================
+  // VIBECHECK - Handle vibe change with smooth transition
+  // ============================================================================
+  const handleVibeChange = useCallback((newVibe: VibeLevel) => {
+    if (newVibe === currentVibe || isTransitioning) return;
+
+    console.log(`[VibeCheck] Switching vibe: ${currentVibe} → ${newVibe}`);
+    setIsTransitioning(true);
+
+    // Pre-generate offset for dropping card
+    const maxSkew = animationConfig.animation.pile.randomness.maxSkew;
+    const maxRotation = animationConfig.animation.pile.randomness.maxRotation;
+    const targetOffset = generateRandomOffset(maxSkew, maxRotation);
+
+    // Store current card for drop animation
+    const exitingCard: CardData = {
+      id: currentQuestion?.id || 'vibe-change',
+      question: getCurrentQuestionText(),
+      foundation: getFoundationDisplay(),
+      vibe: currentVibe
+    };
+
+    // Step 1: Flip current card to back
+    if (cardRotation === 0) {
+      setCardRotation(180);
+    }
+
+    // Step 2: Drop current card, switch vibe, bring in new card
+    setTimeout(() => {
+      setDroppingCard(exitingCard);
+      setDroppingCardOffset(targetOffset);
+      setAnimationState('exiting');
+
+      setTimeout(() => {
+        // Add to discard pile
+        if (currentQuestion) {
+          setDiscardPile(prev => [...prev, {
+            id: `discard-${currentQuestion.id}-${Date.now()}`,
+            foundation: exitingCard.foundation,
+            vibe: exitingCard.vibe,
+            offset: targetOffset
+          }]);
+        }
+
+        // Clear dropping card
+        requestAnimationFrame(() => {
+          setDroppingCard(null);
+          setDroppingCardOffset(null);
+        });
+
+        // Switch vibe and advance to next question
+        setTimeout(() => {
+          setCurrentVibe(newVibe);
+          setCurrentIndex(prev => prev + 1);
+          setAnimationState('entering');
+          setCardRotation(180);
+
+          setTimeout(() => {
+            setAnimationState('showing');
+            setTimeout(() => {
+              setCardRotation(0);
+              setIsTransitioning(false);
+            }, 300);
+          }, entryDuration * 1000);
+        }, 50);
+
+      }, exitDuration * 1000);
+    }, flipDuration * 1000);
+
+  }, [currentVibe, isTransitioning, currentQuestion, cardRotation, getCurrentQuestionText, getFoundationDisplay, flipDuration, exitDuration, entryDuration]);
+
+  // ============================================================================
+  // CARD NAVIGATION
+  // ============================================================================
+  const handleFlip = useCallback(() => {
+    if (!isTransitioning) {
+      setCardRotation(prev => prev === 0 ? 180 : 0);
+    }
+  }, [isTransitioning]);
+
+  const transitionToNextCard = useCallback(() => {
+    if (isTransitioning || !currentQuestion) return;
+
+    setIsTransitioning(true);
+
+    const maxSkew = animationConfig.animation.pile.randomness.maxSkew;
+    const maxRotation = animationConfig.animation.pile.randomness.maxRotation;
+    const targetOffset = generateRandomOffset(maxSkew, maxRotation);
+
+    const exitingCard: CardData = {
+      id: currentQuestion.id,
+      question: getCurrentQuestionText(),
+      foundation: getFoundationDisplay(),
+      vibe: currentVibe
+    };
+
+    if (cardRotation === 0) {
+      setCardRotation(180);
+    }
+
+    setTimeout(() => {
+      setDroppingCard(exitingCard);
+      setDroppingCardOffset(targetOffset);
+      setAnimationState('exiting');
+
+      setTimeout(() => {
+        setDiscardPile(prev => [...prev, {
+          id: `discard-${currentQuestion.id}-${Date.now()}`,
+          foundation: exitingCard.foundation,
+          vibe: exitingCard.vibe,
+          offset: targetOffset
+        }]);
+
+        requestAnimationFrame(() => {
+          setDroppingCard(null);
+          setDroppingCardOffset(null);
+        });
+
+        if (currentIndex >= QUESTIONS_PER_SESSION - 1) {
+          router.push('/dashboard');
+          onComplete();
+          return;
+        }
+
+        setTimeout(() => {
+          setCurrentIndex(prev => prev + 1);
+          setAnimationState('entering');
+          setCardRotation(180);
+
+          setTimeout(() => {
+            setAnimationState('showing');
+            setTimeout(() => {
+              setCardRotation(0);
+              setIsTransitioning(false);
+            }, 300);
+          }, entryDuration * 1000);
+        }, 50);
+
+      }, exitDuration * 1000);
+    }, flipDuration * 1000);
+
+  }, [isTransitioning, currentQuestion, cardRotation, currentIndex, currentVibe, router, onComplete, flipDuration, exitDuration, entryDuration, getCurrentQuestionText, getFoundationDisplay]);
+
+  const handleVote = async (voteType: VoteType) => {
+    if (isVoting || isTransitioning) return;
+
+    setIsVoting(true);
+    setVotes(prev => ({ ...prev, [currentIndex]: voteType }));
+
+    setTimeout(() => {
+      setIsVoting(false);
+      transitionToNextCard();
+    }, 300);
+  };
+
+  const handleNext = () => {
+    if (!isTransitioning) {
+      transitionToNextCard();
+    }
+  };
+
+  const handlePrevious = () => {
+    if (currentIndex > 0 && !isTransitioning) {
+      setDiscardPile(prev => prev.slice(0, -1));
+      setCurrentIndex(prev => prev - 1);
+      setCardRotation(0);
+      setAnimationState('showing');
+    }
+  };
+
+  const handleExit = () => {
+    setIsExitModalOpen(true);
+  };
+
+  const confirmExit = () => {
+    setIsExitModalOpen(false);
+    router.push('/dashboard');
+  };
+
+  // ============================================================================
+  // LOADING STATE
+  // ============================================================================
+  if (loading) {
+    return (
+      <div className="min-h-screen flex items-center justify-center bg-gradient-to-br from-[#ffd9c0] via-white to-[#ff6f61]">
+        <motion.div initial={{ opacity: 0, scale: 0.9 }} animate={{ opacity: 1, scale: 1 }} className="text-center">
+          <Loader2 className="w-16 h-16 mx-auto mb-4 text-primary-500 animate-spin" />
+          <h2 className="text-2xl font-bold text-gray-900 mb-2">Loading Beta Questions</h2>
+          <p className="text-gray-600">Preparing your FlipSession Beta experience...</p>
+        </motion.div>
+      </div>
+    );
+  }
+
+  if (error || totalQuestionsLoaded === 0) {
+    return (
+      <div className="min-h-screen flex items-center justify-center bg-gradient-to-br from-[#ffd9c0] via-white to-[#ff6f61] p-4">
+        <motion.div initial={{ opacity: 0, scale: 0.9 }} animate={{ opacity: 1, scale: 1 }} className="bg-white rounded-3xl shadow-2xl p-8 max-w-md w-full text-center">
+          <AlertCircle className="w-16 h-16 mx-auto mb-4 text-red-500" />
+          <h2 className="text-2xl font-bold text-gray-900 mb-4">Unable to Load Questions</h2>
+          <p className="text-gray-600 mb-6">{error || 'No questions available'}</p>
+          <button onClick={() => router.push('/dashboard')} className="w-full bg-primary-500 text-white py-3 rounded-xl font-semibold hover:bg-primary-600 transition-colors">
+            Return to Dashboard
+          </button>
+        </motion.div>
+      </div>
+    );
+  }
+
+  // ============================================================================
+  // RENDER
+  // ============================================================================
+  return (
+    <div className="min-h-screen bg-gradient-to-br from-[#ffd9c0] via-white to-[#ff6f61] relative">
+      {/* Header with VibeCheck - Frosted glass design */}
+      <div className="fixed top-0 left-0 right-0 bg-white/80 backdrop-blur-xl border-b border-white/30 shadow-sm shadow-black/5 z-40 px-4 py-3">
+        <div className="max-w-4xl mx-auto">
+          {/* Top row: Participants, VibeCheck, Exit */}
+          <div className="flex items-center justify-between mb-3">
+            <div className="flex items-center gap-2">
+              <Users className="w-4 h-4 text-primary-500" />
+              <p className="text-sm font-semibold text-gray-900">{participantNames.join(', ')}</p>
+            </div>
+
+            {/* VibeCheck Pill - Center */}
+            <VibeCheckPillCompact
+              currentVibe={currentVibe}
+              onVibeChange={handleVibeChange}
+              disabled={isTransitioning}
+            />
+
+            <div className="flex items-center gap-1">
+              <button
+                onClick={() => setIsHelpModalOpen(true)}
+                className="p-2 text-gray-400 hover:text-gray-600 hover:bg-gray-100/80 rounded-xl transition-all duration-200"
+                aria-label="Help"
+              >
+                <HelpCircle className="w-5 h-5" />
+              </button>
+              <button
+                onClick={handleExit}
+                className="p-2 text-gray-400 hover:text-gray-600 hover:bg-gray-100/80 rounded-xl transition-all duration-200"
+                aria-label="Exit session"
+              >
+                <Skip className="w-5 h-5" />
+              </button>
+            </div>
+          </div>
+
+          {/* Progress dots - centered */}
+          <div className="flex items-center justify-center">
+            <ProgressDots
+              currentStep={currentIndex}
+              totalSteps={QUESTIONS_PER_SESSION}
+              size="sm"
+            />
+          </div>
+        </div>
+      </div>
+
+      {/* Card Area with Discard Pile */}
+      <div className="fixed inset-0 top-[88px] bottom-[72px] sm:top-[96px] sm:bottom-[80px] flex items-center justify-center px-4 py-4">
+        <div className="w-full max-w-md relative" style={{ aspectRatio: '5/7', maxHeight: '100%' }}>
+          <DiscardPile
+            discardPile={discardPile}
+            droppingCard={droppingCard}
+            droppingCardOffset={droppingCardOffset}
+            maxVisible={animationConfig.animation.pile.maxVisible}
+            spacing={animationConfig.animation.pile.spacing}
+            yOffset={animationConfig.animation.pile.yOffset}
+            animationOverrides={{ exit: cardAnimationOverrides.exit }}
+          />
+
+          <AnimatePresence mode="wait">
+            {currentQuestion && (
+              <UniversalFlipCard
+                key={`${currentVibe}-${currentIndex}`}
+                question={getCurrentQuestionText()}
+                foundation={getFoundationDisplay()}
+                vibe={currentVibe}
+                whyItMatters={currentQuestion.why_it_matters}
+                hasBook={!!currentQuestion.assignedBook}
+                cardRotation={cardRotation}
+                animationState={animationState}
+                onFlip={handleFlip}
+                onWhyItMattersClick={() => setIsWhyItMattersOpen(true)}
+                onBookClick={() => setIsBookModalOpen(true)}
+                animationOverrides={cardAnimationOverrides}
+              />
+            )}
+          </AnimatePresence>
+        </div>
+      </div>
+
+      {/* Controls - Frosted glass footer */}
+      <div className="fixed bottom-0 left-0 right-0 bg-white/80 backdrop-blur-xl border-t border-white/30 shadow-sm shadow-black/5 p-3 sm:p-4 pb-6 sm:pb-8">
+        <div className="max-w-2xl mx-auto">
+          <div className="flex items-center justify-between">
+            <button
+              onClick={handlePrevious}
+              disabled={currentIndex === 0 || isTransitioning}
+              className={`flex items-center gap-1 p-2 sm:px-3 sm:py-2 rounded-lg font-medium transition-colors ${(currentIndex === 0 || isTransitioning) ? 'text-gray-400 cursor-not-allowed' : 'text-gray-700 hover:bg-gray-100'}`}
+            >
+              <ChevronLeft className="w-5 h-5" />
+              <span className="hidden sm:inline">Previous</span>
+            </button>
+
+            <div className="flex items-center gap-1.5 sm:gap-2">
+              <motion.button
+                onClick={() => handleVote('love')}
+                disabled={isVoting || isTransitioning}
+                className={`flex items-center justify-center gap-1 sm:gap-2 px-3 sm:px-5 py-2 sm:py-2.5 rounded-xl font-semibold transition-all ${currentVote === 'love' ? 'bg-primary-500 text-white' : 'bg-white border-2 border-gray-300 text-gray-700 hover:border-primary-500'} ${(isVoting || isTransitioning) ? 'opacity-50 cursor-not-allowed' : ''}`}
+                whileHover={{ scale: isVoting || isTransitioning ? 1 : 1.05 }}
+                whileTap={{ scale: isVoting || isTransitioning ? 1 : 0.95 }}
+              >
+                <Heart className={`w-5 h-5 ${currentVote === 'love' ? 'fill-white' : ''}`} />
+                <span className="hidden sm:inline">Love</span>
+              </motion.button>
+              <motion.button
+                onClick={() => handleVote('meh')}
+                disabled={isVoting || isTransitioning}
+                className={`flex items-center justify-center gap-1 sm:gap-2 px-3 sm:px-5 py-2 sm:py-2.5 rounded-xl font-semibold transition-all ${currentVote === 'meh' ? 'bg-gray-500 text-white' : 'bg-white border-2 border-gray-300 text-gray-700 hover:border-gray-500'} ${(isVoting || isTransitioning) ? 'opacity-50 cursor-not-allowed' : ''}`}
+                whileHover={{ scale: isVoting || isTransitioning ? 1 : 1.05 }}
+                whileTap={{ scale: isVoting || isTransitioning ? 1 : 0.95 }}
+              >
+                <Meh className="w-5 h-5" />
+                <span className="hidden sm:inline">Meh</span>
+              </motion.button>
+              <motion.button
+                onClick={() => handleVote('skip')}
+                disabled={isVoting || isTransitioning}
+                className={`flex items-center justify-center gap-1 sm:gap-2 px-3 sm:px-5 py-2 sm:py-2.5 rounded-xl font-semibold transition-all ${currentVote === 'skip' ? 'bg-red-500 text-white' : 'bg-white border-2 border-gray-300 text-gray-700 hover:border-red-500'} ${(isVoting || isTransitioning) ? 'opacity-50 cursor-not-allowed' : ''}`}
+                whileHover={{ scale: isVoting || isTransitioning ? 1 : 1.05 }}
+                whileTap={{ scale: isVoting || isTransitioning ? 1 : 0.95 }}
+              >
+                <Skip className="w-5 h-5" />
+                <span className="hidden sm:inline">Pass</span>
+              </motion.button>
+            </div>
+
+            <button
+              onClick={handleNext}
+              disabled={isTransitioning}
+              className={`flex items-center gap-1 p-2 sm:px-3 sm:py-2 rounded-lg font-medium transition-colors ${isTransitioning ? 'text-gray-400 cursor-not-allowed' : 'text-gray-700 hover:bg-gray-100'}`}
+            >
+              <span className="hidden sm:inline">Next</span>
+              <ChevronRight className="w-5 h-5" />
+            </button>
+          </div>
+        </div>
+      </div>
+
+      {/* Card Enrichment Modals */}
+      <WhyItMattersModal
+        isOpen={isWhyItMattersOpen}
+        onClose={() => setIsWhyItMattersOpen(false)}
+        foundation={getFoundationDisplay()}
+        vibe={currentVibe}
+        whyItMatters={currentQuestion?.why_it_matters || null}
+        foundationColor={currentQuestion ? getFoundationColor(getFoundationDisplay()) : undefined}
+      />
+
+      <CardBookModal
+        isOpen={isBookModalOpen}
+        onClose={() => setIsBookModalOpen(false)}
+        book={currentQuestion?.assignedBook || null}
+      />
+
+      {/* Exit Confirmation Modal */}
+      <Transition appear show={isExitModalOpen} as={Fragment}>
+        <Dialog as="div" className="relative z-[9999]" onClose={() => setIsExitModalOpen(false)}>
+          <Transition.Child
+            as={Fragment}
+            enter="ease-out duration-200"
+            enterFrom="opacity-0"
+            enterTo="opacity-100"
+            leave="ease-in duration-150"
+            leaveFrom="opacity-100"
+            leaveTo="opacity-0"
+          >
+            <div className="fixed inset-0 bg-black/60 backdrop-blur-sm" />
+          </Transition.Child>
+
+          <div className="fixed inset-0 overflow-hidden">
+            <div className="flex min-h-full items-center justify-center p-4">
+              <Transition.Child
+                as={Fragment}
+                enter="ease-out duration-200"
+                enterFrom="opacity-0 scale-95"
+                enterTo="opacity-100 scale-100"
+                leave="ease-in duration-150"
+                leaveFrom="opacity-100 scale-100"
+                leaveTo="opacity-0 scale-95"
+              >
+                <Dialog.Panel className="w-full max-w-sm transform overflow-hidden rounded-2xl bg-white shadow-2xl transition-all">
+                  <div className="p-6">
+                    <div className="flex items-center justify-center w-12 h-12 mx-auto mb-4 rounded-full bg-coral-100">
+                      <Skip className="w-6 h-6 text-coral-600" />
+                    </div>
+                    <Dialog.Title className="text-lg font-bold text-gray-900 text-center mb-2">
+                      Exit Session?
+                    </Dialog.Title>
+                    <p className="text-sm text-gray-600 text-center mb-6">
+                      This will take you back to your dashboard. Your session progress will be saved and you can continue from where you left off later.
+                    </p>
+                    <div className="flex gap-3">
+                      <button
+                        onClick={() => setIsExitModalOpen(false)}
+                        className="flex-1 px-4 py-2.5 rounded-xl font-semibold text-gray-700 bg-gray-100 hover:bg-gray-200 transition-colors"
+                      >
+                        No, Stay
+                      </button>
+                      <button
+                        onClick={confirmExit}
+                        className="flex-1 px-4 py-2.5 rounded-xl font-semibold text-white bg-coral-500 hover:bg-coral-600 transition-colors"
+                      >
+                        Yes, Exit
+                      </button>
+                    </div>
+                  </div>
+                </Dialog.Panel>
+              </Transition.Child>
+            </div>
+          </div>
+        </Dialog>
+      </Transition>
+
+      {/* Help Modal */}
+      <Transition appear show={isHelpModalOpen} as={Fragment}>
+        <Dialog as="div" className="relative z-[9999]" onClose={() => setIsHelpModalOpen(false)}>
+          <Transition.Child
+            as={Fragment}
+            enter="ease-out duration-200"
+            enterFrom="opacity-0"
+            enterTo="opacity-100"
+            leave="ease-in duration-150"
+            leaveFrom="opacity-100"
+            leaveTo="opacity-0"
+          >
+            <div className="fixed inset-0 bg-black/60 backdrop-blur-sm" />
+          </Transition.Child>
+
+          <div className="fixed inset-0 overflow-hidden">
+            <div className="flex min-h-full items-center justify-center p-4">
+              <Transition.Child
+                as={Fragment}
+                enter="ease-out duration-200"
+                enterFrom="opacity-0 scale-95"
+                enterTo="opacity-100 scale-100"
+                leave="ease-in duration-150"
+                leaveFrom="opacity-100 scale-100"
+                leaveTo="opacity-0 scale-95"
+              >
+                <Dialog.Panel className="w-full max-w-md max-h-[85vh] transform overflow-hidden rounded-2xl bg-white shadow-2xl transition-all flex flex-col">
+                  {/* Header */}
+                  <div className="px-6 pt-6 pb-4 flex-shrink-0">
+                    <div className="flex items-center justify-between">
+                      <Dialog.Title className="text-xl font-bold text-gray-900">
+                        Welcome to RelationFlips
+                      </Dialog.Title>
+                      <button
+                        onClick={() => setIsHelpModalOpen(false)}
+                        className="p-2 text-gray-400 hover:text-gray-600 hover:bg-gray-100 rounded-lg transition-colors"
+                      >
+                        <Skip className="w-5 h-5" />
+                      </button>
+                    </div>
+                  </div>
+
+                  {/* Scrollable Content */}
+                  <div className="px-6 py-4 overflow-y-auto flex-1 min-h-0">
+                    <div className="space-y-5">
+                      {/* The Philosophy - Both Share - PROMINENT */}
+                      <div className="bg-gradient-to-br from-coral-50 to-primary-50 rounded-xl p-5 border-2 border-coral-200 shadow-sm">
+                        <h3 className="font-bold text-gray-900 mb-2 text-base">
+                          How It Works
+                        </h3>
+                        <p className="text-sm text-gray-700 leading-relaxed">
+                          Each question is for <strong>both of you</strong>. Take turns sharing your perspective. One person shares, then the other. It's not about being right. It's about being real.
+                        </p>
+                      </div>
+
+                      {/* Divider */}
+                      <div className="flex items-center gap-3">
+                        <div className="flex-1 h-px bg-gradient-to-r from-transparent via-gray-200 to-transparent" />
+                      </div>
+
+                      {/* Vibe Selector */}
+                      <div className="py-1">
+                        <h3 className="font-semibold text-gray-900 mb-2 flex items-center gap-2">
+                          <span className="flex items-center gap-1">
+                            <Snowflake className="w-4 h-4 text-blue-500" />
+                            <Zap className="w-4 h-4 text-amber-500" />
+                            <Flame className="w-4 h-4 text-red-500" />
+                          </span>
+                          Set the Vibe
+                        </h3>
+                        <p className="text-sm text-gray-600">
+                          <strong>Chill</strong> for light conversation, <strong>Bold</strong> for deeper topics, <strong>Wild</strong> for the adventurous. Change anytime.
+                        </p>
+                      </div>
+
+                      {/* Divider */}
+                      <div className="flex items-center gap-3">
+                        <div className="flex-1 h-px bg-gradient-to-r from-transparent via-gray-200 to-transparent" />
+                      </div>
+
+                      {/* Cards */}
+                      <div className="py-1">
+                        <h3 className="font-semibold text-gray-900 mb-2">The Cards</h3>
+                        <p className="text-sm text-gray-600">
+                          Tap to flip and explore. Some cards include <strong>Why It Matters</strong> for context and <strong>Recommended Reads</strong> to go deeper.
+                        </p>
+                      </div>
+
+                      {/* Divider */}
+                      <div className="flex items-center gap-3">
+                        <div className="flex-1 h-px bg-gradient-to-r from-transparent via-gray-200 to-transparent" />
+                      </div>
+
+                      {/* Reactions */}
+                      <div className="py-1">
+                        <h3 className="font-semibold text-gray-900 mb-2 flex items-center gap-2">
+                          <Heart className="w-4 h-4 text-primary-500" />
+                          <Meh className="w-4 h-4 text-gray-400" />
+                          <Skip className="w-4 h-4 text-red-400" />
+                          Your Reactions
+                        </h3>
+                        <p className="text-sm text-gray-600">
+                          <strong>Love</strong> the questions that spark great conversation. <strong>Meh</strong> or <strong>Pass</strong> to move on.
+                        </p>
+                      </div>
+
+                      {/* Divider */}
+                      <div className="flex items-center gap-3">
+                        <div className="flex-1 h-px bg-gradient-to-r from-transparent via-gray-200 to-transparent" />
+                      </div>
+
+                      {/* Pro Tip - Subtle but visible */}
+                      <div className="bg-gray-50 rounded-xl p-5 border border-gray-200">
+                        <p className="text-sm text-gray-600">
+                          <strong className="text-gray-700">Pro tip:</strong> Don't rush. The best conversations happen when you slow down and really listen to each other.
+                        </p>
+                      </div>
+                    </div>
+                  </div>
+
+                  {/* Footer */}
+                  <div className="px-6 py-4 border-t border-gray-100 flex-shrink-0">
+                    <button
+                      onClick={() => setIsHelpModalOpen(false)}
+                      className="w-full px-4 py-3 rounded-xl font-semibold text-white bg-gradient-to-r from-coral-500 to-primary-500 hover:from-coral-600 hover:to-primary-600 transition-all shadow-md"
+                    >
+                      Let's Begin
+                    </button>
+                  </div>
+                </Dialog.Panel>
+              </Transition.Child>
+            </div>
+          </div>
+        </Dialog>
+      </Transition>
+    </div>
+  );
+};
