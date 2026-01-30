@@ -1,19 +1,16 @@
 // File: components/landing/FinalCTA.tsx
 // Created: 2026-01-25
-// Version: 2.1.0
-// Last Version: 2.0.0
+// Version: 2.1.1
+// Last Version: 2.1.0
 // RelationFlips™ - Final Call-to-Action Section
-// CHANGES v2.1.0:
-// - Conditional button: "Get Started" for unauthenticated users (Clerk sign up), link to /pre-launch-updates for authenticated
-// - Buttons aligned at bottom on all devices
-// - Info icons on Early Adopter benefits using InfoPopover component
-// - Updated copy: Community Deck, RelationFlips Standard Lifetime owner, RelationFlips Plus free for 30 days
-// - Fire icon (Lucide) on "Limited time" text above button
+// CHANGES v2.1.1:
+// - Removed "Limited time Early Adopter pricing" text with fire icon
+// - Added "Submit developer feedback" checkmark with info modal
 
 'use client';
 
 import { motion } from 'framer-motion';
-import { Heart, Mail, Sparkles, Check, Flame } from 'lucide-react';
+import { Heart, Mail, Sparkles, Check } from 'lucide-react';
 import { useAuth } from '@clerk/nextjs';
 import { useRouter } from 'next/navigation';
 import { Container } from '@/components/ui/Container';
@@ -51,7 +48,8 @@ export function FinalCTA({ className = '' }: FinalCTAProps) {
   const infoContent = {
     communityDeck: "Our pre-launch community deck will consist of questions the early adopters will submit and vote on which will be available for all early adopters to use with forever.",
     standardLifetime: "RelationFlips Standard is the base deck with more that 1,000 questions across 12 foundations. Buy once and it's forever yours. Free deck updates and releases keep it fresh.",
-    plusTrial: "RelationFlips Plus is our Relationship Intelligence tool that uses AI to give insights to each session you have with your partner. It's like having a relationship coach in your pocket."
+    plusTrial: "RelationFlips Plus is our Relationship Intelligence tool that uses AI to give insights to each session you have with your partner. It's like having a relationship coach in your pocket.",
+    developerFeedback: "Be part of shaping the creative outcome of the app. Likes, dislikes and what you'd like to see."
   };
 
   return (
@@ -185,15 +183,14 @@ export function FinalCTA({ className = '' }: FinalCTAProps) {
                   <InfoPopover content={infoContent.plusTrial} />
                 </div>
               </li>
+              <li className="flex items-start gap-3">
+                <Check className="w-5 h-5 text-coral-500 flex-shrink-0 mt-0.5" />
+                <div className="flex items-center gap-1">
+                  <span className="text-gray-700 font-medium">Submit developer feedback</span>
+                  <InfoPopover content={infoContent.developerFeedback} />
+                </div>
+              </li>
             </ul>
-
-            {/* Limited Time Notice - Above button with fire icon */}
-            <div className="text-center mb-3">
-              <p className="text-sm text-gray-600 flex items-center justify-center gap-1">
-                <Flame className="w-4 h-4 text-coral-500" />
-                <span>Limited time Early Adopter pricing</span>
-              </p>
-            </div>
 
             {/* CTA Button - PAID - Always at bottom */}
             <button
