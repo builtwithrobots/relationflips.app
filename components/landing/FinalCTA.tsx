@@ -1,11 +1,12 @@
 // File: components/landing/FinalCTA.tsx
 // Created: 2026-01-25
-// Version: 2.1.1
-// Last Version: 2.1.0
+// Version: 2.2.0
+// Last Version: 2.1.1
 // RelationFlips™ - Final Call-to-Action Section
-// CHANGES v2.1.1:
-// - Removed "Limited time Early Adopter pricing" text with fire icon
-// - Added "Submit developer feedback" checkmark with info modal
+// CHANGES v2.2.0:
+// - "Get Started" button opens Clerk sign up/sign in modal
+// - "Become Early Adopter" button opens Clerk sign up/sign in modal (future: payment flow)
+// - Removed bottom trust indicator text with emoji
 
 'use client';
 
@@ -24,24 +25,33 @@ export function FinalCTA({ className = '' }: FinalCTAProps) {
   const { isSignedIn } = useAuth();
   const router = useRouter();
 
-  // Handle Stay Updated button - conditional based on auth state
+  // Handle Stay Updated button - opens Clerk sign up modal or goes to page if signed in
   const handleStayUpdated = () => {
     if (isSignedIn) {
       // Signed in - go to pre-launch updates page
       router.push('/pre-launch-updates');
     } else {
       // Not signed in - open Clerk sign up modal
-      const signUpButton = document.querySelector('[data-clerk-sign-up-button]');
+      const signUpButton = document.querySelector('[data-clerk-sign-up]');
       if (signUpButton instanceof HTMLElement) {
         signUpButton.click();
       }
     }
   };
 
-  // TODO: Wire up Early Adopter button with auth check and payment flow
+  // Handle Early Adopter button - opens Clerk modal (future: payment flow)
   const handleEarlyAdopter = () => {
-    console.log('TODO: Check auth state, initiate Stripe payment flow');
-    alert('Early Adopter payment flow coming in Phase 2!');
+    if (isSignedIn) {
+      // TODO: Future - redirect to payment flow then pre-launch page
+      console.log('TODO: Initiate Stripe payment flow for Early Adopter');
+      alert('Early Adopter payment flow coming soon!');
+    } else {
+      // Not signed in - open Clerk sign up modal
+      const signUpButton = document.querySelector('[data-clerk-sign-up]');
+      if (signUpButton instanceof HTMLElement) {
+        signUpButton.click();
+      }
+    }
   };
 
   // Info content for popovers
@@ -201,19 +211,6 @@ export function FinalCTA({ className = '' }: FinalCTAProps) {
             </button>
           </motion.div>
         </div>
-
-        {/* Bottom Trust Indicator */}
-        <motion.div
-          initial={{ opacity: 0, y: 20 }}
-          whileInView={{ opacity: 1, y: 0 }}
-          viewport={{ once: true }}
-          transition={{ duration: 0.6, delay: 0.6 }}
-          className="text-center mt-12"
-        >
-          <p className="text-gray-600">
-            Join couples transforming their relationships through meaningful conversations 💕
-          </p>
-        </motion.div>
       </Container>
     </section>
   );
