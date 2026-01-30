@@ -1,8 +1,10 @@
 // File: app/flipsession-beta/components/session/SandboxActiveSession.tsx
 // Created: 2026-01-30
-// Version: 1.0.0
+// Version: 1.1.0
+// Last Version: 1.0.0
 // RelationFlips™ - Sandbox Session with UniversalFlipCard & VibeCheck (FlipSession Beta)
 // Purpose: Identical to StandardActiveSession but fetches from /api/questions/sandbox
+// CHANGES v1.1.0: Added ESC key handler and routes back to /launch-updates on exit/completion
 
 'use client';
 
@@ -223,6 +225,21 @@ export const SandboxActiveSession: React.FC<SandboxActiveSessionProps> = ({
   }, [totalQuestionsLoaded]);
 
   // ============================================================================
+  // ESC KEY HANDLER - Open exit modal on ESC press
+  // ============================================================================
+  useEffect(() => {
+    const handleKeyDown = (event: KeyboardEvent) => {
+      if (event.key === 'Escape' && !isExitModalOpen && !isWhyItMattersOpen && !isBookModalOpen && !isHelpModalOpen) {
+        event.preventDefault();
+        setIsExitModalOpen(true);
+      }
+    };
+
+    window.addEventListener('keydown', handleKeyDown);
+    return () => window.removeEventListener('keydown', handleKeyDown);
+  }, [isExitModalOpen, isWhyItMattersOpen, isBookModalOpen, isHelpModalOpen]);
+
+  // ============================================================================
   // VIBECHECK - Handle vibe change with smooth transition
   // ============================================================================
   const handleVibeChange = useCallback((newVibe: VibeLevel) => {
@@ -398,7 +415,7 @@ export const SandboxActiveSession: React.FC<SandboxActiveSessionProps> = ({
 
   const confirmExit = () => {
     setIsExitModalOpen(false);
-    router.push('/dashboard');
+    onComplete(); // Route back to /launch-updates via parent handler
   };
 
   // ============================================================================
