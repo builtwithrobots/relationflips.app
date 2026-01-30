@@ -1,12 +1,12 @@
 // File: app/launch-updates/page.tsx
 // Created: 2026-01-25
-// Version: 2.0.0
-// Last Version: 1.0.0
+// Version: 2.0.1
+// Last Version: 2.0.0
 // RelationFlips™ - Pre-Release Launch Updates Page
-// CHANGES v2.0.0: Refactored into reusable components matching waitlist styling
+// CHANGES v2.0.1: Added 'use client' to fix icon component serialization error
 
-import { auth } from '@clerk/nextjs/server';
-import { redirect } from 'next/navigation';
+'use client';
+
 import { Container } from '@/components/ui/Container';
 import { NewsletterOptIn } from '@/components/waitlist/NewsletterOptIn';
 import {
@@ -17,9 +17,7 @@ import {
 } from '@/components/launch-updates';
 import { CheckCircle, Code, Bell, TestTube, Users, Rocket, Sparkles, Gift } from 'lucide-react';
 
-export default async function LaunchUpdatesPage() {
-  const { userId } = await auth();
-
+export default function LaunchUpdatesPage() {
   // Note: Admins can view this page for testing/preview
   // Middleware still enforces authentication
 
