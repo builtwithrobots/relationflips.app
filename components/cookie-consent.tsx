@@ -1,9 +1,9 @@
 // File: components/cookie-consent.tsx
 // Created: 2026-01-09
-// Version: 2.0.1
-// Last Version: 2.0.0
-// RelationFlips™ - Cookie Consent Banner (Mobile Slide-Up)
-// CHANGES v2.0.1: Removed emoji, using only Lucide icons
+// Version: 2.1.0
+// Last Version: 2.0.1
+// RelationFlips™ - Cookie Consent Banner
+// CHANGES v2.1.0: Bottom bar on desktop/tablet, slide-up on mobile (matching InfoPopover pattern)
 
 'use client';
 
@@ -68,30 +68,36 @@ export function CookieConsent() {
 
   return (
     <>
-      {/* Backdrop */}
+      {/* Backdrop - Only on mobile */}
       <div 
         className={`
-          fixed inset-0 bg-black/30 backdrop-blur-sm z-40
+          fixed inset-0 bg-black/30 backdrop-blur-sm z-40 sm:hidden
           transition-opacity duration-300
           ${isClosing ? 'opacity-0' : 'opacity-100'}
         `}
         onClick={closeWithAnimation}
       />
 
-      {/* Modal - Centered on desktop, slide-up on mobile */}
-      <div className="fixed inset-x-0 bottom-0 sm:inset-0 sm:flex sm:items-center sm:justify-center z-50 px-4 sm:px-0">
-        <div 
-          className={`
-            bg-white rounded-t-3xl sm:rounded-2xl shadow-2xl 
-            w-full sm:max-w-md sm:mx-auto
-            p-6 sm:p-8 relative overflow-hidden
-            transition-all duration-300 ease-out
-            ${isClosing 
-              ? 'translate-y-full sm:translate-y-0 sm:scale-95 sm:opacity-0' 
-              : 'translate-y-0 sm:scale-100 sm:opacity-100'
-            }
-          `}
-        >
+      {/* Modal - Slide-up on mobile, bottom bar on desktop */}
+      <div 
+        className={`
+          fixed 
+          inset-x-0 bottom-0 
+          sm:bottom-4 sm:left-1/2 sm:-translate-x-1/2 sm:max-w-2xl
+          z-50 
+          bg-white 
+          rounded-t-3xl sm:rounded-2xl 
+          shadow-2xl 
+          p-6 sm:p-8 
+          mx-0 sm:mx-4
+          relative overflow-hidden
+          transition-all duration-300 ease-out
+          ${isClosing 
+            ? 'translate-y-full sm:translate-y-0 sm:scale-95 sm:opacity-0' 
+            : 'translate-y-0 sm:scale-100 sm:opacity-100'
+          }
+        `}
+      >
           {/* Gradient accent bar */}
           <div className="absolute top-0 left-0 right-0 h-1 bg-gradient-to-r from-coral-500 via-peach-400 to-teal-500" />
 
@@ -131,7 +137,6 @@ export function CookieConsent() {
               Decline
             </button>
           </div>
-        </div>
       </div>
     </>
   );
