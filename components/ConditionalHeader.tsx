@@ -1,9 +1,9 @@
 // File: components/ConditionalHeader.tsx
 // Created: 2024-12-10
-// Version: 1.7.0
-// Last Version: 1.6.0
+// Version: 1.8.0
+// Last Version: 1.7.0
 // RelationFlips™ - Conditional Header
-// CHANGES v1.7.0: Only show production header to admin users (pre-release for all non-admins)
+// CHANGES v1.8.0: Pass isAdmin to PreReleaseHeader to show Updates button for authorized users
 
 'use client';
 
@@ -30,13 +30,12 @@ export function ConditionalHeader({ isAdmin }: ConditionalHeaderProps) {
     return null;
   }
 
-  // Show PreReleaseHeader ONLY on landing page and waitlist AND only if user is NOT admin
-  // This ensures ONLY admin users see the production header
-  // Regular authenticated users still see the pre-release landing page
-  const showPreReleaseHeader = (pathname === '/' || pathname === '/waitlist') && !isAdmin;
+  // Show PreReleaseHeader on waitlist and launch-updates pages for ALL users
+  // This ensures everyone (including admins) sees the Updates button when signed in
+  const showPreReleaseHeader = pathname === '/waitlist' || pathname === '/launch-updates';
 
   if (showPreReleaseHeader) {
-    return <PreReleaseHeader />;
+    return <PreReleaseHeader isAdmin={isAdmin} />;
   }
 
   return <Header isAdmin={isAdmin} />;
