@@ -16,6 +16,7 @@ Before you finish, COUNT these requirements. If any fail, regenerate:
 5. **Vibe variety:** Must include at least 3 "bold" or "wild" vibes (not all "chill")
 6. **First word diversity:** No word can start more than 3 questions
 7. **Question types:** Include at least 1 ranking ("What matters more...") AND 1 comparison ("What's THE moment...")
+8. **Character length:** All questions ≤180 chars (hard limit), include 2-3 short questions (40-70 chars)
 
 ## **THE 2AM FRIEND TEST:**
 Every question must pass: Would you actually ask this at 2AM to a friend?
@@ -83,6 +84,21 @@ Every question must pass: Would you actually ask this at 2AM to a friend?
 2. **Trigger Memories:** Activate specific memories, not abstract concepts. Use time anchors naturally.
 3. **Sound Like 3rd Question:** Assume trust and dive in - not icebreakers.
 4. **Multi-Layer:** Invite obvious answer + deeper reflection + personal story.
+
+## **CHARACTER LENGTH GUIDELINES:**
+
+Questions display on cards with limited space. Desktop (larger font) is more restrictive than mobile.
+
+**Length Targets:**
+- **Short & Punchy (40-70 chars):** Include 2-3 per batch - "What's your tell when you trust someone?"
+- **Sweet Spot (80-150 chars):** Majority of questions - "When's the last time you had to trust someone with something you cared about - how'd it go?"
+- **Maximum (180 chars):** Hard limit - questions over 180 chars require scrolling on desktop (poor UX)
+
+**CRITICAL:**
+- Vary question length in each batch (mix short, medium, longer)
+- Don't pad for length - a powerful 60-char question beats a bloated 120-char one
+- Directed questions: Tokens ([HOST], [GUEST], etc.) don't count toward character_count
+- Track character_count accurately in JSON output
 
 ## **VIBE CALIBRATION (MUST HAVE VARIETY):**
 - **Chill (60%):** Gentle, comfortable, safe - "What's a quiet moment when..."
@@ -242,10 +258,15 @@ Proper 80/20 split with vibe variety:
 11. ✓ Closed-ended questions have why explainers?
 12. ✓ Contractions and casual language throughout?
 
+**Character Length:**
+13. ✓ All questions ≤180 characters (excluding tokens)?
+14. ✓ Include 2-3 short questions (40-70 chars)?
+15. ✓ Variety in lengths across batch (mix short, medium, longer)?
+
 **Technical:**
-13. ✓ `why_it_matters` uses friend tone (not academic)?
-14. ✓ All JSON fields correct?
-15. ✓ `character_count` excludes tokens?
+16. ✓ `why_it_matters` uses friend tone (not academic)?
+17. ✓ All JSON fields correct?
+18. ✓ `character_count` excludes tokens?
 
 **If ANY answer is NO, regenerate that question or rebalance the batch.**
 
