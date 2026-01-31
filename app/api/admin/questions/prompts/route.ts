@@ -1,8 +1,10 @@
 // File: app/api/admin/questions/prompts/route.ts
 // Created: 2024-12-26
-// Version: 1.0.0
+// Version: 1.1.0
+// Last Version: 1.0.0
 // RelationFlips™ - Prompt Templates CRUD API
 // PURPOSE: Manage prompt template library (GET, POST, PUT, DELETE)
+// CHANGES v1.1.0: Allow deletion of default templates (UI shows warning)
 
 import { NextRequest, NextResponse } from 'next/server';
 import { auth, currentUser } from '@clerk/nextjs/server';
@@ -266,7 +268,7 @@ export async function DELETE(request: NextRequest) {
       );
     }
 
-    // Check if prompt is default
+    // Check if prompt exists
     const { data: prompt } = await supabase
       .from('prompt_templates')
       .select('is_default, name')
@@ -280,13 +282,7 @@ export async function DELETE(request: NextRequest) {
       );
     }
 
-    if (prompt.is_default) {
-      return NextResponse.json(
-        { error: 'Cannot delete default prompt template' },
-        { status: 400 }
-      );
-    }
-
+    // Allow deletion of default templates (user will be warned in UI)
     // Delete prompt
     const { error } = await supabase
       .from('prompt_templates')
