@@ -1,9 +1,9 @@
 // File: app/rfadmin/question-mgmt/components/browse/question-filters.tsx
 // Created: 2024-12-23
-// Version: 1.2.0
-// Last Version: 1.1.0
+// Version: 1.3.0
+// Last Version: 1.2.0
 // RelationFlips™ - Question Filters Component
-// CHANGES v1.2.0: Updated to use API-fetched relationship stages with display names
+// CHANGES v1.3.0: Added Condition filter (Live/Beta/Inactive) on same row as search
 
 'use client';
 
@@ -16,6 +16,7 @@ interface RelationshipStage {
 
 interface QuestionFiltersProps {
   searchTerm: string;
+  conditionFilter: string;
   foundationFilter: string;
   vibeFilter: string;
   directedFilter: string;
@@ -23,6 +24,7 @@ interface QuestionFiltersProps {
   dateFromFilter: string;
   dateToFilter: string;
   onSearchChange: (value: string) => void;
+  onConditionChange: (value: string) => void;
   onFoundationChange: (value: string) => void;
   onVibeChange: (value: string) => void;
   onDirectedChange: (value: string) => void;
@@ -37,6 +39,7 @@ interface QuestionFiltersProps {
 
 export function QuestionFilters({
   searchTerm,
+  conditionFilter,
   foundationFilter,
   vibeFilter,
   directedFilter,
@@ -44,6 +47,7 @@ export function QuestionFilters({
   dateFromFilter,
   dateToFilter,
   onSearchChange,
+  onConditionChange,
   onFoundationChange,
   onVibeChange,
   onDirectedChange,
@@ -57,6 +61,7 @@ export function QuestionFilters({
 }: QuestionFiltersProps) {
   const activeFilterCount = [
     searchTerm,
+    conditionFilter !== 'live', // live is the default
     foundationFilter !== 'all',
     vibeFilter !== 'all',
     directedFilter !== 'all',
@@ -67,6 +72,7 @@ export function QuestionFilters({
 
   const clearAllFilters = () => {
     onSearchChange('');
+    onConditionChange('live'); // Reset to default
     onFoundationChange('all');
     onVibeChange('all');
     onDirectedChange('all');
@@ -89,8 +95,8 @@ export function QuestionFilters({
       </div>
 
       <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
-        {/* Search */}
-        <div className="lg:col-span-3">
+        {/* Search and Condition Filter - Share same row */}
+        <div className="lg:col-span-2">
           <label className="block text-sm font-medium text-gray-700 mb-2">
             Search Questions
           </label>
@@ -106,6 +112,22 @@ export function QuestionFilters({
               className="block w-full pl-10 pr-3 py-2 border border-gray-300 rounded-lg focus:ring-coral-500 focus:border-coral-500"
             />
           </div>
+        </div>
+
+        {/* Condition Filter */}
+        <div>
+          <label className="block text-sm font-medium text-gray-700 mb-2">
+            Condition
+          </label>
+          <select
+            value={conditionFilter}
+            onChange={(e) => onConditionChange(e.target.value)}
+            className="block w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-coral-500 focus:border-coral-500"
+          >
+            <option value="live">Live</option>
+            <option value="beta">Beta</option>
+            <option value="inactive">Inactive</option>
+          </select>
         </div>
 
         {/* Foundation Filter */}

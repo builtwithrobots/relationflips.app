@@ -1,9 +1,9 @@
 // File: app/api/admin/questions/browse/route.ts
 // Created: 2024-12-25
-// Version: 1.4.0
-// Last Version: 1.3.0
+// Version: 1.6.0
+// Last Version: 1.5.0
 // RelationFlips™ - Question Browse API
-// CHANGES v1.4.0: Changed life_stage to relationship_stage (array field migration)
+// CHANGES v1.6.0: Added content_status field for Live/Inactive filtering
 
 import { NextRequest, NextResponse } from 'next/server';
 import { createClient } from '@supabase/supabase-js';
@@ -35,7 +35,7 @@ export async function GET(request: NextRequest) {
     while (hasMore) {
       const { data: batch, error } = await supabase
         .from('questions')
-        .select('id, question_text, foundation, vibe, directed, character_count, combo_key, relationship_stage, template_if_directed, created_at')
+        .select('id, question_text, foundation, vibe, directed, character_count, combo_key, relationship_stage, template_if_directed, created_at, is_sandbox_curated, content_status')
         .order('created_at', { ascending: false })
         .range(offset, offset + BATCH_SIZE - 1);
 

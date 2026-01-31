@@ -1,9 +1,9 @@
 // File: app/rfadmin/question-mgmt/components/browse/question-table.tsx
 // Created: 2024-12-23
-// Version: 1.3.0
-// Last Version: 1.2.0
+// Version: 1.5.0
+// Last Version: 1.4.0
 // RelationFlips™ - Question Table Component
-// CHANGES v1.3.0: Added sticky header that stays fixed during scroll
+// CHANGES v1.5.0: Added content_status field for Live/Inactive filtering
 
 'use client';
 
@@ -22,6 +22,8 @@ interface Question {
   question_type: string;
   created_at: string;
   template_if_directed: string | null;
+  is_sandbox_curated?: boolean;
+  content_status?: string;
 }
 
 interface QuestionTableProps {
@@ -263,18 +265,22 @@ export function QuestionTable({
                 </td>
 
                 {/* Question */}
-                <td 
+                <td
                   className="px-6 py-4 text-sm text-gray-900"
-                  style={{ 
+                  style={{
                     width: `${columnWidths.question}px`,
-                    maxWidth: `${columnWidths.question}px`,
-                    overflow: 'hidden',
-                    textOverflow: 'ellipsis',
-                    whiteSpace: 'nowrap'
+                    maxWidth: `${columnWidths.question}px`
                   }}
                   title={question.question_text}
                 >
-                  {question.question_text}
+                  <div className="flex items-center gap-2">
+                    <span className="truncate">{question.question_text}</span>
+                    {question.is_sandbox_curated && (
+                      <span className="inline-flex items-center px-2 py-0.5 rounded-md text-xs font-medium bg-purple-100 text-purple-700 whitespace-nowrap flex-shrink-0">
+                        BETA
+                      </span>
+                    )}
+                  </div>
                 </td>
 
                 {/* Type */}

@@ -1,9 +1,9 @@
 // File: app/rfadmin/question-mgmt/components/browse-tab.tsx
 // Created: 2024-12-23
-// Version: 1.2.0
-// Last Version: 1.1.0
+// Version: 1.4.0
+// Last Version: 1.3.0
 // RelationFlips™ - Question Browser Orchestrator
-// CHANGES v1.2.0: Added API-fetched relationship stages filter + resizable columns
+// CHANGES v1.4.0: Added Condition filter (Live/Beta/Inactive) with content_status support
 
 'use client';
 
@@ -27,6 +27,8 @@ interface Question {
   question_type: string;
   created_at: string;
   template_if_directed: string | null;
+  is_sandbox_curated?: boolean;
+  content_status?: string;
 }
 
 interface RelationshipStage {
@@ -59,13 +61,14 @@ export function BrowseTab() {
   
   // Filters
   const [searchTerm, setSearchTerm] = useState('');
+  const [conditionFilter, setConditionFilter] = useState('live'); // live, beta, inactive
   const [foundationFilter, setFoundationFilter] = useState('all');
   const [vibeFilter, setVibeFilter] = useState('all');
   const [directedFilter, setDirectedFilter] = useState('all');
   const [relationshipStageFilter, setRelationshipStageFilter] = useState('all');
   const [dateFromFilter, setDateFromFilter] = useState('');
   const [dateToFilter, setDateToFilter] = useState('');
-  
+
   const itemsPerPage = 50;
 
   // Load questions and relationship stages on mount
@@ -102,21 +105,39 @@ export function BrowseTab() {
   // Filter questions
   const filteredQuestions = useMemo(() => {
     return questions.filter(q => {
+      // Condition filter (Live/Beta/Inactive)
+      if (conditionFilter === 'live') {
+        // Live = published AND NOT sandbox beta
+        if (q.content_status !== 'published' || q.is_sandbox_curated === true) {
+          return false;
+        }
+      } else if (conditionFilter === 'beta') {
+        // Beta = sandbox curated (regardless of content_status)
+        if (!q.is_sandbox_curated) {
+          return false;
+        }
+      } else if (conditionFilter === 'inactive') {
+        // Inactive = NOT published (draft, archived, etc.)
+        if (q.content_status === 'published') {
+          return false;
+        }
+      }
+
       // Search filter
       if (searchTerm && !q.question_text.toLowerCase().includes(searchTerm.toLowerCase())) {
         return false;
       }
-      
+
       // Foundation filter
       if (foundationFilter !== 'all' && q.foundation !== foundationFilter) {
         return false;
       }
-      
+
       // Vibe filter
       if (vibeFilter !== 'all' && q.vibe !== vibeFilter) {
         return false;
       }
-      
+
       // Directed filter
       if (directedFilter === 'directed' && q.directed !== 'true') {
         return false;
@@ -124,14 +145,14 @@ export function BrowseTab() {
       if (directedFilter === 'universal' && q.directed === 'true') {
         return false;
       }
-      
+
       // Relationship stage filter (array contains check)
       if (relationshipStageFilter !== 'all') {
         if (!q.relationship_stage || !q.relationship_stage.includes(relationshipStageFilter)) {
           return false;
         }
       }
-      
+
       // Date filters
       if (dateFromFilter && new Date(q.created_at) < new Date(dateFromFilter)) {
         return false;
@@ -139,10 +160,10 @@ export function BrowseTab() {
       if (dateToFilter && new Date(q.created_at) > new Date(dateToFilter)) {
         return false;
       }
-      
+
       return true;
     });
-  }, [questions, searchTerm, foundationFilter, vibeFilter, directedFilter, relationshipStageFilter, dateFromFilter, dateToFilter]);
+  }, [questions, searchTerm, conditionFilter, foundationFilter, vibeFilter, directedFilter, relationshipStageFilter, dateFromFilter, dateToFilter]);
 
   // Reset to page 1 when filters change
   useEffect(() => {
@@ -295,6 +316,7 @@ export function BrowseTab() {
 
       <QuestionFilters
         searchTerm={searchTerm}
+        conditionFilter={conditionFilter}
         foundationFilter={foundationFilter}
         vibeFilter={vibeFilter}
         directedFilter={directedFilter}
@@ -302,6 +324,7 @@ export function BrowseTab() {
         dateFromFilter={dateFromFilter}
         dateToFilter={dateToFilter}
         onSearchChange={setSearchTerm}
+        onConditionChange={setConditionFilter}
         onFoundationChange={setFoundationFilter}
         onVibeChange={setVibeFilter}
         onDirectedChange={setDirectedFilter}
