@@ -1,8 +1,9 @@
 // File: app/rfadmin/question-mgmt/components/build/prompt-editor.tsx
 // Created: 2025-11-20
-// Version: 3.2.0
-// Last Version: 3.1.0
+// Version: 3.2.1
+// Last Version: 3.2.0
 // RelationFlips™ - AI Question Generation Prompt Editor with AI Assistant
+// CHANGES v3.2.1: Disable delete button for default templates + show "(Default)" label in dropdown
 // CHANGES v3.2.0: Added delete template functionality with trash icon and confirmation modal
 // CHANGES v3.1.0: Fixed Save button - now uses admin API route instead of direct DB insert with anon key
 
@@ -54,6 +55,7 @@ interface PromptTemplate {
   system_prompt: string;
   life_stage: string | null;
   is_public: boolean;
+  is_default: boolean;
   created_at: string;
 }
 
@@ -454,15 +456,15 @@ Generated: ${new Date().toLocaleString()}
                 >
                   {templates.map(template => (
                     <option key={template.id} value={template.id}>
-                      {template.name}
+                      {template.name}{template.is_default ? ' (Default)' : ''}
                     </option>
                   ))}
                 </select>
                 <button
                   onClick={() => confirmDeleteTemplate(selectedTemplateId)}
-                  disabled={!selectedTemplateId}
+                  disabled={!selectedTemplateId || templates.find(t => t.id === selectedTemplateId)?.is_default}
                   className="px-3 py-2 border border-red-300 rounded-lg hover:bg-red-50 text-red-600 disabled:opacity-50 disabled:cursor-not-allowed transition-colors"
-                  title="Delete template"
+                  title={templates.find(t => t.id === selectedTemplateId)?.is_default ? "Cannot delete default template" : "Delete template"}
                 >
                   <Trash2 className="w-4 h-4" />
                 </button>
