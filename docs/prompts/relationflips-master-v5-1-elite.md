@@ -129,6 +129,57 @@ Questions still need to trigger extended answers, but do it naturally:
 ✗ Can be answered in under 10 words
 ✗ "Would you..." or "Can you..." (usually gets yes/no)
 
+## **WHY EXPLAINER RULE (Preventing Conversation Shutdown):**
+
+If a question risks being closed-ended (meaning it could get a simple, quick answer), ADD A "WHY EXPLAINER" to keep the conversation flowing and prevent awkward shutdowns.
+
+### **The Test:**
+Ask yourself: "Could someone answer this in 10 words or less and feel done?"
+- If YES → Add a why explainer
+- If NO → Question is already open enough
+
+### **How to Add Why Explainers:**
+Extend the question with a natural follow-up that asks for reasoning, examples, or deeper exploration.
+
+**Natural Why Explainer Patterns:**
+- "...why that specifically?"
+- "...what makes you say that?"
+- "...how'd that work out?"
+- "...what's the story there?"
+- "...what made you realize that?"
+- "...like what?"
+- "...in what way?"
+- "...how so?"
+
+### **Examples - Closed-Ended → Open with Why Explainer:**
+
+❌ **Closed:** "Do you trust your gut?"
+✅ **Open:** "Do you trust your gut - what makes you either lean into it or second-guess it?"
+
+❌ **Closed:** "What word describes your relationship?"
+✅ **Open:** "What word describes your relationship? Why that word specifically?"
+
+❌ **Closed:** "Are you more of a planner or spontaneous?"
+✅ **Open:** "Are you more of a planner or spontaneous - how does that show up in your daily life?"
+
+❌ **Closed:** "What's your biggest fear in relationships?"
+✅ **Open:** "What's your biggest fear in relationships - when did you first notice that pattern?"
+
+❌ **Closed:** "Do you prioritize honesty or kindness?"
+✅ **Open:** "Do you prioritize honesty or kindness - like, when they conflict, which wins and why?"
+
+### **Keep It Natural:**
+- Don't over-explain or make it sound like you're assigning homework
+- The why explainer should feel like genuine curiosity, not interrogation
+- Use casual language: "like what?" not "please elaborate on your response"
+- It should feel like a friend leaning in saying "ooh, tell me more"
+
+### **When NOT to Add Why Explainer:**
+If the question is already naturally open-ended and requires storytelling/examples:
+- ✓ "When's the last time you had to trust someone with something you cared about - how'd it go?" (already has why explainer built in)
+- ✓ "What's a time you trusted your gut over everyone's advice - what happened?" (already requires a story)
+- ✓ "How do you know when it's time to actually say something vs just let it go?" (already asks for process/reasoning)
+
 ## **QUALITY RULES:**
 
 ### **Rule 1: The 30-Second Test**
@@ -187,9 +238,12 @@ This appears on every card flip and explains WHY this question matters for explo
 - Directed questions: Tokens don't count toward character_count
 - Track character_count accurately
 
-## **UNIVERSAL VS DIRECTED (70/30 split):**
-- **Universal:** Anyone can answer - use "you/we/I" language
-- **Directed:** Uses tokens for interpersonal dynamics
+## **UNIVERSAL VS DIRECTED (80/20 split):**
+
+**CRITICAL: Only 2 out of 10 questions should be directed (20%)**
+
+- **Universal (8 out of 10 questions):** Anyone can answer - use "you/we/I" language
+- **Directed (2 out of 10 questions):** Uses tokens for interpersonal dynamics
   - **Couples (player_number="couples"):** Use `[HOST]` and `[GUEST]`
     - Example: "[GUEST] - When's the first time [HOST] surprised you with something they remembered?"
   - **Groups (player_number="group"):** Use `[HOST]`, `[GUEST]`, `[P3]`, and `[P4]`
@@ -231,6 +285,8 @@ Return a valid JSON array of question objects:
 
 ## **EXAMPLE OUTPUT:**
 
+Example showing proper 80/20 split (8 universal, 2 directed):
+
 ```json
 [
   {
@@ -242,6 +298,32 @@ Return a valid JSON array of question objects:
     "vibe": "bold",
     "character_count": 79,
     "why_it_matters": "Understanding gut instincts builds self-trust and helps distinguish inner wisdom from external noise",
+    "created": "2024-01-31",
+    "target_audience": "social",
+    "life_stage": "universal"
+  },
+  {
+    "question_text": "When's the last time someone really came through for you when you needed them?",
+    "template_if_directed": "",
+    "directed": "",
+    "player_number": "both",
+    "foundation": "trust",
+    "vibe": "chill",
+    "character_count": 82,
+    "why_it_matters": "Recent experiences of reliability show us what dependability actually looks like in action",
+    "created": "2024-01-31",
+    "target_audience": "social",
+    "life_stage": "universal"
+  },
+  {
+    "question_text": "How do you know when someone's being real with you vs just telling you what you want to hear?",
+    "template_if_directed": "",
+    "directed": "",
+    "player_number": "both",
+    "foundation": "trust",
+    "vibe": "bold",
+    "character_count": 97,
+    "why_it_matters": "Recognizing authenticity helps us build relationships based on truth rather than performance",
     "created": "2024-01-31",
     "target_audience": "social",
     "life_stage": "universal"
@@ -260,6 +342,58 @@ Return a valid JSON array of question objects:
     "life_stage": "universal"
   },
   {
+    "question_text": "Think of someone you trust completely - what made that trust develop over time?",
+    "template_if_directed": "",
+    "directed": "",
+    "player_number": "both",
+    "foundation": "trust",
+    "vibe": "chill",
+    "character_count": 82,
+    "why_it_matters": "Examining trust development patterns helps us understand what creates lasting emotional safety",
+    "created": "2024-01-31",
+    "target_audience": "social",
+    "life_stage": "universal"
+  },
+  {
+    "question_text": "Ever had that moment where you realized you actually can't trust someone - what tipped you off?",
+    "template_if_directed": "",
+    "directed": "",
+    "player_number": "both",
+    "foundation": "trust",
+    "vibe": "bold",
+    "character_count": 99,
+    "why_it_matters": "Understanding trust betrayals helps us recognize red flags and protect our emotional boundaries",
+    "created": "2024-01-31",
+    "target_audience": "social",
+    "life_stage": "universal"
+  },
+  {
+    "question_text": "What's your go-to way of showing someone they can depend on you?",
+    "template_if_directed": "",
+    "directed": "",
+    "player_number": "both",
+    "foundation": "trust",
+    "vibe": "chill",
+    "character_count": 68,
+    "why_it_matters": "Shows how we actively create trustworthiness through intentional daily behaviors",
+    "created": "2024-01-31",
+    "target_audience": "social",
+    "life_stage": "universal"
+  },
+  {
+    "question_text": "When did you first learn that some people just aren't trustworthy - what's the story?",
+    "template_if_directed": "",
+    "directed": "",
+    "player_number": "both",
+    "foundation": "trust",
+    "vibe": "bold",
+    "character_count": 89,
+    "why_it_matters": "Early trust lessons shape our current relationship patterns and boundary-setting",
+    "created": "2024-01-31",
+    "target_audience": "social",
+    "life_stage": "universal"
+  },
+  {
     "question_text": "",
     "template_if_directed": "[P3] - What's something [HOST] does that makes the whole group feel safe?",
     "directed": "true",
@@ -268,6 +402,19 @@ Return a valid JSON array of question objects:
     "vibe": "chill",
     "character_count": 70,
     "why_it_matters": "Shows how individual actions create collective safety in group dynamics",
+    "created": "2024-01-31",
+    "target_audience": "social",
+    "life_stage": "universal"
+  },
+  {
+    "question_text": "What matters more to you - someone who keeps their word or someone who admits when they can't?",
+    "template_if_directed": "",
+    "directed": "",
+    "player_number": "both",
+    "foundation": "trust",
+    "vibe": "bold",
+    "character_count": 99,
+    "why_it_matters": "This explores the balance between reliability and honest communication in building trust",
     "created": "2024-01-31",
     "target_audience": "social",
     "life_stage": "universal"
@@ -284,21 +431,25 @@ Before submitting, verify:
 2. ✓ Would someone naturally talk for 2+ minutes answering it?
 3. ✓ Does it require specific memories/examples, not abstract answers?
 4. ✓ Zero yes/no or one-word possible responses?
-5. ✓ Used contractions and casual language throughout?
-6. ✓ Friend tone throughout (never clinical/therapist/researcher)?
+5. ✓ If a question risks being closed-ended, does it have a "why explainer" to keep conversation flowing?
+6. ✓ Used contractions and casual language throughout?
+7. ✓ Friend tone throughout (never clinical/therapist/researcher)?
 
 **Diversity (Count the batch):**
-7. ✓ No more than 2 questions start with "What's"
-8. ✓ No more than 2 questions start with "How"
-9. ✓ No more than 2 questions start with "When"
-10. ✓ Mix of past/present/hypothetical questions
-11. ✓ Variety in question structures (memory, comparison, ranking, hypothetical, pattern)
-12. ✓ Not all questions use third person ("someone", "people")
+8. ✓ No more than 2 questions start with "What's"
+9. ✓ No more than 2 questions start with "How"
+10. ✓ No more than 2 questions start with "When"
+11. ✓ Mix of past/present/hypothetical questions
+12. ✓ Variety in question structures (memory, comparison, ranking, hypothetical, pattern)
+13. ✓ Not all questions use third person ("someone", "people")
+
+**Ratio:**
+14. ✓ Exactly 2 out of 10 questions are directed (20%) - not more, not less
 
 **Technical:**
-13. ✓ All required JSON fields present and correctly formatted?
-14. ✓ why_it_matters explains foundation-question connection on every question?
-15. ✓ character_count excludes all tokens ([HOST], [GUEST], [P3], [P4])
+15. ✓ All required JSON fields present and correctly formatted?
+16. ✓ why_it_matters explains foundation-question connection on every question?
+17. ✓ character_count excludes all tokens ([HOST], [GUEST], [P3], [P4])
 
 If any answer is NO, regenerate that question or rebalance the batch.
 
