@@ -1,8 +1,9 @@
 // File: app/rfadmin/question-mgmt/components/build/prompt-editor.tsx
 // Created: 2025-11-20
-// Version: 3.2.1
-// Last Version: 3.2.0
+// Version: 3.3.0
+// Last Version: 3.2.1
 // RelationFlips™ - AI Question Generation Prompt Editor with AI Assistant
+// CHANGES v3.3.0: Added "Set as Default" button with star icon + allow deletion of all templates (including default with warning)
 // CHANGES v3.2.1: Disable delete button for default templates + show "(Default)" label in dropdown
 // CHANGES v3.2.0: Added delete template functionality with trash icon and confirmation modal
 // CHANGES v3.1.0: Fixed Save button - now uses admin API route instead of direct DB insert with anon key
@@ -22,7 +23,8 @@ import {
   X,
   AlertCircle,
   Lightbulb,
-  Trash2
+  Trash2,
+  Star
 } from 'lucide-react';
 import { Button } from '@/components/ui/Button';
 import { createClient } from '@supabase/supabase-js';
@@ -226,6 +228,33 @@ Create engaging, psychology-backed questions that match the {vibe} vibe intensit
   const confirmDeleteTemplate = (templateId: string) => {
     setTemplateToDelete(templateId);
     setShowDeleteModal(true);
+  };
+
+  const handleSetAsDefault = async (templateId: string) => {
+    if (!templateId) return;
+
+    try {
+      const response = await fetch('/api/admin/questions/prompts', {
+        method: 'PUT',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          id: templateId,
+          is_default: true
+        })
+      });
+
+      if (!response.ok) {
+        const errorData = await response.json();
+        throw new Error(errorData.error || 'Failed to set template as default');
+      }
+
+      // Reload templates to reflect the change
+      await loadTemplates();
+      alert('Template set as default successfully!');
+    } catch (error: any) {
+      console.error('Failed to set template as default:', error);
+      alert(`Failed to set template as default: ${error.message}`);
+    }
   };
 
   // ============================================================================
@@ -461,10 +490,22 @@ Generated: ${new Date().toLocaleString()}
                   ))}
                 </select>
                 <button
-                  onClick={() => confirmDeleteTemplate(selectedTemplateId)}
+                  onClick={() => handleSetAsDefault(selectedTemplateId)}
                   disabled={!selectedTemplateId || templates.find(t => t.id === selectedTemplateId)?.is_default}
+                  className={`px-3 py-2 border rounded-lg transition-colors disabled:opacity-50 disabled:cursor-not-allowed ${
+                    templates.find(t => t.id === selectedTemplateId)?.is_default
+                      ? 'border-yellow-400 bg-yellow-50 text-yellow-600'
+                      : 'border-gray-300 hover:bg-yellow-50 text-gray-600 hover:text-yellow-600'
+                  }`}
+                  title={templates.find(t => t.id === selectedTemplateId)?.is_default ? "Already set as default" : "Set as default template"}
+                >
+                  <Star className={`w-4 h-4 ${templates.find(t => t.id === selectedTemplateId)?.is_default ? 'fill-yellow-400' : ''}`} />
+                </button>
+                <button
+                  onClick={() => confirmDeleteTemplate(selectedTemplateId)}
+                  disabled={!selectedTemplateId}
                   className="px-3 py-2 border border-red-300 rounded-lg hover:bg-red-50 text-red-600 disabled:opacity-50 disabled:cursor-not-allowed transition-colors"
-                  title={templates.find(t => t.id === selectedTemplateId)?.is_default ? "Cannot delete default template" : "Delete template"}
+                  title="Delete template"
                 >
                   <Trash2 className="w-4 h-4" />
                 </button>
@@ -728,8 +769,13 @@ Generated: ${new Date().toLocaleString()}
                 <h3 className="text-lg font-semibold text-gray-900 mb-1">Delete Template</h3>
                 <p className="text-sm text-gray-600">
                   Are you sure you want to delete "<strong>{templates.find(t => t.id === templateToDelete)?.name}</strong>"?
-                  This action cannot be undone.
+                  {templates.find(t => t.id === templateToDelete)?.is_default && (
+                    <span className="block mt-2 text-red-600 font-semibold">
+                      ⚠️ This is your default template! You'll need to set a new default after deletion.
+                    </span>
+                  )}
                 </p>
+                <p className="text-sm text-gray-500 mt-2">This action cannot be undone.</p>
               </div>
             </div>
             <div className="flex justify-end gap-2">
