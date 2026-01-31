@@ -1,9 +1,9 @@
 // File: app/rfadmin/question-mgmt/components/browse/question-table.tsx
 // Created: 2024-12-23
-// Version: 1.4.0
-// Last Version: 1.3.0
+// Version: 1.5.0
+// Last Version: 1.4.0
 // RelationFlips™ - Question Table Component
-// CHANGES v1.4.0: Added BETA badge for sandbox-curated questions (FlipSession Beta)
+// CHANGES v1.5.0: Added content_status field for Live/Inactive filtering
 
 'use client';
 
@@ -23,6 +23,7 @@ interface Question {
   created_at: string;
   template_if_directed: string | null;
   is_sandbox_curated?: boolean;
+  content_status?: string;
 }
 
 interface QuestionTableProps {
