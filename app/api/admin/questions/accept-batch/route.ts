@@ -107,6 +107,8 @@ export async function POST(request: NextRequest) {
       generated_by: 'ai',
       claude_model_used: 'claude-sonnet-4-20250514',
       status: 'active',
+      content_status: 'draft', // New questions default to Inactive - require review before Live/Beta
+      is_sandbox_curated: false,
       creation_source: 'admin_build_tab',
       last_edited_by: userId,
       last_edited_at: new Date().toISOString()
