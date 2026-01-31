@@ -1,9 +1,9 @@
 // File: app/rfadmin/question-mgmt/components/browse-tab.tsx
 // Created: 2024-12-23
-// Version: 1.2.0
-// Last Version: 1.1.0
+// Version: 1.3.0
+// Last Version: 1.2.0
 // RelationFlips™ - Question Browser Orchestrator
-// CHANGES v1.2.0: Added API-fetched relationship stages filter + resizable columns
+// CHANGES v1.3.0: Added is_sandbox_curated field for FlipSession Beta badge display
 
 'use client';
 
@@ -27,6 +27,7 @@ interface Question {
   question_type: string;
   created_at: string;
   template_if_directed: string | null;
+  is_sandbox_curated?: boolean;
 }
 
 interface RelationshipStage {
