@@ -7,11 +7,26 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { auth, currentUser } from '@clerk/nextjs/server';
 import { createClient } from '@supabase/supabase-js';
+import crypto from 'crypto';
 
 const supabase = createClient(
   process.env.NEXT_PUBLIC_SUPABASE_URL!,
   process.env.SUPABASE_SERVICE_ROLE_KEY!
 );
+
+// ============================================================================
+// UTILITIES
+// ============================================================================
+
+/**
+ * Generate combo_key for duplicate detection
+ * Format: md5 hash of foundation + vibe + normalized question text
+ */
+function generateComboKey(foundation: string, vibe: string, questionText: string): string {
+  const normalized = questionText.toLowerCase().trim().replace(/\s+/g, ' ');
+  const combined = `${foundation}_${vibe}_${normalized}`;
+  return crypto.createHash('md5').update(combined).digest('hex');
+}
 
 // ============================================================================
 // TYPES
@@ -88,19 +103,27 @@ export async function POST(request: NextRequest) {
     // 3. PREPARE QUESTIONS FOR INSERT
     // ============================================================================
 
-    const questionsToInsert = body.questions.map(q => ({
-      question_text: q.question_text,
-      template_if_directed: q.template_if_directed || null,
-      directed: q.directed || null,
-      foundation: q.foundation,
-      vibe: q.vibe,
-      character_count: q.character_count,
-      why_it_matters: q.why_it_matters || null,
-      book_recommendation: q.book_recommendation || null,
-      content_status: 'draft', // New questions default to Inactive - require review before Live/Beta
-      is_sandbox_curated: false,
-      relationship_stage: ['universal'] // Default to universal until manually set
-    }));
+    const questionsToInsert = body.questions.map(q => {
+      // Use directed template or universal text for combo_key generation
+      const textForComboKey = q.directed === 'true' && q.template_if_directed
+        ? q.template_if_directed
+        : q.question_text;
+
+      return {
+        question_text: q.question_text,
+        template_if_directed: q.template_if_directed || null,
+        directed: q.directed || null,
+        foundation: q.foundation,
+        vibe: q.vibe,
+        character_count: q.character_count,
+        why_it_matters: q.why_it_matters || null,
+        book_recommendation: q.book_recommendation || null,
+        combo_key: generateComboKey(q.foundation, q.vibe, textForComboKey),
+        content_status: 'draft', // New questions default to Inactive - require review before Live/Beta
+        is_sandbox_curated: false,
+        relationship_stage: ['universal'] // Default to universal until manually set
+      };
+    });
 
     // ============================================================================
     // 4. BULK INSERT TO DATABASE
