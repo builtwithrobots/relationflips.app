@@ -49,6 +49,7 @@ export function BrowseTab() {
   // Column widths
   const [columnWidths, setColumnWidths] = useState({
     checkbox: 50,
+    edit: 80,
     question: 400,
     type: 120,
     foundation: 150,
@@ -56,7 +57,7 @@ export function BrowseTab() {
     chars: 80,
     stages: 150,
     created: 120,
-    actions: 100
+    actions: 80
   });
   
   // Filters
