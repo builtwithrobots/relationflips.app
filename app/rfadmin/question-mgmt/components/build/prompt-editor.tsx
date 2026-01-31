@@ -147,6 +147,15 @@ export function PromptEditor({ parameters, onComplete }: PromptEditorProps) {
 
     setIsSaving(true);
     try {
+      // Default user prompt template
+      const defaultUserPrompt = `Generate {count} {vibe} questions for the {foundation} foundation.
+
+Target audience: {target_audience}
+Life stage: {life_stage}
+Player number: {player_number}
+
+Create engaging, psychology-backed questions that match the {vibe} vibe intensity.`;
+
       // Use admin API route instead of direct database insert
       const response = await fetch('/api/admin/questions/prompts', {
         method: 'POST',
@@ -154,7 +163,7 @@ export function PromptEditor({ parameters, onComplete }: PromptEditorProps) {
         body: JSON.stringify({
           name: saveTemplateName.trim(),
           system_prompt: systemPrompt,
-          user_prompt_template: '', // Empty for now - could be enhanced later
+          user_prompt_template: defaultUserPrompt,
           life_stage: parameters.life_stage,
           is_public: true,
           is_default: false
