@@ -31,6 +31,7 @@ interface QuestionTableProps {
   selectedIds: Set<string>;
   columnWidths: {
     checkbox: number;
+    edit: number;
     question: number;
     type: number;
     foundation: number;
@@ -108,8 +109,8 @@ export function QuestionTable({
           <thead className="bg-gray-50 sticky top-0 z-10">
             <tr>
               {/* Checkbox */}
-              <th 
-                scope="col" 
+              <th
+                scope="col"
                 className="relative px-6 py-3 bg-gray-50"
                 style={{ width: `${columnWidths.checkbox}px` }}
               >
@@ -125,6 +126,21 @@ export function QuestionTable({
                 <div
                   className="absolute top-0 right-0 h-full w-1 cursor-col-resize hover:bg-coral-300 group"
                   onMouseDown={(e) => handleMouseDown('checkbox', e)}
+                >
+                  <GripVertical className="w-3 h-3 text-gray-400 group-hover:text-coral-500 absolute top-1/2 -translate-y-1/2 -translate-x-1/2" />
+                </div>
+              </th>
+
+              {/* Edit */}
+              <th
+                scope="col"
+                className="relative px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider bg-gray-50"
+                style={{ width: `${columnWidths.edit}px` }}
+              >
+                Edit
+                <div
+                  className="absolute top-0 right-0 h-full w-1 cursor-col-resize hover:bg-coral-300 group"
+                  onMouseDown={(e) => handleMouseDown('edit', e)}
                 >
                   <GripVertical className="w-3 h-3 text-gray-400 group-hover:text-coral-500 absolute top-1/2 -translate-y-1/2 -translate-x-1/2" />
                 </div>
@@ -264,6 +280,17 @@ export function QuestionTable({
                   />
                 </td>
 
+                {/* Edit */}
+                <td className="px-6 py-4" style={{ width: `${columnWidths.edit}px` }}>
+                  <button
+                    onClick={() => onEdit(question)}
+                    className="p-2 text-blue-600 hover:bg-blue-50 rounded-lg transition-colors"
+                    title="Edit question"
+                  >
+                    <Edit2 className="w-4 h-4" />
+                  </button>
+                </td>
+
                 {/* Question */}
                 <td
                   className="px-6 py-4 text-sm text-gray-900"
@@ -341,26 +368,17 @@ export function QuestionTable({
                 </td>
 
                 {/* Actions */}
-                <td 
+                <td
                   className="px-6 py-4 text-right"
                   style={{ width: `${columnWidths.actions}px` }}
                 >
-                  <div className="flex justify-end gap-2">
-                    <button
-                      onClick={() => onEdit(question)}
-                      className="p-2 text-blue-600 hover:bg-blue-50 rounded-lg transition-colors"
-                      title="Edit question"
-                    >
-                      <Edit2 className="w-4 h-4" />
-                    </button>
-                    <button
-                      onClick={() => onDelete(question.id)}
-                      className="p-2 text-red-600 hover:bg-red-50 rounded-lg transition-colors"
-                      title="Delete question"
-                    >
-                      <Trash2 className="w-4 h-4" />
-                    </button>
-                  </div>
+                  <button
+                    onClick={() => onDelete(question.id)}
+                    className="p-2 text-red-600 hover:bg-red-50 rounded-lg transition-colors"
+                    title="Delete question"
+                  >
+                    <Trash2 className="w-4 h-4" />
+                  </button>
                 </td>
               </tr>
             ))}
