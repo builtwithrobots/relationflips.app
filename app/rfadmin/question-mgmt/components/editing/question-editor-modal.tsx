@@ -1,9 +1,9 @@
 // File: app/rfadmin/question-mgmt/components/editing/question-editor-modal.tsx
 // Created: 2024-12-25
-// Version: 1.2.0
-// Last Version: 1.1.0
+// Version: 1.3.0
+// Last Version: 1.2.0
 // RelationFlips™ - Question Editor Modal with AI Chat Assistant
-// CHANGES v1.2.0: Removed life_stage, now uses only relationship_stage array (database migration)
+// CHANGES v1.3.0: Added Status selector (Live/Beta/Inactive) to edit modal
 
 'use client';
 
@@ -22,6 +22,8 @@ interface Question {
   character_count: number;
   directed: string | null;
   template_if_directed: string | null;
+  content_status?: string;
+  is_sandbox_curated?: boolean;
 }
 
 interface ChatMessage {
@@ -51,7 +53,15 @@ const VIBE_OPTIONS = ['chill', 'bold', 'wild'];
 export function QuestionEditorModal({ question, onClose, onSave }: QuestionEditorModalProps) {
   // Question type toggle
   const [isDirected, setIsDirected] = useState(question.directed === 'true');
-  
+
+  // Status state - compute from content_status and is_sandbox_curated
+  const getInitialStatus = (): 'live' | 'beta' | 'inactive' => {
+    if (question.is_sandbox_curated) return 'beta';
+    if (question.content_status === 'published') return 'live';
+    return 'inactive';
+  };
+  const [editedStatus, setEditedStatus] = useState<'live' | 'beta' | 'inactive'>(getInitialStatus());
+
   // Form state
   const [editedQuestionText, setEditedQuestionText] = useState(question.question_text || '');
   const [editedTemplate, setEditedTemplate] = useState(question.template_if_directed || '');
@@ -75,13 +85,14 @@ export function QuestionEditorModal({ question, onClose, onSave }: QuestionEdito
   }, [chatHistory]);
 
   // Check if there are changes
-  const hasChanges = 
+  const hasChanges =
     (isDirected && editedTemplate !== question.template_if_directed) ||
     (!isDirected && editedQuestionText !== question.question_text) ||
     editedFoundation !== question.foundation ||
     editedVibe !== question.vibe ||
     JSON.stringify(editedRelationshipStages) !== JSON.stringify(question.relationship_stage || ['universal']) ||
-    isDirected !== (question.directed === 'true');
+    isDirected !== (question.directed === 'true') ||
+    editedStatus !== getInitialStatus();
 
   // Get current question text for display
   const currentText = isDirected ? editedTemplate : editedQuestionText;
@@ -159,6 +170,7 @@ export function QuestionEditorModal({ question, onClose, onSave }: QuestionEdito
     setEditedVibe(question.vibe);
     setEditedRelationshipStages(question.relationship_stage || ['universal']);
     setIsDirected(question.directed === 'true');
+    setEditedStatus(getInitialStatus());
     setChatHistory([]);
     setUserInput('');
   };
@@ -178,6 +190,18 @@ export function QuestionEditorModal({ question, onClose, onSave }: QuestionEdito
         relationship_stage: editedRelationshipStages,
         directed: isDirected ? 'true' : null,
       };
+
+      // Map status to database fields
+      if (editedStatus === 'live') {
+        updates.content_status = 'published';
+        updates.is_sandbox_curated = false;
+      } else if (editedStatus === 'beta') {
+        updates.content_status = 'published'; // Beta questions are typically published
+        updates.is_sandbox_curated = true;
+      } else if (editedStatus === 'inactive') {
+        updates.content_status = 'draft';
+        updates.is_sandbox_curated = false;
+      }
 
       if (isDirected) {
         updates.template_if_directed = editedTemplate;
@@ -274,10 +298,57 @@ export function QuestionEditorModal({ question, onClose, onSave }: QuestionEdito
                     </button>
                   </div>
                   <p className="text-xs text-gray-500 mt-2">
-                    {isDirected 
+                    {isDirected
                       ? 'Directed questions use [HOST] and [GUEST] tokens for personalization'
                       : 'Universal questions work for everyone without personalization'
                     }
+                  </p>
+                </div>
+
+                {/* Status Toggle */}
+                <div>
+                  <label className="block text-sm font-medium text-gray-700 mb-2">
+                    Status
+                  </label>
+                  <div className="flex gap-2">
+                    <button
+                      onClick={() => setEditedStatus('live')}
+                      type="button"
+                      className={`flex-1 px-4 py-3 rounded-lg font-medium transition-all ${
+                        editedStatus === 'live'
+                          ? 'bg-green-500 text-white shadow-md'
+                          : 'bg-gray-100 text-gray-600 hover:bg-gray-200'
+                      }`}
+                    >
+                      🟢 Live
+                    </button>
+                    <button
+                      onClick={() => setEditedStatus('beta')}
+                      type="button"
+                      className={`flex-1 px-4 py-3 rounded-lg font-medium transition-all ${
+                        editedStatus === 'beta'
+                          ? 'bg-purple-500 text-white shadow-md'
+                          : 'bg-gray-100 text-gray-600 hover:bg-gray-200'
+                      }`}
+                    >
+                      🧪 Beta
+                    </button>
+                    <button
+                      onClick={() => setEditedStatus('inactive')}
+                      type="button"
+                      className={`flex-1 px-4 py-3 rounded-lg font-medium transition-all ${
+                        editedStatus === 'inactive'
+                          ? 'bg-gray-600 text-white shadow-md'
+                          : 'bg-gray-100 text-gray-600 hover:bg-gray-200'
+                      }`}
+                    >
+                      ⚫ Inactive
+                    </button>
+                  </div>
+                  <p className="text-xs text-gray-500 mt-2">
+                    {editedStatus === 'live' && 'Published and available in production FlipSession'}
+                    {editedStatus === 'beta' && 'Available in FlipSession Beta (sandbox-curated)'}
+                    {editedStatus === 'inactive' && 'Not published - saved as draft'}
                   </p>
                 </div>
 
