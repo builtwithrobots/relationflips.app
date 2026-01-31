@@ -320,7 +320,7 @@ export function QuestionEditorModal({ question, onClose, onSave }: QuestionEdito
                           : 'bg-gray-100 text-gray-600 hover:bg-gray-200'
                       }`}
                     >
-                      🟢 Live
+                      Live
                     </button>
                     <button
                       onClick={() => setEditedStatus('beta')}
@@ -331,7 +331,7 @@ export function QuestionEditorModal({ question, onClose, onSave }: QuestionEdito
                           : 'bg-gray-100 text-gray-600 hover:bg-gray-200'
                       }`}
                     >
-                      🧪 Beta
+                      Beta
                     </button>
                     <button
                       onClick={() => setEditedStatus('inactive')}
@@ -342,7 +342,7 @@ export function QuestionEditorModal({ question, onClose, onSave }: QuestionEdito
                           : 'bg-gray-100 text-gray-600 hover:bg-gray-200'
                       }`}
                     >
-                      ⚫ Inactive
+                      Inactive
                     </button>
                   </div>
                   <p className="text-xs text-gray-500 mt-2">

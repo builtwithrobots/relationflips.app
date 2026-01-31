@@ -124,9 +124,9 @@ export function QuestionFilters({
             onChange={(e) => onConditionChange(e.target.value)}
             className="block w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-coral-500 focus:border-coral-500"
           >
-            <option value="live">🟢 Live</option>
-            <option value="beta">🧪 Beta</option>
-            <option value="inactive">⚫ Inactive</option>
+            <option value="live">Live</option>
+            <option value="beta">Beta</option>
+            <option value="inactive">Inactive</option>
           </select>
         </div>
 
