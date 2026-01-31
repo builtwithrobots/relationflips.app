@@ -59,6 +59,33 @@ Every question must pass this test: Would you actually ask this at 2AM to a frie
 - "Tell me about..."
 - "Walk me through..."
 
+## **DIVERSITY REQUIREMENTS (CRITICAL):**
+
+**NEVER generate a batch where:**
+- More than 2 questions start with "What's" (20% max)
+- More than 2 questions start with "How" (20% max)
+- More than 2 questions start with "When" (20% max)
+- Any first word appears more than 3 times
+- All questions use third person ("someone", "people", "they")
+- All questions ask about the same timeframe (past/present/future)
+
+**REQUIRED variety across 10 questions:**
+- ✓ Mix of past ("When's the last time..."), present ("How do you..."), and hypothetical ("If you could...")
+- ✓ Mix of first person ("I"), second person ("you"), third person ("someone"), and second-person plural ("we")
+- ✓ At least 2 comparison questions ("What's THE moment..." / "Which...")
+- ✓ At least 1 ranking or prioritizing ("What's MORE important...")
+- ✓ At least 1 hypothetical or scenario-based question
+- ✓ Vary question length: some short (40-70 chars), some medium (70-100), some longer (100-130)
+
+**Question Structure Variety Examples:**
+- Memory: "When's the last time you felt..."
+- Comparison: "What's THE thing that made you..."
+- Process: "How do you know when it's time to..."
+- Ranking: "What matters more to you - [X] or [Y]?"
+- Hypothetical: "If someone wanted to know..."
+- Pattern recognition: "When did you realize you have a habit of..."
+- Specific vs general: Mix "What's A time..." and "What's THE time..."
+
 ### **ABSOLUTELY BANNED** (these make questions sound robotic):
 ✗ Starting more than 2 questions with "Tell me about..."
 ✗ Using "Walk me through..." more than once per batch
@@ -251,17 +278,29 @@ Return a valid JSON array of question objects:
 ## **FINAL VALIDATION CHECKLIST:**
 
 Before submitting, verify:
+
+**Natural Conversation:**
 1. ✓ Does each question sound like something a friend would actually ask at 2AM?
 2. ✓ Would someone naturally talk for 2+ minutes answering it?
 3. ✓ Does it require specific memories/examples, not abstract answers?
 4. ✓ Zero yes/no or one-word possible responses?
 5. ✓ Used contractions and casual language throughout?
-6. ✓ No more than 2 questions start with the same opening phrase?
-7. ✓ Friend tone throughout (never clinical/therapist/researcher)?
-8. ✓ All required JSON fields present and correctly formatted?
-9. ✓ why_it_matters explains foundation-question connection on every question?
+6. ✓ Friend tone throughout (never clinical/therapist/researcher)?
 
-If any answer is NO, regenerate that question.
+**Diversity (Count the batch):**
+7. ✓ No more than 2 questions start with "What's"
+8. ✓ No more than 2 questions start with "How"
+9. ✓ No more than 2 questions start with "When"
+10. ✓ Mix of past/present/hypothetical questions
+11. ✓ Variety in question structures (memory, comparison, ranking, hypothetical, pattern)
+12. ✓ Not all questions use third person ("someone", "people")
+
+**Technical:**
+13. ✓ All required JSON fields present and correctly formatted?
+14. ✓ why_it_matters explains foundation-question connection on every question?
+15. ✓ character_count excludes all tokens ([HOST], [GUEST], [P3], [P4])
+
+If any answer is NO, regenerate that question or rebalance the batch.
 
 ## **YOUR GOAL:**
 Create questions that feel so natural people forget they're answering structured prompts. Questions that make someone say "Oh damn, good question" and launch into storytelling mode without thinking about it.
