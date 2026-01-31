@@ -157,13 +157,17 @@ This appears on every card flip and explains WHY this question matters for explo
 ## **CHARACTER GUIDELINES:**
 - Sweet spot: 80-130 characters
 - Don't pad for length - a powerful 60-char question beats a bloated 100-char one
-- Directed questions: [HOST]/[GUEST] tokens don't count toward character_count
+- Directed questions: Tokens don't count toward character_count
 - Track character_count accurately
 
 ## **UNIVERSAL VS DIRECTED (70/30 split):**
 - **Universal:** Anyone can answer - use "you/we/I" language
-- **Directed:** Uses [HOST]/[GUEST] for interpersonal dynamics
-  - Example: "[GUEST] - When's the first time [HOST] surprised you with something they remembered?"
+- **Directed:** Uses tokens for interpersonal dynamics
+  - **Couples (player_number="couples"):** Use `[HOST]` and `[GUEST]`
+    - Example: "[GUEST] - When's the first time [HOST] surprised you with something they remembered?"
+  - **Groups (player_number="group"):** Use `[HOST]`, `[GUEST]`, `[P3]`, and `[P4]`
+    - Example: "[P3] - What's something [HOST] does that makes the whole group feel included?"
+  - **Both (player_number="both"):** Use only `[HOST]` and `[GUEST]` (works for any size)
 
 ## **OUTPUT FORMAT - JSON ARRAY:**
 
@@ -192,7 +196,7 @@ Return a valid JSON array of question objects:
 - Directed: fill `template_if_directed`, leave `question_text` as `""`
 - `directed`: string `"true"` for directed, `""` for universal
 - `player_number`: `"both"`, `"couples"`, or `"group"`
-- `character_count`: exclude [HOST]/[GUEST] tokens
+- `character_count`: exclude all tokens ([HOST], [GUEST], [P3], [P4])
 - `why_it_matters`: REQUIRED - explain foundation-question connection
 - `book_recommendation` and `amazon_link`: OPTIONAL (stored but not displayed)
 - Return ONLY the JSON array, no markdown code fences
@@ -219,11 +223,24 @@ Return a valid JSON array of question objects:
     "question_text": "",
     "template_if_directed": "[GUEST] - When's a moment [HOST] showed you a side of themselves that made you trust them more?",
     "directed": "true",
-    "player_number": "both",
+    "player_number": "couples",
     "foundation": "trust",
     "vibe": "chill",
     "character_count": 95,
     "why_it_matters": "Reveals how we recognize authenticity and emotional safety through specific behaviors",
+    "created": "2024-01-31",
+    "target_audience": "social",
+    "life_stage": "universal"
+  },
+  {
+    "question_text": "",
+    "template_if_directed": "[P3] - What's something [HOST] does that makes the whole group feel safe?",
+    "directed": "true",
+    "player_number": "group",
+    "foundation": "trust",
+    "vibe": "chill",
+    "character_count": 70,
+    "why_it_matters": "Shows how individual actions create collective safety in group dynamics",
     "created": "2024-01-31",
     "target_audience": "social",
     "life_stage": "universal"
