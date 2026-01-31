@@ -1,9 +1,9 @@
 // File: app/rfadmin/question-mgmt/components/browse-tab.tsx
 // Created: 2024-12-23
-// Version: 1.4.0
-// Last Version: 1.3.0
+// Version: 1.5.0
+// Last Version: 1.4.0
 // RelationFlips™ - Question Browser Orchestrator
-// CHANGES v1.4.0: Added Condition filter (Live/Beta/Inactive) with content_status support
+// CHANGES v1.5.0: Added sticky header, configurable results per page (10/25/50)
 
 'use client';
 
@@ -68,8 +68,7 @@ export function BrowseTab() {
   const [relationshipStageFilter, setRelationshipStageFilter] = useState('all');
   const [dateFromFilter, setDateFromFilter] = useState('');
   const [dateToFilter, setDateToFilter] = useState('');
-
-  const itemsPerPage = 50;
+  const [itemsPerPage, setItemsPerPage] = useState(25);
 
   // Load questions and relationship stages on mount
   useEffect(() => {
@@ -306,13 +305,21 @@ export function BrowseTab() {
 
   return (
     <div className="space-y-6">
-      <QuestionStatsHeader
-        totalCount={questions.length}
-        filteredCount={filteredQuestions.length}
-        missingComboKeyCount={questions.filter(q => !q.combo_key).length}
-        isLoading={isLoading}
-        onRefresh={loadQuestions}
-      />
+      {/* Sticky Header Section */}
+      <div className="sticky top-0 z-10 bg-gray-50 pb-4 -mx-6 px-6 pt-6 -mt-6">
+        <QuestionStatsHeader
+          totalCount={questions.length}
+          filteredCount={filteredQuestions.length}
+          missingComboKeyCount={questions.filter(q => !q.combo_key).length}
+          isLoading={isLoading}
+          onRefresh={loadQuestions}
+          itemsPerPage={itemsPerPage}
+          onItemsPerPageChange={(value) => {
+            setItemsPerPage(value);
+            setCurrentPage(1); // Reset to first page when changing page size
+          }}
+        />
+      </div>
 
       <QuestionFilters
         searchTerm={searchTerm}

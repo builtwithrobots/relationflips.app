@@ -40,9 +40,9 @@ interface GeneratedQuestion {
   foundation: string;
   vibe: string;
   character_count: number;
-  why_it_matters: string;
-  book_recommendation: string;
-  amazon_link: string;
+  why_it_matters: string; // REQUIRED - appears on every card flip, explains foundation-question connection
+  book_recommendation?: string; // Optional - stored but not used in production
+  amazon_link?: string; // Optional - not used in production
   created: string;
   target_audience: string;
   life_stage: string;
@@ -102,25 +102,28 @@ Use these formulas as inspiration for question structure and psychological depth
 
 **Critical Requirements:**
 
-1. **Character Limits (STRICT):**
-   - Universal questions: 70-150 characters (target 100)
-   - Directed questions: 70-150 characters with [HOST]/[GUEST] tokens
-   - Count character_count accurately
+1. **Character Guidelines:**
+   - Aim for 80-130 characters as a sweet spot
+   - Don't sacrifice quality for length - a powerful 60-char question beats a padded 100-char one
+   - Directed questions with [HOST]/[GUEST] tokens count the same way
+   - Track character_count accurately
 
 2. **Tone & Voice:**
    - Sound like a thoughtful friend at 2AM, NOT a therapist
    - Use casual, natural language
    - Avoid clinical psychology jargon
+   - Prioritize emotional resonance over perfect structure
 
 3. **Directed vs Universal:**
    - Directed: Use [HOST] and [GUEST] tokens (e.g., "What does [HOST] do that makes [GUEST] feel most loved?")
    - Universal: Use "you/we/I" language (e.g., "What makes you feel most alive?")
    - Set directed="true" for directed questions, "" for universal
 
-4. **Required Metadata (MANDATORY):**
-   - why_it_matters: 1-2 sentences explaining psychological value
-   - book_recommendation: Relevant relationship/psychology book title
-   - amazon_link: Valid Amazon URL for the book
+4. **Required Metadata:**
+   - why_it_matters: REQUIRED on every question (20-100 characters)
+   - Explain WHY this specific question matters for exploring this foundation
+   - Connect the question to relationship growth in context of the foundation
+   - Keep it conversational (friend tone, not clinical)
 
 5. **Vibe Guidelines:**
    - chill: Comfortable, easy conversation starters
@@ -140,8 +143,6 @@ Return ONLY a valid JSON array of objects. No markdown, no code fences, no expla
     "vibe": "chill",
     "character_count": 55,
     "why_it_matters": "Family traditions reveal core values and create connection through shared heritage.",
-    "book_recommendation": "The Seven Principles for Making Marriage Work",
-    "amazon_link": "https://www.amazon.com/Seven-Principles-Making-Marriage-Work/dp/0553447718",
     "created": "2024-12-26",
     "target_audience": "social",
     "life_stage": "universal"
@@ -149,8 +150,8 @@ Return ONLY a valid JSON array of objects. No markdown, no code fences, no expla
 ]
 
 DO NOT return an array of strings.
-EVERY question MUST have complete metadata (why_it_matters, book_recommendation, amazon_link).
-Output valid JSON only.`;
+EVERY question MUST include why_it_matters explaining the foundation-question connection.
+Focus on crafting resonant questions with clear psychological insight.`;
 }
 
 // ============================================================================
@@ -200,17 +201,19 @@ function validateMetadata(questions: GeneratedQuestion[]): { valid: boolean; err
   const errors: string[] = [];
 
   questions.forEach((q, idx) => {
-    if (!q.why_it_matters || q.why_it_matters.length < 10) {
-      errors.push(`Question ${idx + 1}: why_it_matters is missing or too short`);
+    // Warn if character count is excessive (soft limit)
+    if (q.character_count > 180) {
+      errors.push(`Question ${idx + 1}: excessively long (${q.character_count} chars) - consider trimming`);
     }
-    if (!q.book_recommendation || q.book_recommendation.length < 5) {
-      errors.push(`Question ${idx + 1}: book_recommendation is missing`);
+
+    // why_it_matters is REQUIRED - appears on every card flip
+    if (!q.why_it_matters || q.why_it_matters.length < 20) {
+      errors.push(`Question ${idx + 1}: why_it_matters is required (20+ chars) - explain why this question matters for exploring this foundation`);
     }
-    if (!q.amazon_link || !q.amazon_link.startsWith('http')) {
-      errors.push(`Question ${idx + 1}: amazon_link is missing or invalid`);
-    }
-    if (q.character_count > 150) {
-      errors.push(`Question ${idx + 1}: exceeds 150 character limit (${q.character_count})`);
+
+    // Ensure required fields exist
+    if (!q.question_text && !q.template_if_directed) {
+      errors.push(`Question ${idx + 1}: must have either question_text or template_if_directed`);
     }
   });
 
