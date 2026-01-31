@@ -92,26 +92,14 @@ export async function POST(request: NextRequest) {
       question_text: q.question_text,
       template_if_directed: q.template_if_directed || null,
       directed: q.directed || null,
-      player_number: q.player_number,
       foundation: q.foundation,
       vibe: q.vibe,
       character_count: q.character_count,
-      why_it_matters: q.why_it_matters,
-      book_recommendation: q.book_recommendation,
-      amazon_link: q.amazon_link || null,
-      life_stage: q.life_stage,
-      target_audience: q.target_audience,
-      formula_number: q.formula_number || null,
-      formula_name: q.formula_name || null,
-      generation_log_id: body.generation_log_id,
-      generated_by: 'ai',
-      claude_model_used: 'claude-sonnet-4-20250514',
-      status: 'active',
+      why_it_matters: q.why_it_matters || null,
+      book_recommendation: q.book_recommendation || null,
       content_status: 'draft', // New questions default to Inactive - require review before Live/Beta
       is_sandbox_curated: false,
-      creation_source: 'admin_build_tab',
-      last_edited_by: userId,
-      last_edited_at: new Date().toISOString()
+      relationship_stage: ['universal'] // Default to universal until manually set
     }));
 
     // ============================================================================
