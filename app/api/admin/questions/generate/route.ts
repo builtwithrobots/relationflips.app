@@ -40,7 +40,7 @@ interface GeneratedQuestion {
   foundation: string;
   vibe: string;
   character_count: number;
-  why_it_matters?: string; // Optional - include when adds genuine insight
+  why_it_matters: string; // REQUIRED - appears on every card flip, explains foundation-question connection
   book_recommendation?: string; // Optional - stored but not used in production
   amazon_link?: string; // Optional - not used in production
   created: string;
@@ -119,10 +119,11 @@ Use these formulas as inspiration for question structure and psychological depth
    - Universal: Use "you/we/I" language (e.g., "What makes you feel most alive?")
    - Set directed="true" for directed questions, "" for universal
 
-4. **Optional Metadata:**
-   - why_it_matters: Include when the psychological value isn't obvious from the question itself
-   - Keep it to 1-2 sentences if included
-   - Omit if the question is self-explanatory
+4. **Required Metadata:**
+   - why_it_matters: REQUIRED on every question (20-100 characters)
+   - Explain WHY this specific question matters for exploring this foundation
+   - Connect the question to relationship growth in context of the foundation
+   - Keep it conversational (friend tone, not clinical)
 
 5. **Vibe Guidelines:**
    - chill: Comfortable, easy conversation starters
@@ -149,8 +150,8 @@ Return ONLY a valid JSON array of objects. No markdown, no code fences, no expla
 ]
 
 DO NOT return an array of strings.
-Include why_it_matters when it adds genuine insight (omit for self-explanatory questions).
-Focus on crafting resonant questions - that's what matters most.`;
+EVERY question MUST include why_it_matters explaining the foundation-question connection.
+Focus on crafting resonant questions with clear psychological insight.`;
 }
 
 // ============================================================================
@@ -205,14 +206,14 @@ function validateMetadata(questions: GeneratedQuestion[]): { valid: boolean; err
       errors.push(`Question ${idx + 1}: excessively long (${q.character_count} chars) - consider trimming`);
     }
 
-    // Validate why_it_matters if present (optional field)
-    if (q.why_it_matters && q.why_it_matters.length < 10) {
-      errors.push(`Question ${idx + 1}: why_it_matters is too short (provide 1-2 sentences or omit)`);
+    // why_it_matters is REQUIRED - appears on every card flip
+    if (!q.why_it_matters || q.why_it_matters.length < 20) {
+      errors.push(`Question ${idx + 1}: why_it_matters is required (20+ chars) - explain why this question matters for exploring this foundation`);
     }
 
     // Ensure required fields exist
-    if (!q.question_text || q.question_text.length < 10) {
-      errors.push(`Question ${idx + 1}: question_text is missing or too short`);
+    if (!q.question_text && !q.template_if_directed) {
+      errors.push(`Question ${idx + 1}: must have either question_text or template_if_directed`);
     }
   });
 
