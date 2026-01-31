@@ -1,25 +1,27 @@
 // File: app/rfadmin/question-mgmt/components/build/prompt-editor.tsx
 // Created: 2025-11-20
-// Version: 3.1.0
-// Last Version: 3.0.9
+// Version: 3.2.0
+// Last Version: 3.1.0
 // RelationFlips™ - AI Question Generation Prompt Editor with AI Assistant
+// CHANGES v3.2.0: Added delete template functionality with trash icon and confirmation modal
 // CHANGES v3.1.0: Fixed Save button - now uses admin API route instead of direct DB insert with anon key
 
 'use client';
 
 import { useState, useEffect, useRef } from 'react';
-import { 
-  Save, 
-  Download, 
-  Copy, 
-  Check, 
-  Bot, 
-  Send, 
-  Sparkles, 
+import {
+  Save,
+  Download,
+  Copy,
+  Check,
+  Bot,
+  Send,
+  Sparkles,
   ChevronRight,
   X,
   AlertCircle,
-  Lightbulb
+  Lightbulb,
+  Trash2
 } from 'lucide-react';
 import { Button } from '@/components/ui/Button';
 import { createClient } from '@supabase/supabase-js';
@@ -84,6 +86,9 @@ export function PromptEditor({ parameters, onComplete }: PromptEditorProps) {
   const [showSaveModal, setShowSaveModal] = useState(false);
   const [saveTemplateName, setSaveTemplateName] = useState('');
   const [isSaving, setIsSaving] = useState(false);
+  const [showDeleteModal, setShowDeleteModal] = useState(false);
+  const [templateToDelete, setTemplateToDelete] = useState<string>('');
+  const [isDeleting, setIsDeleting] = useState(false);
 
   // Refs
   const chatEndRef = useRef<HTMLDivElement>(null);
@@ -185,6 +190,40 @@ Create engaging, psychology-backed questions that match the {vibe} vibe intensit
     } finally {
       setIsSaving(false);
     }
+  };
+
+  const handleDeleteTemplate = async () => {
+    if (!templateToDelete) return;
+
+    setIsDeleting(true);
+    try {
+      const response = await fetch(`/api/admin/questions/prompts?id=${templateToDelete}`, {
+        method: 'DELETE'
+      });
+
+      if (!response.ok) {
+        const errorData = await response.json();
+        throw new Error(errorData.error || 'Failed to delete template');
+      }
+
+      const result = await response.json();
+
+      // Reload templates and select first one if current was deleted
+      await loadTemplates();
+      setShowDeleteModal(false);
+      setTemplateToDelete('');
+      alert(result.message || 'Template deleted successfully!');
+    } catch (error: any) {
+      console.error('Failed to delete template:', error);
+      alert(`Failed to delete template: ${error.message}`);
+    } finally {
+      setIsDeleting(false);
+    }
+  };
+
+  const confirmDeleteTemplate = (templateId: string) => {
+    setTemplateToDelete(templateId);
+    setShowDeleteModal(true);
   };
 
   // ============================================================================
@@ -407,17 +446,27 @@ Generated: ${new Date().toLocaleString()}
               <label className="block text-sm font-medium text-gray-700 mb-2">
                 Load Template
               </label>
-              <select
-                value={selectedTemplateId}
-                onChange={(e) => handleTemplateChange(e.target.value)}
-                className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-coral-500 focus:border-coral-500"
-              >
-                {templates.map(template => (
-                  <option key={template.id} value={template.id}>
-                    {template.name}
-                  </option>
-                ))}
-              </select>
+              <div className="flex gap-2">
+                <select
+                  value={selectedTemplateId}
+                  onChange={(e) => handleTemplateChange(e.target.value)}
+                  className="flex-1 px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-coral-500 focus:border-coral-500"
+                >
+                  {templates.map(template => (
+                    <option key={template.id} value={template.id}>
+                      {template.name}
+                    </option>
+                  ))}
+                </select>
+                <button
+                  onClick={() => confirmDeleteTemplate(selectedTemplateId)}
+                  disabled={!selectedTemplateId}
+                  className="px-3 py-2 border border-red-300 rounded-lg hover:bg-red-50 text-red-600 disabled:opacity-50 disabled:cursor-not-allowed transition-colors"
+                  title="Delete template"
+                >
+                  <Trash2 className="w-4 h-4" />
+                </button>
+              </div>
             </div>
           )}
 
@@ -659,6 +708,45 @@ Generated: ${new Date().toLocaleString()}
                 className="bg-coral-500 hover:bg-coral-600"
               >
                 {isSaving ? 'Saving...' : 'Save Template'}
+              </Button>
+            </div>
+          </div>
+        </div>
+      )}
+
+      {/* Delete Template Modal */}
+      {showDeleteModal && (
+        <div className="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50">
+          <div className="bg-white rounded-xl p-6 max-w-md w-full mx-4">
+            <div className="flex items-start gap-3 mb-4">
+              <div className="flex-shrink-0 w-10 h-10 bg-red-100 rounded-full flex items-center justify-center">
+                <AlertCircle className="w-5 h-5 text-red-600" />
+              </div>
+              <div>
+                <h3 className="text-lg font-semibold text-gray-900 mb-1">Delete Template</h3>
+                <p className="text-sm text-gray-600">
+                  Are you sure you want to delete "<strong>{templates.find(t => t.id === templateToDelete)?.name}</strong>"?
+                  This action cannot be undone.
+                </p>
+              </div>
+            </div>
+            <div className="flex justify-end gap-2">
+              <Button
+                variant="outline"
+                onClick={() => {
+                  setShowDeleteModal(false);
+                  setTemplateToDelete('');
+                }}
+                disabled={isDeleting}
+              >
+                Cancel
+              </Button>
+              <Button
+                onClick={handleDeleteTemplate}
+                disabled={isDeleting}
+                className="bg-red-600 hover:bg-red-700 text-white"
+              >
+                {isDeleting ? 'Deleting...' : 'Delete Template'}
               </Button>
             </div>
           </div>
