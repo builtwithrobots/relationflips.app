@@ -1,9 +1,9 @@
 // File: app/rfadmin/question-mgmt/components/build/prompt-editor.tsx
 // Created: 2025-11-20
-// Version: 3.0.9
-// Last Version: 3.0.8
+// Version: 3.1.0
+// Last Version: 3.0.9
 // RelationFlips™ - AI Question Generation Prompt Editor with AI Assistant
-// CHANGES: Added matching h-[700px] container to left side for visual balance with AI chat panel
+// CHANGES v3.1.0: Fixed Save button - now uses admin API route instead of direct DB insert with anon key
 
 'use client';
 
@@ -147,24 +147,32 @@ export function PromptEditor({ parameters, onComplete }: PromptEditorProps) {
 
     setIsSaving(true);
     try {
-      const { error } = await supabase
-        .from('prompt_templates')
-        .insert({
+      // Use admin API route instead of direct database insert
+      const response = await fetch('/api/admin/questions/prompts', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
           name: saveTemplateName.trim(),
           system_prompt: systemPrompt,
+          user_prompt_template: '', // Empty for now - could be enhanced later
           life_stage: parameters.life_stage,
-          is_public: true
-        });
+          is_public: true,
+          is_default: false
+        })
+      });
 
-      if (error) throw error;
+      if (!response.ok) {
+        const errorData = await response.json();
+        throw new Error(errorData.error || 'Failed to save template');
+      }
 
       await loadTemplates();
       setShowSaveModal(false);
       setSaveTemplateName('');
       alert('Template saved successfully!');
-    } catch (error) {
+    } catch (error: any) {
       console.error('Failed to save template:', error);
-      alert('Failed to save template. Please try again.');
+      alert(`Failed to save template: ${error.message}`);
     } finally {
       setIsSaving(false);
     }
