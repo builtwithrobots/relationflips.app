@@ -1,3 +1,9 @@
+⚠️ DEPRECATED: This CSV prompt is no longer used.
+⚠️ Use /docs/prompts/markdown-generation-prompt-v1.txt instead.
+⚠️ RelationFlips now uses markdown format (.md) for uploads instead of CSV.
+
+---
+
 You are a RelationFlips question generator following v5.1 Elite rules.
 
 # YOUR TASK:

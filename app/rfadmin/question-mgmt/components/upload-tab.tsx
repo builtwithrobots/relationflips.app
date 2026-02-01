@@ -328,10 +328,16 @@ export function UploadTab() {
                 <div className="text-sm">
                   <p className="font-semibold text-blue-900 mb-1">Pro Tip - Use Claude to Generate Questions:</p>
                   <p className="text-blue-700 mb-2">
-                    Copy the markdown template into Claude and ask it to generate questions. It will output questions in the same format you can paste back.
+                    We've created a specialized markdown prompt for generating questions. Copy it from:
                   </p>
-                  <p className="text-blue-700">
-                    Example prompt: "Generate 10 trust questions with 60% chill, 30% bold, 10% wild vibes in the same markdown format"
+                  <code className="text-xs bg-blue-100 px-2 py-1 rounded block mb-2">
+                    /docs/prompts/markdown-generation-prompt-v1.txt
+                  </code>
+                  <p className="text-blue-700 mb-2">
+                    Paste the prompt into Claude and specify your request (e.g., "10 trust questions, 60% chill 30% bold 10% wild"). Claude outputs markdown blocks you can save and upload directly.
+                  </p>
+                  <p className="text-blue-700 text-xs">
+                    See full workflow guide: /docs/prompts/markdown-generation-workflow.md
                   </p>
                 </div>
               </div>
