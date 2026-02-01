@@ -1,13 +1,12 @@
 // File: app/rfadmin/question-mgmt/components/upload-tab.tsx
 // Created: 2026-02-01
-// Version: 2.0.0
-// RelationFlips™ - CSV Upload Tab Component with File Upload
+// Version: 3.0.0
+// RelationFlips™ - Markdown Upload Tab Component
 
 'use client';
 
 import { useState, useRef } from 'react';
-import { Upload, Download, FileSpreadsheet, AlertCircle, CheckCircle2, X, AlertTriangle } from 'lucide-react';
-import Papa from 'papaparse';
+import { Upload, Download, FileText, AlertCircle, CheckCircle2, X, AlertTriangle } from 'lucide-react';
 
 interface ParsedQuestion {
   question_text: string;
@@ -30,6 +29,44 @@ const VALID_FOUNDATIONS = ['trust', 'communication', 'intimacy', 'safety', 'boun
 const VALID_VIBES = ['chill', 'bold', 'wild'];
 const VALID_PLAYER_NUMBERS = ['both', 'couples', 'group'];
 
+function parseMarkdownQuestions(markdownContent: string): ParsedQuestion[] {
+  // Split by --- dividers
+  const blocks = markdownContent.split(/---+/);
+  const questions: ParsedQuestion[] = [];
+
+  for (const block of blocks) {
+    const trimmedBlock = block.trim();
+
+    // Skip empty blocks and header sections
+    if (!trimmedBlock || trimmedBlock.startsWith('#') || trimmedBlock.startsWith('Upload instructions')) {
+      continue;
+    }
+
+    // Parse key-value pairs
+    const lines = trimmedBlock.split('\n');
+    const question: any = {};
+
+    for (const line of lines) {
+      const colonIndex = line.indexOf(':');
+      if (colonIndex === -1) continue;
+
+      const key = line.substring(0, colonIndex).trim();
+      const value = line.substring(colonIndex + 1).trim();
+
+      if (key && value) {
+        question[key] = value;
+      }
+    }
+
+    // Only add if has question_text (skip empty templates)
+    if (question.question_text) {
+      questions.push(question as ParsedQuestion);
+    }
+  }
+
+  return questions;
+}
+
 export function UploadTab() {
   const [isDownloading, setIsDownloading] = useState(false);
   const [uploadedFile, setUploadedFile] = useState<File | null>(null);
@@ -42,18 +79,17 @@ export function UploadTab() {
   const handleDownloadTemplate = async () => {
     setIsDownloading(true);
     try {
-      const response = await fetch('/api/admin/questions/template');
+      const response = await fetch('/api/admin/questions/template-md');
 
       if (!response.ok) {
         throw new Error('Failed to download template');
       }
 
-      // Get the blob and create download link
       const blob = await response.blob();
       const url = window.URL.createObjectURL(blob);
       const a = document.createElement('a');
       a.href = url;
-      a.download = `relationflips-questions-template-${new Date().toISOString().split('T')[0]}.csv`;
+      a.download = `relationflips-questions-${new Date().toISOString().split('T')[0]}.md`;
       document.body.appendChild(a);
       a.click();
       window.URL.revokeObjectURL(url);
@@ -69,120 +105,63 @@ export function UploadTab() {
   const validateQuestion = (question: ParsedQuestion, rowIndex: number): ValidationError[] => {
     const errors: ValidationError[] = [];
 
-    // question_text is required
     if (!question.question_text) {
-      errors.push({
-        row: rowIndex,
-        field: 'question_text',
-        message: 'question_text is required'
-      });
+      errors.push({ row: rowIndex, field: 'question_text', message: 'question_text is required' });
     }
 
-    // Foundation is required and must be valid
     if (!question.foundation) {
-      errors.push({
-        row: rowIndex,
-        field: 'foundation',
-        message: 'Foundation is required'
-      });
+      errors.push({ row: rowIndex, field: 'foundation', message: 'Foundation is required' });
     } else if (!VALID_FOUNDATIONS.includes(question.foundation)) {
-      errors.push({
-        row: rowIndex,
-        field: 'foundation',
-        message: `Invalid foundation. Must be one of: ${VALID_FOUNDATIONS.join(', ')}`
-      });
+      errors.push({ row: rowIndex, field: 'foundation', message: `Invalid foundation. Must be one of: ${VALID_FOUNDATIONS.join(', ')}` });
     }
 
-    // Vibe is required and must be valid
     if (!question.vibe) {
-      errors.push({
-        row: rowIndex,
-        field: 'vibe',
-        message: 'Vibe is required'
-      });
+      errors.push({ row: rowIndex, field: 'vibe', message: 'Vibe is required' });
     } else if (!VALID_VIBES.includes(question.vibe)) {
-      errors.push({
-        row: rowIndex,
-        field: 'vibe',
-        message: `Invalid vibe. Must be: chill, bold, or wild`
-      });
+      errors.push({ row: rowIndex, field: 'vibe', message: `Invalid vibe. Must be: chill, bold, or wild` });
     }
 
-    // Player number validation
     if (question.player_number && !VALID_PLAYER_NUMBERS.includes(question.player_number)) {
-      errors.push({
-        row: rowIndex,
-        field: 'player_number',
-        message: `Invalid player_number. Must be: both, couples, or group`
-      });
+      errors.push({ row: rowIndex, field: 'player_number', message: `Invalid player_number. Must be: both, couples, or group` });
     }
 
-    // Character count validation
     const charCount = parseInt(question.character_count);
     if (isNaN(charCount) || charCount > 180) {
-      errors.push({
-        row: rowIndex,
-        field: 'character_count',
-        message: 'Character count must be a number ≤180'
-      });
+      errors.push({ row: rowIndex, field: 'character_count', message: 'Character count must be a number ≤180' });
     }
 
-    // Why it matters validation
     if (!question.why_it_matters) {
-      errors.push({
-        row: rowIndex,
-        field: 'why_it_matters',
-        message: 'why_it_matters is required'
-      });
+      errors.push({ row: rowIndex, field: 'why_it_matters', message: 'why_it_matters is required' });
     } else if (question.why_it_matters.length < 20 || question.why_it_matters.length > 100) {
-      errors.push({
-        row: rowIndex,
-        field: 'why_it_matters',
-        message: 'why_it_matters must be 20-100 characters'
-      });
+      errors.push({ row: rowIndex, field: 'why_it_matters', message: 'why_it_matters must be 20-100 characters' });
     }
 
     return errors;
   };
 
-  const handleFileSelect = (file: File) => {
-    if (!file.name.endsWith('.csv')) {
-      alert('Please upload a CSV file');
+  const handleFileSelect = async (file: File) => {
+    if (!file.name.endsWith('.md')) {
+      alert('Please upload a Markdown (.md) file');
       return;
     }
 
     setUploadedFile(file);
     setUploadSuccess(false);
 
-    // Parse CSV
-    Papa.parse(file, {
-      header: true,
-      skipEmptyLines: true,
-      comments: '#',
-      complete: (results) => {
-        const questions = results.data as ParsedQuestion[];
+    // Read file content
+    const content = await file.text();
+    const questions = parseMarkdownQuestions(content);
 
-        // Filter out any empty rows
-        const validQuestions = questions.filter(q =>
-          q.question_text || q.foundation
-        );
+    setParsedData(questions);
 
-        setParsedData(validQuestions);
-
-        // Validate all questions
-        const allErrors: ValidationError[] = [];
-        validQuestions.forEach((question, index) => {
-          const errors = validateQuestion(question, index + 1);
-          allErrors.push(...errors);
-        });
-
-        setValidationErrors(allErrors);
-      },
-      error: (error) => {
-        console.error('Parse error:', error);
-        alert('Failed to parse CSV file. Please check the format.');
-      }
+    // Validate all questions
+    const allErrors: ValidationError[] = [];
+    questions.forEach((question, index) => {
+      const errors = validateQuestion(question, index + 1);
+      allErrors.push(...errors);
     });
+
+    setValidationErrors(allErrors);
   };
 
   const handleDragOver = (e: React.DragEvent) => {
@@ -223,14 +202,21 @@ export function UploadTab() {
       return;
     }
 
+    if (!uploadedFile) {
+      alert('No file uploaded');
+      return;
+    }
+
     setIsUploading(true);
     try {
-      const response = await fetch('/api/admin/questions/upload', {
+      const content = await uploadedFile.text();
+
+      const response = await fetch('/api/admin/questions/upload-md', {
         method: 'POST',
         headers: {
           'Content-Type': 'application/json',
         },
-        body: JSON.stringify({ questions: parsedData }),
+        body: JSON.stringify({ content }),
       });
 
       if (!response.ok) {
@@ -242,7 +228,6 @@ export function UploadTab() {
       setUploadSuccess(true);
       alert(`Successfully imported ${result.imported} questions!`);
 
-      // Clear the form after success
       setTimeout(() => {
         handleRemoveFile();
       }, 2000);
@@ -258,21 +243,12 @@ export function UploadTab() {
     <div className="space-y-6">
       {/* Header */}
       <div className="bg-white rounded-lg border border-gray-200 p-6">
-        <div className="flex items-start gap-4">
-          <div className="flex-shrink-0">
-            <div className="w-12 h-12 bg-coral-100 rounded-full flex items-center justify-center">
-              <Upload className="w-6 h-6 text-coral-600" />
-            </div>
-          </div>
-          <div className="flex-1">
-            <h2 className="text-xl font-semibold text-gray-900 mb-2">
-              Bulk Question Upload
-            </h2>
-            <p className="text-gray-600">
-              Upload questions in bulk using CSV. Perfect for working with Claude or other AI tools to generate question batches.
-            </p>
-          </div>
-        </div>
+        <h2 className="text-xl font-semibold text-gray-900 mb-2">
+          Bulk Question Upload (Markdown)
+        </h2>
+        <p className="text-gray-600">
+          Download the markdown template, fill it with questions (using Claude or any text editor), then upload to import in bulk.
+        </p>
       </div>
 
       {/* Step 1: Download Template */}
@@ -283,37 +259,36 @@ export function UploadTab() {
           </div>
           <div className="flex-1">
             <h3 className="text-lg font-semibold text-gray-900 mb-2">
-              Download CSV Template
+              Download Markdown Template
             </h3>
             <p className="text-gray-600 mb-4">
-              Start by downloading our CSV template. It includes example questions and detailed instructions for each column.
+              Get the structured markdown template with example questions and instructions.
             </p>
 
             <button
               onClick={handleDownloadTemplate}
               disabled={isDownloading}
-              className="inline-flex items-center gap-2 px-4 py-2 bg-coral-500 text-white rounded-lg hover:bg-coral-600 disabled:opacity-50 disabled:cursor-not-allowed transition-colors"
+              className="px-6 py-3 bg-coral-500 text-white rounded-lg hover:bg-coral-600 disabled:opacity-50 disabled:cursor-not-allowed transition-colors flex items-center gap-2 font-medium"
             >
               {isDownloading ? (
                 <>
-                  <div className="animate-spin rounded-full h-4 w-4 border-2 border-white border-t-transparent"></div>
+                  <div className="animate-spin rounded-full h-5 w-5 border-2 border-white border-t-transparent"></div>
                   <span>Downloading...</span>
                 </>
               ) : (
                 <>
-                  <Download className="w-4 h-4" />
-                  <span>Download Template</span>
+                  <Download className="w-5 h-5" />
+                  <span>Download Markdown Template (.md)</span>
                 </>
               )}
             </button>
 
-            {/* Template info */}
             <div className="mt-4 bg-gray-50 rounded-lg p-4">
               <h4 className="text-sm font-semibold text-gray-900 mb-2">Template Includes:</h4>
               <ul className="space-y-1 text-sm text-gray-600">
                 <li className="flex items-center gap-2">
                   <CheckCircle2 className="w-4 h-4 text-green-600 flex-shrink-0" />
-                  <span>8 required columns with detailed instructions</span>
+                  <span>8 required fields with detailed instructions</span>
                 </li>
                 <li className="flex items-center gap-2">
                   <CheckCircle2 className="w-4 h-4 text-green-600 flex-shrink-0" />
@@ -321,11 +296,11 @@ export function UploadTab() {
                 </li>
                 <li className="flex items-center gap-2">
                   <CheckCircle2 className="w-4 h-4 text-green-600 flex-shrink-0" />
-                  <span>Valid values for foundation, vibe, and player_number</span>
+                  <span>Simple key:value format (no CSV escaping issues)</span>
                 </li>
                 <li className="flex items-center gap-2">
                   <CheckCircle2 className="w-4 h-4 text-green-600 flex-shrink-0" />
-                  <span>Character count guidelines (max 180)</span>
+                  <span>Human-readable structure perfect for Claude</span>
                 </li>
               </ul>
             </div>
@@ -333,18 +308,18 @@ export function UploadTab() {
         </div>
       </div>
 
-      {/* Step 2: Fill Out Template */}
+      {/* Step 2: Fill Template */}
       <div className="bg-white rounded-lg border border-gray-200 p-6">
         <div className="flex items-start gap-4">
-          <div className="flex-shrink-0 w-8 h-8 bg-gray-300 text-white rounded-full flex items-center justify-center font-semibold text-sm">
+          <div className="flex-shrink-0 w-8 h-8 bg-coral-500 text-white rounded-full flex items-center justify-center font-semibold text-sm">
             2
           </div>
           <div className="flex-1">
             <h3 className="text-lg font-semibold text-gray-900 mb-2">
-              Fill Out Questions
+              Fill Out Template
             </h3>
             <p className="text-gray-600 mb-4">
-              Use Claude, ChatGPT, or any tool to generate questions, then paste into the CSV template. Follow the v5.1 Elite prompt guidelines.
+              Use Claude, any text editor, or markdown editor to fill in questions. Delete the example questions when done.
             </p>
 
             <div className="bg-blue-50 border border-blue-200 rounded-lg p-4">
@@ -353,13 +328,10 @@ export function UploadTab() {
                 <div className="text-sm">
                   <p className="font-semibold text-blue-900 mb-1">Pro Tip - Use Claude to Generate Questions:</p>
                   <p className="text-blue-700 mb-2">
-                    We've created a specialized prompt for generating questions in CSV format. Copy it from:
+                    Copy the markdown template into Claude and ask it to generate questions. It will output questions in the same format you can paste back.
                   </p>
-                  <code className="text-xs bg-blue-100 px-2 py-1 rounded block mb-2">
-                    /docs/prompts/csv-generation-prompt-v1.txt
-                  </code>
                   <p className="text-blue-700">
-                    Paste the prompt into Claude, specify your request (e.g., "10 trust questions, bold vibe"), and Claude outputs CSV rows you can paste directly into your template. See full workflow guide in csv-generation-workflow.md
+                    Example prompt: "Generate 10 trust questions with 60% chill, 30% bold, 10% wild vibes in the same markdown format"
                   </p>
                 </div>
               </div>
@@ -381,7 +353,7 @@ export function UploadTab() {
         </div>
       </div>
 
-      {/* Step 3: Upload CSV File */}
+      {/* Step 3: Upload */}
       <div className="bg-white rounded-lg border border-gray-200 p-6">
         <div className="flex items-start gap-4">
           <div className="flex-shrink-0 w-8 h-8 bg-coral-500 text-white rounded-full flex items-center justify-center font-semibold text-sm">
@@ -389,13 +361,12 @@ export function UploadTab() {
           </div>
           <div className="flex-1">
             <h3 className="text-lg font-semibold text-gray-900 mb-2">
-              Upload CSV File
+              Upload Markdown File
             </h3>
             <p className="text-gray-600 mb-4">
-              Drag and drop your filled CSV file, or click to browse. The system will validate all questions before importing.
+              Drag and drop your filled markdown file, or click to browse. The system will validate all questions before importing.
             </p>
 
-            {/* File Upload Zone */}
             {!uploadedFile ? (
               <div
                 onDragOver={handleDragOver}
@@ -406,16 +377,16 @@ export function UploadTab() {
                 <input
                   ref={fileInputRef}
                   type="file"
-                  accept=".csv"
+                  accept=".md"
                   onChange={handleFileInputChange}
                   className="hidden"
                 />
-                <FileSpreadsheet className="w-12 h-12 text-gray-400 mx-auto mb-3" />
+                <FileText className="w-12 h-12 text-gray-400 mx-auto mb-3" />
                 <p className="text-gray-700 font-medium mb-1">
-                  Drop your CSV file here, or click to browse
+                  Drop your markdown file here, or click to browse
                 </p>
                 <p className="text-gray-500 text-sm">
-                  Supports .csv files only
+                  Supports .md files only
                 </p>
               </div>
             ) : (
@@ -424,7 +395,7 @@ export function UploadTab() {
                 <div className="bg-gray-50 border border-gray-200 rounded-lg p-4">
                   <div className="flex items-center justify-between">
                     <div className="flex items-center gap-3">
-                      <FileSpreadsheet className="w-8 h-8 text-green-600" />
+                      <FileText className="w-8 h-8 text-green-600" />
                       <div>
                         <p className="font-medium text-gray-900">{uploadedFile.name}</p>
                         <p className="text-sm text-gray-500">
@@ -453,7 +424,7 @@ export function UploadTab() {
                         <div className="space-y-1 max-h-48 overflow-y-auto">
                           {validationErrors.slice(0, 10).map((error, idx) => (
                             <p key={idx} className="text-sm text-red-700">
-                              <strong>Row {error.row}, {error.field}:</strong> {error.message}
+                              <strong>Question {error.row}, {error.field}:</strong> {error.message}
                             </p>
                           ))}
                           {validationErrors.length > 10 && (
@@ -493,7 +464,7 @@ export function UploadTab() {
                     <table className="min-w-full divide-y divide-gray-200">
                       <thead className="bg-gray-50">
                         <tr>
-                          <th className="px-3 py-2 text-left text-xs font-medium text-gray-500 uppercase">Row</th>
+                          <th className="px-3 py-2 text-left text-xs font-medium text-gray-500 uppercase">#</th>
                           <th className="px-3 py-2 text-left text-xs font-medium text-gray-500 uppercase">Question</th>
                           <th className="px-3 py-2 text-left text-xs font-medium text-gray-500 uppercase">Foundation</th>
                           <th className="px-3 py-2 text-left text-xs font-medium text-gray-500 uppercase">Vibe</th>
@@ -571,12 +542,12 @@ export function UploadTab() {
             A: All uploaded questions are imported with <code className="bg-gray-200 px-1 rounded">content_status: draft</code>. You can review and edit them in the Browse tab before publishing.
           </p>
           <p>
-            <strong>Q: What if my CSV has errors?</strong><br />
-            A: The upload validator will show you exactly which rows have issues and what needs to be fixed. No questions are imported until all validation passes.
+            <strong>Q: Why markdown instead of CSV?</strong><br />
+            A: Markdown is easier to read and edit, no escaping issues with commas or quotes, works perfectly with Claude, and is more human-friendly for bulk editing.
           </p>
           <p>
             <strong>Q: What about directed questions with [HOST]/[GUEST] tokens?</strong><br />
-            A: Directed questions are managed separately. The CSV upload is for universal questions only (answered by anyone). Directed questions use a different system in the app.
+            A: Directed questions are managed separately. The markdown upload is for universal questions only (answered by anyone). Directed questions use a different system in the app.
           </p>
         </div>
       </div>
