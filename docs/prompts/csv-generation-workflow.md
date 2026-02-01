@@ -1,4 +1,19 @@
-# RelationFlips CSV Generation Workflow - Elite Prompt
+# ⚠️ DEPRECATED: CSV Generation Workflow
+
+**This guide is no longer maintained. RelationFlips now uses Markdown format for uploads.**
+
+👉 **Use the new guide:** `/docs/prompts/markdown-generation-workflow.md`
+👉 **Use the new prompt:** `/docs/prompts/markdown-generation-prompt-v1.txt`
+
+**Why we switched:**
+- No CSV escaping issues (commas, quotes)
+- Human-readable format
+- Better for Claude generation
+- Easier to debug and maintain
+
+---
+
+# RelationFlips CSV Generation Workflow - Elite Prompt (LEGACY)
 
 This prompt is designed to work with Claude (or other LLMs) to generate question batches that can be directly pasted into the CSV upload template.
 
