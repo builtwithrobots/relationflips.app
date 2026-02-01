@@ -132,8 +132,8 @@ export function UploadTab() {
 
     if (!question.why_it_matters) {
       errors.push({ row: rowIndex, field: 'why_it_matters', message: 'why_it_matters is required' });
-    } else if (question.why_it_matters.length < 20 || question.why_it_matters.length > 100) {
-      errors.push({ row: rowIndex, field: 'why_it_matters', message: 'why_it_matters must be 20-100 characters' });
+    } else if (question.why_it_matters.length < 30 || question.why_it_matters.length > 200) {
+      errors.push({ row: rowIndex, field: 'why_it_matters', message: 'why_it_matters must be 30-200 characters' });
     }
 
     return errors;
@@ -350,7 +350,7 @@ export function UploadTab() {
                 <li><strong>foundation</strong> - must be valid foundation name</li>
                 <li><strong>vibe</strong> - chill, bold, or wild (ensure variety)</li>
                 <li><strong>character_count</strong> - max 180 characters</li>
-                <li><strong>why_it_matters</strong> - 20-100 chars, friend tone (not academic)</li>
+                <li><strong>why_it_matters</strong> - 30-200 chars, relationship coach tone with psychological insight</li>
                 <li><strong>player_number</strong> - both, couples, or group (default: both)</li>
                 <li><strong>target_audience</strong> - social, dating, engaged, married, or single (default: social)</li>
               </ul>
