@@ -143,9 +143,9 @@ export async function POST(request: NextRequest) {
     // ============================================================================
 
     const { data, error } = await supabase
-      .from('conversation_questions')
+      .from('questions')
       .insert(transformedQuestions)
-      .select('id, question_text, template_if_directed');
+      .select('id, question_text');
 
     if (error) {
       console.error('[Upload API] Database error:', error);
