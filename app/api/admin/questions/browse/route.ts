@@ -35,7 +35,7 @@ export async function GET(request: NextRequest) {
     while (hasMore) {
       const { data: batch, error } = await supabase
         .from('questions')
-        .select('id, question_text, foundation, vibe, directed, character_count, combo_key, relationship_stage, template_if_directed, created_at, is_sandbox_curated, content_status')
+        .select('id, question_text, foundation, vibe, directed, character_count, combo_key, relationship_stage, template_if_directed, created_at, is_sandbox_curated, content_status, why_it_matters')
         .order('created_at', { ascending: false })
         .range(offset, offset + BATCH_SIZE - 1);
 

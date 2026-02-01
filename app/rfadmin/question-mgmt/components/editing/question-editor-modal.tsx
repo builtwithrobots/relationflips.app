@@ -24,6 +24,7 @@ interface Question {
   template_if_directed: string | null;
   content_status?: string;
   is_sandbox_curated?: boolean;
+  why_it_matters?: string;
 }
 
 interface ChatMessage {
@@ -70,6 +71,7 @@ export function QuestionEditorModal({ question, onClose, onSave }: QuestionEdito
   const [editedRelationshipStages, setEditedRelationshipStages] = useState<string[]>(
     question.relationship_stage || ['universal']
   );
+  const [editedWhyItMatters, setEditedWhyItMatters] = useState(question.why_it_matters || '');
   
   // Chat state
   const [userInput, setUserInput] = useState('');
@@ -92,7 +94,8 @@ export function QuestionEditorModal({ question, onClose, onSave }: QuestionEdito
     editedVibe !== question.vibe ||
     JSON.stringify(editedRelationshipStages) !== JSON.stringify(question.relationship_stage || ['universal']) ||
     isDirected !== (question.directed === 'true') ||
-    editedStatus !== getInitialStatus();
+    editedStatus !== getInitialStatus() ||
+    editedWhyItMatters !== (question.why_it_matters || '');
 
   // Get current question text for display
   const currentText = isDirected ? editedTemplate : editedQuestionText;
@@ -171,6 +174,7 @@ export function QuestionEditorModal({ question, onClose, onSave }: QuestionEdito
     setEditedRelationshipStages(question.relationship_stage || ['universal']);
     setIsDirected(question.directed === 'true');
     setEditedStatus(getInitialStatus());
+    setEditedWhyItMatters(question.why_it_matters || '');
     setChatHistory([]);
     setUserInput('');
   };
@@ -189,6 +193,7 @@ export function QuestionEditorModal({ question, onClose, onSave }: QuestionEdito
         vibe: editedVibe,
         relationship_stage: editedRelationshipStages,
         directed: isDirected ? 'true' : null,
+        why_it_matters: editedWhyItMatters,
       };
 
       // Map status to database fields
@@ -412,6 +417,33 @@ export function QuestionEditorModal({ question, onClose, onSave }: QuestionEdito
                   label="Relationship Stages *"
                   helpText="Select all life stages where this question is relevant"
                 />
+
+                {/* Why It Matters */}
+                <div>
+                  <label className="block text-sm font-medium text-gray-700 mb-2">
+                    Why It Matters (30-250 characters)
+                  </label>
+                  <textarea
+                    value={editedWhyItMatters}
+                    onChange={(e) => setEditedWhyItMatters(e.target.value)}
+                    className="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-coral-500 resize-none"
+                    rows={3}
+                    placeholder="Relationship coach insight about what this question reveals..."
+                    maxLength={250}
+                  />
+                  <div className="flex justify-between mt-1">
+                    <p className="text-xs text-gray-500">
+                      Psychological depth with relationship coach voice
+                    </p>
+                    <p className={`text-xs ${
+                      editedWhyItMatters.length < 30 ? 'text-red-500' :
+                      editedWhyItMatters.length > 250 ? 'text-red-500' :
+                      'text-gray-500'
+                    }`}>
+                      {editedWhyItMatters.length}/250
+                    </p>
+                  </div>
+                </div>
               </div>
             </div>
 
