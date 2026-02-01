@@ -43,7 +43,7 @@ Required fields:
 - foundation: trust, communication, intimacy, safety, boundaries, respect, playfulness, vision, honesty, humor, emotional_intelligence, integrity
 - vibe: chill (entry level), bold (peeling layers), wild (exploring complexity)
 - character_count: Max 180 characters
-- why_it_matters: 30-200 characters, relationship coach voice with psychological insight
+- why_it_matters: 30-250 characters, relationship coach voice with psychological insight
 
 Optional fields:
 - player_number: both, couples, group (default: both)

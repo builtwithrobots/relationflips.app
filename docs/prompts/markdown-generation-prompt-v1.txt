@@ -10,7 +10,7 @@ question_text: [Your question here]
 foundation: [foundation name]
 vibe: [chill/bold/wild]
 character_count: [number]
-why_it_matters: [30-200 char insight grounded in psychology/therapy]
+why_it_matters: [30-250 char insight grounded in psychology/therapy]
 player_number: [both/couples/group]
 target_audience: [social/dating/engaged/married/single]
 notes: [optional notes]
@@ -121,7 +121,7 @@ This is where we demonstrate psychological depth WITHOUT academic jargon.
 - Start with what the question reveals/uncovers/exposes
 - Connect to broader relationship pattern or psychological principle
 - Keep it conversational but insightful
-- 30-200 characters (increased for depth)
+- 30-250 characters (room for psychological depth)
 - Sound like Esther Perel meets your wise friend
 
 # MANDATORY ENFORCEMENT (Count before submitting):
@@ -217,7 +217,7 @@ notes: Peeling layers
 ✓ At least 3 bold/wild per 10
 ✓ NO "Like", NO "So" openers, NO em-dashes
 ✓ All ≤180 characters
-✓ why_it_matters is 30-200 chars with psychological depth
+✓ why_it_matters is 30-250 chars with psychological depth
 ✓ Relationship coach voice (warm + insightful, not academic)
 ✓ Length serves question (short when punchy, long when needed)
 ✓ Markdown format with --- dividers
