@@ -29,6 +29,7 @@ interface Question {
   template_if_directed: string | null;
   is_sandbox_curated?: boolean;
   content_status?: string;
+  why_it_matters?: string;
 }
 
 interface RelationshipStage {
@@ -51,6 +52,7 @@ export function BrowseTab() {
     checkbox: 50,
     edit: 80,
     question: 400,
+    why_it_matters: 300,
     type: 120,
     foundation: 150,
     vibe: 100,

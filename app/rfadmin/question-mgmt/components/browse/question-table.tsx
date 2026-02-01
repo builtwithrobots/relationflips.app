@@ -24,6 +24,7 @@ interface Question {
   template_if_directed: string | null;
   is_sandbox_curated?: boolean;
   content_status?: string;
+  why_it_matters?: string;
 }
 
 interface QuestionTableProps {
@@ -33,6 +34,7 @@ interface QuestionTableProps {
     checkbox: number;
     edit: number;
     question: number;
+    why_it_matters: number;
     type: number;
     foundation: number;
     vibe: number;
@@ -147,8 +149,8 @@ export function QuestionTable({
               </th>
 
               {/* Question */}
-              <th 
-                scope="col" 
+              <th
+                scope="col"
                 className="relative px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider bg-gray-50"
                 style={{ width: `${columnWidths.question}px` }}
               >
@@ -156,6 +158,21 @@ export function QuestionTable({
                 <div
                   className="absolute top-0 right-0 h-full w-1 cursor-col-resize hover:bg-coral-300 group"
                   onMouseDown={(e) => handleMouseDown('question', e)}
+                >
+                  <GripVertical className="w-3 h-3 text-gray-400 group-hover:text-coral-500 absolute top-1/2 -translate-y-1/2 -translate-x-1/2" />
+                </div>
+              </th>
+
+              {/* Why It Matters */}
+              <th
+                scope="col"
+                className="relative px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider bg-gray-50"
+                style={{ width: `${columnWidths.why_it_matters}px` }}
+              >
+                Why It Matters
+                <div
+                  className="absolute top-0 right-0 h-full w-1 cursor-col-resize hover:bg-coral-300 group"
+                  onMouseDown={(e) => handleMouseDown('why_it_matters', e)}
                 >
                   <GripVertical className="w-3 h-3 text-gray-400 group-hover:text-coral-500 absolute top-1/2 -translate-y-1/2 -translate-x-1/2" />
                 </div>
@@ -308,6 +325,18 @@ export function QuestionTable({
                       </span>
                     )}
                   </div>
+                </td>
+
+                {/* Why It Matters */}
+                <td
+                  className="px-6 py-4 text-sm text-gray-600"
+                  style={{
+                    width: `${columnWidths.why_it_matters}px`,
+                    maxWidth: `${columnWidths.why_it_matters}px`
+                  }}
+                  title={question.why_it_matters || ''}
+                >
+                  <span className="truncate block">{question.why_it_matters || '-'}</span>
                 </td>
 
                 {/* Type */}
