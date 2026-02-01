@@ -11,16 +11,13 @@ import Papa from 'papaparse';
 
 interface ParsedQuestion {
   question_text: string;
-  template_if_directed: string;
-  directed: string;
   player_number: string;
   foundation: string;
   vibe: string;
   character_count: string;
   why_it_matters: string;
-  book_recommendation: string;
-  amazon_link: string;
   target_audience: string;
+  notes: string;
 }
 
 interface ValidationError {
@@ -72,21 +69,12 @@ export function UploadTab() {
   const validateQuestion = (question: ParsedQuestion, rowIndex: number): ValidationError[] => {
     const errors: ValidationError[] = [];
 
-    // Must have either question_text OR template_if_directed
-    if (!question.question_text && !question.template_if_directed) {
+    // question_text is required
+    if (!question.question_text) {
       errors.push({
         row: rowIndex,
-        field: 'question_text/template_if_directed',
-        message: 'Must provide either question_text or template_if_directed'
-      });
-    }
-
-    // If directed, must have template_if_directed and directed="true"
-    if (question.directed === 'true' && !question.template_if_directed) {
-      errors.push({
-        row: rowIndex,
-        field: 'template_if_directed',
-        message: 'Directed questions require template_if_directed'
+        field: 'question_text',
+        message: 'question_text is required'
       });
     }
 
@@ -176,7 +164,7 @@ export function UploadTab() {
 
         // Filter out any empty rows
         const validQuestions = questions.filter(q =>
-          q.question_text || q.template_if_directed || q.foundation
+          q.question_text || q.foundation
         );
 
         setParsedData(validQuestions);
@@ -325,11 +313,11 @@ export function UploadTab() {
               <ul className="space-y-1 text-sm text-gray-600">
                 <li className="flex items-center gap-2">
                   <CheckCircle2 className="w-4 h-4 text-green-600 flex-shrink-0" />
-                  <span>11 required columns with detailed instructions</span>
+                  <span>8 required columns with detailed instructions</span>
                 </li>
                 <li className="flex items-center gap-2">
                   <CheckCircle2 className="w-4 h-4 text-green-600 flex-shrink-0" />
-                  <span>3 example questions (1 universal, 1 directed, 1 short)</span>
+                  <span>3 example questions (variety in vibe and length)</span>
                 </li>
                 <li className="flex items-center gap-2">
                   <CheckCircle2 className="w-4 h-4 text-green-600 flex-shrink-0" />
@@ -363,9 +351,15 @@ export function UploadTab() {
               <div className="flex items-start gap-3">
                 <AlertCircle className="w-5 h-5 text-blue-600 flex-shrink-0 mt-0.5" />
                 <div className="text-sm">
-                  <p className="font-semibold text-blue-900 mb-1">Pro Tip:</p>
+                  <p className="font-semibold text-blue-900 mb-1">Pro Tip - Use Claude to Generate Questions:</p>
+                  <p className="text-blue-700 mb-2">
+                    We've created a specialized prompt for generating questions in CSV format. Copy it from:
+                  </p>
+                  <code className="text-xs bg-blue-100 px-2 py-1 rounded block mb-2">
+                    /docs/prompts/csv-generation-prompt-v1.txt
+                  </code>
                   <p className="text-blue-700">
-                    Use Claude Code with the v5.1 Elite prompt to generate question batches. Copy the JSON output and convert to CSV format, or manually fill the template.
+                    Paste the prompt into Claude, specify your request (e.g., "10 trust questions, bold vibe"), and Claude outputs CSV rows you can paste directly into your template. See full workflow guide in csv-generation-workflow.md
                   </p>
                 </div>
               </div>
@@ -374,11 +368,13 @@ export function UploadTab() {
             <div className="mt-4 space-y-2 text-sm text-gray-600">
               <p className="font-semibold text-gray-900">Required Fields:</p>
               <ul className="list-disc list-inside space-y-1 ml-2">
-                <li><strong>question_text</strong> OR <strong>template_if_directed</strong> (one required)</li>
+                <li><strong>question_text</strong> - the actual question (max 180 chars)</li>
                 <li><strong>foundation</strong> - must be valid foundation name</li>
-                <li><strong>vibe</strong> - chill, bold, or wild</li>
-                <li><strong>character_count</strong> - max 180 (excluding tokens)</li>
-                <li><strong>why_it_matters</strong> - 20-100 chars, friend tone</li>
+                <li><strong>vibe</strong> - chill, bold, or wild (ensure variety)</li>
+                <li><strong>character_count</strong> - max 180 characters</li>
+                <li><strong>why_it_matters</strong> - 20-100 chars, friend tone (not academic)</li>
+                <li><strong>player_number</strong> - both, couples, or group (default: both)</li>
+                <li><strong>target_audience</strong> - social, dating, engaged, married, or single (default: social)</li>
               </ul>
             </div>
           </div>
@@ -509,7 +505,7 @@ export function UploadTab() {
                           <tr key={idx} className="hover:bg-gray-50">
                             <td className="px-3 py-2 text-sm text-gray-500">{idx + 1}</td>
                             <td className="px-3 py-2 text-sm text-gray-900 max-w-md truncate">
-                              {question.question_text || question.template_if_directed}
+                              {question.question_text}
                             </td>
                             <td className="px-3 py-2 text-sm text-gray-600">{question.foundation}</td>
                             <td className="px-3 py-2 text-sm">
@@ -575,12 +571,12 @@ export function UploadTab() {
             A: All uploaded questions are imported with <code className="bg-gray-200 px-1 rounded">content_status: draft</code>. You can review and edit them in the Browse tab before publishing.
           </p>
           <p>
-            <strong>Q: How do I format directed questions?</strong><br />
-            A: Use [HOST] and [GUEST] tokens in the <code className="bg-gray-200 px-1 rounded">template_if_directed</code> column. Leave <code className="bg-gray-200 px-1 rounded">question_text</code> empty and set <code className="bg-gray-200 px-1 rounded">directed: true</code>.
-          </p>
-          <p>
             <strong>Q: What if my CSV has errors?</strong><br />
             A: The upload validator will show you exactly which rows have issues and what needs to be fixed. No questions are imported until all validation passes.
+          </p>
+          <p>
+            <strong>Q: What about directed questions with [HOST]/[GUEST] tokens?</strong><br />
+            A: Directed questions are managed separately. The CSV upload is for universal questions only (answered by anyone). Directed questions use a different system in the app.
           </p>
         </div>
       </div>
