@@ -363,9 +363,15 @@ export function UploadTab() {
               <div className="flex items-start gap-3">
                 <AlertCircle className="w-5 h-5 text-blue-600 flex-shrink-0 mt-0.5" />
                 <div className="text-sm">
-                  <p className="font-semibold text-blue-900 mb-1">Pro Tip:</p>
+                  <p className="font-semibold text-blue-900 mb-1">Pro Tip - Use Claude to Generate Questions:</p>
+                  <p className="text-blue-700 mb-2">
+                    We've created a specialized prompt for generating questions in CSV format. Copy it from:
+                  </p>
+                  <code className="text-xs bg-blue-100 px-2 py-1 rounded block mb-2">
+                    /docs/prompts/csv-generation-prompt-v1.txt
+                  </code>
                   <p className="text-blue-700">
-                    Use Claude Code with the v5.1 Elite prompt to generate question batches. Copy the JSON output and convert to CSV format, or manually fill the template.
+                    Paste the prompt into Claude, specify your request (e.g., "10 trust questions, bold vibe"), and Claude outputs CSV rows you can paste directly into your template. See full workflow guide in csv-generation-workflow.md
                   </p>
                 </div>
               </div>
