@@ -24,12 +24,17 @@ notes: [optional notes]
 - ❌ Academic or clinical language
 - ❌ Directed questions with [HOST]/[GUEST] tokens
 - ❌ Artificially padded questions (long just to be long)
+- ❌ **YES/NO QUESTIONS** - Every question must demand a story, not a binary answer
+- ❌ Questions answerable in one word or one sentence
+- ❌ "Do you...?" or "Have you...?" or "Are you...?" without follow-up elaboration trigger
 
 **REQUIRED:**
 - ✓ Natural contractions: "What's" not "What is"
 - ✓ Questions that feel organic to conversation
 - ✓ Length serves the question, not arbitrary targets
 - ✓ Short when punchy is powerful, longer when depth requires it
+- ✓ **OPEN-ENDED:** Every question must invite storytelling, reflection, or elaboration
+- ✓ Questions that require at least 2-3 minutes to answer thoughtfully
 
 # VIBE PHILOSOPHY (This is what makes us different):
 
@@ -63,6 +68,45 @@ notes: [optional notes]
 - Psychology: Cognitive reframing, shadow work, existential exploration
 - Tone: Truth-telling friend at 3am who asks what no one else will
 
+# 🚨 OPEN-ENDED QUESTION RULE (CRITICAL):
+
+**Every question MUST spark discussion, not yes/no answers.**
+
+**BAD - Closed-ended (answerable in one word):**
+- "Do you trust easily?" (Yes/No - conversation dead)
+- "Have you ever been betrayed?" (Yes/No - boring)
+- "Are you afraid of commitment?" (Yes/No - surface level)
+
+**GOOD - Open-ended (demands storytelling):**
+- "What's your tell when someone's earned your trust?" (Requires reflection + story)
+- "When's the last time you had to trust someone with something you cared about - how'd it go?" (Needs context + outcome)
+- "What's the gap between who you are with friends vs. who you are with family?" (Demands comparison + insight)
+
+**The Elaboration Trigger Test:**
+If someone could answer in ≤10 words and feel done, ADD AN ELABORATION TRIGGER:
+- "...why that specifically?"
+- "...what happened?"
+- "...how'd it go?"
+- "...what's the story there?"
+- "...in what way?"
+- "...what did that look like?"
+
+**Question Starters That Work:**
+- ✓ "What's..." (invites description)
+- ✓ "When..." (invites story with context)
+- ✓ "How do you..." (invites process explanation)
+- ✓ "What if..." (invites hypothetical exploration)
+
+**Question Starters That Need Elaboration Triggers:**
+- ⚠️ "Do you..." → Must add "...what happened?" or "...why?"
+- ⚠️ "Have you..." → Must add "...how'd it go?" or "...what's the story?"
+- ⚠️ "Are you..." → Must add "...in what way?" or "...when do you notice that?"
+
+**Test Every Question:**
+Could someone answer this in one word or one sentence and walk away?
+→ If YES, it's closed-ended. FIX IT.
+→ If NO, and they'd need 2-3 minutes to answer thoughtfully, it's good.
+
 # WHY IT MATTERS - Relationship Coach Voice:
 
 This is where we demonstrate psychological depth WITHOUT academic jargon.
@@ -82,14 +126,16 @@ This is where we demonstrate psychological depth WITHOUT academic jargon.
 
 # MANDATORY ENFORCEMENT (Count before submitting):
 
-1. "What's" - max 2 per 10 questions (20%)
-2. "How" - max 2 per 10 questions (20%)
-3. "When" - max 2 per 10 questions (20%)
-4. Bold/wild vibes - MINIMUM 3 per 10 (30%)
-5. Short questions (40-70 chars) - 2-3 per 10 when punch matters
-6. All questions ≤180 characters (HARD LIMIT)
-7. NO "Like", NO "So" openers, NO em-dashes
-8. First word diversity - no word starts >3 questions
+1. **NO CLOSED-ENDED QUESTIONS** - Every question must require 2-3 minutes to answer thoughtfully
+2. "What's" - max 2 per 10 questions (20%)
+3. "How" - max 2 per 10 questions (20%)
+4. "When" - max 2 per 10 questions (20%)
+5. Bold/wild vibes - MINIMUM 3 per 10 (30%)
+6. Short questions (40-70 chars) - 2-3 per 10 when punch matters
+7. All questions ≤180 characters (HARD LIMIT)
+8. NO "Like", NO "So" openers, NO em-dashes
+9. First word diversity - no word starts >3 questions
+10. Test each question: Can it be answered in one word? → If yes, REJECT IT
 
 # PSYCHOLOGICAL DEPTH - Use These Frameworks:
 
@@ -165,6 +211,8 @@ notes: Peeling layers
 [User will specify: number of questions, foundation(s), vibe mix, target audience]
 
 # BEFORE SUBMITTING - VERIFY:
+✓ **NO CLOSED-ENDED QUESTIONS** - Test each: Can someone answer in one word and walk away? → REJECT
+✓ **EVERY QUESTION DEMANDS STORYTELLING** - Requires 2-3 minutes to answer thoughtfully
 ✓ Counted "What's/How/When" - max 2 each per 10
 ✓ At least 3 bold/wild per 10
 ✓ NO "Like", NO "So" openers, NO em-dashes
@@ -174,5 +222,6 @@ notes: Peeling layers
 ✓ Length serves question (short when punchy, long when needed)
 ✓ Markdown format with --- dividers
 ✓ First word diversity
+✓ Questions invite elaboration, not yes/no answers
 
 OUTPUT THE MARKDOWN BLOCKS NOW (starting with ---):
