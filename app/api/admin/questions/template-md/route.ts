@@ -39,11 +39,11 @@ Upload instructions:
 4. Upload to Question Management
 
 Required fields:
-- question_text: The actual question (max 180 chars)
+- question_text: The actual question (max 180 chars, no "Like" or "So" openers, no em-dashes)
 - foundation: trust, communication, intimacy, safety, boundaries, respect, playfulness, vision, honesty, humor, emotional_intelligence, integrity
-- vibe: chill, bold, wild (ensure variety - avoid all chill)
+- vibe: chill (entry level), bold (peeling layers), wild (exploring complexity)
 - character_count: Max 180 characters
-- why_it_matters: 20-100 characters, friend tone (not academic)
+- why_it_matters: 30-200 characters, relationship coach voice with psychological insight
 
 Optional fields:
 - player_number: both, couples, group (default: both)
@@ -51,36 +51,36 @@ Optional fields:
 - notes: Your reference notes (e.g., "batch A", "trust core")
 
 ---
-question_text: What's a time you trusted your gut over everyone's advice - what happened?
-foundation: trust
-vibe: bold
-character_count: 79
-why_it_matters: Shows how we balance inner wisdom with external noise
-player_number: both
-target_audience: social
-notes: Example question 1 - bold vibe
----
-
----
-question_text: When's the last time someone really came through for you when you needed them?
+question_text: What's your tell when someone's earned your trust?
 foundation: trust
 vibe: chill
-character_count: 82
-why_it_matters: Recent trust experiences reveal what dependability looks like
+character_count: 54
+why_it_matters: We all have trust signals we're barely aware of - naming them helps us understand who gets past our walls and why we let them in.
 player_number: both
 target_audience: social
-notes: Example question 2 - chill vibe
+notes: Short chill question - accessible entry point
 ---
 
 ---
-question_text: When did you realize you can depend on yourself?
-foundation: trust
+question_text: When do you catch yourself repeating a pattern you swore you'd break?
+foundation: honesty
 vibe: bold
-character_count: 52
-why_it_matters: Explores the foundation of self-trust and confidence
+character_count: 76
+why_it_matters: The patterns we repeat aren't failures of willpower - they're survival strategies that once worked. Recognizing them without shame is the first step to choosing differently.
 player_number: both
 target_audience: social
-notes: Example question 3 - short question
+notes: Bold - peeling layers on behavior patterns
+---
+
+---
+question_text: What if the thing you're most proud of is also holding you back?
+foundation: vision
+vibe: wild
+character_count: 69
+why_it_matters: Our greatest strengths often calcify into our biggest limitations. This question invites the discomfort of holding both truths at once - the paradox where growth lives.
+player_number: both
+target_audience: social
+notes: Wild - exploring complexity and paradox
 ---
 
 ---
