@@ -121,13 +121,12 @@ export async function POST(request: NextRequest) {
         relationship_stage = [q.target_audience];
       }
 
-      // Build question object for database
+      // Build question object for database (only fields that exist in schema)
       return {
         // Question content (universal questions only)
         question_text: q.question_text,
         template_if_directed: null,
         directed: false,
-        player_number: q.player_number || 'both',
 
         // Classification
         foundation: q.foundation,
@@ -137,7 +136,6 @@ export async function POST(request: NextRequest) {
         // Metadata
         why_it_matters: q.why_it_matters,
         book_recommendation: null,
-        amazon_link: null,
 
         // Target audience (stored as ARRAY in DB)
         relationship_stage: relationship_stage,
@@ -145,45 +143,7 @@ export async function POST(request: NextRequest) {
         // System fields
         combo_key: combo_key,
         content_status: 'draft',
-        created_at: new Date().toISOString(),
-        updated_at: new Date().toISOString(),
-        revision_notes: q.notes || null,
-
-        // Optional fields (set defaults)
-        short_question: false,
-        intimacy_level: 1,
-        game_type: 'both',
-        emotional_intensity: 1,
-        vulnerability_level: 1,
-        playfulness_scale: 1,
-        complexity_score: 1,
-        target_gender: null,
-        min_relationship_months: 0,
-        max_relationship_months: null,
-        avoid_topics: [],
-        trigger_warnings: [],
-        suggested_context: null,
-        time_of_day_preference: null,
-        mood_tags: [],
-        follow_up_prompts: [],
-        research_source: null,
-        expert_reviewed: false,
-        user_tested: false,
-        engagement_score: null,
-        skip_rate: null,
-        completion_rate: null,
-        avg_response_time: null,
-        sentiment_score: null,
-        relationship_impact_score: null,
-        controversy_score: null,
-        cultural_sensitivity_notes: null,
-        translation_ready: false,
-        seasonal_relevance: null,
-        milestone_marker: null,
-        conversation_starter: false,
-        deep_dive_question: false,
-        icebreaker: false,
-        version_number: 1
+        is_sandbox_curated: false
       };
     });
 
