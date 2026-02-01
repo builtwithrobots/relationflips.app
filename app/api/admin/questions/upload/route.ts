@@ -16,16 +16,13 @@ const supabase = createClient(
 
 interface UploadQuestion {
   question_text: string;
-  template_if_directed: string;
-  directed: string;
   player_number: string;
   foundation: string;
   vibe: string;
   character_count: string;
   why_it_matters: string;
-  book_recommendation: string;
-  amazon_link: string;
   target_audience: string;
+  notes: string;
 }
 
 export async function POST(request: NextRequest) {
@@ -67,8 +64,7 @@ export async function POST(request: NextRequest) {
 
     const transformedQuestions = questions.map((q: UploadQuestion) => {
       // Generate combo_key (MD5 hash of question text)
-      const textForHash = q.question_text || q.template_if_directed;
-      const combo_key = crypto.createHash('md5').update(textForHash).digest('hex');
+      const combo_key = crypto.createHash('md5').update(q.question_text).digest('hex');
 
       // Parse relationship_stage from target_audience
       let relationship_stage: string[] = [];
@@ -78,10 +74,10 @@ export async function POST(request: NextRequest) {
 
       // Build question object for database
       return {
-        // Question content
-        question_text: q.question_text || null,
-        template_if_directed: q.template_if_directed || null,
-        directed: q.directed === 'true',
+        // Question content (universal questions only)
+        question_text: q.question_text,
+        template_if_directed: null, // Not used in CSV uploads
+        directed: false, // All CSV uploads are universal questions
         player_number: q.player_number || 'both',
 
         // Classification
@@ -91,8 +87,8 @@ export async function POST(request: NextRequest) {
 
         // Metadata
         why_it_matters: q.why_it_matters,
-        book_recommendation: q.book_recommendation || null,
-        amazon_link: q.amazon_link || null,
+        book_recommendation: null, // Managed separately in app
+        amazon_link: null, // Managed separately in app
 
         // Target audience (stored as ARRAY in DB)
         relationship_stage: relationship_stage,
@@ -102,6 +98,7 @@ export async function POST(request: NextRequest) {
         content_status: 'draft', // All uploads start as draft
         created_at: new Date().toISOString(),
         updated_at: new Date().toISOString(),
+        revision_notes: q.notes || null, // Store CSV notes in revision_notes
 
         // Optional fields (set defaults)
         short_question: false,
@@ -137,7 +134,6 @@ export async function POST(request: NextRequest) {
         conversation_starter: false,
         deep_dive_question: false,
         icebreaker: false,
-        revision_notes: null,
         version_number: 1
       };
     });

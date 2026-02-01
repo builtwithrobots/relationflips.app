@@ -30,61 +30,49 @@ export async function GET(request: NextRequest) {
     // 2. GENERATE CSV TEMPLATE
     // ============================================================================
 
-    // CSV Headers (11 required fields for upload)
+    // CSV Headers (8 required fields for upload)
     const headers = [
       'question_text',
-      'template_if_directed',
-      'directed',
       'player_number',
       'foundation',
       'vibe',
       'character_count',
       'why_it_matters',
-      'book_recommendation',
-      'amazon_link',
-      'target_audience'
+      'target_audience',
+      'notes'
     ];
 
     // Example rows showing proper format
     const exampleRows = [
       {
         question_text: "What's a time you trusted your gut over everyone's advice - what happened?",
-        template_if_directed: '',
-        directed: '',
         player_number: 'both',
         foundation: 'trust',
         vibe: 'bold',
         character_count: '79',
         why_it_matters: 'Shows how we balance inner wisdom with external noise',
-        book_recommendation: '',
-        amazon_link: '',
-        target_audience: 'social'
+        target_audience: 'social',
+        notes: ''
       },
       {
-        question_text: '',
-        template_if_directed: '[GUEST] - When\'s a moment [HOST] showed you a side that made you trust them more?',
-        directed: 'true',
-        player_number: 'couples',
+        question_text: "When's the last time someone really came through for you when you needed them?",
+        player_number: 'both',
         foundation: 'trust',
         vibe: 'chill',
-        character_count: '81',
-        why_it_matters: 'Shows how we recognize authenticity through specific behaviors',
-        book_recommendation: 'The Gifts of Imperfection',
-        amazon_link: 'https://amazon.com/dp/0593340868',
-        target_audience: 'social'
+        character_count: '82',
+        why_it_matters: 'Recent trust experiences reveal what dependability looks like',
+        target_audience: 'social',
+        notes: ''
       },
       {
         question_text: 'When did you realize you can depend on yourself?',
-        template_if_directed: '',
-        directed: '',
         player_number: 'both',
         foundation: 'trust',
         vibe: 'bold',
         character_count: '52',
-        why_it_matters: 'Explores the foundation of self-trust and inner confidence',
-        book_recommendation: '',
-        amazon_link: '',
-        target_audience: 'social'
+        why_it_matters: 'Explores the foundation of self-trust and confidence',
+        target_audience: 'social',
+        notes: 'Short question example'
       }
     ];
 
@@ -110,12 +98,14 @@ export async function GET(request: NextRequest) {
 
     // Add comment row with instructions
     csvRows.push('# Instructions: Fill out the rows below. Delete example rows when done. Save as CSV and upload.');
-    csvRows.push('# REQUIRED: question_text OR template_if_directed, foundation, vibe, character_count, why_it_matters');
-    csvRows.push('# directed: Leave empty for universal questions, use "true" for directed questions');
-    csvRows.push('# player_number: "both", "couples", or "group"');
+    csvRows.push('# REQUIRED: question_text, foundation, vibe, character_count, why_it_matters');
+    csvRows.push('# player_number: "both", "couples", or "group" (default: both)');
     csvRows.push('# foundation: trust, communication, intimacy, safety, boundaries, respect, playfulness, vision, honesty, humor, emotional_intelligence, integrity');
-    csvRows.push('# vibe: chill, bold, wild');
-    csvRows.push('# character_count: Max 180 characters (excluding [HOST]/[GUEST] tokens)');
+    csvRows.push('# vibe: chill, bold, wild (ensure variety - avoid all chill)');
+    csvRows.push('# character_count: Max 180 characters');
+    csvRows.push('# why_it_matters: 20-100 characters, friend tone (not academic)');
+    csvRows.push('# target_audience: social, dating, engaged, married, single (default: social)');
+    csvRows.push('# notes: Optional notes for your reference (e.g., "batch A", "needs review")');
     csvRows.push('');
 
     // Add example rows
