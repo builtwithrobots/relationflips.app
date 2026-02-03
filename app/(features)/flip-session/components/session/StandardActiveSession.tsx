@@ -441,11 +441,10 @@ export const StandardActiveSession: React.FC<StandardActiveSessionProps> = ({
     <div className="relative min-h-screen">
       <div className="absolute inset-0 relationflips-bg-coral-peach-animated -z-10" />
 
-      {/* Header - Simplified */}
+      {/* Header - Single row only */}
       <div className="fixed top-0 left-0 right-0 bg-white/80 backdrop-blur-xl border-b border-white/30 shadow-sm shadow-black/5 z-40 px-4 py-3">
         <div className="max-w-4xl mx-auto">
-          {/* Top row: Participants left, Help & Exit right */}
-          <div className="flex items-center justify-between mb-3">
+          <div className="flex items-center justify-between">
             <div className="flex items-center gap-2">
               {/* Coral square icon */}
               <div className="w-8 h-8 bg-coral-500 rounded-lg flex items-center justify-center flex-shrink-0">
@@ -474,20 +473,11 @@ export const StandardActiveSession: React.FC<StandardActiveSessionProps> = ({
               </button>
             </div>
           </div>
-
-          {/* Progress dots - centered below */}
-          <div className="flex items-center justify-center">
-            <ProgressDots
-              currentStep={currentIndex}
-              totalSteps={QUESTIONS_PER_SESSION}
-              size="sm"
-            />
-          </div>
         </div>
       </div>
 
-      {/* VibeCheck Controls - Above card */}
-      <div className="fixed left-0 right-0 z-30 flex justify-center" style={{ top: '88px' }}>
+      {/* VibeCheck Controls - Below header */}
+      <div className="fixed left-0 right-0 z-30 flex justify-center" style={{ top: '64px' }}>
         <div className="px-4">
           <VibeCheckPillCompact
             currentVibe={currentVibe}
@@ -495,6 +485,15 @@ export const StandardActiveSession: React.FC<StandardActiveSessionProps> = ({
             disabled={isTransitioning}
           />
         </div>
+      </div>
+
+      {/* Progress Dots - Above card */}
+      <div className="fixed left-0 right-0 z-30 flex justify-center" style={{ top: '108px' }}>
+        <ProgressDots
+          currentStep={currentIndex}
+          totalSteps={QUESTIONS_PER_SESSION}
+          size="sm"
+        />
       </div>
 
       {/* Card Area with Discard Pile */}
