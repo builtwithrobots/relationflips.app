@@ -189,7 +189,7 @@
     #fffcf9   /* peach tint */
   );
   background-size: 400% 400%;
-  animation: gradientFlow 25s ease-in-out infinite;
+  animation: gradientFlow 35s ease-in-out infinite;
   will-change: background-position;
 }
 
