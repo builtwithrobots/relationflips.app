@@ -71,6 +71,43 @@ Welcome to the RelationFlips launch documentation. This folder contains everythi
 
 ---
 
+### 4. SEO Documentation (seo/ folder)
+**Elite SEO implementation and Google integration guides.**
+
+#### [seo/ELITE_SEO_IMPLEMENTATION_PLAN.md](./seo/ELITE_SEO_IMPLEMENTATION_PLAN.md)
+**Master 4-phase SEO strategy with comprehensive Google integration.**
+
+- Phase 1: Foundation (metadata, robots.txt, dynamic sitemap, OG images)
+- Phase 2: Google Integration (Search Console, Analytics 4, Tag Manager)
+- Phase 3: Advanced SEO (Schema.org, structured data, content strategy)
+- Phase 4: Monitoring & Optimization (ongoing improvement)
+- Complete code examples and implementation details
+- Expected outcomes and success metrics
+
+**When to use**: Start Phase 1 during pre-launch. Execute Phase 2 immediately after launch for faster indexing.
+
+#### [seo/GOOGLE_SETUP.md](./seo/GOOGLE_SETUP.md)
+**Step-by-step tutorial for Google Search Console setup.**
+
+- Detailed GSC account creation and verification
+- Sitemap submission walkthrough
+- Monitoring and troubleshooting guide
+- Non-technical friendly instructions
+
+**When to use**: Reference when setting up Google Search Console (Phase 2 of implementation plan).
+
+#### [LAUNCH_SEO_STRATEGY.md](./LAUNCH_SEO_STRATEGY.md)
+**SEO-safe migration strategy for launch day.**
+
+- Move /waitlist content to / (homepage)
+- Implement 301 redirects to preserve SEO authority
+- Sitemap updates for launch
+- Post-migration monitoring checklist
+
+**When to use**: Execute on launch day when moving waitlist page to production homepage (3-6 months after initial SEO work).
+
+---
+
 ## 🚀 Quick Start
 
 ### 2 Weeks Before Launch
@@ -144,7 +181,11 @@ docs/launch/
 ├── README.md                    ← You are here
 ├── LAUNCH_GUIDE.md             ← Comprehensive guide (read first)
 ├── PRE_LAUNCH_CHECKLIST.md     ← Printable checklist
-└── ROLLBACK_GUIDE.md           ← Emergency procedures
+├── ROLLBACK_GUIDE.md           ← Emergency procedures
+├── LAUNCH_SEO_STRATEGY.md      ← Launch day SEO migration
+└── seo/                        ← SEO documentation folder
+    ├── ELITE_SEO_IMPLEMENTATION_PLAN.md  ← Master SEO strategy (4 phases)
+    └── GOOGLE_SETUP.md                    ← Google Search Console tutorial
 ```
 
 ---
@@ -156,12 +197,14 @@ docs/launch/
 - [ ] Assign team responsibilities
 - [ ] Create project tracking board
 - [ ] Set launch date and time
+- [ ] **SEO**: Begin Phase 1 (metadata, robots.txt, sitemap)
 
 ### T-7 Days: Preparation Phase
 - [ ] Complete 80% of pre-launch checklist
 - [ ] Deploy to staging
 - [ ] Run load tests
 - [ ] Schedule launch meeting
+- [ ] **SEO**: Complete Phase 1, prepare for Phase 2 (Google services setup)
 
 ### T-3 Days: Verification Phase
 - [ ] Complete 100% of pre-launch checklist
@@ -186,6 +229,7 @@ docs/launch/
 - [ ] Monitor error rates
 - [ ] Review user feedback
 - [ ] Fix critical issues
+- [ ] **SEO**: Execute Phase 2 (Google Search Console, Analytics setup)
 
 ### T+7 Days: Stabilization
 - [ ] Analyze launch metrics
