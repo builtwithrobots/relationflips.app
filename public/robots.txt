@@ -1,0 +1,41 @@
+# RelationFlips™ Robots.txt
+# Version: 1.0.0
+# Updated: 2026-02-03
+
+# Allow all crawlers to access public content
+User-agent: *
+Allow: /
+Allow: /waitlist
+Allow: /pricing
+Allow: /privacy
+Allow: /features
+
+# Block authentication and admin pages
+Disallow: /dashboard
+Disallow: /admin
+Disallow: /rfadmin
+Disallow: /api/
+Disallow: /sign-in
+Disallow: /sign-up
+Disallow: /checkout
+
+# Block test/debug pages
+Disallow: /debug-jwt
+Disallow: /test-db
+Disallow: /blocked
+Disallow: /bugs
+Disallow: /flipsession-beta
+
+# Allow CSS and JS (helps Google render pages)
+Allow: /*.css
+Allow: /*.js
+
+# Sitemap location
+Sitemap: https://relationflips.app/sitemap.xml
+
+# Crawl-delay for aggressive bots (optional)
+User-agent: AhrefsBot
+Crawl-delay: 10
+
+User-agent: SemrushBot
+Crawl-delay: 10

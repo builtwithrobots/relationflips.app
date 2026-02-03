@@ -1,9 +1,11 @@
 // File: app/layout.tsx
 // Created: 2024-11-30
-// Version: 3.5.1
-// Last Version: 3.5.0
+// Version: 4.8.0
+// Last Version: 3.5.1
 // RelationFlips™ - Root Layout with PostHog Analytics & Cookie Consent
-// CHANGES v3.5.1: Use BannerWrapper component for client-side /waitlist detection (fixed pathname bug)
+// CHANGES v4.8.0: Updated SEO metadata - new title emphasizes "Evolved" positioning,
+// description focuses on AI relationship intelligence and pattern analysis capability,
+// added comprehensive Open Graph and Twitter Card metadata, robots directives
 
 import type { Metadata } from "next";
 import { ClerkProvider } from "@clerk/nextjs";
@@ -24,8 +26,57 @@ const inter = Inter({
 });
 
 export const metadata: Metadata = {
-  title: "RelationFlips - Deepen Your Relationships",
-  description: "Transform conversations into deeper connections with psychology-backed questions and AI-powered insights.",
+  title: {
+    default: "RelationFlips™ - Evolved Conversation Cards for Couples",
+    template: "%s | RelationFlips™"
+  },
+  description: "AI analyzes both partners' answers to reveal relationship patterns you can't see alone. Psychology-backed intelligence with VibeCheck™ control, 1,500+ prompts.",
+  keywords: [
+    "conversation cards for couples",
+    "relationship intelligence",
+    "psychology-backed questions",
+    "AI relationship insights",
+    "VibeCheck technology",
+    "couples conversation game"
+  ],
+  authors: [{ name: "RelationFlips", url: "https://relationflips.app" }],
+  creator: "RelationFlips",
+  publisher: "RelationFlips",
+  metadataBase: new URL('https://relationflips.app'),
+  robots: {
+    index: true,
+    follow: true,
+    googleBot: {
+      index: true,
+      follow: true,
+      'max-video-preview': -1,
+      'max-image-preview': 'large',
+      'max-snippet': -1,
+    },
+  },
+  openGraph: {
+    type: 'website',
+    locale: 'en_US',
+    url: 'https://relationflips.app',
+    siteName: 'RelationFlips',
+    title: 'RelationFlips™ - Evolved Conversation Cards for Couples',
+    description: 'AI analyzes both partners\' answers to reveal relationship patterns you can\'t see alone.',
+    images: [
+      {
+        url: '/og/main.png',
+        width: 1200,
+        height: 630,
+        alt: 'RelationFlips - Relationship Intelligence Platform',
+      },
+    ],
+  },
+  twitter: {
+    card: 'summary_large_image',
+    title: 'RelationFlips™ - Relationship Intelligence',
+    description: 'AI-powered conversation cards that reveal patterns you can\'t see alone.',
+    images: ['/og/main.png'],
+    creator: '@relationflips',
+  },
 };
 
 export default async function RootLayout({
