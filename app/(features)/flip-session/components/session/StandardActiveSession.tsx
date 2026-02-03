@@ -440,22 +440,22 @@ export const StandardActiveSession: React.FC<StandardActiveSessionProps> = ({
   return (
     <div className="relative min-h-screen">
       <div className="absolute inset-0 relationflips-bg-coral-peach-animated -z-10" />
-      {/* Header with VibeCheck - Frosted glass design */}
+
+      {/* Header - Simplified */}
       <div className="fixed top-0 left-0 right-0 bg-white/80 backdrop-blur-xl border-b border-white/30 shadow-sm shadow-black/5 z-40 px-4 py-3">
         <div className="max-w-4xl mx-auto">
-          {/* Top row: Participants, VibeCheck, Exit */}
+          {/* Top row: Participants left, Help & Exit right */}
           <div className="flex items-center justify-between mb-3">
             <div className="flex items-center gap-2">
-              <Users className="w-4 h-4 text-primary-500" />
-              <p className="text-sm font-semibold text-gray-900">{participantNames.join(', ')}</p>
+              {/* Coral square icon */}
+              <div className="w-8 h-8 bg-coral-500 rounded-lg flex items-center justify-center flex-shrink-0">
+                <Users className="w-4 h-4 text-white" />
+              </div>
+              {/* Participant names - ALL CAPS with & separator, truncated for mobile */}
+              <p className="text-sm font-bold text-gray-900 uppercase tracking-wide truncate max-w-[140px] sm:max-w-none">
+                {participantNames.join(' & ')}
+              </p>
             </div>
-
-            {/* VibeCheck Pill - Center */}
-            <VibeCheckPillCompact
-              currentVibe={currentVibe}
-              onVibeChange={handleVibeChange}
-              disabled={isTransitioning}
-            />
 
             <div className="flex items-center gap-1">
               <button
@@ -475,7 +475,7 @@ export const StandardActiveSession: React.FC<StandardActiveSessionProps> = ({
             </div>
           </div>
 
-          {/* Progress dots - centered */}
+          {/* Progress dots - centered below */}
           <div className="flex items-center justify-center">
             <ProgressDots
               currentStep={currentIndex}
@@ -486,8 +486,19 @@ export const StandardActiveSession: React.FC<StandardActiveSessionProps> = ({
         </div>
       </div>
 
+      {/* VibeCheck Controls - Above card */}
+      <div className="fixed left-0 right-0 z-30 flex justify-center" style={{ top: '88px' }}>
+        <div className="px-4">
+          <VibeCheckPillCompact
+            currentVibe={currentVibe}
+            onVibeChange={handleVibeChange}
+            disabled={isTransitioning}
+          />
+        </div>
+      </div>
+
       {/* Card Area with Discard Pile */}
-      <div className="fixed inset-0 top-[88px] bottom-[72px] sm:top-[96px] sm:bottom-[80px] flex items-center justify-center px-6 py-6 sm:px-8 sm:py-8">
+      <div className="fixed inset-0 top-[140px] bottom-[72px] sm:top-[140px] sm:bottom-[80px] flex items-center justify-center px-6 py-6 sm:px-8 sm:py-8">
         <div className="w-full max-w-sm sm:max-w-md relative" style={{ aspectRatio: '5/7', maxHeight: '100%' }}>
           <DiscardPile
             discardPile={discardPile}
