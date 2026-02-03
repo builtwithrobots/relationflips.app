@@ -259,15 +259,16 @@ export default function FlipSessionPage() {
     // TEMPORARY: Redirect Plus users to Standard for now
     if (sessionData.tier === 'plus') {
       return (
-        <div className="min-h-screen flex items-center justify-center bg-gradient-to-br from-[#ffd9c0] via-white to-[#ff6f61] p-4">
+        <div className="relative min-h-screen flex items-center justify-center p-4">
+          <div className="absolute inset-0 relationflips-bg-coral-peach-animated -z-10" />
           <div className="bg-white rounded-3xl shadow-2xl p-8 max-w-md w-full text-center">
             <h2 className="text-2xl font-bold text-gray-900 mb-4">Plus Tier Coming Soon</h2>
             <p className="text-gray-600 mb-6">Plus tier with voice features is being finalized. Try Standard tier for now!</p>
-            <button 
+            <button
               onClick={() => {
                 setSessionData(prev => ({ ...prev, tier: 'standard' }));
                 setCurrentStep('path');
-              }} 
+              }}
               className="w-full bg-primary-500 text-white py-3 rounded-xl font-semibold hover:bg-primary-600 transition-colors"
             >
               Try Standard Tier
@@ -281,15 +282,16 @@ export default function FlipSessionPage() {
     // Will re-enable after implementing journal-specific features
     if (sessionData.tier === 'journal') {
       return (
-        <div className="min-h-screen flex items-center justify-center bg-gradient-to-br from-[#ffd9c0] via-white to-[#ff6f61] p-4">
+        <div className="relative min-h-screen flex items-center justify-center p-4">
+          <div className="absolute inset-0 relationflips-bg-coral-peach-animated -z-10" />
           <div className="bg-white rounded-3xl shadow-2xl p-8 max-w-md w-full text-center">
             <h2 className="text-2xl font-bold text-gray-900 mb-4">Journal Tier Coming Soon</h2>
             <p className="text-gray-600 mb-6">Journal tier with personal reflection features is being finalized. Try Standard tier for now!</p>
-            <button 
+            <button
               onClick={() => {
                 setSessionData(prev => ({ ...prev, tier: 'standard' }));
                 setCurrentStep('path');
-              }} 
+              }}
               className="w-full bg-primary-500 text-white py-3 rounded-xl font-semibold hover:bg-primary-600 transition-colors"
             >
               Try Standard Tier
@@ -302,7 +304,8 @@ export default function FlipSessionPage() {
 
   // Fallback
   return (
-    <div className="min-h-screen flex items-center justify-center">
+    <div className="relative min-h-screen flex items-center justify-center">
+      <div className="absolute inset-0 relationflips-bg-coral-peach-animated -z-10" />
       <p className="text-gray-600">Loading...</p>
     </div>
   );

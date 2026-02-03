@@ -70,7 +70,9 @@ export const VibeSelector: React.FC<VibeSelectorProps> = ({
   onBack
 }) => {
   return (
-    <div className="min-h-screen bg-gradient-to-br from-[#ffd9c0] via-white to-[#ff6f61]">
+    <div className="relative min-h-screen">
+      <div className="absolute inset-0 relationflips-bg-coral-peach-animated -z-10" />
+
       {/* Header with progress dots */}
       <IntakeHeader
         currentStep={currentStep}

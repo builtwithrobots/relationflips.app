@@ -407,7 +407,8 @@ export const StandardActiveSession: React.FC<StandardActiveSessionProps> = ({
   // ============================================================================
   if (loading) {
     return (
-      <div className="min-h-screen flex items-center justify-center bg-gradient-to-br from-[#ffd9c0] via-white to-[#ff6f61]">
+      <div className="relative min-h-screen flex items-center justify-center">
+        <div className="absolute inset-0 relationflips-bg-coral-peach-animated -z-10" />
         <motion.div initial={{ opacity: 0, scale: 0.9 }} animate={{ opacity: 1, scale: 1 }} className="text-center">
           <Loader2 className="w-16 h-16 mx-auto mb-4 text-primary-500 animate-spin" />
           <h2 className="text-2xl font-bold text-gray-900 mb-2">Loading Questions</h2>
@@ -419,7 +420,8 @@ export const StandardActiveSession: React.FC<StandardActiveSessionProps> = ({
 
   if (error || totalQuestionsLoaded === 0) {
     return (
-      <div className="min-h-screen flex items-center justify-center bg-gradient-to-br from-[#ffd9c0] via-white to-[#ff6f61] p-4">
+      <div className="relative min-h-screen flex items-center justify-center p-4">
+        <div className="absolute inset-0 relationflips-bg-coral-peach-animated -z-10" />
         <motion.div initial={{ opacity: 0, scale: 0.9 }} animate={{ opacity: 1, scale: 1 }} className="bg-white rounded-3xl shadow-2xl p-8 max-w-md w-full text-center">
           <AlertCircle className="w-16 h-16 mx-auto mb-4 text-red-500" />
           <h2 className="text-2xl font-bold text-gray-900 mb-4">Unable to Load Questions</h2>
@@ -436,7 +438,8 @@ export const StandardActiveSession: React.FC<StandardActiveSessionProps> = ({
   // RENDER
   // ============================================================================
   return (
-    <div className="min-h-screen bg-gradient-to-br from-[#ffd9c0] via-white to-[#ff6f61] relative">
+    <div className="relative min-h-screen">
+      <div className="absolute inset-0 relationflips-bg-coral-peach-animated -z-10" />
       {/* Header with VibeCheck - Frosted glass design */}
       <div className="fixed top-0 left-0 right-0 bg-white/80 backdrop-blur-xl border-b border-white/30 shadow-sm shadow-black/5 z-40 px-4 py-3">
         <div className="max-w-4xl mx-auto">
