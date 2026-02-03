@@ -476,9 +476,9 @@ export const StandardActiveSession: React.FC<StandardActiveSessionProps> = ({
         </div>
       </div>
 
-      {/* VibeCheck Controls - Below header */}
-      <div className="fixed left-0 right-0 z-30 flex justify-center" style={{ top: '64px' }}>
-        <div className="px-4">
+      {/* VibeCheck Controls - Frosted glass card */}
+      <div className="fixed left-0 right-0 z-30 flex justify-center" style={{ top: '72px' }}>
+        <div className="bg-white/90 backdrop-blur-xl rounded-full shadow-lg border border-white/40 px-2 py-2">
           <VibeCheckPillCompact
             currentVibe={currentVibe}
             onVibeChange={handleVibeChange}
@@ -487,17 +487,19 @@ export const StandardActiveSession: React.FC<StandardActiveSessionProps> = ({
         </div>
       </div>
 
-      {/* Progress Dots - Above card */}
-      <div className="fixed left-0 right-0 z-30 flex justify-center" style={{ top: '108px' }}>
-        <ProgressDots
-          currentStep={currentIndex}
-          totalSteps={QUESTIONS_PER_SESSION}
-          size="sm"
-        />
+      {/* Progress Dots - Frosted glass pill */}
+      <div className="fixed left-0 right-0 z-30 flex justify-center" style={{ top: '124px' }}>
+        <div className="bg-white/90 backdrop-blur-xl rounded-full shadow-md border border-white/40 px-4 py-2">
+          <ProgressDots
+            currentStep={currentIndex}
+            totalSteps={QUESTIONS_PER_SESSION}
+            size="sm"
+          />
+        </div>
       </div>
 
       {/* Card Area with Discard Pile */}
-      <div className="fixed inset-0 top-[140px] bottom-[72px] sm:top-[140px] sm:bottom-[80px] flex items-center justify-center px-6 py-6 sm:px-8 sm:py-8">
+      <div className="fixed inset-0 top-[164px] bottom-[72px] sm:top-[164px] sm:bottom-[80px] flex items-center justify-center px-6 py-6 sm:px-8 sm:py-8">
         <div className="w-full max-w-sm sm:max-w-md relative" style={{ aspectRatio: '5/7', maxHeight: '100%' }}>
           <DiscardPile
             discardPile={discardPile}
