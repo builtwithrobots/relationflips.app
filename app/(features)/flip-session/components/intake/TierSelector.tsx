@@ -17,7 +17,6 @@ import {
   CheckCircle2,
   Shield
 } from 'lucide-react';
-import { AnimatedBackground } from '@/components/backgrounds/AnimatedBackground';
 import { useAuth, useUser } from '@clerk/nextjs';
 import { IntakeHeader } from '@/components/navigation';
 
@@ -127,24 +126,22 @@ export const TierSelector: React.FC<TierSelectorProps> = ({
 
   if (loading) {
     return (
-      <AnimatedBackground variant="coral-peach" intensity="moderate" particles="subtle">
+      <div className="relative min-h-screen">
+        <div className="absolute inset-0 relationflips-bg-coral-peach-animated -z-10" />
         <div className="min-h-screen flex items-center justify-center">
           <div className="text-center">
             <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-[#ff6f61] mx-auto mb-4"></div>
             <p className="text-gray-600">Checking your account...</p>
           </div>
         </div>
-      </AnimatedBackground>
+      </div>
     );
   }
 
   return (
-    <AnimatedBackground
-      variant="coral-peach"
-      intensity="moderate"
-      particles="subtle"
-      enableParallax={true}
-    >
+    <div className="relative min-h-screen">
+      <div className="absolute inset-0 relationflips-bg-coral-peach-animated -z-10" />
+
       {/* Header with progress dots - no back button on first step */}
       <IntakeHeader
         currentStep={currentStep}
@@ -437,6 +434,6 @@ export const TierSelector: React.FC<TierSelectorProps> = ({
           </div>
         </div>
       </div>
-    </AnimatedBackground>
+    </div>
   );
 };

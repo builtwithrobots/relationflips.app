@@ -23,7 +23,8 @@ export const PlusActiveSession: React.FC<PlusActiveSessionProps> = ({
   const router = useRouter();
 
   return (
-    <div className="min-h-screen flex items-center justify-center bg-gradient-to-br from-[#ffd9c0] via-white to-[#ff6f61] p-4">
+    <div className="relative min-h-screen flex items-center justify-center p-4">
+      <div className="absolute inset-0 relationflips-bg-coral-peach-animated -z-10" />
       <motion.div
         initial={{ opacity: 0, scale: 0.9 }}
         animate={{ opacity: 1, scale: 1 }}
