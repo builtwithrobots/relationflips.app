@@ -11,7 +11,7 @@ import React, { useState, useEffect, useCallback, useRef, Fragment } from 'react
 import { motion, AnimatePresence } from 'framer-motion';
 import { useRouter } from 'next/navigation';
 import { Dialog, Transition } from '@headlessui/react';
-import { Loader2, Heart, Meh, X as Skip, ChevronLeft, ChevronRight, AlertCircle, Users, HelpCircle, Snowflake, Zap, Flame } from 'lucide-react';
+import { Loader2, Heart, Meh, X as Skip, ChevronLeft, ChevronRight, AlertCircle, Users, HelpCircle, Snowflake, Zap, Flame, Lightbulb, BookOpen } from 'lucide-react';
 import { ProgressDots } from '@/components/navigation';
 import { personalizeQuestion, type DatabaseQuestion } from '@/lib/utils/question-helpers';
 import { UniversalFlipCard } from '@/components/universal-flip-card/UniversalFlipCard';
@@ -753,10 +753,28 @@ export const StandardActiveSession: React.FC<StandardActiveSessionProps> = ({
 
                       {/* Cards */}
                       <div className="py-1">
-                        <h3 className="font-semibold text-gray-900 mb-2">The Cards</h3>
-                        <p className="text-sm text-gray-600">
-                          Tap to flip and explore. Some cards include <strong>Why It Matters</strong> for context and <strong>Recommended Reads</strong> to go deeper.
+                        <h3 className="font-semibold text-gray-900 mb-2 flex items-center gap-2">
+                          <Lightbulb className="w-4 h-4 text-gray-600" />
+                          <BookOpen className="w-4 h-4 text-coral-600" />
+                          The Cards
+                        </h3>
+                        <p className="text-sm text-gray-600 mb-3">
+                          Tap to flip and explore. Some cards include special features:
                         </p>
+                        <div className="space-y-2 text-sm text-gray-600 ml-2">
+                          <div className="flex items-start gap-2">
+                            <Lightbulb className="w-4 h-4 text-gray-600 mt-0.5 flex-shrink-0" />
+                            <div>
+                              <strong className="text-gray-700">Why It Matters</strong> — Discover the deeper context and psychology behind the question
+                            </div>
+                          </div>
+                          <div className="flex items-start gap-2">
+                            <BookOpen className="w-4 h-4 text-coral-600 mt-0.5 flex-shrink-0" />
+                            <div>
+                              <strong className="text-gray-700">Recommended Read</strong> — Curated book recommendations to explore this topic further
+                            </div>
+                          </div>
+                        </div>
                       </div>
 
                       {/* Divider */}

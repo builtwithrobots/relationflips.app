@@ -402,22 +402,32 @@ const CardFront = memo(function CardFront({
         transform: 'rotateY(0deg)'
       }}
     >
-      <div style={headerBarStyle} />
+      {/* Header color bar - thicker with drop shadow */}
+      <div
+        style={{
+          ...headerBarStyle,
+          height: isMobile ? '6px' : '8px',
+          boxShadow: '0 2px 4px rgba(0,0,0,0.1)'
+        }}
+      />
 
       <div style={containerStyle}>
         <div className={headerMarginClass}>
-          <div className={metaMarginClass}>
+          <div className="flex items-center justify-between mb-2">
             <span
-              className="uppercase tracking-wide font-semibold"
-              style={foundationStyle}
+              className="uppercase tracking-wide font-semibold text-xs"
+              style={{ ...foundationStyle, fontSize: isMobile ? '11px' : '12px' }}
             >
               {foundation}
             </span>
-            <span className="flex items-center gap-1.5 uppercase tracking-wide" style={vibeStyle}>
+            <span
+              className="flex items-center gap-1 uppercase tracking-wide text-xs"
+              style={{ ...vibeStyle, fontSize: isMobile ? '11px' : '12px' }}
+            >
               {vibe}
               {(() => {
                 const VibeIcon = getVibeIcon(vibe);
-                return <VibeIcon style={{ width: vibeIconSize.width, height: vibeIconSize.height }} />;
+                return <VibeIcon style={{ width: '14px', height: '14px' }} />;
               })()}
             </span>
           </div>
@@ -434,20 +444,20 @@ const CardFront = memo(function CardFront({
 
         <div className="flex-grow"></div>
 
-        {/* Card enrichment buttons */}
+        {/* Card enrichment buttons - icon only */}
         {(whyItMatters || hasBook) && (
-          <div className="flex-shrink-0 flex flex-col sm:flex-row items-center justify-center gap-2 sm:gap-3 mb-4">
+          <div className="flex-shrink-0 flex items-center justify-center gap-3 mb-3">
             {whyItMatters && onWhyItMattersClick && (
               <button
                 onClick={(e) => {
                   e.stopPropagation();
                   onWhyItMattersClick();
                 }}
-                className="flex items-center gap-1.5 px-4 py-2 rounded-full bg-gray-100 hover:bg-gray-200 text-gray-600 hover:text-gray-800 text-sm font-medium transition-colors focus:outline-none focus:ring-2 focus:ring-coral-500/50"
+                className="w-10 h-10 rounded-full bg-gray-100 hover:bg-gray-200 text-gray-600 hover:text-gray-800 flex items-center justify-center transition-colors focus:outline-none focus:ring-2 focus:ring-coral-500/50"
                 aria-label="Why this question matters"
+                title="Why It Matters"
               >
-                <Lightbulb className="w-4 h-4" />
-                <span>Why It Matters</span>
+                <Lightbulb className="w-5 h-5" />
               </button>
             )}
             {hasBook && onBookClick && (
@@ -456,17 +466,17 @@ const CardFront = memo(function CardFront({
                   e.stopPropagation();
                   onBookClick();
                 }}
-                className="flex items-center gap-1.5 px-4 py-2 rounded-full bg-coral-50 hover:bg-coral-100 text-coral-600 hover:text-coral-700 text-sm font-medium transition-colors focus:outline-none focus:ring-2 focus:ring-coral-500/50"
+                className="w-10 h-10 rounded-full bg-coral-50 hover:bg-coral-100 text-coral-600 hover:text-coral-700 flex items-center justify-center transition-colors focus:outline-none focus:ring-2 focus:ring-coral-500/50"
                 aria-label="View book recommendation"
+                title="Recommended Read"
               >
-                <BookOpen className="w-4 h-4" />
-                <span>Recommended Read</span>
+                <BookOpen className="w-5 h-5" />
               </button>
             )}
           </div>
         )}
 
-        <div className="flex-shrink-0 flex items-center justify-center gap-1.5 pb-1">
+        <div className="flex-shrink-0 flex items-center justify-center gap-1 pb-2">
           <MessageSquareHeart className={iconClass} />
           <p className="text-xs sm:text-sm text-gray-300">RelationFlips™</p>
         </div>
