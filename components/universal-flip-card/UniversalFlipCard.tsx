@@ -411,9 +411,9 @@ const CardFront = memo(function CardFront({
         }}
       />
 
-      <div style={{ ...containerStyle, paddingTop: isMobile ? '12px' : '14px', paddingBottom: isMobile ? '16px' : '18px' }}>
+      <div style={{ ...containerStyle, paddingTop: isMobile ? '12px' : '14px', paddingBottom: isMobile ? '12px' : '14px' }}>
         <div className={headerMarginClass}>
-          <div className="flex items-center justify-between mb-2.5">
+          <div className="flex items-center justify-between mb-4">
             <span
               className="uppercase tracking-wide font-semibold"
               style={{ ...foundationStyle, fontSize: isMobile ? '13px' : '14px' }}
@@ -446,7 +446,7 @@ const CardFront = memo(function CardFront({
 
         {/* Card enrichment buttons - icon only */}
         {(whyItMatters || hasBook) && (
-          <div className="flex-shrink-0 flex items-center justify-center gap-3 mb-1.5">
+          <div className="flex-shrink-0 flex items-center justify-center gap-3 mb-4">
             {whyItMatters && onWhyItMattersClick && (
               <button
                 onClick={(e) => {
