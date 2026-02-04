@@ -242,7 +242,8 @@ export const StandardActiveSession: React.FC<StandardActiveSessionProps> = ({
       id: currentQuestion?.id || 'vibe-change',
       question: getCurrentQuestionText(),
       foundation: getFoundationDisplay(),
-      vibe: currentVibe
+      vibe: currentVibe,
+      participantNames: participantNames
     };
 
     // Step 1: Flip current card to back
@@ -263,6 +264,7 @@ export const StandardActiveSession: React.FC<StandardActiveSessionProps> = ({
             id: `discard-${currentQuestion.id}-${Date.now()}`,
             foundation: exitingCard.foundation,
             vibe: exitingCard.vibe,
+            participantNames: participantNames,
             offset: targetOffset
           }]);
         }
@@ -316,7 +318,8 @@ export const StandardActiveSession: React.FC<StandardActiveSessionProps> = ({
       id: currentQuestion.id,
       question: getCurrentQuestionText(),
       foundation: getFoundationDisplay(),
-      vibe: currentVibe
+      vibe: currentVibe,
+      participantNames: participantNames
     };
 
     if (cardRotation === 0) {
@@ -333,6 +336,7 @@ export const StandardActiveSession: React.FC<StandardActiveSessionProps> = ({
           id: `discard-${currentQuestion.id}-${Date.now()}`,
           foundation: exitingCard.foundation,
           vibe: exitingCard.vibe,
+          participantNames: participantNames,
           offset: targetOffset
         }]);
 

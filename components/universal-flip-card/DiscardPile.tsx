@@ -184,6 +184,7 @@ const PileCard = memo(
         <CardContent
           foundation={card.foundation}
           vibe={card.vibe}
+          participantNames={card.participantNames}
           isMobile={isMobile}
           styling={styling}
         />
@@ -264,6 +265,7 @@ const DroppingCard = memo(function DroppingCard({
       <CardContent
         foundation={card.foundation}
         vibe={card.vibe}
+        participantNames={card.participantNames}
         isMobile={isMobile}
         styling={styling}
       />
@@ -274,6 +276,7 @@ const DroppingCard = memo(function DroppingCard({
 interface CardContentProps {
   foundation: string;
   vibe: string;
+  participantNames?: string[];
   isMobile?: boolean;
   styling: StylingConfiguration;
 }
@@ -281,13 +284,15 @@ interface CardContentProps {
 const CardContent = memo(function CardContent({
   foundation,
   vibe,
+  participantNames,
   isMobile,
   styling
 }: CardContentProps) {
   // Helper to format foundation names for display on card back
   const formatFoundation = (foundation: string) => {
     // Split long foundation names into two lines for better readability
-    if (foundation === 'Emotional Intelligence') {
+    // Handle both "Emotional Intelligence" and "Emotional_Intelligence"
+    if (foundation === 'Emotional Intelligence' || foundation === 'Emotional_Intelligence') {
       return (
         <>
           <span className="block">EMOTIONAL</span>
@@ -295,7 +300,8 @@ const CardContent = memo(function CardContent({
         </>
       );
     }
-    return foundation.toUpperCase();
+    // Replace underscores with spaces before converting to uppercase
+    return foundation.replace(/_/g, ' ').toUpperCase();
   };
 
   // Styling: Use configuration from export schema (matches UniversalFlipCard CardBack)
@@ -346,7 +352,40 @@ const CardContent = memo(function CardContent({
         </div>
       </div>
 
-      <div></div>
+      {/* Center Section - Participant Names */}
+      {participantNames && participantNames.length >= 2 && (() => {
+        const name1 = participantNames[0];
+        const name2 = participantNames[1];
+        const combinedLength = name1.length + name2.length;
+        const shouldSplit = combinedLength > 20;
+
+        return (
+          <div className="flex flex-col items-center justify-center flex-grow py-6 text-center px-4">
+            {/* Top separator line */}
+            <div className="w-40 h-px bg-white/30 shadow-sm mb-6"></div>
+
+            {shouldSplit ? (
+              <>
+                <p className="text-white/90 text-xl sm:text-2xl font-semibold tracking-wide drop-shadow-md uppercase">
+                  {name1} &
+                </p>
+                <p className="text-white/90 text-xl sm:text-2xl font-semibold tracking-wide drop-shadow-md uppercase mt-2">
+                  {name2}
+                </p>
+              </>
+            ) : (
+              <p className="text-white/90 text-xl sm:text-2xl font-semibold tracking-wide drop-shadow-md uppercase">
+                {name1} & {name2}
+              </p>
+            )}
+
+            {/* Bottom separator line */}
+            <div className="w-40 h-px bg-white/30 shadow-sm mt-6"></div>
+          </div>
+        );
+      })()}
+
+      {!participantNames && <div></div>}
 
       {/* Bottom Section - RelationFlips Branding */}
       <div className="flex items-center justify-center gap-1 pb-2">

@@ -115,6 +115,7 @@ export interface DiscardCard {
   id: string;
   foundation: string;
   vibe: VibeLevel;
+  participantNames?: string[];  // Names of participants for card back personalization
   offset?: {
     x: number;
     y: number;
