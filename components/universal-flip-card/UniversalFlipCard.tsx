@@ -402,32 +402,32 @@ const CardFront = memo(function CardFront({
         transform: 'rotateY(0deg)'
       }}
     >
-      {/* Header color bar - thicker with drop shadow */}
+      {/* Header color bar - taller with subtle bottom drop shadow */}
       <div
         style={{
           ...headerBarStyle,
-          height: isMobile ? '6px' : '8px',
-          boxShadow: '0 2px 4px rgba(0,0,0,0.1)'
+          height: isMobile ? '10px' : '12px',
+          boxShadow: '0 3px 6px rgba(0,0,0,0.08)'
         }}
       />
 
       <div style={containerStyle}>
         <div className={headerMarginClass}>
-          <div className="flex items-center justify-between mb-2">
+          <div className="flex items-center justify-between pt-2 mb-2.5">
             <span
-              className="uppercase tracking-wide font-semibold text-xs"
-              style={{ ...foundationStyle, fontSize: isMobile ? '11px' : '12px' }}
+              className="uppercase tracking-wide font-semibold"
+              style={{ ...foundationStyle, fontSize: isMobile ? '13px' : '14px' }}
             >
               {foundation}
             </span>
             <span
-              className="flex items-center gap-1 uppercase tracking-wide text-xs"
-              style={{ ...vibeStyle, fontSize: isMobile ? '11px' : '12px' }}
+              className="flex items-center gap-1 uppercase tracking-wide"
+              style={{ ...vibeStyle, fontSize: isMobile ? '13px' : '14px' }}
             >
               {vibe}
               {(() => {
                 const VibeIcon = getVibeIcon(vibe);
-                return <VibeIcon style={{ width: '14px', height: '14px' }} />;
+                return <VibeIcon style={{ width: '16px', height: '16px' }} />;
               })()}
             </span>
           </div>
@@ -453,7 +453,7 @@ const CardFront = memo(function CardFront({
                   e.stopPropagation();
                   onWhyItMattersClick();
                 }}
-                className="w-10 h-10 rounded-full bg-gray-100 hover:bg-gray-200 text-gray-600 hover:text-gray-800 flex items-center justify-center transition-colors focus:outline-none focus:ring-2 focus:ring-coral-500/50"
+                className="w-12 h-12 rounded-full bg-gray-100 hover:bg-gray-200 text-gray-600 hover:text-gray-800 flex items-center justify-center transition-all border-2 border-gray-200 hover:border-gray-300 shadow-sm hover:shadow-md focus:outline-none focus:ring-2 focus:ring-coral-500/50"
                 aria-label="Why this question matters"
                 title="Why It Matters"
               >
@@ -466,7 +466,7 @@ const CardFront = memo(function CardFront({
                   e.stopPropagation();
                   onBookClick();
                 }}
-                className="w-10 h-10 rounded-full bg-coral-50 hover:bg-coral-100 text-coral-600 hover:text-coral-700 flex items-center justify-center transition-colors focus:outline-none focus:ring-2 focus:ring-coral-500/50"
+                className="w-12 h-12 rounded-full bg-coral-50 hover:bg-coral-100 text-coral-600 hover:text-coral-700 flex items-center justify-center transition-all border-2 border-coral-200 hover:border-coral-300 shadow-sm hover:shadow-md focus:outline-none focus:ring-2 focus:ring-coral-500/50"
                 aria-label="View book recommendation"
                 title="Recommended Read"
               >
