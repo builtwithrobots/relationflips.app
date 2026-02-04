@@ -318,13 +318,21 @@ const CardContent = memo(function CardContent({
         {(() => {
           const FoundationIcon = getFoundationIcon(foundation);
           return (
-            <FoundationIcon
-              className="text-white drop-shadow-lg mb-4"
+            <div
+              className="flex items-center justify-center rounded-full bg-white/20 mb-4"
               style={{
-                width: isMobile ? '48px' : '56px',
-                height: isMobile ? '48px' : '56px'
+                width: isMobile ? '80px' : '96px',
+                height: isMobile ? '80px' : '96px'
               }}
-            />
+            >
+              <FoundationIcon
+                className="text-white drop-shadow-lg"
+                style={{
+                  width: isMobile ? '40px' : '48px',
+                  height: isMobile ? '40px' : '48px'
+                }}
+              />
+            </div>
           );
         })()}
 
@@ -333,7 +341,7 @@ const CardContent = memo(function CardContent({
             className="tracking-wider text-center px-2 drop-shadow-lg leading-tight"
             style={{
               ...foundationStyle,
-              fontSize: isMobile ? '32px' : '38px',
+              fontSize: isMobile ? '28px' : '34px',
               fontWeight: 700
             }}
           >
@@ -344,7 +352,7 @@ const CardContent = memo(function CardContent({
             className="font-normal text-center drop-shadow-md"
             style={{
               ...vibeStyle,
-              fontSize: isMobile ? '24px' : '28px'
+              fontSize: isMobile ? '22px' : '26px'
             }}
           >
             {vibe}
