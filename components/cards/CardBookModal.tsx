@@ -126,21 +126,9 @@ export function CardBookModal({ book, isOpen, onClose }: CardBookModalProps) {
                 <div className="px-5 pb-4 overflow-y-auto flex-1 min-h-0">
                   {/* Summary */}
                   {book.summary && (
-                    <p className="text-sm text-gray-600 leading-relaxed mb-4">
+                    <p className="text-sm text-gray-600 leading-relaxed">
                       {book.summary}
                     </p>
-                  )}
-
-                  {/* Why we picked this */}
-                  {book.why_it_matters && (
-                    <div className="bg-gray-50 rounded-xl p-3">
-                      <p className="text-xs font-semibold text-gray-500 uppercase tracking-wider mb-1">
-                        Why we picked this
-                      </p>
-                      <p className="text-sm text-gray-700 leading-relaxed">
-                        {book.why_it_matters}
-                      </p>
-                    </div>
                   )}
                 </div>
 
