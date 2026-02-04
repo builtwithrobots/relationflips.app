@@ -11,7 +11,7 @@ import React, { useState, useEffect, useCallback, useRef, Fragment } from 'react
 import { motion, AnimatePresence } from 'framer-motion';
 import { useRouter } from 'next/navigation';
 import { Dialog, Transition } from '@headlessui/react';
-import { Loader2, Heart, Meh, X as Skip, ChevronLeft, ChevronRight, AlertCircle, Users, HelpCircle, Snowflake, Zap, Flame } from 'lucide-react';
+import { Loader2, Heart, Meh, X as Skip, ChevronLeft, ChevronRight, AlertCircle, Users, HelpCircle, Snowflake, Zap, Flame, Lightbulb, BookOpen } from 'lucide-react';
 import { ProgressDots } from '@/components/navigation';
 import { personalizeQuestion, type DatabaseQuestion } from '@/lib/utils/question-helpers';
 import { UniversalFlipCard } from '@/components/universal-flip-card/UniversalFlipCard';
