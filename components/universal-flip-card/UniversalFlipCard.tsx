@@ -60,6 +60,7 @@ export const UniversalFlipCard = memo(function UniversalFlipCard({
   foundation,
   vibe,
   questionId,
+  participantNames,
   whyItMatters,
   hasBook,
   cardRotation = 0,
@@ -217,6 +218,7 @@ export const UniversalFlipCard = memo(function UniversalFlipCard({
             foundation={foundation}
             vibe={vibe}
             questionId={questionId}
+            participantNames={participantNames}
             whyItMatters={whyItMatters}
             hasBook={hasBook}
             isMobile={isMobile}
@@ -241,6 +243,7 @@ interface CardInnerProps {
   foundation: string;
   vibe: string;
   questionId?: string;
+  participantNames?: string[];
   whyItMatters?: string | null;
   hasBook?: boolean;
   isMobile?: boolean;
@@ -261,6 +264,7 @@ const CardInner = memo(function CardInner({
   foundation,
   vibe,
   questionId,
+  participantNames,
   whyItMatters,
   hasBook,
   isMobile,
@@ -323,6 +327,7 @@ const CardInner = memo(function CardInner({
           isMobile={isMobile}
           foundationColor={foundationColor}
           styling={styling}
+          participantNames={participantNames}
         />
       </motion.div>
     </div>
@@ -457,6 +462,7 @@ interface CardBackProps {
   isMobile?: boolean;
   foundationColor: string;
   styling: StylingConfiguration;
+  participantNames?: string[];
 }
 
 const CardBack = memo(function CardBack({
@@ -464,7 +470,8 @@ const CardBack = memo(function CardBack({
   vibe,
   isMobile,
   foundationColor,
-  styling
+  styling,
+  participantNames
 }: CardBackProps) {
   // Helper to split "Emotional Intelligence" into two lines
   const formatFoundation = (foundation: string) => {
@@ -491,47 +498,74 @@ const CardBack = memo(function CardBack({
 
   return (
     <div
-      className="absolute inset-0 w-full h-full rounded-2xl shadow-2xl"
+      className="absolute inset-0 w-full h-full rounded-2xl shadow-2xl flex flex-col justify-between"
       style={{
         ...containerStyle,
         backfaceVisibility: 'hidden',
         WebkitBackfaceVisibility: 'hidden',
-        transform: 'rotateY(180deg)'
+        transform: 'rotateY(180deg)',
+        padding: '20px'
       }}
     >
-      <div></div>
-
-      <div className="flex flex-col items-center w-full">
-        <div className="flex justify-center mb-3">
+      {/* Top Section - Icon, Foundation, Vibe */}
+      <div className="flex flex-col items-center pt-2">
+        <div className="flex justify-center mb-4">
           <MessageSquareHeart
-            className="text-white"
+            className="text-white drop-shadow-lg"
             strokeWidth={styling.icons.logo.strokeWidth}
             style={{
-              width: logoIconSize.width,
-              height: logoIconSize.height,
+              width: isMobile ? '48px' : '56px',
+              height: isMobile ? '48px' : '56px',
               ...logoIconStyle
             }}
           />
         </div>
 
-        <div className="w-full text-center">
+        <div className="w-full text-center space-y-2">
           <h3
-            className="uppercase tracking-wider text-center mb-2 px-2"
-            style={foundationStyle}
+            className="uppercase tracking-wider text-center px-2 drop-shadow-md"
+            style={{
+              ...foundationStyle,
+              fontSize: isMobile ? '16px' : '18px',
+              fontWeight: 700
+            }}
           >
             {formatFoundation(foundation)}
           </h3>
 
-          <p
-            className="font-normal text-center"
-            style={vibeStyle}
-          >
-            {vibe}
-          </p>
+          <div className="flex items-center justify-center gap-2">
+            <p
+              className="font-normal text-center drop-shadow-md"
+              style={{
+                ...vibeStyle,
+                fontSize: isMobile ? '18px' : '20px'
+              }}
+            >
+              {vibe}
+            </p>
+            {(() => {
+              const VibeIcon = getVibeIcon(vibe);
+              return <VibeIcon className="text-white drop-shadow-md" style={{ width: isMobile ? '20px' : '24px', height: isMobile ? '20px' : '24px' }} />;
+            })()}
+          </div>
         </div>
       </div>
 
-      <div className="flex items-center justify-center gap-1 pb-1">
+      {/* Center Section - Participant Names */}
+      {participantNames && participantNames.length >= 2 && (
+        <div className="flex flex-col items-center justify-center flex-grow py-8">
+          <p className="text-white/90 text-lg sm:text-xl font-semibold tracking-wide drop-shadow-md mb-3">
+            {participantNames[0]}
+          </p>
+          <div className="w-32 h-px bg-white/40 shadow-sm mb-3"></div>
+          <p className="text-white/90 text-lg sm:text-xl font-semibold tracking-wide drop-shadow-md">
+            {participantNames[1]}
+          </p>
+        </div>
+      )}
+
+      {/* Bottom Section - RelationFlips Branding */}
+      <div className="flex items-center justify-center gap-1 pb-2">
         <MessageSquareHeart className={footerIconClass} />
         <p className="text-xs text-white/60">RelationFlips™</p>
       </div>
