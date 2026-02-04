@@ -10,7 +10,7 @@
 import { memo, useEffect, useState, useCallback } from 'react';
 import { motion, useReducedMotion } from 'framer-motion';
 import { Pacifico } from 'next/font/google';
-import { MessageSquareHeart, ArrowLeft, ArrowRight, Snowflake, Zap, Flame, Lightbulb, BookOpen } from 'lucide-react';
+import { MessageSquareHeart, ArrowLeft, ArrowRight, Snowflake, Zap, Flame, Lightbulb, BookOpen, Shield, ShieldCheck, Target, Award, Heart, Sparkles, Smile, Telescope, Eye, HeartHandshake, Compass, MessageCircle } from 'lucide-react';
 import type { UniversalCardProps, CardAnimationState } from './types';
 import { getFoundationColor } from './config/foundations';
 import { ANIMATION_CONFIG, EASE_OUT_QUART } from './config/animations';
@@ -53,6 +53,25 @@ const getVibeIcon = (vibe: string) => {
     wild: Flame
   };
   return vibeIcons[vibe.toLowerCase()] || Snowflake;
+};
+
+// Get the correct Lucide icon for each foundation
+const getFoundationIcon = (foundation: string) => {
+  const foundationIcons: Record<string, typeof Shield> = {
+    'Trust': Shield,
+    'Safety': ShieldCheck,
+    'Boundaries': Target,
+    'Communication': MessageCircle,
+    'Respect': Award,
+    'Intimacy': Heart,
+    'Playfulness': Sparkles,
+    'Humor': Smile,
+    'Vision': Telescope,
+    'Honesty': Eye,
+    'Emotional Intelligence': HeartHandshake,
+    'Integrity': Compass
+  };
+  return foundationIcons[foundation] || MessageSquareHeart;
 };
 
 export const UniversalFlipCard = memo(function UniversalFlipCard({
@@ -507,8 +526,21 @@ const CardBack = memo(function CardBack({
         padding: '20px'
       }}
     >
-      {/* Top Section - Foundation and Vibe */}
+      {/* Top Section - Icon, Foundation and Vibe */}
       <div className="flex flex-col items-center pt-6">
+        {(() => {
+          const FoundationIcon = getFoundationIcon(foundation);
+          return (
+            <FoundationIcon
+              className="text-white drop-shadow-lg mb-4"
+              style={{
+                width: isMobile ? '48px' : '56px',
+                height: isMobile ? '48px' : '56px'
+              }}
+            />
+          );
+        })()}
+
         <div className="w-full text-center space-y-3">
           <h3
             className="uppercase tracking-wider text-center px-2 drop-shadow-lg leading-tight"
@@ -534,17 +566,31 @@ const CardBack = memo(function CardBack({
       </div>
 
       {/* Center Section - Participant Names */}
-      {participantNames && participantNames.length >= 2 && (
-        <div className="flex flex-col items-center justify-center flex-grow py-8">
-          <p className="text-white/90 text-2xl sm:text-3xl font-semibold tracking-wide drop-shadow-md mb-4 uppercase">
-            {participantNames[0]}
-          </p>
-          <div className="w-32 h-px bg-white/40 shadow-sm mb-4"></div>
-          <p className="text-white/90 text-2xl sm:text-3xl font-semibold tracking-wide drop-shadow-md uppercase">
-            {participantNames[1]}
-          </p>
-        </div>
-      )}
+      {participantNames && participantNames.length >= 2 && (() => {
+        const name1 = participantNames[0];
+        const name2 = participantNames[1];
+        const combinedLength = name1.length + name2.length;
+        const shouldSplit = combinedLength > 20;
+
+        return (
+          <div className="flex flex-col items-center justify-center flex-grow py-6 text-center px-4">
+            {shouldSplit ? (
+              <>
+                <p className="text-white/90 text-xl sm:text-2xl font-semibold tracking-wide drop-shadow-md uppercase">
+                  {name1} &
+                </p>
+                <p className="text-white/90 text-xl sm:text-2xl font-semibold tracking-wide drop-shadow-md uppercase mt-2">
+                  {name2}
+                </p>
+              </>
+            ) : (
+              <p className="text-white/90 text-xl sm:text-2xl font-semibold tracking-wide drop-shadow-md uppercase">
+                {name1} & {name2}
+              </p>
+            )}
+          </div>
+        );
+      })()}
 
       {/* Bottom Section - RelationFlips Branding */}
       <div className="flex items-center justify-center gap-1 pb-2">
