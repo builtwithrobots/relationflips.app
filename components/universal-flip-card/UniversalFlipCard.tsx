@@ -411,7 +411,7 @@ const CardFront = memo(function CardFront({
         }}
       />
 
-      <div style={{ ...containerStyle, paddingTop: isMobile ? '12px' : '14px', paddingBottom: '10px' }}>
+      <div style={{ ...containerStyle, paddingTop: isMobile ? '12px' : '14px', paddingBottom: '20px' }}>
         <div className={headerMarginClass}>
           <div className="flex items-center justify-between mb-4">
             <span
@@ -442,11 +442,9 @@ const CardFront = memo(function CardFront({
           )}
         </div>
 
-        <div className="flex-grow"></div>
-
         {/* Card enrichment buttons - icon only */}
         {(whyItMatters || hasBook) && (
-          <div className="flex-shrink-0 flex items-center justify-center gap-3 mb-4">
+          <div className="flex-shrink-0 flex items-center justify-center gap-3 mb-4 mt-40">
             {whyItMatters && onWhyItMattersClick && (
               <button
                 onClick={(e) => {
@@ -476,7 +474,7 @@ const CardFront = memo(function CardFront({
           </div>
         )}
 
-        <div className="flex-shrink-0 flex items-center justify-center gap-1 pb-2">
+        <div className={`flex-shrink-0 flex items-center justify-center gap-1 pb-2 ${!(whyItMatters || hasBook) ? 'mt-40' : ''}`}>
           <MessageSquareHeart className={iconClass} />
           <p className="text-xs sm:text-sm text-gray-300">RelationFlips™</p>
         </div>
