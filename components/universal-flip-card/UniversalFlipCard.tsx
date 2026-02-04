@@ -476,7 +476,7 @@ const CardFront = memo(function CardFront({
           </div>
         )}
 
-        <div className="flex-shrink-0 flex items-center justify-center gap-1">
+        <div className="flex-shrink-0 flex items-center justify-center gap-1 pb-2">
           <MessageSquareHeart className={iconClass} />
           <p className="text-xs sm:text-sm text-gray-300">RelationFlips™</p>
         </div>
