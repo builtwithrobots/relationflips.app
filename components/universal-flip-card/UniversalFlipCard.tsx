@@ -444,7 +444,7 @@ const CardFront = memo(function CardFront({
 
         {/* Card enrichment buttons - icon only */}
         {(whyItMatters || hasBook) && (
-          <div className="flex-shrink-0 flex items-center justify-center gap-3 mb-4 mt-auto">
+          <div className="flex-shrink-0 flex items-center justify-center gap-3 mb-4 mt-16">
             {whyItMatters && onWhyItMattersClick && (
               <button
                 onClick={(e) => {
@@ -474,7 +474,7 @@ const CardFront = memo(function CardFront({
           </div>
         )}
 
-        <div className={`flex-shrink-0 flex items-center justify-center gap-1 pb-2 ${!(whyItMatters || hasBook) ? 'mt-auto' : ''}`}>
+        <div className={`flex-shrink-0 flex items-center justify-center gap-1 pb-2 ${!(whyItMatters || hasBook) ? 'mt-16' : ''}`}>
           <MessageSquareHeart className={iconClass} />
           <p className="text-xs sm:text-sm text-gray-300">RelationFlips™</p>
         </div>
