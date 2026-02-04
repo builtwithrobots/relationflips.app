@@ -442,7 +442,7 @@ export const StandardActiveSession: React.FC<StandardActiveSessionProps> = ({
       <div className="absolute inset-0 relationflips-bg-coral-peach-animated -z-10" />
 
       {/* Header - Single row only */}
-      <div className="fixed top-0 left-0 right-0 bg-white z-40 px-4 py-3 shadow-[0_4px_12px_rgba(0,0,0,0.08),inset_0_-1px_0_rgba(0,0,0,0.25)]">
+      <div className="fixed top-0 left-0 right-0 bg-white z-40 px-4 py-3 shadow-[0_4px_12px_rgba(0,0,0,0.08),inset_0_1px_0_rgba(0,0,0,0.25)]">
         <div className="max-w-4xl mx-auto">
           <div className="flex items-center justify-between">
             <div className="flex items-center gap-2">
@@ -478,7 +478,7 @@ export const StandardActiveSession: React.FC<StandardActiveSessionProps> = ({
 
       {/* Unified Control Panel - VibeCheck + Progress */}
       <div className="fixed left-0 right-0 z-30 flex justify-center px-6 sm:px-8" style={{ top: '76px' }}>
-        <div className="w-full max-w-sm sm:max-w-md bg-white/90 backdrop-blur-xl rounded-2xl shadow-lg border border-white/40 px-6 py-4">
+        <div className="w-full max-w-[22rem] sm:max-w-[26rem] bg-white/90 backdrop-blur-xl rounded-2xl shadow-lg border border-white/40 px-6 py-4">
           {/* VibeCheck Controls */}
           <div className="flex justify-center mb-3">
             <VibeCheckPillCompact
@@ -501,7 +501,7 @@ export const StandardActiveSession: React.FC<StandardActiveSessionProps> = ({
 
       {/* Card Area with Discard Pile - Positioned directly below control panel */}
       <div className="fixed inset-0 top-[160px] bottom-[64px] sm:top-[160px] sm:bottom-[64px] flex items-center justify-center px-6 py-4 sm:px-8 sm:py-6">
-        <div className="w-full max-w-sm sm:max-w-md relative" style={{ aspectRatio: '5/7', maxHeight: '100%' }}>
+        <div className="w-full max-w-[22rem] sm:max-w-[26rem] relative" style={{ aspectRatio: '5/7', maxHeight: '100%' }}>
           <DiscardPile
             discardPile={discardPile}
             droppingCard={droppingCard}
@@ -534,7 +534,7 @@ export const StandardActiveSession: React.FC<StandardActiveSessionProps> = ({
       </div>
 
       {/* Controls - Footer */}
-      <div className="fixed bottom-0 left-0 right-0 bg-white px-4 py-3 shadow-[0_-4px_12px_rgba(0,0,0,0.08),inset_0_1px_0_rgba(0,0,0,0.25)]">
+      <div className="fixed bottom-0 left-0 right-0 bg-white px-4 py-3 shadow-[0_-4px_12px_rgba(0,0,0,0.08),inset_0_-1px_0_rgba(0,0,0,0.25)]">
         <div className="max-w-2xl mx-auto">
           <div className="flex items-center justify-between">
             <button
