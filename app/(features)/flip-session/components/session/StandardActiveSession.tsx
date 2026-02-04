@@ -263,6 +263,7 @@ export const StandardActiveSession: React.FC<StandardActiveSessionProps> = ({
             id: `discard-${currentQuestion.id}-${Date.now()}`,
             foundation: exitingCard.foundation,
             vibe: exitingCard.vibe,
+            participantNames: participantNames,
             offset: targetOffset
           }]);
         }
@@ -333,6 +334,7 @@ export const StandardActiveSession: React.FC<StandardActiveSessionProps> = ({
           id: `discard-${currentQuestion.id}-${Date.now()}`,
           foundation: exitingCard.foundation,
           vibe: exitingCard.vibe,
+          participantNames: participantNames,
           offset: targetOffset
         }]);
 

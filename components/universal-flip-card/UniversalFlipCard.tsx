@@ -495,7 +495,8 @@ const CardBack = memo(function CardBack({
   // Helper to format foundation names for display on card back
   const formatFoundation = (foundation: string) => {
     // Split long foundation names into two lines for better readability
-    if (foundation === 'Emotional Intelligence') {
+    // Handle both "Emotional Intelligence" and "Emotional_Intelligence"
+    if (foundation === 'Emotional Intelligence' || foundation === 'Emotional_Intelligence') {
       return (
         <>
           <span className="block">EMOTIONAL</span>
@@ -503,7 +504,8 @@ const CardBack = memo(function CardBack({
         </>
       );
     }
-    return foundation.toUpperCase();
+    // Replace underscores with spaces before converting to uppercase
+    return foundation.replace(/_/g, ' ').toUpperCase();
   };
 
   // Styling: Use configuration from export schema (with overrides if provided)
