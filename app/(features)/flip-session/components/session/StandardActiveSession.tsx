@@ -476,30 +476,31 @@ export const StandardActiveSession: React.FC<StandardActiveSessionProps> = ({
         </div>
       </div>
 
-      {/* VibeCheck Controls - Frosted glass card */}
+      {/* Unified Control Panel - VibeCheck + Progress */}
       <div className="fixed left-0 right-0 z-30 flex justify-center" style={{ top: '72px' }}>
-        <div className="bg-white/90 backdrop-blur-xl rounded-full shadow-lg border border-white/40 px-2 py-2">
-          <VibeCheckPillCompact
-            currentVibe={currentVibe}
-            onVibeChange={handleVibeChange}
-            disabled={isTransitioning}
-          />
+        <div className="bg-white/90 backdrop-blur-xl rounded-2xl shadow-lg border border-white/40 px-6 py-4">
+          {/* VibeCheck Controls */}
+          <div className="flex justify-center mb-3">
+            <VibeCheckPillCompact
+              currentVibe={currentVibe}
+              onVibeChange={handleVibeChange}
+              disabled={isTransitioning}
+            />
+          </div>
+
+          {/* Progress Dots */}
+          <div className="flex justify-center">
+            <ProgressDots
+              currentStep={currentIndex}
+              totalSteps={QUESTIONS_PER_SESSION}
+              size="md"
+            />
+          </div>
         </div>
       </div>
 
-      {/* Progress Dots - Frosted glass pill */}
-      <div className="fixed left-0 right-0 z-30 flex justify-center" style={{ top: '144px' }}>
-        <div className="bg-white/90 backdrop-blur-xl rounded-full shadow-md border border-white/40 px-4 py-2">
-          <ProgressDots
-            currentStep={currentIndex}
-            totalSteps={QUESTIONS_PER_SESSION}
-            size="sm"
-          />
-        </div>
-      </div>
-
-      {/* Card Area with Discard Pile */}
-      <div className="fixed inset-0 top-[184px] bottom-[72px] sm:top-[184px] sm:bottom-[80px] flex items-center justify-center px-6 py-6 sm:px-8 sm:py-8">
+      {/* Card Area with Discard Pile - Positioned directly below control panel */}
+      <div className="fixed inset-0 top-[156px] bottom-[72px] sm:top-[156px] sm:bottom-[80px] flex items-center justify-center px-6 py-4 sm:px-8 sm:py-6">
         <div className="w-full max-w-sm sm:max-w-md relative" style={{ aspectRatio: '5/7', maxHeight: '100%' }}>
           <DiscardPile
             discardPile={discardPile}
