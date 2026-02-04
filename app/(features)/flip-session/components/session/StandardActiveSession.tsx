@@ -442,7 +442,7 @@ export const StandardActiveSession: React.FC<StandardActiveSessionProps> = ({
       <div className="absolute inset-0 relationflips-bg-coral-peach-animated -z-10" />
 
       {/* Header - Single row only */}
-      <div className="fixed top-0 left-0 right-0 bg-white border-b border-gray-200 z-40 px-4 py-3 shadow-[0_4px_12px_rgba(0,0,0,0.08)]">
+      <div className="fixed top-0 left-0 right-0 bg-white z-40 px-4 py-3 shadow-[0_4px_12px_rgba(0,0,0,0.08),inset_0_-1px_0_rgba(0,0,0,0.1)]">
         <div className="max-w-4xl mx-auto">
           <div className="flex items-center justify-between">
             <div className="flex items-center gap-2">
@@ -534,7 +534,7 @@ export const StandardActiveSession: React.FC<StandardActiveSessionProps> = ({
       </div>
 
       {/* Controls - Footer */}
-      <div className="fixed bottom-0 left-0 right-0 bg-white border-t border-gray-200 p-3 sm:p-4 pb-6 sm:pb-8 shadow-[0_-4px_12px_rgba(0,0,0,0.08)]">
+      <div className="fixed bottom-0 left-0 right-0 bg-white p-3 sm:p-4 pb-6 sm:pb-8 shadow-[0_-4px_12px_rgba(0,0,0,0.08),inset_0_1px_0_rgba(0,0,0,0.1)]">
         <div className="max-w-2xl mx-auto">
           <div className="flex items-center justify-between">
             <button

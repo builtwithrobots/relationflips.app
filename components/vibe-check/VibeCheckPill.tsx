@@ -146,7 +146,7 @@ export const VibeCheckPill = memo(function VibeCheckPill({
   );
 });
 
-// Compact version for mobile - just icons
+// Compact version for mobile - just icons (larger touch targets)
 export const VibeCheckPillCompact = memo(function VibeCheckPillCompact({
   currentVibe,
   onVibeChange,
@@ -156,7 +156,7 @@ export const VibeCheckPillCompact = memo(function VibeCheckPillCompact({
   return (
     <div
       className={`
-        relative inline-flex items-center rounded-full bg-gray-100 h-9 p-0.5
+        relative inline-flex items-center rounded-full bg-gray-100 h-11 p-0.5
         ${disabled ? 'opacity-50 pointer-events-none' : ''}
         ${className}
       `}
@@ -176,10 +176,10 @@ export const VibeCheckPillCompact = memo(function VibeCheckPillCompact({
           damping: 35
         }}
         style={{
-          width: '32px',
-          height: '32px',
+          width: '40px',
+          height: '40px',
           top: '2px',
-          left: `calc(${VIBES.indexOf(currentVibe) * 32}px + 2px)`
+          left: `calc(${VIBES.indexOf(currentVibe) * 40}px + 2px)`
         }}
       />
 
@@ -193,7 +193,7 @@ export const VibeCheckPillCompact = memo(function VibeCheckPillCompact({
             key={vibe}
             onClick={() => !disabled && onVibeChange(vibe)}
             className={`
-              relative z-10 w-8 h-8 flex items-center justify-center rounded-full
+              relative z-10 w-10 h-10 flex items-center justify-center rounded-full
               transition-colors duration-200
               ${isActive ? 'text-white' : `${config.textColor} hover:text-gray-700`}
             `}
@@ -202,7 +202,7 @@ export const VibeCheckPillCompact = memo(function VibeCheckPillCompact({
             aria-label={`${config.label} vibe`}
             disabled={disabled}
           >
-            <Icon className="w-4 h-4" />
+            <Icon className="w-5 h-5" />
           </button>
         );
       })}
