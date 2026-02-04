@@ -492,17 +492,18 @@ const CardBack = memo(function CardBack({
   styling,
   participantNames
 }: CardBackProps) {
-  // Helper to split "Emotional Intelligence" into two lines
+  // Helper to format foundation names for display on card back
   const formatFoundation = (foundation: string) => {
+    // Split long foundation names into two lines for better readability
     if (foundation === 'Emotional Intelligence') {
       return (
         <>
-          <span className="block">Emotional</span>
-          <span className="block">Intelligence</span>
+          <span className="block">EMOTIONAL</span>
+          <span className="block">INTELLIGENCE</span>
         </>
       );
     }
-    return foundation;
+    return foundation.toUpperCase();
   };
 
   // Styling: Use configuration from export schema (with overrides if provided)
@@ -543,7 +544,7 @@ const CardBack = memo(function CardBack({
 
         <div className="w-full text-center space-y-3">
           <h3
-            className="uppercase tracking-wider text-center px-2 drop-shadow-lg leading-tight"
+            className="tracking-wider text-center px-2 drop-shadow-lg leading-tight"
             style={{
               ...foundationStyle,
               fontSize: isMobile ? '32px' : '38px',
@@ -574,6 +575,9 @@ const CardBack = memo(function CardBack({
 
         return (
           <div className="flex flex-col items-center justify-center flex-grow py-6 text-center px-4">
+            {/* Top separator line */}
+            <div className="w-40 h-px bg-white/30 shadow-sm mb-6"></div>
+
             {shouldSplit ? (
               <>
                 <p className="text-white/90 text-xl sm:text-2xl font-semibold tracking-wide drop-shadow-md uppercase">
@@ -588,6 +592,9 @@ const CardBack = memo(function CardBack({
                 {name1} & {name2}
               </p>
             )}
+
+            {/* Bottom separator line */}
+            <div className="w-40 h-px bg-white/30 shadow-sm mt-6"></div>
           </div>
         );
       })()}
