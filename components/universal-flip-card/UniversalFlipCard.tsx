@@ -218,6 +218,7 @@ export const UniversalFlipCard = memo(function UniversalFlipCard({
             foundation={foundation}
             vibe={vibe}
             questionId={questionId}
+            participantNames={participantNames}
             whyItMatters={whyItMatters}
             hasBook={hasBook}
             isMobile={isMobile}
@@ -242,6 +243,7 @@ interface CardInnerProps {
   foundation: string;
   vibe: string;
   questionId?: string;
+  participantNames?: string[];
   whyItMatters?: string | null;
   hasBook?: boolean;
   isMobile?: boolean;
@@ -262,6 +264,7 @@ const CardInner = memo(function CardInner({
   foundation,
   vibe,
   questionId,
+  participantNames,
   whyItMatters,
   hasBook,
   isMobile,
