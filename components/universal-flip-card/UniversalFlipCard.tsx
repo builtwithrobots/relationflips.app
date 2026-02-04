@@ -411,9 +411,9 @@ const CardFront = memo(function CardFront({
         }}
       />
 
-      <div style={containerStyle}>
+      <div style={{ ...containerStyle, paddingTop: isMobile ? '12px' : '14px' }}>
         <div className={headerMarginClass}>
-          <div className="flex items-center justify-between pt-1 mb-2.5">
+          <div className="flex items-center justify-between mb-2.5">
             <span
               className="uppercase tracking-wide font-semibold"
               style={{ ...foundationStyle, fontSize: isMobile ? '13px' : '14px' }}
