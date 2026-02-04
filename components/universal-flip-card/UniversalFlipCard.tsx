@@ -507,58 +507,40 @@ const CardBack = memo(function CardBack({
         padding: '20px'
       }}
     >
-      {/* Top Section - Icon, Foundation, Vibe */}
-      <div className="flex flex-col items-center pt-2">
-        <div className="flex justify-center mb-4">
-          <MessageSquareHeart
-            className="text-white drop-shadow-lg"
-            strokeWidth={styling.icons.logo.strokeWidth}
-            style={{
-              width: isMobile ? '48px' : '56px',
-              height: isMobile ? '48px' : '56px',
-              ...logoIconStyle
-            }}
-          />
-        </div>
-
-        <div className="w-full text-center space-y-2">
+      {/* Top Section - Foundation and Vibe */}
+      <div className="flex flex-col items-center pt-6">
+        <div className="w-full text-center space-y-3">
           <h3
-            className="uppercase tracking-wider text-center px-2 drop-shadow-md"
+            className="uppercase tracking-wider text-center px-2 drop-shadow-lg leading-tight"
             style={{
               ...foundationStyle,
-              fontSize: isMobile ? '16px' : '18px',
+              fontSize: isMobile ? '32px' : '38px',
               fontWeight: 700
             }}
           >
             {formatFoundation(foundation)}
           </h3>
 
-          <div className="flex items-center justify-center gap-2">
-            <p
-              className="font-normal text-center drop-shadow-md"
-              style={{
-                ...vibeStyle,
-                fontSize: isMobile ? '18px' : '20px'
-              }}
-            >
-              {vibe}
-            </p>
-            {(() => {
-              const VibeIcon = getVibeIcon(vibe);
-              return <VibeIcon className="text-white drop-shadow-md" style={{ width: isMobile ? '20px' : '24px', height: isMobile ? '20px' : '24px' }} />;
-            })()}
-          </div>
+          <p
+            className="font-normal text-center drop-shadow-md"
+            style={{
+              ...vibeStyle,
+              fontSize: isMobile ? '24px' : '28px'
+            }}
+          >
+            {vibe}
+          </p>
         </div>
       </div>
 
       {/* Center Section - Participant Names */}
       {participantNames && participantNames.length >= 2 && (
         <div className="flex flex-col items-center justify-center flex-grow py-8">
-          <p className="text-white/90 text-lg sm:text-xl font-semibold tracking-wide drop-shadow-md mb-3">
+          <p className="text-white/90 text-2xl sm:text-3xl font-semibold tracking-wide drop-shadow-md mb-4 uppercase">
             {participantNames[0]}
           </p>
-          <div className="w-32 h-px bg-white/40 shadow-sm mb-3"></div>
-          <p className="text-white/90 text-lg sm:text-xl font-semibold tracking-wide drop-shadow-md">
+          <div className="w-32 h-px bg-white/40 shadow-sm mb-4"></div>
+          <p className="text-white/90 text-2xl sm:text-3xl font-semibold tracking-wide drop-shadow-md uppercase">
             {participantNames[1]}
           </p>
         </div>
