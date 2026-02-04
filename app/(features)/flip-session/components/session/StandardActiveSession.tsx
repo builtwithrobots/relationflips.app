@@ -442,7 +442,7 @@ export const StandardActiveSession: React.FC<StandardActiveSessionProps> = ({
       <div className="absolute inset-0 relationflips-bg-coral-peach-animated -z-10" />
 
       {/* Header - Single row only */}
-      <div className="fixed top-0 left-0 right-0 bg-white/80 backdrop-blur-xl border-b border-white/30 shadow-sm shadow-black/5 z-40 px-4 py-3">
+      <div className="fixed top-0 left-0 right-0 bg-white border-b border-gray-200 shadow-sm z-40 px-4 py-3">
         <div className="max-w-4xl mx-auto">
           <div className="flex items-center justify-between">
             <div className="flex items-center gap-2">
@@ -488,7 +488,7 @@ export const StandardActiveSession: React.FC<StandardActiveSessionProps> = ({
       </div>
 
       {/* Progress Dots - Frosted glass pill */}
-      <div className="fixed left-0 right-0 z-30 flex justify-center" style={{ top: '124px' }}>
+      <div className="fixed left-0 right-0 z-30 flex justify-center" style={{ top: '144px' }}>
         <div className="bg-white/90 backdrop-blur-xl rounded-full shadow-md border border-white/40 px-4 py-2">
           <ProgressDots
             currentStep={currentIndex}
@@ -499,7 +499,7 @@ export const StandardActiveSession: React.FC<StandardActiveSessionProps> = ({
       </div>
 
       {/* Card Area with Discard Pile */}
-      <div className="fixed inset-0 top-[164px] bottom-[72px] sm:top-[164px] sm:bottom-[80px] flex items-center justify-center px-6 py-6 sm:px-8 sm:py-8">
+      <div className="fixed inset-0 top-[184px] bottom-[72px] sm:top-[184px] sm:bottom-[80px] flex items-center justify-center px-6 py-6 sm:px-8 sm:py-8">
         <div className="w-full max-w-sm sm:max-w-md relative" style={{ aspectRatio: '5/7', maxHeight: '100%' }}>
           <DiscardPile
             discardPile={discardPile}
@@ -532,8 +532,8 @@ export const StandardActiveSession: React.FC<StandardActiveSessionProps> = ({
         </div>
       </div>
 
-      {/* Controls - Frosted glass footer */}
-      <div className="fixed bottom-0 left-0 right-0 bg-white/80 backdrop-blur-xl border-t border-white/30 shadow-sm shadow-black/5 p-3 sm:p-4 pb-6 sm:pb-8">
+      {/* Controls - Footer */}
+      <div className="fixed bottom-0 left-0 right-0 bg-white border-t border-gray-200 shadow-sm p-3 sm:p-4 pb-6 sm:pb-8">
         <div className="max-w-2xl mx-auto">
           <div className="flex items-center justify-between">
             <button
