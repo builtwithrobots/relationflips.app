@@ -411,7 +411,7 @@ const CardFront = memo(function CardFront({
         }}
       />
 
-      <div style={{ ...containerStyle, paddingTop: isMobile ? '12px' : '14px', paddingBottom: '16px' }}>
+      <div style={{ ...containerStyle, paddingTop: isMobile ? '12px' : '14px' }}>
         <div className={headerMarginClass}>
           <div className="flex items-center justify-between mb-4">
             <span
@@ -432,7 +432,7 @@ const CardFront = memo(function CardFront({
             </span>
           </div>
 
-          <h2 className="max-h-[280px] overflow-y-auto" style={questionStyle}>
+          <h2 className="max-h-[280px] overflow-y-auto px-3" style={questionStyle}>
             {question}
           </h2>
           {questionId && (
