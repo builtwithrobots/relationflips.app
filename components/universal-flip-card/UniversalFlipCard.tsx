@@ -324,6 +324,7 @@ const CardInner = memo(function CardInner({
           isMobile={isMobile}
           foundationColor={foundationColor}
           styling={styling}
+          participantNames={participantNames}
         />
       </motion.div>
     </div>
@@ -458,6 +459,7 @@ interface CardBackProps {
   isMobile?: boolean;
   foundationColor: string;
   styling: StylingConfiguration;
+  participantNames?: string[];
 }
 
 const CardBack = memo(function CardBack({
@@ -465,7 +467,8 @@ const CardBack = memo(function CardBack({
   vibe,
   isMobile,
   foundationColor,
-  styling
+  styling,
+  participantNames
 }: CardBackProps) {
   // Helper to split "Emotional Intelligence" into two lines
   const formatFoundation = (foundation: string) => {
