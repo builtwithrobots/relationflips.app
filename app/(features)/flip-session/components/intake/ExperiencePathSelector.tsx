@@ -36,7 +36,7 @@ export const ExperiencePathSelector: React.FC<ExperiencePathSelectorProps> = ({
         showBack={!!onBack}
       />
 
-      <div className="min-h-screen flex items-center justify-center pt-20 pb-6 sm:pt-24 sm:pb-12 px-4">
+      <div className="min-h-screen flex items-start sm:items-center justify-center pt-20 pb-6 sm:pt-24 sm:pb-12 px-4">
         <div className="w-full max-w-5xl">
           <motion.div
             initial={{ opacity: 0, y: -20 }}
