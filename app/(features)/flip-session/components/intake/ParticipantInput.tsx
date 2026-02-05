@@ -79,26 +79,28 @@ export const ParticipantInput: React.FC<ParticipantInputProps> = ({
 
       <div className="min-h-screen flex items-start sm:items-center justify-center pt-20 pb-28 sm:pt-24 sm:pb-32 px-4">
         <div className="w-full max-w-2xl">
+          {/* Header section - consistent with other intake components */}
+          <motion.div
+            initial={{ opacity: 0, y: -20 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ duration: 0.5 }}
+            className="text-center mb-6 sm:mb-12"
+          >
+            <h1 className="text-2xl sm:text-4xl md:text-5xl font-black text-gray-900 mb-2 sm:mb-4">
+              Let's Get Personal
+            </h1>
+            <p className="text-sm sm:text-xl text-gray-600 max-w-3xl mx-auto">
+              Enter names for personalized questions
+            </p>
+          </motion.div>
+
+          {/* Form card */}
           <motion.div
             initial={{ opacity: 0, y: 20 }}
             animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.5 }}
-            className="bg-white/95 backdrop-blur-sm rounded-2xl sm:rounded-3xl shadow-xl p-5 sm:p-12"
+            transition={{ duration: 0.5, delay: 0.1 }}
+            className="bg-white/95 backdrop-blur-sm rounded-2xl sm:rounded-3xl shadow-xl p-5 sm:p-8"
           >
-            <div className="text-center mb-5 sm:mb-8">
-              <div className="inline-flex items-center justify-center w-12 h-12 sm:w-16 sm:h-16 bg-gradient-to-br from-coral-500 to-coral-600 rounded-xl sm:rounded-2xl mb-3 sm:mb-6 shadow-md">
-                <Users className="w-6 h-6 sm:w-9 sm:h-9 text-white" />
-              </div>
-
-              <h2 className="text-2xl sm:text-4xl font-black text-gray-900 mb-2 sm:mb-3">
-                Let's Get Personal
-              </h2>
-
-              <p className="text-sm sm:text-lg text-gray-600 max-w-lg mx-auto">
-                Enter names for personalized questions
-              </p>
-            </div>
-
             <div className="space-y-3 sm:space-y-4 mb-4 sm:mb-6">
               {Array.from({ length: participantCount }).map((_, index) => {
                 const label = getParticipantLabel(index);
