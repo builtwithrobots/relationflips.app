@@ -77,7 +77,7 @@ export const ParticipantInput: React.FC<ParticipantInputProps> = ({
         showBack={!!onBack}
       />
 
-      <div className="min-h-screen flex items-center justify-center pt-20 pb-28 sm:pt-24 sm:pb-32 px-4">
+      <div className="min-h-screen flex items-start sm:items-center justify-center pt-20 pb-28 sm:pt-24 sm:pb-32 px-4">
         <div className="w-full max-w-2xl">
           <motion.div
             initial={{ opacity: 0, y: 20 }}
