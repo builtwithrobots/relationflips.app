@@ -36,7 +36,7 @@ export const IntakeHeader: React.FC<IntakeHeaderProps> = ({
         transition={{ type: 'spring', stiffness: 300, damping: 30 }}
       >
         {/* Frosted glass container */}
-        <div className="bg-white/80 backdrop-blur-xl border-b border-white/30 shadow-sm shadow-black/5">
+        <div className="bg-white backdrop-blur-xl border-b border-gray-200 shadow-sm shadow-black/5">
           <div className="max-w-4xl mx-auto px-4 py-3 sm:py-4">
             <div className="flex items-center justify-between">
               {/* Back button */}
