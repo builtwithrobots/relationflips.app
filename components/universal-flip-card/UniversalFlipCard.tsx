@@ -547,15 +547,15 @@ const CardBack = memo(function CardBack({
             <div
               className="flex items-center justify-center rounded-full bg-white/20 mb-4"
               style={{
-                width: isMobile ? '80px' : '96px',
-                height: isMobile ? '80px' : '96px'
+                width: isMobile ? '70px' : '84px',
+                height: isMobile ? '70px' : '84px'
               }}
             >
               <FoundationIcon
                 className="text-white drop-shadow-lg"
                 style={{
-                  width: isMobile ? '40px' : '48px',
-                  height: isMobile ? '40px' : '48px'
+                  width: isMobile ? '35px' : '42px',
+                  height: isMobile ? '35px' : '42px'
                 }}
               />
             </div>
@@ -567,7 +567,7 @@ const CardBack = memo(function CardBack({
             className="tracking-wider text-center px-2 drop-shadow-lg leading-tight"
             style={{
               ...foundationStyle,
-              fontSize: isMobile ? '28px' : '34px',
+              fontSize: isMobile ? '24px' : '30px',
               fontWeight: 700
             }}
           >
