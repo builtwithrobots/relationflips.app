@@ -42,8 +42,12 @@ const vibeFont = {
 
 // Get the correct Lucide icon for each foundation
 const getFoundationIcon = (foundation: string) => {
-  // Normalize foundation name: replace underscores with spaces for icon lookup
-  const normalizedFoundation = foundation.replace(/_/g, ' ');
+  // Normalize foundation name: replace underscores with spaces and convert to title case
+  const normalizedFoundation = foundation
+    .replace(/_/g, ' ')
+    .split(' ')
+    .map(word => word.charAt(0).toUpperCase() + word.slice(1).toLowerCase())
+    .join(' ');
 
   const foundationIcons: Record<string, typeof Shield> = {
     'Trust': Shield,
