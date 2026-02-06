@@ -71,7 +71,7 @@ const getFoundationIcon = (foundation: string) => {
     'Humor': Smile,
     'Vision': Telescope,
     'Honesty': Eye,
-    'Emotional Intelligence': HeartHandshake,
+    'Emotional Intelligence': Lightbulb,
     'Integrity': Compass
   };
   return foundationIcons[normalizedFoundation] || MessageSquareHeart;
