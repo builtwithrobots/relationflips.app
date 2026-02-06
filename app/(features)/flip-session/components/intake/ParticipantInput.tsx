@@ -11,6 +11,7 @@ import React, { useState } from 'react';
 import { motion } from 'framer-motion';
 import { Users } from 'lucide-react';
 import { IntakeHeader, IntakeFooter } from '@/components/navigation';
+import { INTAKE_STYLES, cn } from './intakeStyles';
 
 interface ParticipantInputProps {
   participantCount: number;
@@ -77,29 +78,26 @@ export const ParticipantInput: React.FC<ParticipantInputProps> = ({
         showBack={!!onBack}
       />
 
-      <div className="min-h-screen flex items-start sm:items-center justify-center pt-20 pb-28 sm:pt-24 sm:pb-32 px-4">
+      <div className={INTAKE_STYLES.pageContainerWithFooter}>
         <div className="w-full max-w-2xl">
           {/* Header section - consistent with other intake components */}
           <motion.div
-            initial={{ opacity: 0, y: -20 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.5 }}
-            className="text-center mb-6 sm:mb-12"
+            {...INTAKE_STYLES.motionHeader}
+            className={INTAKE_STYLES.headerSection}
           >
-            <h1 className="text-2xl sm:text-4xl md:text-5xl font-black text-gray-900 mb-2 sm:mb-4">
+            <h1 className={cn(INTAKE_STYLES.pageTitle, INTAKE_STYLES.pageTitleMargin)}>
               Let's Get Personal
             </h1>
-            <p className="text-sm sm:text-xl text-gray-600 max-w-3xl mx-auto">
+            <p className={INTAKE_STYLES.pageSubtitle}>
               Enter names for personalized questions
             </p>
           </motion.div>
 
           {/* Form card */}
           <motion.div
-            initial={{ opacity: 0, y: 20 }}
-            animate={{ opacity: 1, y: 0 }}
+            {...INTAKE_STYLES.motionCard}
             transition={{ duration: 0.5, delay: 0.1 }}
-            className="bg-white/95 backdrop-blur-sm rounded-2xl sm:rounded-3xl shadow-xl p-5 sm:p-8"
+            className={cn(INTAKE_STYLES.cardBase, INTAKE_STYLES.paddingMedium)}
           >
             <div className="space-y-3 sm:space-y-4 mb-4 sm:mb-6">
               {Array.from({ length: participantCount }).map((_, index) => {
