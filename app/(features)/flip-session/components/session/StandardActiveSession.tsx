@@ -504,7 +504,7 @@ export const StandardActiveSession: React.FC<StandardActiveSessionProps> = ({
       </div>
 
       {/* Card Area with Discard Pile - Positioned directly below control panel */}
-      <div className="fixed inset-0 top-[160px] bottom-[64px] sm:top-[160px] sm:bottom-[64px] flex items-center justify-center px-6 py-4 sm:px-8 sm:py-6">
+      <div className="fixed inset-0 top-[160px] bottom-[64px] sm:top-[160px] sm:bottom-[64px] flex items-start justify-center px-6 py-4 sm:px-8 sm:py-6">
         <div className="w-full max-w-[22rem] sm:max-w-[26rem] relative" style={{ aspectRatio: '5/7', maxHeight: '100%' }}>
           <DiscardPile
             discardPile={discardPile}
