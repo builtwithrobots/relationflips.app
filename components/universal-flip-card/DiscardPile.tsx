@@ -42,6 +42,9 @@ const vibeFont = {
 
 // Get the correct Lucide icon for each foundation
 const getFoundationIcon = (foundation: string) => {
+  // Normalize foundation name: replace underscores with spaces for icon lookup
+  const normalizedFoundation = foundation.replace(/_/g, ' ');
+
   const foundationIcons: Record<string, typeof Shield> = {
     'Trust': Shield,
     'Safety': ShieldCheck,
@@ -56,7 +59,7 @@ const getFoundationIcon = (foundation: string) => {
     'Emotional Intelligence': HeartHandshake,
     'Integrity': Compass
   };
-  return foundationIcons[foundation] || MessageSquareHeart;
+  return foundationIcons[normalizedFoundation] || MessageSquareHeart;
 };
 
 interface DiscardPileProps {
