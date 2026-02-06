@@ -139,7 +139,7 @@ export const FOUNDATIONS: Record<string, Foundation> = {
   integrity: {
     id: 'integrity',
     name: 'Integrity',
-    color: '#14B8A6', // teal-500
+    color: '#0f766e', // teal-700 (matches config/foundations.ts)
     icon: Compass,
     category: 'Psychological Safety & Regulation',
     description: 'Aligning actions with values and principles',

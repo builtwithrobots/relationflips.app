@@ -21,7 +21,7 @@ export const foundationColors: Record<string, string> = {
   'Vision': '#6366f1',                   // Indigo
   'Honesty': '#eab308',                  // Yellow
   'Emotional Intelligence': '#0891b2',   // Cyan
-  'Integrity': '#14B8A6'                 // Teal (matches canonical)
+  'Integrity': '#0f766e'                 // Teal-700 (darker, matches intake)
 };
 
 // ================================================================
