@@ -485,7 +485,7 @@ export const StandardActiveSession: React.FC<StandardActiveSessionProps> = ({
         <div className="w-full max-w-[22rem] sm:max-w-[26rem] bg-white/90 backdrop-blur-xl rounded-2xl shadow-lg border border-gray-200 px-6 py-4">
           {/* VibeCheck Controls */}
           <div className="flex items-center justify-center gap-3 mb-3">
-            <span className="text-xs font-medium text-gray-500">Intensity:</span>
+            <span className="text-sm font-medium text-gray-600">Intensity:</span>
             <VibeCheckPillCompact
               currentVibe={currentVibe}
               onVibeChange={handleVibeChange}
@@ -498,7 +498,7 @@ export const StandardActiveSession: React.FC<StandardActiveSessionProps> = ({
 
           {/* Progress Dots */}
           <div className="flex items-center justify-center gap-3">
-            <span className="text-xs font-medium text-gray-500">Question:</span>
+            <span className="text-sm font-medium text-gray-600">Question:</span>
             <ProgressDots
               currentStep={currentIndex}
               totalSteps={QUESTIONS_PER_SESSION}
@@ -509,7 +509,7 @@ export const StandardActiveSession: React.FC<StandardActiveSessionProps> = ({
       </div>
 
       {/* Card Area with Discard Pile - Positioned directly below control panel */}
-      <div className="fixed inset-0 top-[160px] bottom-[64px] sm:top-[160px] sm:bottom-[64px] flex items-start justify-center px-6 pt-8 pb-4 sm:px-8 sm:pt-10 sm:pb-6">
+      <div className="fixed inset-0 top-[160px] bottom-[64px] sm:top-[160px] sm:bottom-[64px] flex items-start justify-center px-6 pt-14 pb-4 sm:px-8 sm:pt-20 sm:pb-6">
         <div className="w-full max-w-[22rem] sm:max-w-[26rem] relative" style={{ aspectRatio: '5/7', maxHeight: '100%' }}>
           <DiscardPile
             discardPile={discardPile}
