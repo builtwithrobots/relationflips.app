@@ -57,6 +57,9 @@ const getVibeIcon = (vibe: string) => {
 
 // Get the correct Lucide icon for each foundation
 const getFoundationIcon = (foundation: string) => {
+  // Normalize foundation name: replace underscores with spaces for icon lookup
+  const normalizedFoundation = foundation.replace(/_/g, ' ');
+
   const foundationIcons: Record<string, typeof Shield> = {
     'Trust': Shield,
     'Safety': ShieldCheck,
@@ -71,7 +74,7 @@ const getFoundationIcon = (foundation: string) => {
     'Emotional Intelligence': HeartHandshake,
     'Integrity': Compass
   };
-  return foundationIcons[foundation] || MessageSquareHeart;
+  return foundationIcons[normalizedFoundation] || MessageSquareHeart;
 };
 
 export const UniversalFlipCard = memo(function UniversalFlipCard({
@@ -418,7 +421,7 @@ const CardFront = memo(function CardFront({
               className="uppercase tracking-wide font-semibold"
               style={{ ...foundationStyle, fontSize: isMobile ? '13px' : '14px' }}
             >
-              {foundation}
+              {foundation.replace(/_/g, ' ')}
             </span>
             <span
               className="flex items-center gap-1 uppercase tracking-wide"
