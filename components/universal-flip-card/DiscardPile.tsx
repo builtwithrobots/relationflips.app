@@ -10,7 +10,7 @@
 import { memo } from 'react';
 import { motion, useReducedMotion } from 'framer-motion';
 import { Pacifico } from 'next/font/google';
-import { MessageSquareHeart, Shield, ShieldCheck, Target, Award, Heart, Sparkles, Smile, Telescope, Eye, HeartHandshake, Compass, MessageCircle } from 'lucide-react';
+import { MessageSquareHeart, Shield, ShieldCheck, Target, Award, Heart, Sparkles, Smile, Telescope, Eye, HeartHandshake, Compass, MessageCircle, Lightbulb } from 'lucide-react';
 import { getFoundationColor } from './config/foundations';
 import { ANIMATION_CONFIG } from './config/animations';
 import type { DiscardCard } from './types';
@@ -56,7 +56,7 @@ const getFoundationIcon = (foundation: string) => {
     'Humor': Smile,
     'Vision': Telescope,
     'Honesty': Eye,
-    'Emotional Intelligence': HeartHandshake,
+    'Emotional Intelligence': Lightbulb,
     'Integrity': Compass
   };
   return foundationIcons[normalizedFoundation] || MessageSquareHeart;
