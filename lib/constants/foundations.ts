@@ -18,6 +18,7 @@ import {
   Smile,
   Telescope,
   Compass,
+  Lightbulb,
   type LucideIcon,
 } from 'lucide-react';
 
@@ -130,7 +131,7 @@ export const FOUNDATIONS: Record<string, Foundation> = {
     id: 'emotional_intelligence',
     name: 'Emotional Intelligence',
     color: '#0891b2', // cyan-600
-    icon: HeartHandshake,
+    icon: Lightbulb,
     category: 'Expression & Connection',
     description: 'Understanding and managing emotions wisely',
     displayOrder: 11,
