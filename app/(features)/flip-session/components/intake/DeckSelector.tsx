@@ -11,6 +11,7 @@ import React, { useState } from 'react';
 import { motion } from 'framer-motion';
 import { Check, Sparkles } from 'lucide-react';
 import { IntakeHeader, IntakeFooter } from '@/components/navigation';
+import { INTAKE_STYLES, cn } from './intakeStyles';
 
 interface DeckSelectorProps {
   onContinue: (selectedFoundations: string[]) => void;
@@ -78,18 +79,16 @@ export const DeckSelector: React.FC<DeckSelectorProps> = ({
         showBack={!!onBack}
       />
 
-      <div className="pt-20 pb-28 sm:pt-24 sm:pb-32 px-4">
+      <div className={INTAKE_STYLES.pageContainerNoFlex}>
         <div className="w-full max-w-6xl mx-auto">
           <motion.div
-            initial={{ opacity: 0, y: -20 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.5 }}
-            className="text-center mb-4 sm:mb-8"
+            {...INTAKE_STYLES.motionHeader}
+            className={INTAKE_STYLES.headerSectionCompact}
           >
-            <h1 className="text-2xl sm:text-4xl md:text-5xl font-black text-gray-900 mb-2 sm:mb-4">
+            <h1 className={cn(INTAKE_STYLES.pageTitle, INTAKE_STYLES.pageTitleMargin)}>
               Choose Foundations
             </h1>
-            <p className="text-sm sm:text-xl text-gray-600 max-w-3xl mx-auto mb-3 sm:mb-6">
+            <p className={cn(INTAKE_STYLES.pageSubtitle, 'mb-3 sm:mb-6')}>
               Select areas to explore
             </p>
 

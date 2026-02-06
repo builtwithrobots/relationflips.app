@@ -11,6 +11,7 @@ import React from 'react';
 import { motion } from 'framer-motion';
 import { Snowflake, Zap, Flame } from 'lucide-react';
 import { IntakeHeader } from '@/components/navigation';
+import { INTAKE_STYLES, cn } from './intakeStyles';
 
 type VibeLevel = 'chill' | 'bold' | 'wild';
 
@@ -81,23 +82,21 @@ export const VibeSelector: React.FC<VibeSelectorProps> = ({
         showBack={!!onBack}
       />
 
-      <div className="min-h-screen flex items-start sm:items-center justify-center pt-20 pb-6 sm:pt-24 sm:pb-12 px-4">
+      <div className={INTAKE_STYLES.pageContainer}>
         <div className="w-full max-w-6xl">
           <motion.div
-            initial={{ opacity: 0, y: -20 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.5 }}
-            className="text-center mb-4 sm:mb-12"
+            {...INTAKE_STYLES.motionHeader}
+            className={INTAKE_STYLES.headerSectionCompact}
           >
-            <h1 className="text-2xl sm:text-4xl md:text-5xl font-black text-gray-900 mb-2 sm:mb-4">
+            <h1 className={cn(INTAKE_STYLES.pageTitle, INTAKE_STYLES.pageTitleMargin)}>
               Set the Vibe
             </h1>
-            <p className="text-sm sm:text-xl text-gray-600 max-w-3xl mx-auto">
+            <p className={INTAKE_STYLES.pageSubtitle}>
               Choose your depth (change anytime)
             </p>
           </motion.div>
 
-          <div className="grid md:grid-cols-3 gap-3 sm:gap-6">
+          <div className={INTAKE_STYLES.gridThreeColumn}>
             {(Object.entries(vibeConfig) as [VibeLevel, typeof vibeConfig.chill][]).map(([vibe, config], index) => {
               const VibeIcon = config.icon;
 
