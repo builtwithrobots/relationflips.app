@@ -21,7 +21,7 @@ export const foundationColors: Record<string, string> = {
   'Vision': '#6366f1',                   // Indigo
   'Honesty': '#eab308',                  // Yellow
   'Emotional Intelligence': '#0891b2',   // Cyan
-  'Integrity': '#0f766e'                 // Teal
+  'Integrity': '#14B8A6'                 // Teal (matches canonical)
 };
 
 // ================================================================
@@ -103,7 +103,14 @@ export const foundationMetadata: Record<string, FoundationInfo> = {
 // ================================================================
 
 export const getFoundationColor = (foundation: string): string => {
-  return foundationColors[foundation] || foundationColors['Communication'];
+  // Normalize foundation name: replace underscores with spaces and convert to title case
+  const normalizedFoundation = foundation
+    .replace(/_/g, ' ')
+    .split(' ')
+    .map(word => word.charAt(0).toUpperCase() + word.slice(1).toLowerCase())
+    .join(' ');
+
+  return foundationColors[normalizedFoundation] || foundationColors['Communication'];
 };
 
 export const getFoundationInfo = (foundation: string): FoundationInfo | undefined => {
