@@ -32,7 +32,7 @@ const foundations = [
   { id: 'vision', name: 'Vision', color: '#6366f1', description: 'Planning your future' },
   { id: 'honesty', name: 'Honesty', color: '#eab308', description: 'Speaking your truth' },
   { id: 'emotional_intelligence', name: 'Emotional Intelligence', color: '#0891b2', description: 'Understanding emotions' },
-  { id: 'integrity', name: 'Integrity', color: '#14B8A6', description: 'Aligning actions & values' }
+  { id: 'integrity', name: 'Integrity', color: '#0f766e', description: 'Aligning actions & values' }
 ];
 
 export const DeckSelector: React.FC<DeckSelectorProps> = ({
