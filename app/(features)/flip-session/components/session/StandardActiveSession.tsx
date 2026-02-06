@@ -482,7 +482,7 @@ export const StandardActiveSession: React.FC<StandardActiveSessionProps> = ({
 
       {/* Unified Control Panel - VibeCheck + Progress */}
       <div className="fixed left-0 right-0 z-30 flex justify-center px-6 sm:px-8" style={{ top: '76px' }}>
-        <div className="w-full max-w-[22rem] sm:max-w-[26rem] bg-white/90 backdrop-blur-xl rounded-2xl shadow-lg border border-white/40 px-6 py-4">
+        <div className="w-full max-w-[22rem] sm:max-w-[26rem] bg-white/90 backdrop-blur-xl rounded-2xl shadow-lg border border-gray-200 px-6 py-4">
           {/* VibeCheck Controls */}
           <div className="flex justify-center mb-3">
             <VibeCheckPillCompact
