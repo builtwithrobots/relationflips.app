@@ -16,6 +16,7 @@ import {
   Sparkles,
   Smile,
   Telescope,
+  Lightbulb,
 } from 'lucide-react';
 
 export type FoundationKey =
@@ -112,7 +113,7 @@ export const foundationConfig: Record<FoundationKey, Foundation> = {
     color: '#0891b2',
     gradient: 'from-cyan-600 to-blue-700',
     bgGradient: 'bg-gradient-to-br from-cyan-600 to-blue-700',
-    icon: HeartHandshake,
+    icon: Lightbulb,
     accent: '#06b6d4',
     category: 'Expression & Connection',
     description: 'Awareness and regulation of emotions',
