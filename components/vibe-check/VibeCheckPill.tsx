@@ -179,7 +179,7 @@ export const VibeCheckPillCompact = memo(function VibeCheckPillCompact({
           width: '40px',
           height: '40px',
           top: '2px',
-          left: `calc(${VIBES.indexOf(currentVibe) * 40}px + 2px)`
+          left: `calc(${VIBES.indexOf(currentVibe) * 40 + 20}px)`
         }}
       />
 
