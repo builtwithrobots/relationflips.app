@@ -420,16 +420,16 @@ const CardFront = memo(function CardFront({
 
       <div style={{ ...containerStyle, paddingTop: isMobile ? '12px' : '14px', paddingBottom: '20px' }}>
         <div className={headerMarginClass}>
-          <div className="flex items-center justify-between mb-4">
+          <div className="flex items-center justify-between mb-5 sm:mb-6">
             <span
               className="uppercase tracking-wide font-semibold"
-              style={{ ...foundationStyle, fontSize: isMobile ? '13px' : '14px' }}
+              style={{ ...foundationStyle, fontSize: isMobile ? '14px' : '16px' }}
             >
               {foundation.replace(/_/g, ' ')}
             </span>
             <span
               className="flex items-center gap-1 uppercase tracking-wide"
-              style={{ ...vibeStyle, fontSize: isMobile ? '13px' : '14px' }}
+              style={{ ...vibeStyle, fontSize: isMobile ? '14px' : '16px' }}
             >
               {vibe}
               {(() => {
