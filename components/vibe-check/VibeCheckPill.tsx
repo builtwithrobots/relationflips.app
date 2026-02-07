@@ -156,7 +156,7 @@ export const VibeCheckPillCompact = memo(function VibeCheckPillCompact({
   return (
     <div
       className={`
-        relative inline-flex items-center rounded-full bg-gray-100 h-11 p-0.5
+        relative flex items-center justify-center rounded-full bg-gray-100 h-11 p-0.5 w-40
         ${disabled ? 'opacity-50 pointer-events-none' : ''}
         ${className}
       `}
