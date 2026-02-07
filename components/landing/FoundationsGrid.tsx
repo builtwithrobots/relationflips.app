@@ -12,7 +12,7 @@ import { useState } from 'react';
 import { motion } from 'framer-motion';
 import {
   Shield, ShieldCheck, Target, Compass,
-  MessageCircle, Eye, HeartHandshake,
+  MessageCircle, Eye, Lightbulb,
   Heart, Award, Sparkles, Smile, Telescope
 } from 'lucide-react';
 import { Container } from '@/components/ui/Container';
@@ -76,7 +76,7 @@ const foundations: Foundation[] = [
   },
   {
     name: 'Emotional Intelligence',
-    icon: HeartHandshake,
+    icon: Lightbulb,
     color: '#0891b2',
     description: 'Awareness and regulation of emotions',
     category: 'connection',

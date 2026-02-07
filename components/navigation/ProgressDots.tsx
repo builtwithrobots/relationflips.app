@@ -33,7 +33,7 @@ export const ProgressDots: React.FC<ProgressDotsProps> = ({
   };
 
   return (
-    <div className={`flex items-center ${gapClasses[size]} ${className}`}>
+    <div className={`flex items-center justify-center ${gapClasses[size]} ${className} w-40`}>
       {Array.from({ length: totalSteps }).map((_, index) => {
         const isCompleted = index < currentStep;
         const isCurrent = index === currentStep;
@@ -45,7 +45,7 @@ export const ProgressDots: React.FC<ProgressDotsProps> = ({
               isCompleted
                 ? 'bg-gradient-to-r from-coral-500 to-primary-500'
                 : isCurrent
-                ? 'bg-gradient-to-r from-coral-400 to-primary-400 ring-2 ring-coral-200 ring-offset-1'
+                ? 'bg-gradient-to-r from-coral-400 to-primary-400'
                 : 'bg-gray-200'
             }`}
             initial={false}
@@ -59,14 +59,14 @@ export const ProgressDots: React.FC<ProgressDotsProps> = ({
               damping: 30
             }}
           >
-            {/* Pulse effect on current dot */}
+            {/* Calming pulse effect on current dot */}
             {isCurrent && (
               <motion.div
-                className="absolute inset-0 rounded-full bg-coral-400"
-                initial={{ scale: 1, opacity: 0.5 }}
+                className="absolute inset-0 rounded-full bg-coral-300"
+                initial={{ scale: 1, opacity: 0.25 }}
                 animate={{ scale: 1.8, opacity: 0 }}
                 transition={{
-                  duration: 1.5,
+                  duration: 4,
                   repeat: Infinity,
                   ease: 'easeOut'
                 }}

@@ -11,6 +11,7 @@ import React, { useState } from 'react';
 import { motion } from 'framer-motion';
 import { Users } from 'lucide-react';
 import { IntakeHeader, IntakeFooter } from '@/components/navigation';
+import { INTAKE_STYLES, cn } from './intakeStyles';
 
 interface ParticipantInputProps {
   participantCount: number;
@@ -66,7 +67,9 @@ export const ParticipantInput: React.FC<ParticipantInputProps> = ({
   };
 
   return (
-    <div className="min-h-screen bg-gradient-to-br from-[#ffd9c0] via-white to-[#ff6f61]">
+    <div className="relative min-h-screen">
+      <div className="absolute inset-0 relationflips-bg-coral-peach-animated -z-10" />
+
       {/* Header with progress dots */}
       <IntakeHeader
         currentStep={currentStep}
@@ -75,28 +78,27 @@ export const ParticipantInput: React.FC<ParticipantInputProps> = ({
         showBack={!!onBack}
       />
 
-      <div className="min-h-screen flex items-center justify-center pt-20 pb-28 sm:pt-24 sm:pb-32 px-4">
+      <div className={INTAKE_STYLES.pageContainerWithFooter}>
         <div className="w-full max-w-2xl">
+          {/* Header section - consistent with other intake components */}
           <motion.div
-            initial={{ opacity: 0, y: 20 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.5 }}
-            className="bg-white/95 backdrop-blur-sm rounded-2xl sm:rounded-3xl shadow-xl p-5 sm:p-12"
+            {...INTAKE_STYLES.motionHeader}
+            className={INTAKE_STYLES.headerSection}
           >
-            <div className="text-center mb-5 sm:mb-8">
-              <div className="inline-flex items-center justify-center w-12 h-12 sm:w-16 sm:h-16 bg-gradient-to-br from-coral-500 to-coral-600 rounded-xl sm:rounded-2xl mb-3 sm:mb-6 shadow-md">
-                <Users className="w-6 h-6 sm:w-9 sm:h-9 text-white" />
-              </div>
+            <h1 className={cn(INTAKE_STYLES.pageTitle, INTAKE_STYLES.pageTitleMargin)}>
+              Let's Get Personal
+            </h1>
+            <p className={INTAKE_STYLES.pageSubtitle}>
+              Enter names for personalized questions
+            </p>
+          </motion.div>
 
-              <h2 className="text-2xl sm:text-4xl font-black text-gray-900 mb-2 sm:mb-3">
-                Let's Get Personal
-              </h2>
-
-              <p className="text-sm sm:text-lg text-gray-600 max-w-lg mx-auto">
-                Enter names for personalized questions
-              </p>
-            </div>
-
+          {/* Form card */}
+          <motion.div
+            {...INTAKE_STYLES.motionCard}
+            transition={{ duration: 0.5, delay: 0.1 }}
+            className={cn(INTAKE_STYLES.cardBase, INTAKE_STYLES.paddingMedium)}
+          >
             <div className="space-y-3 sm:space-y-4 mb-4 sm:mb-6">
               {Array.from({ length: participantCount }).map((_, index) => {
                 const label = getParticipantLabel(index);

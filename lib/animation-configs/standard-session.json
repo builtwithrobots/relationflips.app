@@ -27,11 +27,11 @@
       "ease": [0.33, 1, 0.68, 1],
       "stagger": 0.02,
       "maxVisible": 20,
-      "spacing": 3,
-      "yOffset": 20,
+      "spacing": 1,
+      "yOffset": 2,
       "randomness": {
-        "maxSkew": 2.5,
-        "maxRotation": 3
+        "maxSkew": 0.5,
+        "maxRotation": 0.5
       }
     },
     "rest": 2500,

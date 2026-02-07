@@ -17,9 +17,9 @@ import {
   CheckCircle2,
   Shield
 } from 'lucide-react';
-import { AnimatedBackground } from '@/components/backgrounds/AnimatedBackground';
 import { useAuth, useUser } from '@clerk/nextjs';
 import { IntakeHeader } from '@/components/navigation';
+import { INTAKE_STYLES, cn } from './intakeStyles';
 
 interface TierSelectorProps {
   selectedTier: 'trial' | 'standard' | 'plus' | 'journal' | null;
@@ -127,24 +127,22 @@ export const TierSelector: React.FC<TierSelectorProps> = ({
 
   if (loading) {
     return (
-      <AnimatedBackground variant="coral-peach" intensity="moderate" particles="subtle">
+      <div className="relative min-h-screen">
+        <div className="absolute inset-0 relationflips-bg-coral-peach-animated -z-10" />
         <div className="min-h-screen flex items-center justify-center">
           <div className="text-center">
             <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-[#ff6f61] mx-auto mb-4"></div>
             <p className="text-gray-600">Checking your account...</p>
           </div>
         </div>
-      </AnimatedBackground>
+      </div>
     );
   }
 
   return (
-    <AnimatedBackground
-      variant="coral-peach"
-      intensity="moderate"
-      particles="subtle"
-      enableParallax={true}
-    >
+    <div className="relative min-h-screen">
+      <div className="absolute inset-0 relationflips-bg-coral-peach-animated -z-10" />
+
       {/* Header with progress dots - no back button on first step */}
       <IntakeHeader
         currentStep={currentStep}
@@ -152,15 +150,13 @@ export const TierSelector: React.FC<TierSelectorProps> = ({
         showBack={false}
       />
 
-      <div className="min-h-screen flex items-center justify-center pt-20 pb-6 sm:pt-24 sm:pb-12 px-4">
+      <div className={INTAKE_STYLES.pageContainer}>
         <div className="w-full max-w-6xl">
           <motion.div
-            initial={{ opacity: 0, y: -20 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.5 }}
-            className="text-center mb-6 sm:mb-12"
+            {...INTAKE_STYLES.motionHeader}
+            className={INTAKE_STYLES.headerSection}
           >
-            <h1 className="text-2xl sm:text-4xl md:text-5xl font-black text-gray-900">
+            <h1 className={cn(INTAKE_STYLES.pageTitle, INTAKE_STYLES.pageTitleMargin)}>
               Choose Your FlipSession Experience
             </h1>
           </motion.div>
@@ -437,6 +433,6 @@ export const TierSelector: React.FC<TierSelectorProps> = ({
           </div>
         </div>
       </div>
-    </AnimatedBackground>
+    </div>
   );
 };

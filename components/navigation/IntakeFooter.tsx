@@ -33,7 +33,7 @@ export const IntakeFooter: React.FC<IntakeFooterProps> = ({
       transition={{ type: 'spring', stiffness: 300, damping: 30, delay: 0.1 }}
     >
       {/* Frosted glass container */}
-      <div className="bg-white/80 backdrop-blur-xl border-t border-white/30 shadow-sm shadow-black/5">
+      <div className="bg-white backdrop-blur-xl border-t border-gray-200 shadow-sm shadow-black/5">
         <div className="max-w-4xl mx-auto px-4 py-4 sm:py-5">
           <div className="flex items-center justify-between gap-4">
             {/* Optional back text link */}

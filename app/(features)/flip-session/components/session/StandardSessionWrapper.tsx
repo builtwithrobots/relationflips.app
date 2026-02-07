@@ -76,7 +76,8 @@ export const StandardSessionWrapper: React.FC<StandardSessionWrapperProps> = ({
 
   if (creating) {
     return (
-      <div className="min-h-screen flex items-center justify-center bg-gradient-to-br from-[#ffd9c0] via-white to-[#ff6f61]">
+      <div className="relative min-h-screen flex items-center justify-center">
+        <div className="absolute inset-0 relationflips-bg-coral-peach-animated -z-10" />
         <motion.div initial={{ opacity: 0, scale: 0.9 }} animate={{ opacity: 1, scale: 1 }} className="text-center">
           <Loader2 className="w-16 h-16 mx-auto mb-4 text-primary-500 animate-spin" />
           <h2 className="text-2xl font-bold text-gray-900 mb-2">Creating Your Session</h2>
@@ -88,7 +89,8 @@ export const StandardSessionWrapper: React.FC<StandardSessionWrapperProps> = ({
 
   if (error || !sessionId) {
     return (
-      <div className="min-h-screen flex items-center justify-center bg-gradient-to-br from-[#ffd9c0] via-white to-[#ff6f61] p-4">
+      <div className="relative min-h-screen flex items-center justify-center p-4">
+        <div className="absolute inset-0 relationflips-bg-coral-peach-animated -z-10" />
         <motion.div initial={{ opacity: 0, scale: 0.9 }} animate={{ opacity: 1, scale: 1 }} className="bg-white rounded-3xl shadow-2xl p-8 max-w-md w-full text-center">
           <AlertCircle className="w-16 h-16 mx-auto mb-4 text-red-500" />
           <h2 className="text-2xl font-bold text-gray-900 mb-4">Session Error</h2>

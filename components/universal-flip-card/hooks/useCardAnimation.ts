@@ -20,6 +20,7 @@ export interface CardData {
   question: string;
   foundation: string;
   vibe: VibeLevel;
+  participantNames?: string[];  // Names of participants for card back personalization
 }
 
 // Offset data for pile card positioning

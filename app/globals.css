@@ -180,16 +180,16 @@
   );
 }
 
-/* ANIMATED GRADIENT - CSS only, GPU accelerated, 10s cycle */
+/* ANIMATED GRADIENT - CSS only, GPU accelerated, 25s cycle for calming effect */
 .relationflips-bg-coral-peach-animated {
-  background: linear-gradient(-45deg, 
+  background: linear-gradient(-45deg,
     #ff6f61,  /* coral */
     #ffd9c0,  /* soft peach */
     #fff5f4,  /* coral tint */
     #fffcf9   /* peach tint */
   );
   background-size: 400% 400%;
-  animation: gradientFlow 10s ease-in-out infinite;
+  animation: gradientFlow 35s ease-in-out infinite;
   will-change: background-position;
 }
 

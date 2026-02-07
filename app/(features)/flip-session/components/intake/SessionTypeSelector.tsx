@@ -11,6 +11,7 @@ import React from 'react';
 import { motion } from 'framer-motion';
 import { Heart, Users } from 'lucide-react';
 import { IntakeHeader } from '@/components/navigation';
+import { INTAKE_STYLES, cn } from './intakeStyles';
 
 interface SessionTypeSelectorProps {
   onSelectType: (participantCount: number) => void;
@@ -30,7 +31,9 @@ export const SessionTypeSelector: React.FC<SessionTypeSelectorProps> = ({
   };
 
   return (
-    <div className="min-h-screen bg-gradient-to-br from-[#ffd9c0] via-white to-[#ff6f61]">
+    <div className="relative min-h-screen">
+      <div className="absolute inset-0 relationflips-bg-coral-peach-animated -z-10" />
+
       {/* Header with progress dots */}
       <IntakeHeader
         currentStep={currentStep}
@@ -39,23 +42,21 @@ export const SessionTypeSelector: React.FC<SessionTypeSelectorProps> = ({
         showBack={!!onBack}
       />
 
-      <div className="min-h-screen flex items-center justify-center pt-20 pb-6 sm:pt-24 sm:pb-12 px-4">
+      <div className={INTAKE_STYLES.pageContainer}>
         <div className="w-full max-w-5xl">
           <motion.div
-            initial={{ opacity: 0, y: -20 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.5 }}
-            className="text-center mb-6 sm:mb-12"
+            {...INTAKE_STYLES.motionHeader}
+            className={INTAKE_STYLES.headerSection}
           >
-            <h1 className="text-2xl sm:text-4xl md:text-5xl font-black text-gray-900 mb-2 sm:mb-4">
+            <h1 className={cn(INTAKE_STYLES.pageTitle, INTAKE_STYLES.pageTitleMargin)}>
               Who's Joining?
             </h1>
-            <p className="text-sm sm:text-xl text-gray-600 max-w-3xl mx-auto">
+            <p className={INTAKE_STYLES.pageSubtitle}>
               Choose your session format
             </p>
           </motion.div>
 
-          <div className="grid lg:grid-cols-2 gap-4 sm:gap-8 lg:gap-10">
+          <div className={INTAKE_STYLES.gridTwoColumn}>
             {/* 1-on-1 Session */}
             <motion.div
               initial={{ opacity: 0, y: 20 }}

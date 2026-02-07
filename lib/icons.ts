@@ -86,7 +86,7 @@ export {
   ShieldCheck,     // Safety
   Compass,         // Integrity
   Eye,             // Honesty
-  HeartHandshake,  // Emotional Intelligence
+  Lightbulb,       // Emotional Intelligence
   Award,           // Respect
   Target,          // Boundaries
   Smile,           // Humor
@@ -96,7 +96,8 @@ export {
   // Legacy foundation icons (from old config - keep for compatibility)
   Users,           // Old: Communication (now MessageCircle)
   Lock,            // Old: Boundaries (now Target)
-  Brain,           // Old: Emotional Intelligence (now HeartHandshake)
+  Brain,           // Old: Emotional Intelligence (was HeartHandshake, now Lightbulb)
+  HeartHandshake,  // Old: Emotional Intelligence (replaced by Lightbulb)
   Handshake,       // Old: Respect (now Award)
   Laugh,           // Old: Playfulness/Humor (now Sparkles/Smile)
   

@@ -10,7 +10,7 @@
 import { memo } from 'react';
 import { motion, useReducedMotion } from 'framer-motion';
 import { Pacifico } from 'next/font/google';
-import { MessageSquareHeart } from 'lucide-react';
+import { MessageSquareHeart, Shield, ShieldCheck, Target, Award, Heart, Sparkles, Smile, Telescope, Eye, HeartHandshake, Compass, MessageCircle, Lightbulb } from 'lucide-react';
 import { getFoundationColor } from './config/foundations';
 import { ANIMATION_CONFIG } from './config/animations';
 import type { DiscardCard } from './types';
@@ -38,6 +38,32 @@ const montserratFont = {
 const vibeFont = {
   fontFamily: pacifico.style.fontFamily,
   fontWeight: 400
+};
+
+// Get the correct Lucide icon for each foundation
+const getFoundationIcon = (foundation: string) => {
+  // Normalize foundation name: replace underscores with spaces and convert to title case
+  const normalizedFoundation = foundation
+    .replace(/_/g, ' ')
+    .split(' ')
+    .map(word => word.charAt(0).toUpperCase() + word.slice(1).toLowerCase())
+    .join(' ');
+
+  const foundationIcons: Record<string, typeof Shield> = {
+    'Trust': Shield,
+    'Safety': ShieldCheck,
+    'Boundaries': Target,
+    'Communication': MessageCircle,
+    'Respect': Award,
+    'Intimacy': Heart,
+    'Playfulness': Sparkles,
+    'Humor': Smile,
+    'Vision': Telescope,
+    'Honesty': Eye,
+    'Emotional Intelligence': Lightbulb,
+    'Integrity': Compass
+  };
+  return foundationIcons[normalizedFoundation] || MessageSquareHeart;
 };
 
 interface DiscardPileProps {
@@ -165,6 +191,7 @@ const PileCard = memo(
         <CardContent
           foundation={card.foundation}
           vibe={card.vibe}
+          participantNames={card.participantNames}
           isMobile={isMobile}
           styling={styling}
         />
@@ -245,6 +272,7 @@ const DroppingCard = memo(function DroppingCard({
       <CardContent
         foundation={card.foundation}
         vibe={card.vibe}
+        participantNames={card.participantNames}
         isMobile={isMobile}
         styling={styling}
       />
@@ -255,6 +283,7 @@ const DroppingCard = memo(function DroppingCard({
 interface CardContentProps {
   foundation: string;
   vibe: string;
+  participantNames?: string[];
   isMobile?: boolean;
   styling: StylingConfiguration;
 }
@@ -262,25 +291,27 @@ interface CardContentProps {
 const CardContent = memo(function CardContent({
   foundation,
   vibe,
+  participantNames,
   isMobile,
   styling
 }: CardContentProps) {
-  // Helper to split "Emotional Intelligence" into two lines - matches UniversalFlipCard
+  // Helper to format foundation names for display on card back
   const formatFoundation = (foundation: string) => {
-    if (foundation === 'Emotional Intelligence') {
+    // Split long foundation names into two lines for better readability
+    // Handle both "Emotional Intelligence" and "Emotional_Intelligence"
+    if (foundation === 'Emotional Intelligence' || foundation === 'Emotional_Intelligence') {
       return (
         <>
-          <span className="block">Emotional</span>
-          <span className="block">Intelligence</span>
+          <span className="block">EMOTIONAL</span>
+          <span className="block">INTELLIGENCE</span>
         </>
       );
     }
-    return foundation;
+    // Replace underscores with spaces before converting to uppercase
+    return foundation.replace(/_/g, ' ').toUpperCase();
   };
 
   // Styling: Use configuration from export schema (matches UniversalFlipCard CardBack)
-  const logoIconSize = getLogoIconSize(styling, isMobile);
-  const logoIconStyle = getLogoIconStyle(styling);
   const foundationStyle = getFoundationBackStyle(styling, isMobile);
   const vibeStyle = getVibeBackStyle(styling, isMobile);
 
@@ -289,34 +320,89 @@ const CardContent = memo(function CardContent({
 
   return (
     <div className="w-full h-full flex flex-col items-center justify-between relative" style={getCardBackContainerStyle(styling, isMobile)}>
-      <div></div>
-      <div className="flex flex-col items-center w-full">
-        <div className="flex justify-center mb-3">
-          <MessageSquareHeart
-            className="text-white"
-            strokeWidth={styling.icons.logo.strokeWidth}
-            style={{
-              width: logoIconSize.width,
-              height: logoIconSize.height,
-              ...logoIconStyle
-            }}
-          />
-        </div>
-        <div className="w-full text-center">
+      {/* Top Section - Icon, Foundation and Vibe */}
+      <div className="flex flex-col items-center pt-6">
+        {(() => {
+          const FoundationIcon = getFoundationIcon(foundation);
+          return (
+            <div
+              className="flex items-center justify-center rounded-full bg-white/20 mb-4"
+              style={{
+                width: isMobile ? '70px' : '84px',
+                height: isMobile ? '70px' : '84px'
+              }}
+            >
+              <FoundationIcon
+                className="text-white drop-shadow-lg"
+                style={{
+                  width: isMobile ? '35px' : '42px',
+                  height: isMobile ? '35px' : '42px'
+                }}
+              />
+            </div>
+          );
+        })()}
+
+        <div className="w-full text-center space-y-3">
           <h3
-            className="uppercase tracking-wider text-center mb-2 leading-tight"
-            style={foundationStyle}
+            className="tracking-wider text-center px-2 drop-shadow-lg leading-tight"
+            style={{
+              ...foundationStyle,
+              fontSize: isMobile ? '24px' : '30px',
+              fontWeight: 700
+            }}
           >
             {formatFoundation(foundation)}
           </h3>
+
           <p
-            className="font-normal text-center"
-            style={vibeStyle}
+            className="font-normal text-center drop-shadow-md"
+            style={{
+              ...vibeStyle,
+              fontSize: isMobile ? '22px' : '26px'
+            }}
           >
             {vibe}
           </p>
         </div>
       </div>
+
+      {/* Center Section - Participant Names */}
+      {participantNames && participantNames.length >= 2 && (() => {
+        const name1 = participantNames[0];
+        const name2 = participantNames[1];
+        const combinedLength = name1.length + name2.length;
+        const shouldSplit = combinedLength > 20;
+
+        return (
+          <div className="flex flex-col items-center justify-center flex-grow py-6 text-center px-4">
+            {/* Top separator line */}
+            <div className="w-40 h-px bg-white/30 shadow-sm mb-6"></div>
+
+            {shouldSplit ? (
+              <>
+                <p className="text-white/90 text-xl sm:text-2xl font-semibold tracking-wide drop-shadow-md uppercase">
+                  {name1} &
+                </p>
+                <p className="text-white/90 text-xl sm:text-2xl font-semibold tracking-wide drop-shadow-md uppercase mt-2">
+                  {name2}
+                </p>
+              </>
+            ) : (
+              <p className="text-white/90 text-xl sm:text-2xl font-semibold tracking-wide drop-shadow-md uppercase">
+                {name1} & {name2}
+              </p>
+            )}
+
+            {/* Bottom separator line */}
+            <div className="w-40 h-px bg-white/30 shadow-sm mt-6"></div>
+          </div>
+        );
+      })()}
+
+      {!participantNames && <div></div>}
+
+      {/* Bottom Section - RelationFlips Branding */}
       <div className="flex items-center justify-center gap-1 pb-2">
         <MessageSquareHeart className={footerIconClass} />
         <p className="text-xs text-white/60">RelationFlips™</p>

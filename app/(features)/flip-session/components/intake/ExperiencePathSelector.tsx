@@ -10,6 +10,7 @@
 import React from 'react';
 import { motion } from 'framer-motion';
 import { IntakeHeader } from '@/components/navigation';
+import { INTAKE_STYLES, cn } from './intakeStyles';
 
 interface ExperiencePathSelectorProps {
   onSelectPath: (path: 'quick' | 'custom') => void;
@@ -25,7 +26,9 @@ export const ExperiencePathSelector: React.FC<ExperiencePathSelectorProps> = ({
   onBack
 }) => {
   return (
-    <div className="min-h-screen bg-gradient-to-br from-[#ffd9c0] via-white to-[#ff6f61]">
+    <div className="relative min-h-screen">
+      <div className="absolute inset-0 relationflips-bg-coral-peach-animated -z-10" />
+
       {/* Header with progress dots */}
       <IntakeHeader
         currentStep={currentStep}
@@ -34,29 +37,29 @@ export const ExperiencePathSelector: React.FC<ExperiencePathSelectorProps> = ({
         showBack={!!onBack}
       />
 
-      <div className="min-h-screen flex items-center justify-center pt-20 pb-6 sm:pt-24 sm:pb-12 px-4">
+      <div className={INTAKE_STYLES.pageContainer}>
         <div className="w-full max-w-5xl">
           <motion.div
-            initial={{ opacity: 0, y: -20 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.5 }}
-            className="text-center mb-6 sm:mb-12"
+            {...INTAKE_STYLES.motionHeader}
+            className={INTAKE_STYLES.headerSection}
           >
-            <h1 className="text-2xl sm:text-4xl md:text-5xl font-black text-gray-900">
+            <h1 className={cn(INTAKE_STYLES.pageTitle, INTAKE_STYLES.pageTitleMargin)}>
               Choose Your Session Style
             </h1>
           </motion.div>
 
-          <div className="grid lg:grid-cols-2 gap-4 sm:gap-8 lg:gap-10">
+          <div className={INTAKE_STYLES.gridTwoColumn}>
             {/* Quick Session */}
             <motion.div
-              initial={{ opacity: 0, y: 20 }}
-              animate={{ opacity: 1, y: 0 }}
+              {...INTAKE_STYLES.motionCard}
               transition={{ duration: 0.5, delay: 0.1 }}
-              whileHover={{ y: -8 }}
-              whileTap={{ scale: 0.98 }}
+              {...INTAKE_STYLES.motionHover}
               onClick={() => onSelectPath('quick')}
-              className="group cursor-pointer bg-white/95 backdrop-blur-sm rounded-2xl sm:rounded-3xl shadow-lg hover:shadow-2xl transition-all duration-300 p-5 sm:p-8 border-2 border-transparent hover:border-coral-500"
+              tabIndex={0}
+              role="button"
+              aria-label="Select Quick Session"
+              onKeyDown={(e) => e.key === 'Enter' && onSelectPath('quick')}
+              className={cn(INTAKE_STYLES.cardInteractiveGroup, INTAKE_STYLES.paddingMedium, INTAKE_STYLES.focusVisible)}
             >
               <div className="flex flex-col items-center text-center h-full">
                 <h3 className="text-2xl sm:text-3xl font-black text-gray-900 mb-2 sm:mb-4">
@@ -68,9 +71,8 @@ export const ExperiencePathSelector: React.FC<ExperiencePathSelectorProps> = ({
                 </p>
 
                 <motion.button
-                  className="w-full bg-gradient-to-r from-coral-500 to-coral-600 hover:from-coral-600 hover:to-coral-700 text-white font-semibold py-3 sm:py-4 px-6 rounded-xl shadow-md hover:shadow-lg transition-all text-sm sm:text-base"
-                  whileHover={{ scale: 1.05 }}
-                  whileTap={{ scale: 0.95 }}
+                  className={INTAKE_STYLES.buttonPrimary}
+                  {...INTAKE_STYLES.buttonMotion}
                 >
                   Start Quick Session
                 </motion.button>
@@ -79,13 +81,15 @@ export const ExperiencePathSelector: React.FC<ExperiencePathSelectorProps> = ({
 
             {/* Custom Session */}
             <motion.div
-              initial={{ opacity: 0, y: 20 }}
-              animate={{ opacity: 1, y: 0 }}
+              {...INTAKE_STYLES.motionCard}
               transition={{ duration: 0.5, delay: 0.2 }}
-              whileHover={{ y: -8 }}
-              whileTap={{ scale: 0.98 }}
+              {...INTAKE_STYLES.motionHover}
               onClick={() => onSelectPath('custom')}
-              className="group cursor-pointer bg-white/95 backdrop-blur-sm rounded-2xl sm:rounded-3xl shadow-lg hover:shadow-2xl transition-all duration-300 p-5 sm:p-8 border-2 border-transparent hover:border-coral-500"
+              tabIndex={0}
+              role="button"
+              aria-label="Select Custom Session"
+              onKeyDown={(e) => e.key === 'Enter' && onSelectPath('custom')}
+              className={cn(INTAKE_STYLES.cardInteractiveGroup, INTAKE_STYLES.paddingMedium, INTAKE_STYLES.focusVisible)}
             >
               <div className="flex flex-col items-center text-center h-full">
                 <h3 className="text-2xl sm:text-3xl font-black text-gray-900 mb-2 sm:mb-4">
@@ -97,9 +101,8 @@ export const ExperiencePathSelector: React.FC<ExperiencePathSelectorProps> = ({
                 </p>
 
                 <motion.button
-                  className="w-full bg-gradient-to-r from-coral-500 to-coral-600 hover:from-coral-600 hover:to-coral-700 text-white font-semibold py-3 sm:py-4 px-6 rounded-xl shadow-md hover:shadow-lg transition-all text-sm sm:text-base"
-                  whileHover={{ scale: 1.05 }}
-                  whileTap={{ scale: 0.95 }}
+                  className={INTAKE_STYLES.buttonPrimary}
+                  {...INTAKE_STYLES.buttonMotion}
                 >
                   Customize Session
                 </motion.button>
