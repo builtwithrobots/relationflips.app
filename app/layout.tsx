@@ -1,11 +1,9 @@
 // File: app/layout.tsx
 // Created: 2024-11-30
-// Version: 4.8.0
-// Last Version: 3.5.1
+// Version: 4.9.0
+// Last Version: 4.8.0
 // RelationFlips™ - Root Layout with PostHog Analytics & Cookie Consent
-// CHANGES v4.8.0: Updated SEO metadata - new title emphasizes "Evolved" positioning,
-// description focuses on AI relationship intelligence and pattern analysis capability,
-// added comprehensive Open Graph and Twitter Card metadata, robots directives
+// CHANGES v4.9.0: Added Google Analytics 4 integration for SEO Phase 2
 
 import type { Metadata } from "next";
 import { ClerkProvider } from "@clerk/nextjs";
@@ -18,6 +16,7 @@ import { BannerWrapper } from "@/components/landing/BannerWrapper";
 import { CartProvider } from "@/contexts/CartContext";
 import { PHProvider } from "./providers/posthog";
 import { CookieConsent } from "@/components/cookie-consent";
+import { GoogleAnalytics } from "@/components/analytics/GoogleAnalytics";
 
 const inter = Inter({ 
   subsets: ["latin"],
@@ -138,6 +137,9 @@ export default async function RootLayout({
     >
       <html lang="en" className={inter.variable}>
         <body className="antialiased">
+          {/* Google Analytics 4 - Loads only if NEXT_PUBLIC_GA_MEASUREMENT_ID is set */}
+          <GoogleAnalytics />
+
           <PHProvider>
             <CartProvider>
               {/* Early Adopter Banner - Client-side wrapper shows only on /waitlist */}
