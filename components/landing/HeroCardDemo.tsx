@@ -155,7 +155,7 @@ export function HeroCardDemo({ className = '' }: HeroCardDemoProps) {
 
           {/* Hint Text */}
           <p className="text-xs text-gray-500 text-center px-4">
-            Click the card to flip • 12 questions in {currentVibe} vibe
+            Click the card to flip
           </p>
         </div>
       </div>
