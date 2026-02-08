@@ -9,7 +9,7 @@
 
 import Link from 'next/link';
 import { SignInButton, SignUpButton, UserButton, SignedIn, SignedOut } from '@clerk/nextjs';
-import { Bell } from 'lucide-react';
+import { Bell, MessageSquareHeart } from 'lucide-react';
 
 interface PreReleaseHeaderProps {
   isAdmin?: boolean;
@@ -21,11 +21,34 @@ export function PreReleaseHeader({ isAdmin = false }: PreReleaseHeaderProps) {
       <div className="container mx-auto px-4 sm:px-6 lg:px-8">
         <div className="flex h-16 items-center justify-between">
           {/* Logo */}
-          <Link href="/" className="flex items-center space-x-2">
-            <span className="text-2xl font-bold bg-gradient-to-r from-coral-500 to-coral-600 bg-clip-text text-transparent">
-              RelationFlips™
+          <Link href="/" className="flex items-center gap-1.5">
+            <MessageSquareHeart className="w-6 h-6 text-coral-500" />
+            <span className="text-xl font-bold text-gray-900">
+              RelationFlips
             </span>
           </Link>
+
+          {/* Center Navigation - Hidden on mobile */}
+          <nav className="hidden md:flex items-center gap-8">
+            <button
+              onClick={() => {
+                const element = document.getElementById('test-drive');
+                if (element) element.scrollIntoView({ behavior: 'smooth', block: 'start' });
+              }}
+              className="text-sm font-semibold text-gray-700 hover:text-coral-600 transition-colors"
+            >
+              Test Drive
+            </button>
+            <button
+              onClick={() => {
+                const element = document.getElementById('early-adopter-package');
+                if (element) element.scrollIntoView({ behavior: 'smooth', block: 'start' });
+              }}
+              className="text-sm font-semibold text-gray-700 hover:text-coral-600 transition-colors"
+            >
+              Pricing
+            </button>
+          </nav>
 
           {/* Right Side - Auth Buttons */}
           <div className="flex items-center gap-4">
