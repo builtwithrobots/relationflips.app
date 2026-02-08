@@ -12,7 +12,7 @@ import React, { useState, useEffect, useCallback, useRef, Fragment } from 'react
 import { motion, AnimatePresence } from 'framer-motion';
 import { useRouter } from 'next/navigation';
 import { Dialog, Transition } from '@headlessui/react';
-import { Loader2, Heart, Meh, X as Skip, ChevronLeft, ChevronRight, AlertCircle, Users, HelpCircle, Snowflake, Zap, Flame } from 'lucide-react';
+import { Loader2, Heart, Meh, X as Skip, ChevronLeft, ChevronRight, AlertCircle, Users, HelpCircle, Snowflake, Zap, Flame, Lightbulb, BookOpen } from 'lucide-react';
 import { ProgressDots } from '@/components/navigation';
 import { personalizeQuestion, type DatabaseQuestion } from '@/lib/utils/question-helpers';
 import { UniversalFlipCard } from '@/components/universal-flip-card/UniversalFlipCard';
@@ -423,7 +423,8 @@ export const SandboxActiveSession: React.FC<SandboxActiveSessionProps> = ({
   // ============================================================================
   if (loading) {
     return (
-      <div className="min-h-screen flex items-center justify-center bg-gradient-to-br from-[#ffd9c0] via-white to-[#ff6f61]">
+      <div className="relative min-h-screen flex items-center justify-center">
+        <div className="absolute inset-0 relationflips-bg-coral-peach-animated -z-10" />
         <motion.div initial={{ opacity: 0, scale: 0.9 }} animate={{ opacity: 1, scale: 1 }} className="text-center">
           <Loader2 className="w-16 h-16 mx-auto mb-4 text-primary-500 animate-spin" />
           <h2 className="text-2xl font-bold text-gray-900 mb-2">Loading Beta Questions</h2>
@@ -435,13 +436,14 @@ export const SandboxActiveSession: React.FC<SandboxActiveSessionProps> = ({
 
   if (error || totalQuestionsLoaded === 0) {
     return (
-      <div className="min-h-screen flex items-center justify-center bg-gradient-to-br from-[#ffd9c0] via-white to-[#ff6f61] p-4">
+      <div className="relative min-h-screen flex items-center justify-center p-4">
+        <div className="absolute inset-0 relationflips-bg-coral-peach-animated -z-10" />
         <motion.div initial={{ opacity: 0, scale: 0.9 }} animate={{ opacity: 1, scale: 1 }} className="bg-white rounded-3xl shadow-2xl p-8 max-w-md w-full text-center">
           <AlertCircle className="w-16 h-16 mx-auto mb-4 text-red-500" />
           <h2 className="text-2xl font-bold text-gray-900 mb-4">Unable to Load Questions</h2>
           <p className="text-gray-600 mb-6">{error || 'No questions available'}</p>
-          <button onClick={() => router.push('/dashboard')} className="w-full bg-primary-500 text-white py-3 rounded-xl font-semibold hover:bg-primary-600 transition-colors">
-            Return to Dashboard
+          <button onClick={() => router.push('/launch-updates')} className="w-full bg-primary-500 text-white py-3 rounded-xl font-semibold hover:bg-primary-600 transition-colors">
+            Return to Launch Updates
           </button>
         </motion.div>
       </div>
@@ -452,23 +454,23 @@ export const SandboxActiveSession: React.FC<SandboxActiveSessionProps> = ({
   // RENDER
   // ============================================================================
   return (
-    <div className="min-h-screen bg-gradient-to-br from-[#ffd9c0] via-white to-[#ff6f61] relative">
-      {/* Header with VibeCheck - Frosted glass design */}
-      <div className="fixed top-0 left-0 right-0 bg-white/80 backdrop-blur-xl border-b border-white/30 shadow-sm shadow-black/5 z-40 px-4 py-3">
-        <div className="max-w-4xl mx-auto">
-          {/* Top row: Participants, VibeCheck, Exit */}
-          <div className="flex items-center justify-between mb-3">
-            <div className="flex items-center gap-2">
-              <Users className="w-4 h-4 text-primary-500" />
-              <p className="text-sm font-semibold text-gray-900">{participantNames.join(', ')}</p>
-            </div>
+    <div className="relative min-h-screen">
+      <div className="absolute inset-0 relationflips-bg-coral-peach-animated -z-10" />
 
-            {/* VibeCheck Pill - Center */}
-            <VibeCheckPillCompact
-              currentVibe={currentVibe}
-              onVibeChange={handleVibeChange}
-              disabled={isTransitioning}
-            />
+      {/* Header - Single row only */}
+      <div className="fixed top-0 left-0 right-0 bg-white z-40 px-4 py-3 shadow-[0_2px_8px_rgba(0,0,0,0.04),inset_0_1px_0_rgba(0,0,0,0.06),inset_0_-2px_6px_rgba(0,0,0,0.02)]">
+        <div className="max-w-4xl mx-auto">
+          <div className="flex items-center justify-between">
+            <div className="flex items-center gap-2">
+              {/* Coral square icon */}
+              <div className="w-8 h-8 bg-coral-500 rounded-lg flex items-center justify-center flex-shrink-0">
+                <Users className="w-4 h-4 text-white" />
+              </div>
+              {/* Participant names - ALL CAPS with & separator, truncated for mobile */}
+              <p className="text-sm font-bold text-gray-900 uppercase tracking-wide truncate max-w-[140px] sm:max-w-none">
+                {participantNames.join(' & ')}
+              </p>
+            </div>
 
             <div className="flex items-center gap-1">
               <button
@@ -487,21 +489,40 @@ export const SandboxActiveSession: React.FC<SandboxActiveSessionProps> = ({
               </button>
             </div>
           </div>
+        </div>
+      </div>
 
-          {/* Progress dots - centered */}
-          <div className="flex items-center justify-center">
+      {/* Unified Control Panel - VibeCheck + Progress */}
+      <div className="fixed left-0 right-0 z-30 flex justify-center px-6 sm:px-8" style={{ top: '76px' }}>
+        <div className="w-full max-w-[22rem] sm:max-w-[26rem] bg-white/90 backdrop-blur-xl rounded-2xl shadow-lg border border-gray-200 px-6 py-4">
+          {/* VibeCheck Controls */}
+          <div className="flex items-center justify-center gap-3 mb-3">
+            <span className="text-sm font-medium text-gray-600">Intensity:</span>
+            <VibeCheckPillCompact
+              currentVibe={currentVibe}
+              onVibeChange={handleVibeChange}
+              disabled={isTransitioning}
+            />
+          </div>
+
+          {/* Divider */}
+          <div className="border-t border-gray-200 mb-3" />
+
+          {/* Progress Dots */}
+          <div className="flex items-center justify-center gap-3">
+            <span className="text-sm font-medium text-gray-600">Question:</span>
             <ProgressDots
               currentStep={currentIndex}
               totalSteps={QUESTIONS_PER_SESSION}
-              size="sm"
+              size="md"
             />
           </div>
         </div>
       </div>
 
-      {/* Card Area with Discard Pile */}
-      <div className="fixed inset-0 top-[88px] bottom-[72px] sm:top-[96px] sm:bottom-[80px] flex items-center justify-center px-4 py-4">
-        <div className="w-full max-w-md relative" style={{ aspectRatio: '5/7', maxHeight: '100%' }}>
+      {/* Card Area with Discard Pile - Positioned directly below control panel */}
+      <div className="fixed inset-0 top-[160px] bottom-[64px] sm:top-[160px] sm:bottom-[64px] flex items-start justify-center px-6 pt-14 pb-4 sm:px-8 sm:pt-20 sm:pb-6">
+        <div className="w-full max-w-[22rem] sm:max-w-[26rem] relative" style={{ aspectRatio: '5/7', maxHeight: '100%' }}>
           <DiscardPile
             discardPile={discardPile}
             droppingCard={droppingCard}
@@ -533,8 +554,8 @@ export const SandboxActiveSession: React.FC<SandboxActiveSessionProps> = ({
         </div>
       </div>
 
-      {/* Controls - Frosted glass footer */}
-      <div className="fixed bottom-0 left-0 right-0 bg-white/80 backdrop-blur-xl border-t border-white/30 shadow-sm shadow-black/5 p-3 sm:p-4 pb-6 sm:pb-8">
+      {/* Controls - Footer */}
+      <div className="fixed bottom-0 left-0 right-0 bg-white px-4 py-3 shadow-[0_-2px_8px_rgba(0,0,0,0.04),inset_0_-1px_0_rgba(0,0,0,0.06),inset_0_2px_6px_rgba(0,0,0,0.02)]">
         <div className="max-w-2xl mx-auto">
           <div className="flex items-center justify-between">
             <button
