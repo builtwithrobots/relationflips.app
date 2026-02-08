@@ -66,7 +66,7 @@ export function HeroSection({ className = '' }: HeroSectionProps) {
 
               <button
                 onClick={() => {
-                  document.getElementById('features')?.scrollIntoView({ behavior: 'smooth' });
+                  document.getElementById('problem')?.scrollIntoView({ behavior: 'smooth' });
                 }}
                 className="px-8 py-4 text-lg font-semibold text-gray-900 bg-white border-2 border-gray-200 rounded-xl hover:border-coral-500 hover:text-coral-500 transition-all duration-200"
               >

@@ -185,7 +185,9 @@ const PileCard = memo(
           zIndex,
           // GPU layer isolation - prevents this card from being affected by sibling changes
           willChange: 'transform',
-          backfaceVisibility: 'hidden'
+          backfaceVisibility: 'hidden',
+          // Smooth transition when position changes as new cards are added
+          transition: 'transform 0.3s cubic-bezier(0.33, 1, 0.68, 1)'
         }}
       >
         <CardContent
