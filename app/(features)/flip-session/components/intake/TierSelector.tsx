@@ -342,91 +342,50 @@ export const TierSelector: React.FC<TierSelectorProps> = ({
               initial={{ opacity: 0, y: 20 }}
               animate={{ opacity: 1, y: 0 }}
               transition={{ duration: 0.5, delay: showTrialCard ? 0.3 : 0.2 }}
-              whileHover={{ y: -8 }}
-              whileTap={{ scale: 0.98 }}
-              onClick={() => {
-                if (plusRequiresStandard) {
-                  alert('RelationFlips Standard is required before using Plus features');
-                  return;
-                }
-                if (plusOwned || plusTrialActive || standardTrialActive) {
-                  onSelectTier('plus');
-                  onContinue();
-                } else {
-                  router.push('/pricing');
-                }
-              }}
-              className={`relative group cursor-pointer bg-white/95 backdrop-blur-sm p-4 sm:p-6 lg:p-8 rounded-2xl sm:rounded-3xl shadow-lg hover:shadow-2xl transition-all duration-300 border-2 border-[#ffd9c0] hover:border-[#ff6f61] ${plusRequiresStandard ? 'opacity-75' : ''}`}
+              className="relative group cursor-not-allowed bg-white/95 backdrop-blur-sm p-4 sm:p-6 lg:p-8 rounded-2xl sm:rounded-3xl shadow-lg transition-all duration-300 border-2 border-gray-300 opacity-60"
             >
               <div className="absolute top-3 sm:top-4 left-3 sm:left-4 right-3 sm:right-4 flex items-center justify-between z-10">
-                {plusRequiresStandard ? (
-                  <span className="bg-gray-400 text-white text-[10px] sm:text-xs font-medium px-2 sm:px-3 py-1 rounded-full shadow-lg flex items-center gap-1">
-                    <Shield className="w-3 h-3" />
-                    Requires Standard
-                  </span>
-                ) : plusOwned ? (
-                  <span className="bg-emerald-500 text-white text-[10px] sm:text-xs font-medium px-2 sm:px-3 py-1 rounded-full shadow-lg flex items-center gap-1">
-                    <CheckCircle2 className="w-3 h-3" />
-                    Active
-                  </span>
-                ) : (plusTrialActive || standardTrialActive) ? (
-                  <>
-                    <span className="bg-emerald-500 text-white text-[10px] sm:text-xs font-medium px-2 sm:px-3 py-1 rounded-full shadow-lg flex items-center gap-1">
-                      <CheckCircle2 className="w-3 h-3" />
-                      Trial Active
-                    </span>
-                    <span className="text-[10px] sm:text-xs font-medium text-gray-600 bg-white/80 px-2 py-1 rounded-full">
-                      {plusTrialActive ? plusTrialDaysRemaining : standardTrialDaysRemaining}d left
-                    </span>
-                  </>
-                ) : plusTrialExpired && ownership?.plus_trial_ends_at ? (
-                  <span className="bg-gray-400 text-white text-[10px] sm:text-xs font-medium px-2 sm:px-3 py-1 rounded-full shadow-lg">
-                    Expired {formatDate(ownership.plus_trial_ends_at)}
-                  </span>
-                ) : null}
+                <span className="bg-amber-500 text-white text-[10px] sm:text-xs font-medium px-2 sm:px-3 py-1 rounded-full shadow-lg flex items-center gap-1">
+                  <Clock className="w-3 h-3" />
+                  Coming Soon
+                </span>
               </div>
 
               <div className="flex flex-col items-center text-center h-full pt-6 sm:pt-8">
-                <h3 className="text-xl sm:text-2xl font-black text-gray-900 mb-2 sm:mb-3">
+                <h3 className="text-xl sm:text-2xl font-black text-gray-500 mb-2 sm:mb-3">
                   RelationFlips Plus
                 </h3>
 
-                <p className="text-gray-700 mb-3 sm:mb-4 leading-relaxed text-xs sm:text-sm">
+                <p className="text-gray-500 mb-3 sm:mb-4 leading-relaxed text-xs sm:text-sm">
                   AI insights for couples
                 </p>
 
-                <ul className="space-y-1.5 sm:space-y-2 text-xs sm:text-sm text-gray-700 mb-3 sm:mb-4 text-left w-full flex-grow">
+                <ul className="space-y-1.5 sm:space-y-2 text-xs sm:text-sm text-gray-500 mb-3 sm:mb-4 text-left w-full flex-grow">
                   <li className="flex items-center gap-2">
-                    <Check className="w-4 h-4 text-green-500 flex-shrink-0" />
+                    <Check className="w-4 h-4 text-gray-400 flex-shrink-0" />
                     Everything in Standard
                   </li>
                   <li className="flex items-center gap-2">
-                    <Check className="w-4 h-4 text-green-500 flex-shrink-0" />
+                    <Check className="w-4 h-4 text-gray-400 flex-shrink-0" />
                     AI conversation analysis
                   </li>
                   <li className="flex items-center gap-2">
-                    <Check className="w-4 h-4 text-green-500 flex-shrink-0" />
+                    <Check className="w-4 h-4 text-gray-400 flex-shrink-0" />
                     Voice recording
                   </li>
                   <li className="flex items-center gap-2">
-                    <Check className="w-4 h-4 text-green-500 flex-shrink-0" />
+                    <Check className="w-4 h-4 text-gray-400 flex-shrink-0" />
                     Insights dashboard
                   </li>
                 </ul>
 
                 <div className="w-full pt-3 sm:pt-6 border-t border-gray-200 mt-auto">
-                  <motion.button
-                    className={`w-full bg-gradient-to-r from-primary-500 to-primary-600 hover:from-primary-600 hover:to-primary-700 text-white font-semibold py-2.5 sm:py-3 px-6 rounded-xl shadow-md hover:shadow-lg transition-all duration-200 text-sm sm:text-base ${plusRequiresStandard ? 'opacity-50 cursor-not-allowed' : ''}`}
-                    whileHover={plusRequiresStandard ? {} : { scale: 1.05 }}
-                    whileTap={plusRequiresStandard ? {} : { scale: 0.95 }}
+                  <button
+                    disabled
+                    className="w-full bg-gray-400 text-white font-semibold py-2.5 sm:py-3 px-6 rounded-xl cursor-not-allowed opacity-60 text-sm sm:text-base"
                   >
-                    {plusRequiresStandard
-                      ? 'Get Standard First'
-                      : (plusOwned || plusTrialActive || standardTrialActive)
-                        ? 'Start FlipSession'
-                        : 'Get Plus'
-                    }
-                  </motion.button>
+                    Coming Soon
+                  </button>
                 </div>
               </div>
             </motion.div>
