@@ -18,19 +18,6 @@ export interface HeroCardDemoProps {
   className?: string;
 }
 
-// Scoped CSS for hero card text sizing and positioning
-const HERO_CARD_STYLES = `
-  .hero-card-compact .uppercase.tracking-wide,
-  .hero-card-compact .uppercase.tracking-normal {
-    font-size: 14px !important;
-    letter-spacing: normal !important;
-  }
-  
-  .hero-card-compact .flex.items-center.justify-between:first-of-type {
-    margin-top: -8px !important;
-  }
-`;
-
 export function HeroCardDemo({ className = '' }: HeroCardDemoProps) {
   // State
   const [currentVibe, setCurrentVibe] = useState<VibeLevel>('chill');
@@ -73,13 +60,9 @@ export function HeroCardDemo({ className = '' }: HeroCardDemoProps) {
   });
 
   return (
-    <>
-      {/* Global style for hero cards - reduce foundation/vibe text size */}
-      <style dangerouslySetInnerHTML={{ __html: HERO_CARD_STYLES }} />
-      
       <div className={`flex flex-col items-center gap-10 ${className}`}>
-        {/* Card Container - Fixed aspect ratio with proper z-index */}
-        <div className="relative w-[320px] h-[448px] sm:w-[360px] sm:h-[504px] lg:w-[360px] lg:h-[504px] z-10">
+        {/* Card Container - Responsive sizing matching flip-session */}
+        <div className="relative w-full max-w-[22rem] sm:max-w-[26rem] z-10" style={{ aspectRatio: '5/7' }}>
           {currentCard && (
             <>
               <UniversalFlipCard
@@ -90,7 +73,6 @@ export function HeroCardDemo({ className = '' }: HeroCardDemoProps) {
                 cardRotation={cardRotation}
                 animationState={animationState}
                 onFlip={handleFlip}
-                className="hero-card-compact"
               />
               <DiscardPile
                 discardPile={discardPile}
@@ -177,6 +159,5 @@ export function HeroCardDemo({ className = '' }: HeroCardDemoProps) {
           </p>
         </div>
       </div>
-    </>
   );
 }
