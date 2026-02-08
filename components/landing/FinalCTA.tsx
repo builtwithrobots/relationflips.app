@@ -100,7 +100,7 @@ export function FinalCTA({ className = '' }: FinalCTAProps) {
                 <Mail className="w-6 h-6 text-gray-700" />
               </div>
               <div>
-                <h3 className="text-2xl font-bold text-gray-900">Stay Updated</h3>
+                <h3 className="text-2xl font-bold text-gray-900">Join the Waitlist</h3>
                 <p className="text-sm text-gray-600">Free - No commitment</p>
               </div>
             </div>
@@ -109,15 +109,15 @@ export function FinalCTA({ className = '' }: FinalCTAProps) {
             <ul className="space-y-3 mb-8 flex-1">
               <li className="flex items-start gap-3">
                 <Check className="w-5 h-5 text-gray-600 flex-shrink-0 mt-0.5" />
-                <span className="text-gray-700">Free pre-launch updates & exclusive content</span>
+                <span className="text-gray-700">Follow the product development journey</span>
+              </li>
+              <li className="flex items-start gap-3">
+                <Check className="w-5 h-5 text-gray-600 flex-shrink-0 mt-0.5" />
+                <span className="text-gray-700">Free access to the pre-launch updates page</span>
               </li>
               <li className="flex items-start gap-3">
                 <Check className="w-5 h-5 text-gray-600 flex-shrink-0 mt-0.5" />
                 <span className="text-gray-700">No credit card required</span>
-              </li>
-              <li className="flex items-start gap-3">
-                <Check className="w-5 h-5 text-gray-600 flex-shrink-0 mt-0.5" />
-                <span className="text-gray-700">First to know about Early Adopter benefits</span>
               </li>
             </ul>
 
