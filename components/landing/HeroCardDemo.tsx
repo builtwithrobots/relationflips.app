@@ -55,7 +55,7 @@ export function HeroCardDemo({ className = '' }: HeroCardDemoProps) {
     initialPileSize: 0,
     pileRandomness: {
       maxSkew: 0.5,
-      maxRotation: 1.0
+      maxRotation: 0.5
     }
   });
 
@@ -79,8 +79,8 @@ export function HeroCardDemo({ className = '' }: HeroCardDemoProps) {
                 droppingCard={droppingCard}
                 droppingCardOffset={droppingCardOffset}
                 isMobile={isMobile}
-                maxVisible={5}
-                spacing={3}
+                maxVisible={20}
+                spacing={1}
                 yOffset={2}
               />
             </>
