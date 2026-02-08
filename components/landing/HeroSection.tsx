@@ -39,7 +39,7 @@ export function HeroSection({ className = '' }: HeroSectionProps) {
             </h1>
 
             <p className="text-lg sm:text-xl text-gray-700 mb-8 leading-relaxed max-w-2xl mx-auto lg:mx-0">
-              Evolved conversation cards powered by relationship intelligence. AI analyzes both partners' answers to reveal patterns you can't see alone. Psychology-backed questions with VibeCheck™ control. Join early adopters using it TODAY.
+              Evolved conversation cards powered by relationship intelligence. AI analyzes both partners' answers to reveal patterns you can't see alone with RelationFlips Plus. Curated questions with VibeCheck™ control. Join early adopters using it TODAY.
             </p>
 
             {/* CTA Buttons */}

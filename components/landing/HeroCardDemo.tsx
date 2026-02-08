@@ -91,7 +91,7 @@ export function HeroCardDemo({ className = '' }: HeroCardDemoProps) {
         <div className="flex flex-col items-center gap-2 w-full max-w-md">
           {/* VibeCheck™ Selector with Play/Pause */}
           <div className="flex flex-col items-center gap-2 w-full">
-            <p className="text-sm font-semibold text-gray-800">Introducing VibeCheck™ - Now You Control the Vibe!</p>
+            <p className="text-sm font-normal text-gray-800">Introducing <strong>VibeCheck™</strong> - Now You Control the Vibe!</p>
             <div className="flex gap-2 w-full">
               {/* Play/Pause - Compact */}
               <button
