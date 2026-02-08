@@ -34,8 +34,8 @@ export function EarlyAdopterBanner({ className = '' }: EarlyAdopterBannerProps) 
     localStorage.setItem('earlyAdopterBannerDismissed', 'true');
   };
 
-  const handleScrollToPackage = () => {
-    const element = document.getElementById('early-adopter-package');
+  const handleScrollToTestDrive = () => {
+    const element = document.getElementById('test-drive');
     if (element) {
       element.scrollIntoView({ behavior: 'smooth', block: 'start' });
     }
@@ -59,27 +59,32 @@ export function EarlyAdopterBanner({ className = '' }: EarlyAdopterBannerProps) 
           <div className="bg-gradient-to-r from-purple-600 via-pink-500 to-coral-500 shadow-lg">
             {/* Banner Content */}
             <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
-              <div className="flex items-center justify-between py-2 gap-4">
-                {/* Center: Message */}
-                <button
-                  onClick={handleScrollToPackage}
-                  className="flex-1 text-center cursor-pointer group"
-                >
+              <div className="flex items-center justify-center py-2 gap-2 sm:gap-4">
+                {/* Center: Message with inline Here button */}
+                <div className="flex items-center justify-center gap-2 flex-wrap">
                   {/* Mobile Copy */}
-                  <p className="text-sm sm:hidden font-semibold text-white group-hover:text-white/90 transition-colors">
-                    Use Sandbox TODAY • $15.99 →
+                  <p className="text-sm sm:hidden font-semibold text-white text-center">
+                    Limited Time Early Adopter - Sign Up & Use Sandbox TODAY - See How to Get Started
                   </p>
 
                   {/* Desktop Copy */}
-                  <p className="hidden sm:block text-sm md:text-base font-semibold text-white group-hover:text-white/90 transition-colors">
-                    Limited Time Early Adopter Pricing - Use Sandbox TODAY • $15.99 • Community Co-Creation • 30 Days Plus FREE →
+                  <p className="hidden sm:block text-sm md:text-base font-semibold text-white text-center">
+                    Limited Time Early Adopter Pricing - Sign Up and Use Sandbox TODAY - See How to Get Started
                   </p>
-                </button>
+
+                  {/* Here Button */}
+                  <button
+                    onClick={handleScrollToTestDrive}
+                    className="px-3 py-1 sm:px-4 sm:py-1.5 text-sm font-bold text-purple-600 bg-white rounded-full hover:bg-white/90 transition-colors shadow-md hover:shadow-lg"
+                  >
+                    Here
+                  </button>
+                </div>
 
                 {/* Right: Dismiss Button */}
                 <button
                   onClick={handleDismiss}
-                  className="flex-shrink-0 p-2 rounded-full hover:bg-white/20 transition-colors"
+                  className="flex-shrink-0 p-2 rounded-full hover:bg-white/20 transition-colors ml-2"
                   aria-label="Dismiss banner"
                 >
                   <X className="w-4 h-4 text-white" />
