@@ -258,7 +258,8 @@ export const SandboxActiveSession: React.FC<SandboxActiveSessionProps> = ({
       id: currentQuestion?.id || 'vibe-change',
       question: getCurrentQuestionText(),
       foundation: getFoundationDisplay(),
-      vibe: currentVibe
+      vibe: currentVibe,
+      participantNames: participantNames
     };
 
     // Step 1: Flip current card to back
@@ -279,6 +280,7 @@ export const SandboxActiveSession: React.FC<SandboxActiveSessionProps> = ({
             id: `discard-${currentQuestion.id}-${Date.now()}`,
             foundation: exitingCard.foundation,
             vibe: exitingCard.vibe,
+            participantNames: participantNames,
             offset: targetOffset
           }]);
         }
@@ -332,7 +334,8 @@ export const SandboxActiveSession: React.FC<SandboxActiveSessionProps> = ({
       id: currentQuestion.id,
       question: getCurrentQuestionText(),
       foundation: getFoundationDisplay(),
-      vibe: currentVibe
+      vibe: currentVibe,
+      participantNames: participantNames
     };
 
     if (cardRotation === 0) {
@@ -349,6 +352,7 @@ export const SandboxActiveSession: React.FC<SandboxActiveSessionProps> = ({
           id: `discard-${currentQuestion.id}-${Date.now()}`,
           foundation: exitingCard.foundation,
           vibe: exitingCard.vibe,
+          participantNames: participantNames,
           offset: targetOffset
         }]);
 
@@ -540,6 +544,7 @@ export const SandboxActiveSession: React.FC<SandboxActiveSessionProps> = ({
                 question={getCurrentQuestionText()}
                 foundation={getFoundationDisplay()}
                 vibe={currentVibe}
+                participantNames={participantNames}
                 whyItMatters={currentQuestion.why_it_matters}
                 hasBook={!!currentQuestion.assignedBook}
                 cardRotation={cardRotation}
