@@ -60,24 +60,24 @@ export function EarlyAdopterBanner({ className = '' }: EarlyAdopterBannerProps) 
             {/* Banner Content */}
             <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
               <div className="flex items-center justify-center py-2 gap-2 sm:gap-4">
-                {/* Center: Message with inline Here button */}
+                {/* Center: Message with inline Get Started button */}
                 <div className="flex items-center justify-center gap-2 flex-wrap">
                   {/* Mobile Copy */}
                   <p className="text-sm sm:hidden font-semibold text-white text-center">
-                    Limited Time Early Adopter - Sign Up & Use Sandbox TODAY - See How to Get Started
+                    Limited Time Early Adopter • Sign Up & Use Sandbox TODAY • Get Started
                   </p>
 
                   {/* Desktop Copy */}
                   <p className="hidden sm:block text-sm md:text-base font-semibold text-white text-center">
-                    Limited Time Early Adopter Pricing - Sign Up and Use Sandbox TODAY - See How to Get Started
+                    Limited Time Early Adopter Pricing • Sign Up and Use Sandbox TODAY • Get Started
                   </p>
 
-                  {/* Here Button */}
+                  {/* Get Started Button */}
                   <button
                     onClick={handleScrollToTestDrive}
                     className="px-3 py-1 sm:px-4 sm:py-1.5 text-sm font-bold text-purple-600 bg-white rounded-full hover:bg-white/90 transition-colors shadow-md hover:shadow-lg"
                   >
-                    Here
+                    Get Started
                   </button>
                 </div>
 

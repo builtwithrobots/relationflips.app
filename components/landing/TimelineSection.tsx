@@ -9,7 +9,7 @@
 'use client';
 
 import { motion } from 'framer-motion';
-import { Gamepad2, Rocket, Gem, Infinity } from 'lucide-react';
+import { Gamepad2, Rocket, Gem, Infinity, Mail } from 'lucide-react';
 import { Container } from '@/components/ui/Container';
 
 export interface TimelineSectionProps {
@@ -18,14 +18,28 @@ export interface TimelineSectionProps {
 
 const milestones = [
   {
+    icon: Mail,
+    label: 'FREE',
+    title: 'Waitlist Access',
+    benefits: [
+      'Free access by signing up',
+      'Watch development progress',
+      'Developer journey blog and vlog updates',
+      'Launch notifications',
+      'Early access to announcements',
+    ],
+    color: 'bg-blue-500',
+    bgColor: 'bg-blue-50',
+    borderColor: 'border-blue-300',
+  },
+  {
     icon: Gamepad2,
-    label: 'TODAY',
+    label: 'EARLY ADOPTER',
     title: 'Sandbox Access',
     benefits: [
       'Instant access after payment',
       'Curated test batch questions across 12 foundations',
       'Use with your partner immediately on any device',
-      'Start submitting questions & voting',
       'Contribute feedback for development',
     ],
     color: 'bg-purple-500',
@@ -40,8 +54,7 @@ const milestones = [
       'Full dashboard unlocks before public launch',
       'All 1,000+ questions available',
       'Plus tier 30-day trial begins',
-      'Community Deck preview',
-      'Shape the final product',
+      'Help shape the final product',
     ],
     color: 'bg-pink-500',
     bgColor: 'bg-pink-50',
@@ -52,10 +65,9 @@ const milestones = [
     label: 'MARCH 15',
     title: 'Launch Day',
     benefits: [
-      'Community Deck goes live',
-      'Your questions are in the product',
       'Early Adopter badge activates',
       'Public launch begins',
+      'Full product access',
     ],
     color: 'bg-coral-500',
     bgColor: 'bg-coral-50',
@@ -66,10 +78,10 @@ const milestones = [
     label: 'FOREVER',
     title: 'Lifetime Benefits',
     benefits: [
+      'Lifetime owner of RelationFlips Standard with updates',
       'Early Adopter status forever',
-      'Community Deck exclusive access',
       'Priority support',
-      'Product influence & beta features',
+      'Sneak peeks at future product updates with feedback opportunity',
     ],
     color: 'bg-amber-500',
     bgColor: 'bg-amber-50',
@@ -93,10 +105,10 @@ export function TimelineSection({ className = '' }: TimelineSectionProps) {
           className="text-center max-w-3xl mx-auto mb-8"
         >
           <h2 className="text-4xl sm:text-5xl font-bold text-gray-900 mb-6">
-            Test Drive RelationFlips™ Today!
+            Test Drive RelationFlips Today!
           </h2>
           <p className="text-xl text-gray-700 leading-relaxed">
-            You don't have to wait for launch. Sign up for waitlist access and get access to our <strong>sandbox</strong>. You'll have full access to test batch questions and app functionality so you can start meaningful conversations with your partner immediately.
+            Join the <strong>free waitlist</strong> to follow our development journey and receive launch updates. Or become an <strong>Early Adopter</strong> for $15.99 and get immediate sandbox access to start meaningful conversations with your partner today, plus exclusive benefits through launch and beyond.
           </p>
         </motion.div>
 
@@ -107,7 +119,7 @@ export function TimelineSection({ className = '' }: TimelineSectionProps) {
             <div className="absolute top-8 left-0 right-0 h-1 bg-gray-400 shadow-[0_0_8px_rgba(255,255,255,0.8)]" />
 
             {/* Milestones - Equal Height Grid with balanced spacing above/below dots */}
-            <div className="grid grid-cols-4 gap-8 relative">
+            <div className="grid grid-cols-5 gap-4 relative">
               {milestones.map((milestone, index) => (
                 <motion.div
                   key={index}
@@ -216,7 +228,7 @@ export function TimelineSection({ className = '' }: TimelineSectionProps) {
               }
             }}
           >
-            Get Sandbox Access - $15.99
+            Become an Early Adopter - $15.99
           </motion.button>
         </motion.div>
       </Container>
