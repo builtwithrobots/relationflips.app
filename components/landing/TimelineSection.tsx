@@ -9,7 +9,7 @@
 'use client';
 
 import { motion } from 'framer-motion';
-import { Gamepad2, Rocket, Gem, Infinity, Mail } from 'lucide-react';
+import { Gamepad2, Rocket, Gem, Infinity } from 'lucide-react';
 import { Container } from '@/components/ui/Container';
 
 export interface TimelineSectionProps {
@@ -18,28 +18,12 @@ export interface TimelineSectionProps {
 
 const milestones = [
   {
-    icon: Mail,
-    label: 'FREE',
-    title: 'Waitlist Access',
-    benefits: [
-      'Free access by signing up',
-      'Watch development progress',
-      'Developer journey blog and vlog updates',
-      'Launch notifications',
-      'Early access to announcements',
-    ],
-    color: 'bg-blue-500',
-    bgColor: 'bg-blue-50',
-    borderColor: 'border-blue-300',
-  },
-  {
     icon: Gamepad2,
-    label: 'EARLY ADOPTER',
+    label: 'TODAY',
     title: 'Sandbox Access',
     benefits: [
-      'Instant access after payment',
-      'Curated test batch questions across 12 foundations',
-      'Use with your partner immediately on any device',
+      'Instant sandbox access',
+      'Test questions across 12 foundations',
       'Contribute feedback for development',
     ],
     color: 'bg-purple-500',
@@ -51,9 +35,8 @@ const milestones = [
     label: 'BEFORE LAUNCH',
     title: 'Early Access (Exclusive Preview)',
     benefits: [
-      'Full dashboard unlocks before public launch',
-      'All 1,000+ questions available',
-      'Plus tier 30-day trial begins',
+      'Full dashboard with 1,000+ questions',
+      'Plus tier 30-day trial ($20.00 value)',
       'Help shape the final product',
     ],
     color: 'bg-pink-500',
@@ -67,7 +50,6 @@ const milestones = [
     benefits: [
       'Early Adopter badge activates',
       'Public launch begins',
-      'Full product access',
     ],
     color: 'bg-coral-500',
     bgColor: 'bg-coral-50',
@@ -78,10 +60,8 @@ const milestones = [
     label: 'FOREVER',
     title: 'Lifetime Benefits',
     benefits: [
-      'Lifetime owner of RelationFlips Standard with updates',
-      'Early Adopter status forever',
-      'Priority support',
-      'Sneak peeks at future product updates with feedback opportunity',
+      'Lifetime Standard ownership with updates',
+      'Priority support & early access to new features',
     ],
     color: 'bg-amber-500',
     bgColor: 'bg-amber-50',
@@ -119,7 +99,7 @@ export function TimelineSection({ className = '' }: TimelineSectionProps) {
             <div className="absolute top-8 left-0 right-0 h-1 bg-gray-400 shadow-[0_0_8px_rgba(255,255,255,0.8)]" />
 
             {/* Milestones - Equal Height Grid with balanced spacing above/below dots */}
-            <div className="grid grid-cols-5 gap-4 relative">
+            <div className="grid grid-cols-4 gap-8 relative">
               {milestones.map((milestone, index) => (
                 <motion.div
                   key={index}
