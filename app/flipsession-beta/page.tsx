@@ -236,7 +236,8 @@ export default function FlipSessionBetaPage() {
     // PLUS TIER - TEMPORARILY DISABLED
     if (sessionData.tier === 'plus') {
       return (
-        <div className="min-h-screen flex items-center justify-center bg-gradient-to-br from-[#ffd9c0] via-white to-[#ff6f61] p-4">
+        <div className="relative min-h-screen flex items-center justify-center p-4">
+          <div className="absolute inset-0 relationflips-bg-coral-peach-animated -z-10" />
           <div className="bg-white rounded-3xl shadow-2xl p-8 max-w-md w-full text-center">
             <h2 className="text-2xl font-bold text-gray-900 mb-4">Plus Tier Coming Soon</h2>
             <p className="text-gray-600 mb-6">Plus tier with voice features is being finalized. Try Standard tier for now!</p>
@@ -257,7 +258,8 @@ export default function FlipSessionBetaPage() {
     // JOURNAL TIER - TEMPORARILY DISABLED
     if (sessionData.tier === 'journal') {
       return (
-        <div className="min-h-screen flex items-center justify-center bg-gradient-to-br from-[#ffd9c0] via-white to-[#ff6f61] p-4">
+        <div className="relative min-h-screen flex items-center justify-center p-4">
+          <div className="absolute inset-0 relationflips-bg-coral-peach-animated -z-10" />
           <div className="bg-white rounded-3xl shadow-2xl p-8 max-w-md w-full text-center">
             <h2 className="text-2xl font-bold text-gray-900 mb-4">Journal Tier Coming Soon</h2>
             <p className="text-gray-600 mb-6">Journal tier with personal reflection features is being finalized. Try Standard tier for now!</p>
@@ -278,7 +280,8 @@ export default function FlipSessionBetaPage() {
 
   // Fallback
   return (
-    <div className="min-h-screen flex items-center justify-center">
+    <div className="relative min-h-screen flex items-center justify-center">
+      <div className="absolute inset-0 relationflips-bg-coral-peach-animated -z-10" />
       <p className="text-gray-600">Loading...</p>
     </div>
   );
