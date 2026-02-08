@@ -32,14 +32,14 @@ export function HeroSection({ className = '' }: HeroSectionProps) {
             className="text-center lg:text-left"
           >
             <h1 className="text-4xl sm:text-5xl md:text-6xl font-bold text-gray-900 mb-6 leading-tight">
-              Evolved Conversation Cards
+              Transform Your Relationship
               <span className="block mt-2 text-coral-600">
-                Powered by Relationship Intelligence
+                One Card at a Time
               </span>
             </h1>
 
             <p className="text-lg sm:text-xl text-gray-700 mb-8 leading-relaxed max-w-2xl mx-auto lg:mx-0">
-              AI analyzes both partners' answers to reveal relationship patterns you can't see alone. Psychology-backed questions with VibeCheck™ control. Join early adopters using it TODAY.
+              Evolved conversation cards powered by relationship intelligence. AI analyzes both partners' answers to reveal patterns you can't see alone. Psychology-backed questions with VibeCheck™ control. Join early adopters using it TODAY.
             </p>
 
             {/* CTA Buttons */}
