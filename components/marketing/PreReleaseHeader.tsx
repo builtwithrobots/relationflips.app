@@ -10,6 +10,7 @@
 import Link from 'next/link';
 import { SignInButton, SignUpButton, UserButton, SignedIn, SignedOut } from '@clerk/nextjs';
 import { Bell, MessageSquareHeart } from 'lucide-react';
+import { motion } from 'framer-motion';
 
 interface PreReleaseHeaderProps {
   isAdmin?: boolean;
@@ -59,7 +60,19 @@ export function PreReleaseHeader({ isAdmin = false }: PreReleaseHeaderProps) {
                   href="/launch-updates"
                   className="flex items-center gap-2 px-4 py-2 text-sm font-semibold text-gray-700 hover:text-coral-600 transition-colors"
                 >
-                  <Bell className="w-4 h-4" />
+                  <motion.div
+                    animate={{
+                      rotate: [0, -10, 10, -10, 10, 0],
+                    }}
+                    transition={{
+                      duration: 0.5,
+                      repeat: Infinity,
+                      repeatDelay: 3,
+                      ease: "easeInOut",
+                    }}
+                  >
+                    <Bell className="w-4 h-4" />
+                  </motion.div>
                   <span className="hidden sm:inline">Updates</span>
                 </Link>
               )}
