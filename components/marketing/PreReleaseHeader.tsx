@@ -45,12 +45,6 @@ export function PreReleaseHeader({ isAdmin = false }: PreReleaseHeaderProps) {
           {/* Center Navigation - Hidden on mobile */}
           <nav className="hidden lg:flex items-center gap-6">
             <button
-              onClick={scrollToTop}
-              className="text-sm font-semibold text-gray-700 hover:text-coral-600 transition-colors"
-            >
-              Home
-            </button>
-            <button
               onClick={() => scrollToSection('problem')}
               className="text-sm font-semibold text-gray-700 hover:text-coral-600 transition-colors"
             >
@@ -69,7 +63,7 @@ export function PreReleaseHeader({ isAdmin = false }: PreReleaseHeaderProps) {
               Test Drive
             </button>
             <button
-              onClick={() => scrollToSection('early-adopter-package')}
+              onClick={() => scrollToSection('cta')}
               className="text-sm font-semibold text-gray-700 hover:text-coral-600 transition-colors"
             >
               Pricing
@@ -130,7 +124,7 @@ export function PreReleaseHeader({ isAdmin = false }: PreReleaseHeaderProps) {
         </div>
       </div>
 
-      {/* About Modal */}
+      {/* About Modal - Positioned outside normal document flow with very high z-index */}
       <AnimatePresence>
         {isAboutModalOpen && (
           <>
@@ -140,7 +134,8 @@ export function PreReleaseHeader({ isAdmin = false }: PreReleaseHeaderProps) {
               animate={{ opacity: 1 }}
               exit={{ opacity: 0 }}
               onClick={() => setIsAboutModalOpen(false)}
-              className="fixed inset-0 bg-black/60 backdrop-blur-sm z-[100]"
+              className="fixed inset-0 bg-black/60 backdrop-blur-sm z-[9998]"
+              style={{ position: 'fixed' }}
             />
 
             {/* Modal */}
@@ -149,7 +144,8 @@ export function PreReleaseHeader({ isAdmin = false }: PreReleaseHeaderProps) {
               animate={{ opacity: 1, scale: 1, y: 0 }}
               exit={{ opacity: 0, scale: 0.95, y: 20 }}
               transition={{ duration: 0.2 }}
-              className="fixed inset-0 z-[101] flex items-center justify-center p-4"
+              className="fixed inset-0 z-[9999] flex items-center justify-center p-4"
+              style={{ position: 'fixed' }}
               onClick={(e) => e.stopPropagation()}
             >
               <div className="bg-white rounded-2xl shadow-2xl max-w-2xl w-full max-h-[90vh] overflow-y-auto">
