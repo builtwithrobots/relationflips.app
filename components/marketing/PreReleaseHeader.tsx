@@ -58,7 +58,7 @@ export function PreReleaseHeader({ isAdmin = false }: PreReleaseHeaderProps) {
               {isAdmin && (
                 <Link
                   href="/launch-updates"
-                  className="flex items-center gap-2 px-4 py-2 text-sm font-semibold text-gray-700 hover:text-coral-600 transition-colors"
+                  className="flex items-center gap-2 px-4 py-2 text-sm font-semibold text-white bg-coral-500 hover:bg-coral-600 rounded-lg shadow-md hover:shadow-lg transition-all"
                 >
                   <motion.div
                     animate={{
