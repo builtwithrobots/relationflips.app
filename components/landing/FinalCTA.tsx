@@ -25,11 +25,11 @@ export function FinalCTA({ className = '' }: FinalCTAProps) {
   const { isSignedIn } = useAuth();
   const router = useRouter();
 
-  // Handle Stay Updated button - opens Clerk sign up modal or goes to page if signed in
+  // Handle Stay Updated button - opens Clerk sign up modal or goes to /launch-updates if signed in
   const handleStayUpdated = () => {
     if (isSignedIn) {
-      // Signed in - go to pre-launch updates page
-      router.push('/pre-launch-updates');
+      // Signed in - go to launch updates page
+      router.push('/launch-updates');
     } else {
       // Not signed in - open Clerk sign up modal
       const signUpButton = document.querySelector('[data-clerk-sign-up]');
@@ -39,12 +39,13 @@ export function FinalCTA({ className = '' }: FinalCTAProps) {
     }
   };
 
-  // Handle Early Adopter button - opens Clerk modal (future: payment flow)
+  // Handle Early Adopter button - Stripe API then redirect to /launch-updates
   const handleEarlyAdopter = () => {
     if (isSignedIn) {
-      // TODO: Future - redirect to payment flow then pre-launch page
+      // TODO: Initiate Stripe payment flow, then redirect to /launch-updates
       console.log('TODO: Initiate Stripe payment flow for Early Adopter');
-      alert('Early Adopter payment flow coming soon!');
+      alert('Stripe payment flow will be wired up soon! After payment, you\'ll be redirected to /launch-updates');
+      // Future: router.push('/launch-updates'); after successful payment
     } else {
       // Not signed in - open Clerk sign up modal
       const signUpButton = document.querySelector('[data-clerk-sign-up]');

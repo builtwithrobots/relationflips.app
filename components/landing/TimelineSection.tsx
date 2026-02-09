@@ -10,6 +10,8 @@
 
 import { motion } from 'framer-motion';
 import { Gamepad2, Rocket, Gem, Infinity } from 'lucide-react';
+import { useAuth } from '@clerk/nextjs';
+import { useRouter } from 'next/navigation';
 import { Container } from '@/components/ui/Container';
 
 export interface TimelineSectionProps {
@@ -70,6 +72,25 @@ const milestones = [
 ];
 
 export function TimelineSection({ className = '' }: TimelineSectionProps) {
+  const { isSignedIn } = useAuth();
+  const router = useRouter();
+
+  // Handle Early Adopter button - Stripe API then redirect to /launch-updates
+  const handleEarlyAdopter = () => {
+    if (isSignedIn) {
+      // TODO: Initiate Stripe payment flow, then redirect to /launch-updates
+      console.log('TODO: Initiate Stripe payment flow for Early Adopter');
+      alert('Stripe payment flow will be wired up soon! After payment, you\'ll be redirected to /launch-updates');
+      // Future: router.push('/launch-updates'); after successful payment
+    } else {
+      // Not signed in - open Clerk sign up modal
+      const signUpButton = document.querySelector('[data-clerk-sign-up]');
+      if (signUpButton instanceof HTMLElement) {
+        signUpButton.click();
+      }
+    }
+  };
+
   return (
     <section id="test-drive" className={`relative py-20 overflow-hidden shadow-[0_12px_24px_-6px_rgba(0,0,0,0.06)] ${className}`}>
       {/* Animated Coral/Peach Background - Same as Hero at 40% opacity */}
@@ -201,12 +222,7 @@ export function TimelineSection({ className = '' }: TimelineSectionProps) {
             whileHover={{ scale: 1.05 }}
             whileTap={{ scale: 0.95 }}
             className="px-10 py-5 text-lg font-bold text-white bg-gradient-to-r from-coral-500 to-coral-600 rounded-xl shadow-xl hover:shadow-2xl transition-all duration-200"
-            onClick={() => {
-              const element = document.getElementById('early-adopter-package');
-              if (element) {
-                element.scrollIntoView({ behavior: 'smooth', block: 'start' });
-              }
-            }}
+            onClick={handleEarlyAdopter}
           >
             Become an Early Adopter - $15.99
           </motion.button>
