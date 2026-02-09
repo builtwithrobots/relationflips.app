@@ -12,7 +12,7 @@
 
 import { motion } from 'framer-motion';
 import { Heart, Mail, Sparkles, Check } from 'lucide-react';
-import { useAuth } from '@clerk/nextjs';
+import { useAuth, useClerk } from '@clerk/nextjs';
 import { useRouter } from 'next/navigation';
 import { Container } from '@/components/ui/Container';
 import { InfoPopover } from '@/components/ui/InfoPopover';
@@ -23,6 +23,7 @@ export interface FinalCTAProps {
 
 export function FinalCTA({ className = '' }: FinalCTAProps) {
   const { isSignedIn } = useAuth();
+  const { openSignUp } = useClerk();
   const router = useRouter();
 
   // Handle Stay Updated button - opens Clerk sign up modal or goes to /launch-updates if signed in
@@ -32,10 +33,7 @@ export function FinalCTA({ className = '' }: FinalCTAProps) {
       router.push('/launch-updates');
     } else {
       // Not signed in - open Clerk sign up modal
-      const signUpButton = document.querySelector('[data-clerk-sign-up]');
-      if (signUpButton instanceof HTMLElement) {
-        signUpButton.click();
-      }
+      openSignUp();
     }
   };
 
@@ -48,10 +46,7 @@ export function FinalCTA({ className = '' }: FinalCTAProps) {
       // Future: router.push('/launch-updates'); after successful payment
     } else {
       // Not signed in - open Clerk sign up modal
-      const signUpButton = document.querySelector('[data-clerk-sign-up]');
-      if (signUpButton instanceof HTMLElement) {
-        signUpButton.click();
-      }
+      openSignUp();
     }
   };
 
