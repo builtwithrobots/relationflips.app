@@ -10,7 +10,7 @@
 
 import { motion } from 'framer-motion';
 import { Gamepad2, Rocket, Gem, Infinity } from 'lucide-react';
-import { useAuth } from '@clerk/nextjs';
+import { useAuth, useClerk } from '@clerk/nextjs';
 import { useRouter } from 'next/navigation';
 import { Container } from '@/components/ui/Container';
 
@@ -73,6 +73,7 @@ const milestones = [
 
 export function TimelineSection({ className = '' }: TimelineSectionProps) {
   const { isSignedIn } = useAuth();
+  const { openSignUp } = useClerk();
   const router = useRouter();
 
   // Handle Early Adopter button - Stripe API then redirect to /launch-updates
@@ -84,10 +85,7 @@ export function TimelineSection({ className = '' }: TimelineSectionProps) {
       // Future: router.push('/launch-updates'); after successful payment
     } else {
       // Not signed in - open Clerk sign up modal
-      const signUpButton = document.querySelector('[data-clerk-sign-up]');
-      if (signUpButton instanceof HTMLElement) {
-        signUpButton.click();
-      }
+      openSignUp();
     }
   };
 
