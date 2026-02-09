@@ -15,14 +15,17 @@ export function ScrollToTop() {
 
   useEffect(() => {
     const handleScroll = () => {
-      // Show button after scrolling down 1/3 of the page
-      const scrollThreshold = window.innerHeight / 3;
-      setIsVisible(window.scrollY > scrollThreshold);
+      // Show button after scrolling down 25% (1/4) of total page height
+      const scrolled = window.scrollY;
+      const pageHeight = document.documentElement.scrollHeight - window.innerHeight;
+      const scrollPercentage = (scrolled / pageHeight) * 100;
+
+      setIsVisible(scrollPercentage > 25);
     };
 
     // Add scroll listener
     window.addEventListener('scroll', handleScroll);
-    
+
     // Check initial position
     handleScroll();
 
@@ -42,7 +45,7 @@ export function ScrollToTop() {
       {isVisible && (
         <motion.button
           onClick={scrollToTop}
-          className="fixed bottom-6 right-6 z-50 w-14 h-14 bg-coral-500 text-white rounded-full shadow-lg hover:bg-coral-600 transition-colors flex items-center justify-center group"
+          className="fixed bottom-4 right-4 sm:bottom-6 sm:right-6 z-50 w-12 h-12 sm:w-14 sm:h-14 bg-coral-500 text-white rounded-full shadow-lg hover:bg-coral-600 hover:shadow-xl transition-all flex items-center justify-center group"
           initial={{ scale: 0, opacity: 0 }}
           animate={{ scale: 1, opacity: 1 }}
           exit={{ scale: 0, opacity: 0 }}
@@ -55,8 +58,8 @@ export function ScrollToTop() {
           whileTap={{ scale: 0.95 }}
           aria-label="Scroll to top"
         >
-          <ChevronUp 
-            className="w-6 h-6 group-hover:translate-y-[-2px] transition-transform" 
+          <ChevronUp
+            className="w-5 h-5 sm:w-6 sm:h-6 group-hover:translate-y-[-2px] transition-transform"
           />
         </motion.button>
       )}
