@@ -76,6 +76,37 @@ export const metadata: Metadata = {
     images: ['/og/main.png'],
     creator: '@relationflips',
   },
+  icons: {
+    icon: [
+      {
+        url: '/favicon.svg',
+        type: 'image/svg+xml',
+        media: '(prefers-color-scheme: light)'
+      },
+      {
+        url: '/favicon-dark.svg',
+        type: 'image/svg+xml',
+        media: '(prefers-color-scheme: dark)'
+      },
+      {
+        url: '/favicon.ico',
+        sizes: '32x32'
+      }
+    ],
+    apple: [
+      {
+        url: '/apple-touch-icon.png',
+        sizes: '180x180',
+        type: 'image/png'
+      }
+    ]
+  },
+  manifest: '/manifest.webmanifest',
+  appleWebApp: {
+    capable: true,
+    statusBarStyle: 'default',
+    title: 'RelationFlips'
+  },
 };
 
 export default async function RootLayout({
