@@ -5,7 +5,7 @@
 // Purpose: Simplified footer for pre-launch waitlist campaign
 
 import Link from 'next/link';
-import { MessageSquareHeart } from 'lucide-react';
+import { Logo } from '@/components/brand/Logo';
 
 const socialLinks = [
   {
@@ -66,7 +66,7 @@ export function PreReleaseFooter() {
         <div className="flex flex-col items-center text-center">
           {/* Logo */}
           <div className="flex items-center gap-2 mb-4">
-            <MessageSquareHeart className="w-8 h-8 text-coral-500" />
+            <Logo size={32} className="w-8 h-8 text-coral-500" />
             <span className="text-2xl font-bold text-gray-900">RelationFlips</span>
           </div>
 
