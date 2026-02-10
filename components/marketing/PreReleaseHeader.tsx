@@ -11,8 +11,9 @@ import { useState, useEffect } from 'react';
 import { createPortal } from 'react-dom';
 import Link from 'next/link';
 import { SignInButton, SignUpButton, UserButton, SignedIn, SignedOut } from '@clerk/nextjs';
-import { Bell, MessageSquareHeart, X, User } from 'lucide-react';
+import { Bell, X, User } from 'lucide-react';
 import { motion, AnimatePresence } from 'framer-motion';
+import { Logo } from '@/components/brand/Logo';
 
 interface PreReleaseHeaderProps {
   isAdmin?: boolean;
@@ -125,7 +126,7 @@ export function PreReleaseHeader({ isAdmin = false }: PreReleaseHeaderProps) {
         <div className="flex h-16 items-center justify-between">
           {/* Logo */}
           <Link href="/" className="flex items-center gap-1.5">
-            <MessageSquareHeart className="w-6 h-6 text-coral-500" />
+            <Logo size={24} className="w-6 h-6 text-coral-500" />
             <span className="text-xl font-bold text-gray-900">
               RelationFlips
             </span>
