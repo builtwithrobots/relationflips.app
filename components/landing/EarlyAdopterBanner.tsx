@@ -1,14 +1,14 @@
 // File: components/landing/EarlyAdopterBanner.tsx
 // Created: 2026-01-28
-// Version: 2.2.0
-// Last Version: 2.1.0
+// Version: 2.3.0
+// Last Version: 2.2.0
 // RelationFlips™ - Early Adopter Banner
-// CHANGES v2.2.0: Removed Sparkles icon from banner
-// Purpose: Dismissible top banner that scrolls away naturally and scrolls to Early Adopter section
+// CHANGES v2.3.0: Added auto-scroll with user interaction detection
+// Purpose: Dismissible top banner with auto-scrolling text that pauses on user touch
 
 'use client';
 
-import { useState, useEffect } from 'react';
+import { useState, useEffect, useRef } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { X } from 'lucide-react';
 
@@ -19,6 +19,9 @@ export interface EarlyAdopterBannerProps {
 export function EarlyAdopterBanner({ className = '' }: EarlyAdopterBannerProps) {
   const [isVisible, setIsVisible] = useState(true);
   const [isMounted, setIsMounted] = useState(false);
+  const [isAutoScrolling, setIsAutoScrolling] = useState(true);
+  const scrollContainerRef = useRef<HTMLDivElement>(null);
+  const autoScrollIntervalRef = useRef<number | null>(null);
 
   // Check localStorage on mount
   useEffect(() => {
@@ -27,6 +30,55 @@ export function EarlyAdopterBanner({ className = '' }: EarlyAdopterBannerProps) 
     if (dismissed === 'true') {
       setIsVisible(false);
     }
+  }, []);
+
+  // Auto-scroll functionality
+  useEffect(() => {
+    if (!isAutoScrolling || !scrollContainerRef.current) return;
+
+    const container = scrollContainerRef.current;
+    const scrollSpeed = 0.5; // pixels per frame (slow scroll)
+
+    const scroll = () => {
+      if (container && isAutoScrolling) {
+        container.scrollLeft += scrollSpeed;
+
+        // Reset to start when reaching the end
+        if (container.scrollLeft >= container.scrollWidth - container.clientWidth) {
+          container.scrollLeft = 0;
+        }
+      }
+    };
+
+    autoScrollIntervalRef.current = window.setInterval(scroll, 30);
+
+    return () => {
+      if (autoScrollIntervalRef.current) {
+        clearInterval(autoScrollIntervalRef.current);
+      }
+    };
+  }, [isAutoScrolling]);
+
+  // Detect user interaction and stop auto-scroll
+  useEffect(() => {
+    const container = scrollContainerRef.current;
+    if (!container) return;
+
+    const handleUserScroll = () => {
+      setIsAutoScrolling(false);
+    };
+
+    const handleTouchStart = () => {
+      setIsAutoScrolling(false);
+    };
+
+    container.addEventListener('scroll', handleUserScroll, { passive: true });
+    container.addEventListener('touchstart', handleTouchStart, { passive: true });
+
+    return () => {
+      container.removeEventListener('scroll', handleUserScroll);
+      container.removeEventListener('touchstart', handleTouchStart);
+    };
   }, []);
 
   const handleDismiss = () => {
@@ -60,7 +112,10 @@ export function EarlyAdopterBanner({ className = '' }: EarlyAdopterBannerProps) 
             {/* Mobile Layout - Horizontal Scroll */}
             <div className="sm:hidden flex items-center py-2 px-2 gap-2">
               {/* Scrollable Message Container */}
-              <div className="flex-1 w-0 overflow-x-auto scrollbar-hide touch-pan-x">
+              <div
+                ref={scrollContainerRef}
+                className="flex-1 w-0 overflow-x-auto scrollbar-hide touch-pan-x"
+              >
                 <div className="inline-block min-w-max">
                   <p className="text-sm font-semibold text-white whitespace-nowrap">
                     Limited Time Early Adopter Pricing • Free To Follow Updates • Early Adopters → Use Sandbox Today!
