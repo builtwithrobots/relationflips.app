@@ -94,13 +94,13 @@ export async function POST(request: NextRequest) {
         .eq('id', userId);
     }
 
-    // TODO: Replace 'price_PLACEHOLDER' with actual Stripe price ID for $15.99 Early Adopter
-    // Create this in Stripe Dashboard: Product: "Early Adopter Package", Price: $15.99 one-time
+    // Early Adopter Stripe Price: $15.99 one-time payment
+    // Product: "Pre-launch Early Adopter package with sandbox access, RelationFlips Standard™ lifetime ownership, and 30-day Plus trial"
     const session = await stripe.checkout.sessions.create({
       customer: customerId,
       line_items: [
         {
-          price: 'price_PLACEHOLDER_EARLY_ADOPTER', // TODO: Replace with real price ID
+          price: 'price_1SzTEsEmTvwe1j5YkvSzEMTs',
           quantity: 1,
         },
       ],
