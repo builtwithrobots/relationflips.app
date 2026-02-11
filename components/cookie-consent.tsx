@@ -1,82 +1,72 @@
 // File: components/cookie-consent.tsx
 // Created: 2026-01-09
-// Version: 3.0.0
-// Last Version: 2.1.0
-// RelationFlips™ - Cookie Consent Banner (Elite Sticky Bottom Banner)
-// CHANGES v3.0.0: Elite sticky bottom banner - horizontal on desktop, vertical on mobile, non-blocking, thumb-friendly
+// Version: 4.0.0
+// Last Version: 3.0.0
+// RelationFlips™ - Cookie Consent Banner (Slide-up from bottom)
+// CHANGES v4.0.0: Added framer-motion slide-up animation from bottom, matching other popups
 
 'use client';
 
 import { useState, useEffect } from 'react';
 import { Shield } from 'lucide-react';
 import posthog from 'posthog-js';
+import { motion, AnimatePresence } from 'framer-motion';
 
 export function CookieConsent() {
   const [isVisible, setIsVisible] = useState(false);
-  const [isClosing, setIsClosing] = useState(false);
 
   useEffect(() => {
     // Check if user has already made a choice
     const consent = localStorage.getItem('rf-cookie-consent');
-    
+
     if (!consent) {
       // Show banner after 2 second delay (let page load first)
       const timer = setTimeout(() => {
         setIsVisible(true);
       }, 2000);
-      
+
       return () => clearTimeout(timer);
     }
   }, []);
 
   const handleAccept = () => {
     localStorage.setItem('rf-cookie-consent', 'accepted');
-    
+
     // Enable PostHog session recordings
     posthog.opt_in_capturing();
-    
+
     // Track consent acceptance
     posthog.capture('cookie_consent_accepted', {
       timestamp: new Date().toISOString(),
     });
-    
-    closeWithAnimation();
+
+    setIsVisible(false);
   };
 
   const handleDecline = () => {
     localStorage.setItem('rf-cookie-consent', 'declined');
-    
+
     // Disable PostHog session recordings
     posthog.opt_out_capturing();
-    
+
     // Track consent decline (if they opt out, this won't be captured)
     posthog.capture('cookie_consent_declined', {
       timestamp: new Date().toISOString(),
     });
-    
-    closeWithAnimation();
-  };
 
-  const closeWithAnimation = () => {
-    setIsClosing(true);
-    setTimeout(() => {
-      setIsVisible(false);
-    }, 300);
+    setIsVisible(false);
   };
-
-  if (!isVisible) return null;
 
   return (
-    <div 
-      className={`
-        fixed 
-        bottom-0 left-0 right-0
-        md:bottom-4 md:left-1/2 md:-translate-x-1/2 md:max-w-6xl md:mx-4
-        z-50 
-        transition-transform duration-300 ease-out
-        ${isClosing ? 'translate-y-full' : 'translate-y-0'}
-      `}
-    >
+    <AnimatePresence>
+      {isVisible && (
+        <motion.div
+          initial={{ y: '100%' }}
+          animate={{ y: 0 }}
+          exit={{ y: '100%' }}
+          transition={{ type: 'spring', damping: 30, stiffness: 300 }}
+          className="fixed bottom-0 left-0 right-0 md:bottom-4 md:left-1/2 md:-translate-x-1/2 md:max-w-6xl md:mx-4 z-50"
+        >
       {/* Mobile: Card with margins and rounded corners */}
       {/* Desktop: Full-width banner with top border */}
       <div 
@@ -160,7 +150,9 @@ export function CookieConsent() {
           </div>
         </div>
       </div>
-    </div>
+        </motion.div>
+      )}
+    </AnimatePresence>
   );
 }
 
