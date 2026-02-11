@@ -1,9 +1,9 @@
 // File: app/launch-updates/page.tsx
 // Created: 2026-01-25
-// Version: 2.1.0
-// Last Version: 2.0.1
+// Version: 2.2.0
+// Last Version: 2.1.0
 // RelationFlips™ - Pre-Release Launch Updates Page
-// CHANGES v2.1.0: Added admin-only "Test FlipSession Beta" button
+// CHANGES v2.2.0: FlipSession Beta button now shows for early adopters (not just admins)
 
 'use client';
 
@@ -18,15 +18,39 @@ import {
 import { CheckCircle, Code, Bell, TestTube, Users, Rocket, Sparkles, Gift, Beaker } from 'lucide-react';
 import { useUser } from '@clerk/nextjs';
 import Link from 'next/link';
+import { useEffect, useState } from 'react';
 
 export default function LaunchUpdatesPage() {
   const { user } = useUser();
+  const [isEarlyAdopter, setIsEarlyAdopter] = useState(false);
+  const [loading, setLoading] = useState(true);
 
   // Note: Admins can view this page for testing/preview
   // Middleware still enforces authentication
 
   // Check if user is admin
   const isAdmin = user?.publicMetadata?.role === 'admin';
+
+  // Fetch early adopter status
+  useEffect(() => {
+    async function fetchUserStatus() {
+      try {
+        const response = await fetch('/api/user/status');
+        if (response.ok) {
+          const data = await response.json();
+          setIsEarlyAdopter(data.early_adopter || false);
+        }
+      } catch (error) {
+        console.error('Failed to fetch user status:', error);
+      } finally {
+        setLoading(false);
+      }
+    }
+
+    if (user) {
+      fetchUserStatus();
+    }
+  }, [user]);
 
   // Data for components
   // TODO: Fetch from Supabase instead of hardcoded values
@@ -135,16 +159,23 @@ export default function LaunchUpdatesPage() {
         <div className="max-w-4xl mx-auto">
           <SuccessHeader />
 
-          {/* Admin-only FlipSession Beta Test Button */}
-          {isAdmin && (
+          {/* FlipSession Beta Test Button - Shows for Early Adopters and Admins */}
+          {!loading && (isEarlyAdopter || isAdmin) && (
             <div className="mb-8 flex justify-center">
               <Link
                 href="/flipsession-beta"
                 className="group inline-flex items-center gap-3 px-6 py-3.5 bg-gradient-to-r from-purple-500 to-indigo-600 text-white rounded-xl shadow-lg hover:shadow-xl transition-all duration-300 hover:scale-105"
               >
                 <Beaker className="w-5 h-5 group-hover:rotate-12 transition-transform duration-300" />
-                <span className="font-semibold">Test FlipSession Beta</span>
-                <span className="px-2 py-0.5 bg-white/20 rounded-md text-xs font-medium">ADMIN</span>
+                <span className="font-semibold">
+                  {isEarlyAdopter ? 'Access FlipSession™ Beta' : 'Test FlipSession Beta'}
+                </span>
+                {isAdmin && !isEarlyAdopter && (
+                  <span className="px-2 py-0.5 bg-white/20 rounded-md text-xs font-medium">ADMIN</span>
+                )}
+                {isEarlyAdopter && (
+                  <span className="px-2 py-0.5 bg-white/20 rounded-md text-xs font-medium">EARLY ADOPTER</span>
+                )}
               </Link>
             </div>
           )}

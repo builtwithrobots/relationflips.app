@@ -1,9 +1,9 @@
 // File: components/landing/TimelineSection.tsx
 // Created: 2026-01-28
-// Version: 1.4.7
-// Last Version: 1.4.6
+// Version: 1.5.0
+// Last Version: 1.4.7
 // RelationFlips™ - Timeline Section
-// CHANGES v1.4.7: Reduced shadow opacity to 0.06 for very subtle effect
+// CHANGES v1.5.0: Added Stripe checkout integration for Early Adopter button
 // Purpose: Early Adopter journey visualization with immediate sandbox emphasis
 
 'use client';
@@ -77,12 +77,30 @@ export function TimelineSection({ className = '' }: TimelineSectionProps) {
   const router = useRouter();
 
   // Handle Early Adopter button - Stripe API then redirect to /launch-updates
-  const handleEarlyAdopter = () => {
+  const handleEarlyAdopter = async () => {
     if (isSignedIn) {
-      // TODO: Initiate Stripe payment flow, then redirect to /launch-updates
-      console.log('TODO: Initiate Stripe payment flow for Early Adopter');
-      alert('Stripe payment flow will be wired up soon! After payment, you\'ll be redirected to /launch-updates');
-      // Future: router.push('/launch-updates'); after successful payment
+      // Initiate Stripe checkout for Early Adopter
+      try {
+        const response = await fetch('/api/checkout/early-adopter', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+        });
+
+        const data = await response.json();
+
+        if (!response.ok) {
+          alert(data.error || 'Failed to create checkout session');
+          return;
+        }
+
+        // Redirect to Stripe Checkout
+        if (data.url) {
+          window.location.href = data.url;
+        }
+      } catch (error) {
+        console.error('Early Adopter checkout error:', error);
+        alert('Failed to start checkout. Please try again.');
+      }
     } else {
       // Not signed in - open Clerk sign up modal
       openSignUp();

@@ -1,9 +1,9 @@
 // File: app/api/user/status/route.ts
 // Created: 2024-12-14
-// Version: 1.1.0
-// Last Version: 1.0.0
+// Version: 1.2.0
+// Last Version: 1.1.0
 // RelationFlips™ - User Ownership Status API
-// CHANGES v1.1.0: Added complete ownership data (purchased_products, subscription_status, trial info)
+// CHANGES v1.2.0: Added early_adopter and early_adopter_purchased_at fields
 
 import { NextResponse } from 'next/server';
 import { auth } from '@clerk/nextjs/server';
@@ -36,7 +36,9 @@ export async function GET() {
         purchased_products,
         subscription_ends_at,
         trial_ends_at,
-        plus_trial_ends_at
+        plus_trial_ends_at,
+        early_adopter,
+        early_adopter_purchased_at
       `)
       .eq('id', userId)
       .single();
@@ -93,22 +95,26 @@ export async function GET() {
       // Simple boolean flags (backward compatibility)
       hasStandard,
       hasPlus,
-      
+
       // Detailed ownership data
       purchased_products: user.purchased_products || [],
       subscription_status: user.subscription_status || 'free',
       subscription_ends_at: user.subscription_ends_at,
-      
+
       // Standard trial (7 days)
       trial_active: trialActive,
       trial_days_left: trialDaysLeft,
       trial_ends_at: user.trial_ends_at,
-      
+
       // Plus trial (30 days via Stripe)
       plus_trial_active: plusTrialActive,
       plus_trial_days_left: plusTrialDaysLeft,
       plus_trial_ends_at: user.plus_trial_ends_at,
-      
+
+      // Early Adopter status
+      early_adopter: user.early_adopter || false,
+      early_adopter_purchased_at: user.early_adopter_purchased_at,
+
       // User info
       email: user.email,
       user_id: user.id

@@ -1,9 +1,9 @@
 // File: app/api/webhooks/stripe/route.ts
 // Created: 2024-12-20
-// Version: 1.0.4
-// Last Version: 1.0.3
+// Version: 1.1.0
+// Last Version: 1.0.4
 // RelationFlips™ - Stripe Webhook Handler
-// CHANGES v1.0.4: Consume unused trials when Standard/Plus purchased (mark as used, not null)
+// CHANGES v1.1.0: Added Early Adopter checkout handling (marks early_adopter=true, grants Standard + 30-day Plus trial)
 
 import { NextRequest, NextResponse } from 'next/server';
 import Stripe from 'stripe';
@@ -139,11 +139,36 @@ async function handleCheckoutCompleted(event: Stripe.Event) {
     // Determine purchase type
     const productType = session.metadata?.product_type;
     const isSubscription = session.mode === 'subscription';
-    
-    if (isSubscription) {
+
+    if (productType === 'early_adopter') {
+      // Early Adopter purchase ($15.99 pre-launch package)
+      console.log('🌟 Processing Early Adopter purchase');
+
+      const currentProducts = user.purchased_products || [];
+      const updatedProducts = [...new Set([...currentProducts, 'standard'])];
+
+      // Calculate 30-day Plus trial end date
+      const plusTrialEnd = new Date();
+      plusTrialEnd.setDate(plusTrialEnd.getDate() + 30);
+
+      await supabase
+        .from('profiles')
+        .update({
+          stripe_customer_id: session.customer as string,
+          early_adopter: true,
+          early_adopter_purchased_at: new Date().toISOString(),
+          purchased_products: updatedProducts, // Includes Standard
+          plus_trial_ends_at: plusTrialEnd.toISOString(), // 30-day Plus trial
+          trial_ends_at: user.trial_ends_at || new Date('2000-01-01').toISOString(),
+          updated_at: new Date().toISOString()
+        })
+        .eq('id', userId);
+
+      console.log(`✅ Early Adopter activated for user: ${userId} (Standard + 30-day Plus trial)`);
+    } else if (isSubscription) {
       // Plus subscription purchase
       console.log('🚀 Processing Plus subscription');
-      
+
       const subscription = await stripe.subscriptions.retrieve(session.subscription as string);
       const currentPeriodEnd = new Date(subscription.current_period_end * 1000);
 
@@ -166,7 +191,7 @@ async function handleCheckoutCompleted(event: Stripe.Event) {
     } else {
       // Standard one-time purchase
       console.log('💎 Processing Standard purchase');
-      
+
       const currentProducts = user.purchased_products || [];
       const updatedProducts = [...new Set([...currentProducts, 'standard'])];
 
