@@ -122,6 +122,7 @@ const isUserApiRoute = createRouteMatcher([
   '/api/user/status',
   '/api/checkout/(.*)',
   '/api/trial/(.*)',
+  '/api/admin/fix-early-adopter', // Temporary fix for webhook failures
 ]);
 
 // All other routes require admin access during pre-release
