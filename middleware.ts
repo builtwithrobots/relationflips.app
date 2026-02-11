@@ -1,13 +1,55 @@
 // File: middleware.ts
 // Created: 2024-12-16
-// Version: 2.0.0
-// Last Version: 1.9.1
+// Version: 2.1.0
+// Last Version: 2.0.0
 // RelationFlips™ - Pre-Release Admin-Only Middleware
+// CHANGES v2.1.0: Fixed admin check to use Supabase instead of broken Clerk JWT template
 // CHANGES v2.0.0: Restrict all routes to admin-only except landing, waitlist, and auth pages
 
 import { clerkMiddleware, createRouteMatcher } from '@clerk/nextjs/server';
 import { NextResponse } from 'next/server';
 import type { NextRequest } from 'next/server';
+import { createClient } from '@supabase/supabase-js';
+
+// ================================================================
+// SUPABASE CLIENT FOR ROLE CHECKING
+// ================================================================
+
+const getSupabase = () => {
+  const url = process.env.NEXT_PUBLIC_SUPABASE_URL;
+  const key = process.env.SUPABASE_SERVICE_ROLE_KEY;
+
+  if (!url || !key) {
+    console.error('❌ Middleware: Missing Supabase credentials');
+    return null;
+  }
+
+  return createClient(url, key);
+};
+
+// Check if user is admin from Supabase (more reliable than JWT templates)
+async function checkIsAdmin(userId: string): Promise<boolean> {
+  try {
+    const supabase = getSupabase();
+    if (!supabase) return false;
+
+    const { data: user, error } = await supabase
+      .from('profiles')
+      .select('role')
+      .eq('id', userId)
+      .single();
+
+    if (error || !user) {
+      console.log('⚠️ Middleware: User not found in database:', userId);
+      return false;
+    }
+
+    return user.role === 'admin';
+  } catch (error) {
+    console.error('❌ Middleware: Error checking admin status:', error);
+    return false;
+  }
+}
 
 // ================================================================
 // IP WHITELIST PROTECTION
@@ -83,7 +125,7 @@ export default clerkMiddleware(async (auth, request) => {
   if (ipCheck) return ipCheck;
 
   // THEN: Continue with Clerk authentication
-  const { userId, getToken } = await auth();
+  const { userId } = await auth();
   const pathname = request.nextUrl.pathname;
 
   // Allow public routes (no auth required)
@@ -95,26 +137,8 @@ export default clerkMiddleware(async (auth, request) => {
         return NextResponse.redirect(new URL('/waitlist', request.url));
       }
 
-      // Check if user is admin
-      let isAdmin = false;
-      try {
-        const token = await getToken({ template: 'rf-defaultv2' });
-        if (token) {
-          const base64Url = token.split('.')[1];
-          const base64 = base64Url.replace(/-/g, '+').replace(/_/g, '/');
-          const jsonPayload = decodeURIComponent(
-            Buffer.from(base64, 'base64')
-              .toString('utf-8')
-              .split('')
-              .map((c) => '%' + ('00' + c.charCodeAt(0).toString(16)).slice(-2))
-              .join('')
-          );
-          const claims = JSON.parse(jsonPayload);
-          isAdmin = claims.role === 'admin';
-        }
-      } catch (error) {
-        console.error('Error checking admin status:', error);
-      }
+      // Check if user is admin (from Supabase, not JWT template)
+      const isAdmin = await checkIsAdmin(userId);
 
       // Non-admin authenticated user → redirect to /waitlist
       if (!isAdmin) {
@@ -159,38 +183,14 @@ export default clerkMiddleware(async (auth, request) => {
     return NextResponse.redirect(signInUrl);
   }
 
-  // For all other routes, check if user is admin
-  let isAdmin = false;
+  // For all other routes, check if user is admin (from Supabase)
+  const isAdmin = await checkIsAdmin(userId);
 
-  try {
-    // Get JWT token using our custom template
-    const token = await getToken({ template: 'rf-defaultv2' });
-
-    if (token) {
-      // Decode the JWT to get the claims
-      const base64Url = token.split('.')[1];
-      const base64 = base64Url.replace(/-/g, '+').replace(/_/g, '/');
-      const jsonPayload = decodeURIComponent(
-        Buffer.from(base64, 'base64')
-          .toString('utf-8')
-          .split('')
-          .map((c) => '%' + ('00' + c.charCodeAt(0).toString(16)).slice(-2))
-          .join('')
-      );
-
-      const claims = JSON.parse(jsonPayload);
-      isAdmin = claims.role === 'admin';
-
-      console.log('🔍 Middleware Admin Check:', {
-        userId,
-        role: claims.role,
-        isAdmin,
-        requestPath: pathname
-      });
-    }
-  } catch (error) {
-    console.error('❌ Middleware JWT decode error:', error);
-  }
+  console.log('🔍 Middleware Admin Check:', {
+    userId,
+    isAdmin,
+    requestPath: pathname
+  });
 
   // PRE-RELEASE RESTRICTION: Only admins can access routes beyond public routes
   if (!isAdmin) {
