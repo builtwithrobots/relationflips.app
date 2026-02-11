@@ -6,7 +6,7 @@
 // CHANGES v1.2.0: Added is_early_adopter, early_adopter_number, and early_adopter_joined_at fields
 
 import { NextResponse } from 'next/server';
-import { auth } from '@clerk/nextjs/server';
+import { auth, clerkClient } from '@clerk/nextjs/server';
 import { createClient } from '@supabase/supabase-js';
 
 const supabase = createClient(
@@ -18,7 +18,7 @@ export async function GET() {
   try {
     // Check authentication
     const { userId } = await auth();
-    
+
     if (!userId) {
       return NextResponse.json(
         { error: 'Unauthorized' },
@@ -26,8 +26,8 @@ export async function GET() {
       );
     }
 
-    // Get user profile from database
-    const { data: user, error: userError } = await supabase
+    // Try to get user profile from database
+    let { data: user, error: userError } = await supabase
       .from('profiles')
       .select(`
         id,
@@ -44,11 +44,49 @@ export async function GET() {
       .eq('id', userId)
       .single();
 
+    // If user doesn't exist, create profile from Clerk data
     if (userError || !user) {
-      return NextResponse.json(
-        { error: 'User not found' },
-        { status: 404 }
-      );
+      console.log('Profile not found, creating from Clerk data...');
+
+      const client = await clerkClient();
+      const clerkUser = await client.users.getUser(userId);
+
+      const { data: newUser, error: createError } = await supabase
+        .from('profiles')
+        .insert({
+          id: userId,
+          email: clerkUser.emailAddresses[0].emailAddress,
+          full_name: clerkUser.fullName || clerkUser.firstName || 'User',
+          subscription_status: 'free',
+          purchased_products: [],
+          role: 'user',
+          created_at: new Date().toISOString(),
+          updated_at: new Date().toISOString()
+        })
+        .select(`
+          id,
+          email,
+          subscription_status,
+          purchased_products,
+          subscription_ends_at,
+          trial_ends_at,
+          plus_trial_ends_at,
+          is_early_adopter,
+          early_adopter_number,
+          early_adopter_joined_at
+        `)
+        .single();
+
+      if (createError) {
+        console.error('Failed to create profile:', createError);
+        return NextResponse.json(
+          { error: 'Failed to create user profile' },
+          { status: 500 }
+        );
+      }
+
+      user = newUser;
+      console.log('Profile created successfully:', user.id);
     }
 
     // ================================================================
