@@ -34,30 +34,37 @@ export function EarlyAdopterBanner({ className = '' }: EarlyAdopterBannerProps) 
 
   // Auto-scroll functionality
   useEffect(() => {
-    if (!isAutoScrolling || !scrollContainerRef.current) return;
+    // Wait for component to be mounted, visible, and ref to be attached
+    if (!isMounted || !isVisible || !isAutoScrolling || !scrollContainerRef.current) return;
 
-    const container = scrollContainerRef.current;
-    const scrollSpeed = 0.5; // pixels per frame (slow scroll)
+    // Small delay to ensure DOM is fully rendered
+    const startDelay = setTimeout(() => {
+      const container = scrollContainerRef.current;
+      if (!container) return;
 
-    const scroll = () => {
-      if (container && isAutoScrolling) {
-        container.scrollLeft += scrollSpeed;
+      const scrollSpeed = 0.5; // pixels per frame (slow scroll)
 
-        // Reset to start when reaching the end
-        if (container.scrollLeft >= container.scrollWidth - container.clientWidth) {
-          container.scrollLeft = 0;
+      const scroll = () => {
+        if (container && isAutoScrolling) {
+          container.scrollLeft += scrollSpeed;
+
+          // Reset to start when reaching the end
+          if (container.scrollLeft >= container.scrollWidth - container.clientWidth) {
+            container.scrollLeft = 0;
+          }
         }
-      }
-    };
+      };
 
-    autoScrollIntervalRef.current = window.setInterval(scroll, 30);
+      autoScrollIntervalRef.current = window.setInterval(scroll, 30);
+    }, 100);
 
     return () => {
+      clearTimeout(startDelay);
       if (autoScrollIntervalRef.current) {
         clearInterval(autoScrollIntervalRef.current);
       }
     };
-  }, [isAutoScrolling]);
+  }, [isAutoScrolling, isMounted, isVisible]);
 
   // Detect user interaction and stop auto-scroll
   useEffect(() => {
