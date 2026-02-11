@@ -71,7 +71,21 @@ Welcome to the RelationFlips launch documentation. This folder contains everythi
 
 ---
 
-### 4. SEO Documentation (seo/ folder)
+### 4. [EARLY_ADOPTER_MANAGEMENT.md](./EARLY_ADOPTER_MANAGEMENT.md)
+**Early Adopter management and Plus trial activation guide.**
+
+- Early Adopter database schema and fields
+- Why Plus trials are deferred (NULL) until launch
+- SQL queries for activating trials when Plus launches
+- Manual management and troubleshooting
+- Communication templates for trial activation
+- Conversion tracking and analytics
+
+**When to use**: Reference before Plus tier launch. Use SQL queries to activate all Early Adopter Plus trials simultaneously when Plus goes live.
+
+---
+
+### 5. SEO Documentation (seo/ folder)
 **Elite SEO implementation and Google integration guides.**
 
 #### [seo/ELITE_SEO_IMPLEMENTATION_PLAN.md](./seo/ELITE_SEO_IMPLEMENTATION_PLAN.md)
@@ -178,12 +192,13 @@ Have ROLLBACK_GUIDE.md open and ready.
 
 ```
 docs/launch/
-├── README.md                    ← You are here
-├── LAUNCH_GUIDE.md             ← Comprehensive guide (read first)
-├── PRE_LAUNCH_CHECKLIST.md     ← Printable checklist
-├── ROLLBACK_GUIDE.md           ← Emergency procedures
-├── LAUNCH_SEO_STRATEGY.md      ← Launch day SEO migration
-└── seo/                        ← SEO documentation folder
+├── README.md                         ← You are here
+├── LAUNCH_GUIDE.md                  ← Comprehensive guide (read first)
+├── PRE_LAUNCH_CHECKLIST.md          ← Printable checklist
+├── ROLLBACK_GUIDE.md                ← Emergency procedures
+├── EARLY_ADOPTER_MANAGEMENT.md      ← Early Adopter & Plus trial guide
+├── LAUNCH_SEO_STRATEGY.md           ← Launch day SEO migration
+└── seo/                             ← SEO documentation folder
     ├── ELITE_SEO_IMPLEMENTATION_PLAN.md  ← Master SEO strategy (4 phases)
     └── GOOGLE_SETUP.md                    ← Google Search Console tutorial
 ```
