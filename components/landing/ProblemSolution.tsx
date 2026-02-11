@@ -63,10 +63,10 @@ export function ProblemSolution({ className = '' }: ProblemSolutionProps) {
           className="text-center mb-16"
         >
           <h2 className="text-3xl md:text-4xl font-bold text-gray-900 mb-4">
-            Relationship Growth Shouldn't Be This Hard
+            Relationship Growth & Discovery Shouldn't Be Difficult
           </h2>
           <p className="text-lg text-gray-600 max-w-3xl mx-auto">
-            Most couples want deeper connection but struggle with knowing what to talk about and how to make it happen.
+            Many couples want deeper connection and can struggle with knowing what to talk about and how to make it happen.
           </p>
         </motion.div>
 
