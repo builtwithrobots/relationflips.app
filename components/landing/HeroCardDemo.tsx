@@ -22,9 +22,10 @@ export function HeroCardDemo({ className = '' }: HeroCardDemoProps) {
   // State
   const [currentVibe, setCurrentVibe] = useState<VibeLevel>('chill');
   const [isMobile, setIsMobile] = useState(false);
+  const [resetKey, setResetKey] = useState(0);
 
-  // Shuffle questions once on mount
-  const shuffledQuestions = useMemo(() => shuffleQuestions(HERO_QUESTIONS), []);
+  // Shuffle questions once on mount and on reset
+  const shuffledQuestions = useMemo(() => shuffleQuestions(HERO_QUESTIONS), [resetKey]);
 
   // Detect mobile/desktop
   useEffect(() => {
@@ -59,8 +60,20 @@ export function HeroCardDemo({ className = '' }: HeroCardDemoProps) {
     }
   });
 
+  // Reset animation after 20 cards
+  useEffect(() => {
+    if (discardPile.length >= 20) {
+      // Wait a moment before resetting to ensure smooth transition
+      const resetTimer = setTimeout(() => {
+        setResetKey(prev => prev + 1);
+      }, 2000);
+
+      return () => clearTimeout(resetTimer);
+    }
+  }, [discardPile.length]);
+
   return (
-      <div className={`flex flex-col items-center gap-10 ${className}`}>
+      <div key={resetKey} className={`flex flex-col items-center gap-10 ${className}`}>
         {/* Card Container - Responsive sizing matching flip-session */}
         <div className="relative w-full max-w-[22rem] sm:max-w-[26rem] z-10" style={{ aspectRatio: '5/7' }}>
           {currentCard && (
