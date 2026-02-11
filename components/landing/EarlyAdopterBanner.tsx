@@ -62,9 +62,9 @@ export function EarlyAdopterBanner({ className = '' }: EarlyAdopterBannerProps) 
               {/* Mobile Layout - Horizontal Scroll */}
               <div className="sm:hidden flex items-center py-2 px-2 gap-2">
                 {/* Scrollable Message Container */}
-                <div className="flex-1 overflow-x-auto scrollbar-hide">
+                <div className="flex-1 min-w-0 overflow-x-auto scrollbar-hide">
                   <p className="text-sm font-semibold text-white whitespace-nowrap px-2">
-                    Limited Time Early Adopter Pricing • Free To Follow Updates • Early Adopters Can Use Sandbox Today!
+                    Limited Time Early Adopter Pricing • Free To Follow Updates • Early Adopters → Use Sandbox Today!
                   </p>
                 </div>
 
@@ -91,7 +91,7 @@ export function EarlyAdopterBanner({ className = '' }: EarlyAdopterBannerProps) 
                 {/* Center: Message with inline Get Started button */}
                 <div className="flex items-center justify-center gap-2">
                   <p className="text-sm md:text-base font-semibold text-white text-center">
-                    Limited Time Early Adopter Pricing • Free To Follow Updates • Early Adopters Can Use Sandbox Today!
+                    Limited Time Early Adopter Pricing • Free To Follow Updates • Early Adopters → Use Sandbox Today!
                   </p>
 
                   {/* Get Started Button */}
