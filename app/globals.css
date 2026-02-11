@@ -150,12 +150,14 @@
     background: var(--color-gray-100); /* Light gray #f5f5f5 */
     color: var(--color-gray-800);      /* Charcoal #333333 */
     font-family: var(--font-sans);
+    overflow-x: hidden; /* Prevent horizontal scroll on mobile */
   }
 
   /* Smooth scrolling with sticky header offset */
   html {
     scroll-behavior: smooth;
     scroll-padding-top: 6rem; /* 96px offset for sticky header */
+    overflow-x: hidden; /* Prevent horizontal scroll on mobile */
   }
 
   /* Focus visible styles */
@@ -264,6 +266,12 @@
 
 .scrollbar-hide::-webkit-scrollbar {
   display: none;  /* Chrome, Safari, Opera */
+}
+
+/* Touch Scrolling for Mobile */
+.touch-pan-x {
+  touch-action: pan-x;
+  -webkit-overflow-scrolling: touch;
 }
 
 /* ================================================================
