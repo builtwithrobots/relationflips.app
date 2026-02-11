@@ -256,6 +256,16 @@
 .bg-teal { background-color: var(--color-teal-600); }
 .bg-light-gray { background-color: var(--color-gray-100); }
 
+/* Hide Scrollbar */
+.scrollbar-hide {
+  -ms-overflow-style: none;  /* IE and Edge */
+  scrollbar-width: none;  /* Firefox */
+}
+
+.scrollbar-hide::-webkit-scrollbar {
+  display: none;  /* Chrome, Safari, Opera */
+}
+
 /* ================================================================
    ANIMATIONS
    ================================================================ */
