@@ -57,60 +57,61 @@ export function EarlyAdopterBanner({ className = '' }: EarlyAdopterBannerProps) 
           className={`relative overflow-hidden ${className}`}
         >
           <div className="bg-gradient-to-r from-purple-600 via-pink-500 to-coral-500 shadow-lg">
-            {/* Banner Content */}
-            <div className="mx-auto max-w-7xl">
-              {/* Mobile Layout - Horizontal Scroll */}
-              <div className="sm:hidden flex items-center py-2 px-2 gap-2">
-                {/* Scrollable Message Container */}
-                <div className="flex-1 min-w-0 overflow-x-auto scrollbar-hide">
-                  <p className="text-sm font-semibold text-white whitespace-nowrap px-2">
-                    Limited Time Early Adopter Pricing • Free To Follow Updates • Early Adopters → Use Sandbox Today!
-                  </p>
-                </div>
+            {/* Mobile Layout - Horizontal Scroll */}
+            <div className="sm:hidden flex items-center py-2 px-2 gap-2 w-full">
+              {/* Scrollable Message Container */}
+              <div className="flex-1 min-w-0 overflow-x-scroll scrollbar-hide touch-pan-x">
+                <p className="text-sm font-semibold text-white whitespace-nowrap">
+                  Limited Time Early Adopter Pricing • Free To Follow Updates • Early Adopters → Use Sandbox Today!
+                </p>
+              </div>
 
-                {/* Fixed Buttons */}
-                <div className="flex items-center gap-1 flex-shrink-0">
-                  <button
-                    onClick={handleScrollToTestDrive}
-                    className="px-3 py-1 text-sm font-bold text-purple-600 bg-white rounded-full hover:bg-white/90 transition-colors shadow-md hover:shadow-lg whitespace-nowrap"
-                  >
-                    Get Started
-                  </button>
+              {/* Fixed Buttons */}
+              <div className="flex items-center gap-1 flex-shrink-0">
+                <button
+                  onClick={handleScrollToTestDrive}
+                  className="px-3 py-1 text-sm font-bold text-purple-600 bg-white rounded-full hover:bg-white/90 transition-colors shadow-md hover:shadow-lg whitespace-nowrap"
+                >
+                  Get Started
+                </button>
+                <button
+                  onClick={handleDismiss}
+                  className="p-2 rounded-full hover:bg-white/20 transition-colors"
+                  aria-label="Dismiss banner"
+                >
+                  <X className="w-4 h-4 text-white" />
+                </button>
+              </div>
+            </div>
+
+            {/* Desktop Layout - Centered */}
+            <div className="hidden sm:block">
+              <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
+                <div className="flex items-center justify-center py-2 gap-2 sm:gap-4">
+                  {/* Center: Message with inline Get Started button */}
+                  <div className="flex items-center justify-center gap-2">
+                    <p className="text-sm md:text-base font-semibold text-white text-center">
+                      Limited Time Early Adopter Pricing • Free To Follow Updates • Early Adopters → Use Sandbox Today!
+                    </p>
+
+                    {/* Get Started Button */}
+                    <button
+                      onClick={handleScrollToTestDrive}
+                      className="px-4 py-1.5 text-sm font-bold text-purple-600 bg-white rounded-full hover:bg-white/90 transition-colors shadow-md hover:shadow-lg"
+                    >
+                      Get Started
+                    </button>
+                  </div>
+
+                  {/* Right: Dismiss Button */}
                   <button
                     onClick={handleDismiss}
-                    className="p-2 rounded-full hover:bg-white/20 transition-colors"
+                    className="flex-shrink-0 p-2 rounded-full hover:bg-white/20 transition-colors ml-2"
                     aria-label="Dismiss banner"
                   >
                     <X className="w-4 h-4 text-white" />
                   </button>
                 </div>
-              </div>
-
-              {/* Desktop Layout - Centered */}
-              <div className="hidden sm:flex items-center justify-center py-2 gap-2 sm:gap-4 px-4 sm:px-6 lg:px-8">
-                {/* Center: Message with inline Get Started button */}
-                <div className="flex items-center justify-center gap-2">
-                  <p className="text-sm md:text-base font-semibold text-white text-center">
-                    Limited Time Early Adopter Pricing • Free To Follow Updates • Early Adopters → Use Sandbox Today!
-                  </p>
-
-                  {/* Get Started Button */}
-                  <button
-                    onClick={handleScrollToTestDrive}
-                    className="px-4 py-1.5 text-sm font-bold text-purple-600 bg-white rounded-full hover:bg-white/90 transition-colors shadow-md hover:shadow-lg"
-                  >
-                    Get Started
-                  </button>
-                </div>
-
-                {/* Right: Dismiss Button */}
-                <button
-                  onClick={handleDismiss}
-                  className="flex-shrink-0 p-2 rounded-full hover:bg-white/20 transition-colors ml-2"
-                  aria-label="Dismiss banner"
-                >
-                  <X className="w-4 h-4 text-white" />
-                </button>
               </div>
             </div>
 
