@@ -7,6 +7,8 @@
 
 /** @type {import('next').NextConfig} */
 const nextConfig = {
+  trailingSlash: false, // Prevent 308 redirects on API routes
+  skipTrailingSlashRedirect: true, // Skip automatic trailing slash redirects
   async headers() {
     return [
       {
