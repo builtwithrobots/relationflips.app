@@ -64,12 +64,12 @@ export function EarlyAdopterBanner({ className = '' }: EarlyAdopterBannerProps) 
                 <div className="flex items-center justify-center gap-2 flex-wrap">
                   {/* Mobile Copy */}
                   <p className="text-sm sm:hidden font-semibold text-white text-center">
-                    Limited Time Early Adopter • Sign Up & Use Sandbox TODAY • Get Started
+                    Limited Time Early Adopter Pricing • Free To Follow Updates • Early Adopters Can Use Sandbox Today!
                   </p>
 
                   {/* Desktop Copy */}
                   <p className="hidden sm:block text-sm md:text-base font-semibold text-white text-center">
-                    Limited Time Early Adopter Pricing • Sign Up and Use Sandbox TODAY • Get Started
+                    Limited Time Early Adopter Pricing • Free To Follow Updates • Early Adopters Can Use Sandbox Today!
                   </p>
 
                   {/* Get Started Button */}
