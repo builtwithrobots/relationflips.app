@@ -1,8 +1,9 @@
 // File: middleware.ts
 // Created: 2024-12-16
-// Version: 2.1.0
-// Last Version: 2.0.0
+// Version: 2.2.0
+// Last Version: 2.1.0
 // RelationFlips™ - Pre-Release Admin-Only Middleware
+// CHANGES v2.2.0: Allow authenticated users to access user API routes (/api/user/*, /api/checkout/*, /api/trial/*)
 // CHANGES v2.1.0: Fixed admin check to use Supabase instead of broken Clerk JWT template
 // CHANGES v2.0.0: Restrict all routes to admin-only except landing, waitlist, and auth pages
 
@@ -116,6 +117,13 @@ const isLaunchUpdatesRoute = createRouteMatcher([
   '/launch-updates',
 ]);
 
+// API routes that authenticated users can access (not admin-only)
+const isUserApiRoute = createRouteMatcher([
+  '/api/user/status',
+  '/api/checkout/(.*)',
+  '/api/trial/(.*)',
+]);
+
 // All other routes require admin access during pre-release
 // (After launch, remove this restriction and use isPublicRoute for marketing pages)
 
@@ -146,6 +154,16 @@ export default clerkMiddleware(async (auth, request) => {
       }
     }
 
+    return NextResponse.next();
+  }
+
+  // Special handling for user API routes: allow any authenticated user
+  if (isUserApiRoute(request)) {
+    if (!userId) {
+      return NextResponse.json({ error: 'Unauthorized' }, { status: 401 });
+    }
+    // Authenticated user → allow access to user API routes
+    console.log('✅ Middleware: Authenticated user accessing user API:', pathname);
     return NextResponse.next();
   }
 
