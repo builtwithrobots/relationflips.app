@@ -1,12 +1,11 @@
 // File: components/landing/FinalCTA.tsx
 // Created: 2026-01-25
-// Version: 2.2.0
-// Last Version: 2.1.1
+// Version: 2.3.0
+// Last Version: 2.2.0
 // RelationFlips™ - Final Call-to-Action Section
-// CHANGES v2.2.0:
-// - "Get Started" button opens Clerk sign up/sign in modal
-// - "Become Early Adopter" button opens Clerk sign up/sign in modal (future: payment flow)
-// - Removed bottom trust indicator text with emoji
+// CHANGES v2.3.0:
+// - "Become Early Adopter" button now initiates Stripe checkout and redirects to /launch-updates
+// - Added error handling for checkout failures
 
 'use client';
 
@@ -38,12 +37,30 @@ export function FinalCTA({ className = '' }: FinalCTAProps) {
   };
 
   // Handle Early Adopter button - Stripe API then redirect to /launch-updates
-  const handleEarlyAdopter = () => {
+  const handleEarlyAdopter = async () => {
     if (isSignedIn) {
-      // TODO: Initiate Stripe payment flow, then redirect to /launch-updates
-      console.log('TODO: Initiate Stripe payment flow for Early Adopter');
-      alert('Stripe payment flow will be wired up soon! After payment, you\'ll be redirected to /launch-updates');
-      // Future: router.push('/launch-updates'); after successful payment
+      // Initiate Stripe checkout for Early Adopter
+      try {
+        const response = await fetch('/api/checkout/early-adopter', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+        });
+
+        const data = await response.json();
+
+        if (!response.ok) {
+          alert(data.error || 'Failed to create checkout session');
+          return;
+        }
+
+        // Redirect to Stripe Checkout
+        if (data.url) {
+          window.location.href = data.url;
+        }
+      } catch (error) {
+        console.error('Early Adopter checkout error:', error);
+        alert('Failed to start checkout. Please try again.');
+      }
     } else {
       // Not signed in - open Clerk sign up modal
       openSignUp();
