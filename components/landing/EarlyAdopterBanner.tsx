@@ -58,9 +58,9 @@ export function EarlyAdopterBanner({ className = '' }: EarlyAdopterBannerProps) 
         >
           <div className="bg-gradient-to-r from-purple-600 via-pink-500 to-coral-500 shadow-lg">
             {/* Mobile Layout - Horizontal Scroll */}
-            <div className="sm:hidden flex items-center py-2 px-2 gap-2 w-full">
+            <div className="sm:hidden flex items-center py-2 px-2 gap-2">
               {/* Scrollable Message Container */}
-              <div className="flex-1 min-w-0 overflow-x-scroll scrollbar-hide touch-pan-x">
+              <div className="flex-1 w-0 overflow-x-auto scrollbar-hide touch-pan-x">
                 <p className="text-sm font-semibold text-white whitespace-nowrap">
                   Limited Time Early Adopter Pricing • Free To Follow Updates • Early Adopters → Use Sandbox Today!
                 </p>
