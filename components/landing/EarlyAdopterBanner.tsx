@@ -54,7 +54,7 @@ export function EarlyAdopterBanner({ className = '' }: EarlyAdopterBannerProps) 
           animate={{ height: 'auto', opacity: 1 }}
           exit={{ height: 0, opacity: 0 }}
           transition={{ duration: 0.3, ease: 'easeInOut' }}
-          className={`relative overflow-hidden ${className}`}
+          className={`relative overflow-y-hidden overflow-x-visible ${className}`}
         >
           <div className="bg-gradient-to-r from-purple-600 via-pink-500 to-coral-500 shadow-lg">
             {/* Mobile Layout - Horizontal Scroll */}
