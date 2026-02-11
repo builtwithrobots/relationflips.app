@@ -10,6 +10,7 @@ The Early Adopter package ($15.99) includes:
 - ✅ RelationFlips Plus (30-day trial)
 - ✅ Community Deck access
 - ✅ Early Adopter badge and benefits
+- ✅ Sequential Early Adopter number (e.g., "Early Adopter #1", "#2", etc.)
 
 ## Step 1: Create Stripe Product
 
@@ -47,33 +48,15 @@ The Early Adopter package ($15.99) includes:
    price: 'price_xxxxxxxxxxxxx', // Your actual Stripe price ID
    ```
 
-## Step 3: Run the Database Migration
+## Step 3: Database Schema
 
-The migration file has already been created at:
-```
-supabase/migrations/20260211_add_early_adopter_columns.sql
-```
+✅ **Your database already has the required early adopter columns:**
 
-**To apply the migration:**
+- `is_early_adopter` (boolean, default false) - Marks user as an Early Adopter
+- `early_adopter_number` (integer) - Sequential number (e.g., 1, 2, 3...)
+- `early_adopter_joined_at` (timestamp) - When they purchased
 
-### Option A: Supabase CLI (Recommended)
-```bash
-supabase db push
-```
-
-### Option B: Supabase Dashboard
-1. Go to your Supabase Dashboard → SQL Editor
-2. Copy the contents of `supabase/migrations/20260211_add_early_adopter_columns.sql`
-3. Paste and run in the SQL Editor
-
-### Option C: Direct SQL
-Connect to your database and run:
-```sql
--- Add early_adopter columns to profiles table
-ALTER TABLE profiles ADD COLUMN IF NOT EXISTS early_adopter boolean DEFAULT false;
-ALTER TABLE profiles ADD COLUMN IF NOT EXISTS early_adopter_purchased_at timestamp with time zone;
-CREATE INDEX IF NOT EXISTS idx_profiles_early_adopter ON profiles(early_adopter) WHERE early_adopter = true;
-```
+**No migration needed!** The code has been updated to use your existing column names.
 
 ## Step 4: Test the Flow
 
@@ -89,14 +72,15 @@ CREATE INDEX IF NOT EXISTS idx_profiles_early_adopter ON profiles(early_adopter)
 ### Verify Database Update
 After successful test checkout, check your Supabase database:
 ```sql
-SELECT id, email, early_adopter, early_adopter_purchased_at, purchased_products, plus_trial_ends_at
+SELECT id, email, is_early_adopter, early_adopter_number, early_adopter_joined_at, purchased_products, plus_trial_ends_at
 FROM profiles
-WHERE early_adopter = true;
+WHERE is_early_adopter = true;
 ```
 
 You should see:
-- `early_adopter` = `true`
-- `early_adopter_purchased_at` = timestamp of purchase
+- `is_early_adopter` = `true`
+- `early_adopter_number` = Sequential number (1, 2, 3, etc.)
+- `early_adopter_joined_at` = timestamp of purchase
 - `purchased_products` = `['standard']`
 - `plus_trial_ends_at` = 30 days from purchase
 
@@ -115,11 +99,12 @@ Your Stripe webhook is already configured to handle Early Adopter purchases.
 - ✅ `checkout.session.completed` - Processes the Early Adopter purchase
 
 **What the webhook does**:
-1. Marks `early_adopter = true`
-2. Sets `early_adopter_purchased_at` timestamp
-3. Adds 'standard' to `purchased_products`
-4. Sets `plus_trial_ends_at` to 30 days from purchase
-5. Creates Stripe customer if needed
+1. Marks `is_early_adopter = true`
+2. Assigns sequential `early_adopter_number` (e.g., #1, #2, #3...)
+3. Sets `early_adopter_joined_at` timestamp
+4. Adds 'standard' to `purchased_products`
+5. Sets `plus_trial_ends_at` to 30 days from purchase
+6. Creates Stripe customer if needed
 
 ## Flow Diagram
 
@@ -146,7 +131,7 @@ Clicks "Become Early Adopter - $15.99"
 
 ### New Files Created
 - `app/api/checkout/early-adopter/route.ts` - Early Adopter checkout API
-- `supabase/migrations/20260211_add_early_adopter_columns.sql` - Database migration
+- `CHECK_PROFILES_TABLE.sql` - Database schema verification queries
 - `EARLY_ADOPTER_SETUP.md` - This setup guide
 
 ### Modified Files
@@ -174,9 +159,10 @@ Clicks "Become Early Adopter - $15.99"
   ```
 
 ### FlipSession Beta button not showing
-- **Check**: Did the webhook successfully mark the user as early_adopter?
+- **Check**: Did the webhook successfully mark the user as `is_early_adopter = true`?
 - **Check**: Is the user on the `/launch-updates` page?
 - **Check**: Check browser console for any API errors
+- **Check**: Verify `/api/user/status` returns `is_early_adopter: true`
 
 ## Production Checklist
 
@@ -184,10 +170,10 @@ Before going live:
 - [ ] Replace Stripe test mode keys with live mode keys
 - [ ] Create the Early Adopter product in Stripe live mode
 - [ ] Update the price ID in production code
-- [ ] Run database migration in production Supabase
 - [ ] Test end-to-end flow in production with a real card (then refund)
 - [ ] Set up Stripe webhook endpoint in production (not localhost)
 - [ ] Monitor Stripe Dashboard for successful payments
+- [ ] Verify early adopter numbers are incrementing correctly
 
 ## Support
 

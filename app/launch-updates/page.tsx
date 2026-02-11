@@ -38,7 +38,7 @@ export default function LaunchUpdatesPage() {
         const response = await fetch('/api/user/status');
         if (response.ok) {
           const data = await response.json();
-          setIsEarlyAdopter(data.early_adopter || false);
+          setIsEarlyAdopter(data.is_early_adopter || false);
         }
       } catch (error) {
         console.error('Failed to fetch user status:', error);

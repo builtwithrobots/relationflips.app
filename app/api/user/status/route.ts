@@ -3,7 +3,7 @@
 // Version: 1.2.0
 // Last Version: 1.1.0
 // RelationFlips™ - User Ownership Status API
-// CHANGES v1.2.0: Added early_adopter and early_adopter_purchased_at fields
+// CHANGES v1.2.0: Added is_early_adopter, early_adopter_number, and early_adopter_joined_at fields
 
 import { NextResponse } from 'next/server';
 import { auth } from '@clerk/nextjs/server';
@@ -37,8 +37,9 @@ export async function GET() {
         subscription_ends_at,
         trial_ends_at,
         plus_trial_ends_at,
-        early_adopter,
-        early_adopter_purchased_at
+        is_early_adopter,
+        early_adopter_number,
+        early_adopter_joined_at
       `)
       .eq('id', userId)
       .single();
@@ -112,8 +113,9 @@ export async function GET() {
       plus_trial_ends_at: user.plus_trial_ends_at,
 
       // Early Adopter status
-      early_adopter: user.early_adopter || false,
-      early_adopter_purchased_at: user.early_adopter_purchased_at,
+      is_early_adopter: user.is_early_adopter || false,
+      early_adopter_number: user.early_adopter_number,
+      early_adopter_joined_at: user.early_adopter_joined_at,
 
       // User info
       email: user.email,

@@ -151,12 +151,23 @@ async function handleCheckoutCompleted(event: Stripe.Event) {
       const plusTrialEnd = new Date();
       plusTrialEnd.setDate(plusTrialEnd.getDate() + 30);
 
+      // Get the next early adopter number
+      const { data: maxNumberData } = await supabase
+        .from('profiles')
+        .select('early_adopter_number')
+        .order('early_adopter_number', { ascending: false, nullsFirst: false })
+        .limit(1)
+        .single();
+
+      const nextNumber = (maxNumberData?.early_adopter_number || 0) + 1;
+
       await supabase
         .from('profiles')
         .update({
           stripe_customer_id: session.customer as string,
-          early_adopter: true,
-          early_adopter_purchased_at: new Date().toISOString(),
+          is_early_adopter: true,
+          early_adopter_number: nextNumber,
+          early_adopter_joined_at: new Date().toISOString(),
           purchased_products: updatedProducts, // Includes Standard
           plus_trial_ends_at: plusTrialEnd.toISOString(), // 30-day Plus trial
           trial_ends_at: user.trial_ends_at || new Date('2000-01-01').toISOString(),
@@ -164,7 +175,7 @@ async function handleCheckoutCompleted(event: Stripe.Event) {
         })
         .eq('id', userId);
 
-      console.log(`✅ Early Adopter activated for user: ${userId} (Standard + 30-day Plus trial)`);
+      console.log(`✅ Early Adopter #${nextNumber} activated for user: ${userId} (Standard + 30-day Plus trial)`);
     } else if (isSubscription) {
       // Plus subscription purchase
       console.log('🚀 Processing Plus subscription');

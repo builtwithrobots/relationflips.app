@@ -63,7 +63,7 @@ export async function POST(request: NextRequest) {
     }
 
     // Check if user already purchased Early Adopter
-    if (user.early_adopter) {
+    if (user.is_early_adopter) {
       return NextResponse.json({ error: 'You are already an Early Adopter!' }, { status: 400 });
     }
 
