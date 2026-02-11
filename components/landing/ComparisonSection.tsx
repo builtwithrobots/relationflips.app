@@ -173,7 +173,7 @@ export function ComparisonSection({ className = '' }: ComparisonSectionProps) {
             Beyond Physical Cards
           </h2>
           <p className="text-lg text-gray-600 max-w-3xl mx-auto">
-            We love traditional card decks, but digital offers something more—a living, evolving companion for your relationship journey.
+            We love traditional card decks, but digital brings more to your experience. An evolving companion for your relationship journey, and a whole lot more.
           </p>
         </motion.div>
 
@@ -186,8 +186,8 @@ export function ComparisonSection({ className = '' }: ComparisonSectionProps) {
           className="max-w-4xl mx-auto"
         >
           <div className="bg-white rounded-2xl shadow-xl border-2 border-gray-200 overflow-visible">
-            {/* Sticky Table Header */}
-            <div className="sticky top-0 z-10 grid grid-cols-3 gap-4 bg-gray-50 p-6 border-b-2 border-gray-200">
+            {/* Desktop Table Header - Hidden on Mobile */}
+            <div className="hidden md:grid sticky top-0 z-10 grid-cols-3 gap-4 bg-gray-50 p-6 border-b-2 border-gray-200">
               <div className="text-sm font-semibold text-gray-500 uppercase tracking-wide">
                 Feature
               </div>
@@ -199,11 +199,71 @@ export function ComparisonSection({ className = '' }: ComparisonSectionProps) {
               </div>
             </div>
 
-            {/* Table Rows - All features bold, coral pulsing for highlighted */}
-            <div className="divide-y divide-gray-200 overflow-visible">
+            {/* Mobile: Stacked Cards Layout */}
+            <div className="md:hidden divide-y divide-gray-200 overflow-visible">
               {comparisons.map((row, index) => {
                 const isPulsing = row.id === 'vibecheck-feature' || row.id === 'insightengine-feature';
-                const isHighlighted = 
+                const isHighlighted =
+                  (row.id === 'vibecheck-feature' && highlightVibeCheck) ||
+                  (row.id === 'insightengine-feature' && highlightInsightEngine);
+
+                return (
+                  <div
+                    key={index}
+                    id={row.id}
+                    className={`p-4 ${
+                      row.highlight ? 'bg-coral-50/50' : ''
+                    } relative transition-all duration-300`}
+                  >
+                    {/* Feature Name with Info */}
+                    <div className="flex items-center justify-between mb-3">
+                      <motion.span
+                        className={`font-bold text-sm ${
+                          isHighlighted ? 'text-coral-600' : 'text-gray-700'
+                        }`}
+                        animate={isHighlighted && isPulsing ? {
+                          scale: [1, 1.05, 1],
+                        } : {}}
+                        transition={{
+                          duration: 2,
+                          repeat: Infinity,
+                          ease: "easeInOut"
+                        }}
+                      >
+                        {row.feature}
+                      </motion.span>
+                      <InfoPopover content={row.description} />
+                    </div>
+
+                    {/* Comparison Grid */}
+                    <div className="grid grid-cols-2 gap-3">
+                      <div className="flex flex-col items-center justify-center py-2 px-3 bg-gray-50 rounded-lg">
+                        <span className="text-xs font-medium text-gray-500 mb-1">Traditional</span>
+                        {row.traditional ? (
+                          <Check className="w-5 h-5 text-gray-400" />
+                        ) : (
+                          <X className="w-5 h-5 text-gray-300" />
+                        )}
+                      </div>
+                      <div className="flex flex-col items-center justify-center py-2 px-3 bg-coral-50 rounded-lg">
+                        <span className="text-xs font-semibold text-coral-600 mb-1">RelationFlips™</span>
+                        {row.relationflips ? (
+                          <Check className="w-5 h-5 text-coral-500" />
+                        ) : (
+                          <X className="w-5 h-5 text-gray-300" />
+                        )}
+                      </div>
+                    </div>
+                  </div>
+                );
+              })}
+            </div>
+
+            {/* Desktop: Table Rows - All features bold, coral pulsing for highlighted */}
+            <div className="hidden md:block divide-y divide-gray-200 overflow-visible">
+              {comparisons.map((row, index) => {
+                const isPulsing = row.id === 'vibecheck-feature' || row.id === 'insightengine-feature';
+                const isHighlighted =
                   (row.id === 'vibecheck-feature' && highlightVibeCheck) ||
                   (row.id === 'insightengine-feature' && highlightInsightEngine);
 
@@ -216,7 +276,7 @@ export function ComparisonSection({ className = '' }: ComparisonSectionProps) {
                     } relative transition-all duration-300`}
                   >
                     <div className="flex items-center relative">
-                      <motion.span 
+                      <motion.span
                         className={`font-bold ${
                           isHighlighted ? 'text-coral-600' : 'text-gray-700'
                         }`}
