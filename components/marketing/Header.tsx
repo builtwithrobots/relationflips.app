@@ -1,8 +1,9 @@
 // File: components/marketing/Header.tsx
 // Created: 2024-11-30
-// Version: 1.22.1
-// Last Version: 1.22.0
+// Version: 1.23.0
+// Last Version: 1.22.1
 // RelationFlips™ - Marketing Header with Consolidated Dropdowns
+// CHANGES v1.23.0: Added "Go to Updates" button for early adopters next to UserButton
 // CHANGES v1.22.1: Fixed jerky scroll by preventing unnecessary state updates (only updates when isScrolled value actually changes)
 
 'use client';
@@ -21,6 +22,7 @@ import { Menu, ChevronUp, MessageSquareHeart, ChevronDown, ShoppingBag, Home, Us
 import { Container } from '@/components/ui/Container';
 import { useCart } from '@/contexts/CartContext';
 import { CartSlideout, CartBadge } from '@/components/store/CartSlideout';
+import { useEarlyAdopterStatus } from '@/hooks/useEarlyAdopterStatus';
 
 type MobileNavLinkProps = React.ComponentPropsWithoutRef<'a'> & {
   href: string;
@@ -50,6 +52,7 @@ export function Header({ isAdmin = false }: HeaderProps) {
   const [userDropdownOpen, setUserDropdownOpen] = useState(false);
   const { isLoaded } = useAuth();
   const { openCart, state: cartState } = useCart();
+  const { isEarlyAdopter, loading: earlyAdopterLoading } = useEarlyAdopterStatus();
 
   // Use useLayoutEffect to set scroll state BEFORE paint (prevents jerk)
   useEffect(() => {
@@ -404,10 +407,20 @@ export function Header({ isAdmin = false }: HeaderProps) {
                                     </Link>
                                   </div>
                                 </SignedOut>
-                                
+
                                 <SignedIn>
-                                  <div className="mt-8 flex justify-center">
-                                    <UserButton 
+                                  <div className="mt-8 flex flex-col items-center gap-4">
+                                    {/* Early Adopter Button - Mobile */}
+                                    {!earlyAdopterLoading && isEarlyAdopter && (
+                                      <Link
+                                        href="/launch-updates"
+                                        className="w-full inline-flex items-center justify-center px-6 py-3 text-base font-semibold text-white bg-gradient-to-r from-coral-500 to-coral-600 rounded-xl hover:from-coral-600 hover:to-coral-700 shadow-lg hover:shadow-xl transition-all duration-200"
+                                      >
+                                        Go to Updates
+                                      </Link>
+                                    )}
+
+                                    <UserButton
                                       appearance={{
                                         elements: {
                                           avatarBox: "w-12 h-12"
@@ -445,10 +458,20 @@ export function Header({ isAdmin = false }: HeaderProps) {
                       </Link>
                     </div>
                   </SignedOut>
-                  
+
                   <SignedIn>
                     <div className="hidden lg:flex items-center gap-4">
-                      <UserButton 
+                      {/* Early Adopter Button - Desktop */}
+                      {!earlyAdopterLoading && isEarlyAdopter && (
+                        <Link
+                          href="/launch-updates"
+                          className="inline-flex items-center justify-center px-4 py-2 text-sm font-semibold text-white bg-gradient-to-r from-coral-500 to-coral-600 rounded-lg hover:from-coral-600 hover:to-coral-700 shadow-md hover:shadow-lg transition-all duration-200"
+                        >
+                          Go to Updates
+                        </Link>
+                      )}
+
+                      <UserButton
                         appearance={{
                           elements: {
                             avatarBox: "w-10 h-10",

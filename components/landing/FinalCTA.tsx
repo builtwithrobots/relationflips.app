@@ -232,7 +232,7 @@ export function FinalCTA({ className = '' }: FinalCTAProps) {
                 onClick={handleEarlyAdopter}
                 className="w-full px-8 py-4 text-lg font-bold text-white bg-gradient-to-r from-coral-500 to-coral-600 rounded-xl hover:from-coral-600 hover:to-coral-700 shadow-lg hover:shadow-xl transition-all duration-200 transform hover:scale-105"
               >
-                {isEarlyAdopter ? 'Access FlipSession™ Beta' : 'Become Early Adopter - $15.99'}
+                {isEarlyAdopter ? 'Go to Updates' : 'Become Early Adopter - $15.99'}
               </button>
             )}
           </motion.div>

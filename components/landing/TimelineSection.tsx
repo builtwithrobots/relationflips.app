@@ -252,7 +252,7 @@ export function TimelineSection({ className = '' }: TimelineSectionProps) {
               className="px-10 py-5 text-lg font-bold text-white bg-gradient-to-r from-coral-500 to-coral-600 rounded-xl shadow-xl hover:shadow-2xl transition-all duration-200"
               onClick={handleEarlyAdopter}
             >
-              {isEarlyAdopter ? 'Access FlipSession™ Beta' : 'Become an Early Adopter - $15.99'}
+              {isEarlyAdopter ? 'Go to Updates' : 'Become an Early Adopter - $15.99'}
             </motion.button>
           )}
         </motion.div>
