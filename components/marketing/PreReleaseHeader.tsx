@@ -11,6 +11,7 @@
 import { useState, useEffect } from 'react';
 import { createPortal } from 'react-dom';
 import Link from 'next/link';
+import { usePathname } from 'next/navigation';
 import { SignInButton, SignUpButton, UserButton, SignedIn, SignedOut } from '@clerk/nextjs';
 import { Bell, X, User, Menu } from 'lucide-react';
 import { motion, AnimatePresence } from 'framer-motion';
@@ -26,6 +27,11 @@ export function PreReleaseHeader({ isAdmin = false }: PreReleaseHeaderProps) {
   const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false);
   const [mounted, setMounted] = useState(false);
   const { isEarlyAdopter, loading: earlyAdopterLoading } = useEarlyAdopterStatus();
+  const pathname = usePathname();
+
+  // Determine if we're on launch-updates page - if so, links should go to /waitlist
+  const isLaunchUpdatesPage = pathname === '/launch-updates';
+  const linkPrefix = isLaunchUpdatesPage ? '/waitlist' : '';
 
   useEffect(() => {
     setMounted(true);
@@ -200,35 +206,35 @@ export function PreReleaseHeader({ isAdmin = false }: PreReleaseHeaderProps) {
               {/* Navigation Links */}
               <nav className="px-6 py-8 space-y-1">
                 <Link
-                  href="#problem"
+                  href={`${linkPrefix}#problem`}
                   onClick={() => setIsMobileMenuOpen(false)}
                   className="block w-full text-left px-4 py-3 text-base font-semibold text-gray-700 hover:text-coral-600 hover:bg-coral-50 rounded-lg transition-colors"
                 >
                   Why RelationFlips?
                 </Link>
                 <Link
-                  href="#comparison"
+                  href={`${linkPrefix}#comparison`}
                   onClick={() => setIsMobileMenuOpen(false)}
                   className="block w-full text-left px-4 py-3 text-base font-semibold text-gray-700 hover:text-coral-600 hover:bg-coral-50 rounded-lg transition-colors"
                 >
                   Features
                 </Link>
                 <Link
-                  href="#test-drive"
+                  href={`${linkPrefix}#test-drive`}
                   onClick={() => setIsMobileMenuOpen(false)}
                   className="block w-full text-left px-4 py-3 text-base font-semibold text-gray-700 hover:text-coral-600 hover:bg-coral-50 rounded-lg transition-colors"
                 >
                   Test Drive
                 </Link>
                 <Link
-                  href="#cta"
+                  href={`${linkPrefix}#cta`}
                   onClick={() => setIsMobileMenuOpen(false)}
                   className="block w-full text-left px-4 py-3 text-base font-semibold text-gray-700 hover:text-coral-600 hover:bg-coral-50 rounded-lg transition-colors"
                 >
                   Pricing
                 </Link>
                 <Link
-                  href="#faq"
+                  href={`${linkPrefix}#faq`}
                   onClick={() => setIsMobileMenuOpen(false)}
                   className="block w-full text-left px-4 py-3 text-base font-semibold text-gray-700 hover:text-coral-600 hover:bg-coral-50 rounded-lg transition-colors"
                 >
@@ -294,31 +300,31 @@ export function PreReleaseHeader({ isAdmin = false }: PreReleaseHeaderProps) {
           {/* Center Navigation - Hidden on mobile */}
           <nav className="hidden lg:flex items-center gap-6">
             <Link
-              href="#problem"
+              href={`${linkPrefix}#problem`}
               className="text-sm font-semibold text-gray-700 hover:text-coral-600 transition-colors"
             >
               Why RelationFlips?
             </Link>
             <Link
-              href="#comparison"
+              href={`${linkPrefix}#comparison`}
               className="text-sm font-semibold text-gray-700 hover:text-coral-600 transition-colors"
             >
               Features
             </Link>
             <Link
-              href="#test-drive"
+              href={`${linkPrefix}#test-drive`}
               className="text-sm font-semibold text-gray-700 hover:text-coral-600 transition-colors"
             >
               Test Drive
             </Link>
             <Link
-              href="#cta"
+              href={`${linkPrefix}#cta`}
               className="text-sm font-semibold text-gray-700 hover:text-coral-600 transition-colors"
             >
               Pricing
             </Link>
             <Link
-              href="#faq"
+              href={`${linkPrefix}#faq`}
               className="text-sm font-semibold text-gray-700 hover:text-coral-600 transition-colors"
             >
               FAQ
