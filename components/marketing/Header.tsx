@@ -56,7 +56,11 @@ export function Header({ isAdmin = false }: HeaderProps) {
 
   // Debug logging for early adopter status
   useEffect(() => {
-    console.log('[Header] Early Adopter Status:', {
+    console.log('🔴 [Header] Component Mounted');
+  }, []);
+
+  useEffect(() => {
+    console.log('🟢 [Header] Early Adopter Status Changed:', {
       isEarlyAdopter,
       loading: earlyAdopterLoading,
       shouldShowButton: !earlyAdopterLoading && isEarlyAdopter
