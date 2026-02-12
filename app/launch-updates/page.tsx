@@ -1,32 +1,36 @@
 // File: app/launch-updates/page.tsx
 // Created: 2026-01-25
-// Version: 2.2.0
-// Last Version: 2.1.0
+// Version: 3.0.0
+// Last Version: 2.2.0
 // RelationFlips™ - Pre-Release Launch Updates Page
-// CHANGES v2.2.0: FlipSession Beta button now shows for early adopters (not just admins)
+// CHANGES v3.0.0: Complete redesign with 4-container layout, back to home link, scroll to top
 
 'use client';
 
 import { Container } from '@/components/ui/Container';
-import { NewsletterOptIn } from '@/components/waitlist/NewsletterOptIn';
-import {
-  SuccessHeader,
-  LaunchProgressCard,
-  WaitlistStatusCard,
-  UpdatesFeed,
-} from '@/components/launch-updates';
-import { CheckCircle, Code, Bell, TestTube, Users, Rocket, Sparkles, Gift, Beaker } from 'lucide-react';
+import { Modal } from '@/components/ui/Modal';
+import { ScrollToTop } from '@/components/ScrollToTop';
+import { Beaker, TrendingUp, Calendar, ArrowLeft, Mail } from 'lucide-react';
 import { useUser } from '@clerk/nextjs';
 import Link from 'next/link';
 import { useEffect, useState } from 'react';
+import { motion } from 'framer-motion';
+
+// Update type definition
+interface Update {
+  date: string;
+  title: string;
+  content: string;
+  status: 'published' | 'upcoming';
+  fullContent?: string; // Optional longer content for modal
+}
 
 export default function LaunchUpdatesPage() {
   const { user } = useUser();
   const [isEarlyAdopter, setIsEarlyAdopter] = useState(false);
   const [loading, setLoading] = useState(true);
-
-  // Note: Admins can view this page for testing/preview
-  // Middleware still enforces authentication
+  const [progress, setProgress] = useState(0);
+  const [selectedUpdate, setSelectedUpdate] = useState<Update | null>(null);
 
   // Check if user is admin
   const isAdmin = user?.publicMetadata?.role === 'admin';
@@ -52,168 +56,310 @@ export default function LaunchUpdatesPage() {
     }
   }, [user]);
 
-  // Data for components
-  // TODO: Fetch from Supabase instead of hardcoded values
-  const progressPercentage = 87;
+  // Animate progress bar to 70% on mount
+  useEffect(() => {
+    const timer = setTimeout(() => {
+      setProgress(70);
+    }, 300);
+    return () => clearTimeout(timer);
+  }, []);
 
-  const statusUpdates = [
+  // Updates data with full content for modals
+  const updates: Update[] = [
     {
-      title: 'Core Platform Complete',
-      description: 'All 12 foundations, FlipSession™ system, and card mechanics are live and tested.',
-      status: 'done' as const,
-      icon: CheckCircle,
-    },
-    {
-      title: 'Final Polish & Testing',
-      description: 'Fine-tuning UI, running comprehensive tests, and optimizing performance.',
-      status: 'in-progress' as const,
-      icon: Code,
-    },
-    {
-      title: 'Launch & Early Access',
-      description: "You'll receive an email when we start onboarding. First 100 founders get priority!",
-      status: 'upcoming' as const,
-      icon: Bell,
-    },
-  ];
+      date: 'FEB 10, 2026',
+      title: 'FlipSession Beta Access Rolling Out',
+      content: 'Early adopters can now access the FlipSession™ beta. Test our AI-powered relationship insights!',
+      status: 'published',
+      fullContent: `We're excited to announce that FlipSession™ Beta is now available to all early adopters!
 
-  const timelineItems = [
-    {
-      icon: TestTube,
-      label: 'Now',
-      timeframe: '',
-      description: 'Final testing & refinements',
-      color: 'bg-gradient-to-br from-coral-500 to-coral-600',
-    },
-    {
-      icon: Users,
-      label: '2-3 Weeks',
-      timeframe: '',
-      description: 'Founder early access begins',
-      color: 'bg-gradient-to-br from-peach-400 to-peach-500',
-    },
-    {
-      icon: Rocket,
-      label: '4-6 Weeks',
-      timeframe: '',
-      description: 'Public launch to everyone',
-      color: 'bg-gradient-to-br from-gray-300 to-gray-400',
-    },
-  ];
+This powerful feature uses AI to analyze both partners' responses and provide personalized relationship insights. Here's what you can expect:
 
-  const userPosition = 387;
-  const totalWaitlist = 1000;
-  const referralCode = 'DEMO-A7X9Q2'; // TODO: Get from user profile
+• Deep relationship pattern analysis
+• Personalized recommendations based on your answers
+• VibeCheck™ control for AI assistance levels
+• Privacy-first design with secure data handling
 
-  const benefits = [
-    {
-      title: 'Lifetime 30% Discount',
-      description: 'Lock in founder pricing forever on all RelationFlips products and subscriptions.',
-      icon: Sparkles,
-      gradient: 'bg-gradient-to-r from-purple-50 to-pink-50',
-      borderColor: 'border-purple-200',
-      iconBgColor: 'bg-purple-500',
-    },
-    {
-      title: '40% Affiliate Commission',
-      description: 'Earn recurring revenue by sharing RelationFlips with friends and couples.',
-      icon: Gift,
-      gradient: 'bg-gradient-to-r from-green-50 to-emerald-50',
-      borderColor: 'border-green-200',
-      iconBgColor: 'bg-green-500',
-    },
-    {
-      title: 'Priority Access & Support',
-      description: 'First to access new features, exclusive updates, and priority customer support.',
-      icon: Bell,
-      gradient: 'bg-gradient-to-r from-blue-50 to-cyan-50',
-      borderColor: 'border-blue-200',
-      iconBgColor: 'bg-blue-500',
-    },
-  ];
+To get started, click the "Try FlipSession" button above or visit your dashboard. We'd love to hear your feedback as you explore this new feature!
 
-  const updates = [
+Questions? Email us at hello@relationflips.app`,
+    },
     {
       date: 'JAN 30, 2026',
       title: 'Components Refactor Complete',
       content: 'Updated launch-updates page with reusable components matching waitlist styling.',
-      status: 'published' as const,
+      status: 'published',
+      fullContent: `We've completed a major refactor of our component architecture to ensure consistency across the platform.
+
+Key improvements:
+• Reusable components for better maintainability
+• Consistent styling with our design system
+• Improved performance and load times
+• Better mobile responsiveness
+
+These updates ensure a smoother experience as we approach launch!`,
     },
     {
       date: 'JAN 25, 2026',
       title: 'Landing Page Launch',
       content: "Welcome! We've just launched our pre-release landing page. Waitlist is now open for founding members.",
-      status: 'published' as const,
+      status: 'published',
+      fullContent: `Welcome to RelationFlips! 🎉
+
+Our pre-release landing page is now live, and the waitlist is officially open for founding members. As an early adopter, you'll receive:
+
+• Lifetime 30% discount on all products
+• 40% affiliate commission on referrals
+• Priority access to new features
+• Exclusive updates and support
+
+Thank you for being part of our founding community. We can't wait to help you and your partner build a stronger, more connected relationship!`,
     },
     {
       date: 'COMING SOON',
-      title: 'Beta Testing Begins',
-      content: "First 100 founders will get exclusive beta access. We'll notify you via email when it's time!",
-      status: 'upcoming' as const,
+      title: 'Full Platform Launch',
+      content: "The complete RelationFlips platform will launch to the public. All features unlocked!",
+      status: 'upcoming',
+      fullContent: `Get ready for the full launch of RelationFlips!
+
+Coming soon:
+• All 12 relationship foundations unlocked
+• Complete FlipSession™ experience
+• 1,500+ conversation prompts
+• Advanced analytics and insights
+• Mobile app (iOS & Android)
+• Couples challenges and games
+
+Stay tuned for the official launch date announcement!`,
     },
   ];
 
   return (
     <main className="min-h-screen bg-gradient-to-br from-coral-50 via-peach-50 to-white">
-      <Container className="py-16 md:py-24">
-        <div className="max-w-4xl mx-auto">
-          <SuccessHeader />
+      {/* Back to Home Link */}
+      <div className="bg-white/50 backdrop-blur-sm border-b border-gray-200">
+        <Container className="py-4">
+          <Link
+            href="/"
+            className="inline-flex items-center gap-2 text-sm font-medium text-gray-700 hover:text-coral-600 transition-colors"
+          >
+            <ArrowLeft className="w-4 h-4" />
+            Back to Home
+          </Link>
+        </Container>
+      </div>
 
-          {/* FlipSession Beta Test Button - Shows for Early Adopters and Admins */}
-          {!loading && (isEarlyAdopter || isAdmin) && (
-            <div className="mb-8 flex justify-center">
-              <Link
-                href="/flipsession-beta"
-                className="group inline-flex items-center gap-3 px-6 py-3.5 bg-gradient-to-r from-purple-500 to-indigo-600 text-white rounded-xl shadow-lg hover:shadow-xl transition-all duration-300 hover:scale-105"
-              >
-                <Beaker className="w-5 h-5 group-hover:rotate-12 transition-transform duration-300" />
-                <span className="font-semibold">
-                  {isEarlyAdopter ? 'Access FlipSession™ Beta' : 'Test FlipSession Beta'}
-                </span>
-                {isAdmin && !isEarlyAdopter && (
-                  <span className="px-2 py-0.5 bg-white/20 rounded-md text-xs font-medium">ADMIN</span>
-                )}
-                {isEarlyAdopter && (
-                  <span className="px-2 py-0.5 bg-white/20 rounded-md text-xs font-medium">EARLY ADOPTER</span>
-                )}
-              </Link>
-            </div>
-          )}
+      <Container className="py-12 md:py-16">
+        <div className="max-w-6xl mx-auto">
+          {/* Header */}
+          <div className="text-center mb-12">
+            <h1 className="text-4xl md:text-5xl font-bold text-gray-900 mb-4">
+              Launch Updates
+            </h1>
+            <p className="text-lg text-gray-600 max-w-2xl mx-auto">
+              Track our progress and stay updated on the latest developments
+            </p>
+          </div>
 
-          <LaunchProgressCard
-            progressPercentage={progressPercentage}
-            statusUpdates={statusUpdates}
-            timelineItems={timelineItems}
-          />
+          {/* Top Row: Sandbox + Launch Progress */}
+          <div className="grid grid-cols-1 lg:grid-cols-2 gap-6 mb-6">
+            {/* 1. Sandbox Container */}
+            <motion.div
+              initial={{ opacity: 0, y: 20 }}
+              animate={{ opacity: 1, y: 0 }}
+              transition={{ delay: 0.1 }}
+              className="bg-white rounded-2xl shadow-lg border border-gray-200 p-8 flex flex-col items-center justify-center min-h-[280px]"
+            >
+              <div className="text-center mb-6">
+                <div className="inline-flex items-center justify-center w-16 h-16 bg-gradient-to-br from-purple-500 to-indigo-600 rounded-2xl mb-4">
+                  <Beaker className="w-8 h-8 text-white" />
+                </div>
+                <h2 className="text-2xl font-bold text-gray-900 mb-2">
+                  FlipSession™ Beta
+                </h2>
+                <p className="text-gray-600">
+                  {isEarlyAdopter
+                    ? 'Access your exclusive beta testing environment'
+                    : 'Join early adopters to unlock exclusive access'}
+                </p>
+              </div>
 
-          <WaitlistStatusCard
-            userPosition={userPosition}
-            totalWaitlist={totalWaitlist}
-            referralCode={referralCode}
-            benefits={benefits}
-          />
+              {!loading && (
+                <>
+                  {isEarlyAdopter || isAdmin ? (
+                    <Link
+                      href="/flipsession-beta"
+                      className="group inline-flex items-center gap-3 px-8 py-4 bg-gradient-to-r from-purple-500 to-indigo-600 text-white rounded-xl shadow-lg hover:shadow-xl transition-all duration-300 hover:scale-105 font-semibold text-lg"
+                    >
+                      <Beaker className="w-5 h-5 group-hover:rotate-12 transition-transform duration-300" />
+                      Try FlipSession
+                    </Link>
+                  ) : (
+                    <Link
+                      href="/waitlist"
+                      className="inline-flex flex-col items-center px-8 py-4 bg-gradient-to-r from-coral-500 to-coral-600 text-white rounded-xl shadow-lg hover:shadow-xl transition-all duration-300 hover:scale-105 font-semibold"
+                    >
+                      <span className="text-sm opacity-90">Become an</span>
+                      <span className="text-lg">Early Adopter</span>
+                    </Link>
+                  )}
+                </>
+              )}
+            </motion.div>
 
-          <NewsletterOptIn />
+            {/* 2. Launch Progress Container */}
+            <motion.div
+              initial={{ opacity: 0, y: 20 }}
+              animate={{ opacity: 1, y: 0 }}
+              transition={{ delay: 0.2 }}
+              className="bg-white rounded-2xl shadow-lg border border-gray-200 p-8 flex flex-col justify-center min-h-[280px]"
+            >
+              <div className="flex items-center gap-3 mb-6">
+                <div className="inline-flex items-center justify-center w-12 h-12 bg-gradient-to-br from-teal-500 to-teal-600 rounded-xl">
+                  <TrendingUp className="w-6 h-6 text-white" />
+                </div>
+                <h2 className="text-2xl font-bold text-gray-900">
+                  Development Status
+                </h2>
+              </div>
 
-          <UpdatesFeed updates={updates} />
+              {/* Progress Bar */}
+              <div className="relative">
+                <div className="flex justify-between items-center mb-2">
+                  <span className="text-sm font-medium text-gray-700">Launch Progress</span>
+                  <span className="text-sm font-bold text-teal-600">{progress}%</span>
+                </div>
+                <div className="h-4 bg-gray-200 rounded-full overflow-hidden">
+                  <motion.div
+                    className="h-full bg-gradient-to-r from-teal-500 to-teal-600 rounded-full"
+                    initial={{ width: 0 }}
+                    animate={{ width: `${progress}%` }}
+                    transition={{ duration: 1.5, ease: 'easeOut' }}
+                  />
+                </div>
+              </div>
+            </motion.div>
+          </div>
+
+          {/* Bottom Row: Latest Updates + Newsletter */}
+          <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
+            {/* 3. Latest Updates Container - Takes 2 columns on desktop */}
+            <motion.div
+              initial={{ opacity: 0, y: 20 }}
+              animate={{ opacity: 1, y: 0 }}
+              transition={{ delay: 0.3 }}
+              className="lg:col-span-2 bg-white rounded-2xl shadow-lg border border-gray-200 p-8"
+            >
+              <div className="flex items-center gap-3 mb-6">
+                <div className="inline-flex items-center justify-center w-12 h-12 bg-gradient-to-br from-coral-500 to-coral-600 rounded-xl">
+                  <Calendar className="w-6 h-6 text-white" />
+                </div>
+                <h2 className="text-2xl font-bold text-gray-900">Latest Updates</h2>
+              </div>
+
+              {/* Scrollable Updates List */}
+              <div className="space-y-4 max-h-[500px] overflow-y-auto pr-2 scrollbar-thin scrollbar-thumb-gray-300 scrollbar-track-gray-100">
+                {updates.map((update, index) => (
+                  <button
+                    key={index}
+                    onClick={() => setSelectedUpdate(update)}
+                    className="w-full text-left p-4 rounded-xl border-2 border-gray-200 hover:border-coral-400 hover:shadow-md transition-all duration-200 group"
+                  >
+                    <div className="flex items-start justify-between gap-4">
+                      <div className="flex-1">
+                        <div className="flex items-center gap-3 mb-2">
+                          <span className="text-xs font-bold text-coral-600 uppercase tracking-wide">
+                            {update.date}
+                          </span>
+                          {update.status === 'upcoming' && (
+                            <span className="px-2 py-0.5 bg-amber-100 text-amber-700 text-xs font-semibold rounded-md">
+                              Upcoming
+                            </span>
+                          )}
+                        </div>
+                        <h3 className="text-lg font-bold text-gray-900 mb-1 group-hover:text-coral-600 transition-colors">
+                          {update.title}
+                        </h3>
+                        <p className="text-sm text-gray-600 line-clamp-2">
+                          {update.content}
+                        </p>
+                      </div>
+                      <div className="text-coral-500 group-hover:translate-x-1 transition-transform">
+                        →
+                      </div>
+                    </div>
+                  </button>
+                ))}
+              </div>
+            </motion.div>
+
+            {/* 4. Get Launch Updates Container - Newsletter */}
+            <motion.div
+              initial={{ opacity: 0, y: 20 }}
+              animate={{ opacity: 1, y: 0 }}
+              transition={{ delay: 0.4 }}
+              className="bg-gradient-to-br from-coral-500 to-coral-600 rounded-2xl shadow-lg p-8 text-white"
+            >
+              <div className="flex items-center gap-3 mb-6">
+                <div className="inline-flex items-center justify-center w-12 h-12 bg-white/20 rounded-xl">
+                  <Mail className="w-6 h-6 text-white" />
+                </div>
+                <h2 className="text-2xl font-bold">Get Updates</h2>
+              </div>
+
+              <p className="text-white/90 mb-6">
+                Stay in the loop with the latest features, updates, and exclusive early adopter perks.
+              </p>
+
+              <div className="space-y-3">
+                <input
+                  type="email"
+                  placeholder="Enter your email"
+                  className="w-full px-4 py-3 rounded-lg bg-white/10 backdrop-blur-sm border border-white/20 text-white placeholder-white/60 focus:outline-none focus:ring-2 focus:ring-white/50 transition-all"
+                />
+                <button className="w-full px-4 py-3 bg-white text-coral-600 font-semibold rounded-lg hover:bg-gray-50 transition-all shadow-lg hover:shadow-xl">
+                  Subscribe
+                </button>
+              </div>
+
+              <p className="text-xs text-white/70 mt-4">
+                We respect your privacy. Unsubscribe anytime.
+              </p>
+            </motion.div>
+          </div>
 
           {/* Footer */}
-          <div className="text-center text-gray-600 mt-8">
+          <div className="text-center text-gray-600 mt-12">
             <p className="mb-4">
               Questions? Email us at{' '}
               <a href="mailto:hello@relationflips.app" className="text-coral-600 font-semibold hover:underline">
                 hello@relationflips.app
               </a>
             </p>
-            <a
-              href="/"
-              className="text-coral-600 font-semibold hover:underline inline-flex items-center gap-2"
-            >
-              ← Back to Home
-            </a>
           </div>
         </div>
       </Container>
+
+      {/* Update Details Modal */}
+      {selectedUpdate && (
+        <Modal
+          open={!!selectedUpdate}
+          onClose={() => setSelectedUpdate(null)}
+          variant="info"
+          size="lg"
+          title={selectedUpdate.title}
+          description={selectedUpdate.fullContent || selectedUpdate.content}
+          showCloseButton={true}
+          primaryAction={{
+            label: 'Close',
+            onClick: () => setSelectedUpdate(null),
+            variant: 'coral',
+          }}
+        />
+      )}
+
+      {/* Scroll to Top Button */}
+      <ScrollToTop />
     </main>
   );
 }
