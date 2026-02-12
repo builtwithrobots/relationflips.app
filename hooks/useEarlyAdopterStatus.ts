@@ -33,6 +33,7 @@ export function useEarlyAdopterStatus(): EarlyAdopterStatus {
 
     async function fetchEarlyAdopterStatus() {
       if (!isSignedIn) {
+        console.log('[Early Adopter Hook] User not signed in');
         setIsEarlyAdopter(false);
         setEarlyAdopterNumber(null);
         setLoading(false);
@@ -40,18 +41,26 @@ export function useEarlyAdopterStatus(): EarlyAdopterStatus {
       }
 
       try {
+        console.log('[Early Adopter Hook] Fetching status from /api/user/status...');
         const response = await fetch('/api/user/status');
         if (response.ok) {
           const data = await response.json();
+          console.log('[Early Adopter Hook] API Response:', {
+            is_early_adopter: data.is_early_adopter,
+            early_adopter_number: data.early_adopter_number
+          });
           setIsEarlyAdopter(data.is_early_adopter || false);
           setEarlyAdopterNumber(data.early_adopter_number || null);
+        } else {
+          console.error('[Early Adopter Hook] API response not OK:', response.status);
         }
       } catch (error) {
-        console.error('Failed to fetch Early Adopter status:', error);
+        console.error('[Early Adopter Hook] Failed to fetch Early Adopter status:', error);
         setIsEarlyAdopter(false);
         setEarlyAdopterNumber(null);
       } finally {
         setLoading(false);
+        console.log('[Early Adopter Hook] Loading complete. isEarlyAdopter:', isEarlyAdopter);
       }
     }
 

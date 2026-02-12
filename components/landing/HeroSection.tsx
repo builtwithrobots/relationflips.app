@@ -1,8 +1,9 @@
 // File: components/landing/HeroSection.tsx
 // Created: 2026-01-25
-// Version: 2.1.2
-// Last Version: 2.1.1
+// Version: 2.2.0
+// Last Version: 2.1.2
 // RelationFlips™ - Landing Page Hero Section
+// CHANGES v2.2.0: Added conditional "Go to Updates" button for early adopters
 // CHANGES v2.1.2: Reduced shadow opacity to 0.06 for very subtle effect
 
 'use client';
@@ -11,12 +12,25 @@ import { motion } from 'framer-motion';
 import { SignUpButton, SignedIn, SignedOut } from '@clerk/nextjs';
 import { Container } from '@/components/ui/Container';
 import { HeroCardDemo } from './HeroCardDemo';
+import { useEarlyAdopterStatus } from '@/hooks/useEarlyAdopterStatus';
+import { useRouter } from 'next/navigation';
 
 export interface HeroSectionProps {
   className?: string;
 }
 
 export function HeroSection({ className = '' }: HeroSectionProps) {
+  const router = useRouter();
+  const { isEarlyAdopter, loading } = useEarlyAdopterStatus();
+
+  const handlePrimaryButton = () => {
+    if (isEarlyAdopter) {
+      router.push('/launch-updates');
+    } else {
+      router.push('/dashboard');
+    }
+  };
+
   return (
     <section className={`relative overflow-hidden shadow-[0_12px_24px_-6px_rgba(0,0,0,0.06)] ${className}`}>
       {/* Animated Coral/Peach Background */}
@@ -56,12 +70,14 @@ export function HeroSection({ className = '' }: HeroSectionProps) {
               </SignedOut>
 
               <SignedIn>
-                <a
-                  href="/dashboard"
-                  className="px-8 py-4 text-lg font-semibold text-white bg-gradient-to-r from-coral-500 to-coral-600 rounded-xl hover:from-coral-600 hover:to-coral-700 shadow-lg hover:shadow-xl transition-all duration-200 transform hover:scale-105 text-center"
-                >
-                  Go to Dashboard
-                </a>
+                {!loading && (
+                  <button
+                    onClick={handlePrimaryButton}
+                    className="px-8 py-4 text-lg font-semibold text-white bg-gradient-to-r from-coral-500 to-coral-600 rounded-xl hover:from-coral-600 hover:to-coral-700 shadow-lg hover:shadow-xl transition-all duration-200 transform hover:scale-105 text-center"
+                  >
+                    {isEarlyAdopter ? 'Go to Updates' : 'Go to Dashboard'}
+                  </button>
+                )}
               </SignedIn>
 
               <button

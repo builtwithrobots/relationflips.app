@@ -54,6 +54,15 @@ export function Header({ isAdmin = false }: HeaderProps) {
   const { openCart, state: cartState } = useCart();
   const { isEarlyAdopter, loading: earlyAdopterLoading } = useEarlyAdopterStatus();
 
+  // Debug logging for early adopter status
+  useEffect(() => {
+    console.log('[Header] Early Adopter Status:', {
+      isEarlyAdopter,
+      loading: earlyAdopterLoading,
+      shouldShowButton: !earlyAdopterLoading && isEarlyAdopter
+    });
+  }, [isEarlyAdopter, earlyAdopterLoading]);
+
   // Use useLayoutEffect to set scroll state BEFORE paint (prevents jerk)
   useEffect(() => {
     // Immediately set initial scroll state (runs before browser paint on client)
