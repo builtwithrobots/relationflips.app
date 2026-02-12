@@ -49,8 +49,14 @@ export function useEarlyAdopterStatus(): EarlyAdopterStatus {
             is_early_adopter: data.is_early_adopter,
             early_adopter_number: data.early_adopter_number
           });
-          setIsEarlyAdopter(data.is_early_adopter || false);
-          setEarlyAdopterNumber(data.early_adopter_number || null);
+          const newEarlyAdopterStatus = data.is_early_adopter || false;
+          const newEarlyAdopterNumber = data.early_adopter_number || null;
+          console.log('[Early Adopter Hook] Setting state:', {
+            isEarlyAdopter: newEarlyAdopterStatus,
+            earlyAdopterNumber: newEarlyAdopterNumber
+          });
+          setIsEarlyAdopter(newEarlyAdopterStatus);
+          setEarlyAdopterNumber(newEarlyAdopterNumber);
         } else {
           console.error('[Early Adopter Hook] API response not OK:', response.status);
         }
@@ -60,7 +66,7 @@ export function useEarlyAdopterStatus(): EarlyAdopterStatus {
         setEarlyAdopterNumber(null);
       } finally {
         setLoading(false);
-        console.log('[Early Adopter Hook] Loading complete. isEarlyAdopter:', isEarlyAdopter);
+        console.log('[Early Adopter Hook] Loading complete');
       }
     }
 
