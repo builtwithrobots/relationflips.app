@@ -204,7 +204,7 @@ export function SandboxHighlight({ className = '' }: SandboxHighlightProps) {
               className="px-10 py-5 text-lg font-bold text-white bg-gradient-to-r from-coral-500 to-coral-600 rounded-xl shadow-xl hover:shadow-2xl transition-all duration-200"
               onClick={handleCTAClick}
             >
-              {isEarlyAdopter ? 'Access FlipSession™ Beta' : 'Get Sandbox Access - $15.99'}
+              {isEarlyAdopter ? 'Go to Updates' : 'Get Sandbox Access - $15.99'}
             </motion.button>
           )}
         </motion.div>
