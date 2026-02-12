@@ -200,28 +200,28 @@ export function PreReleaseHeader({ isAdmin = false }: PreReleaseHeaderProps) {
               {/* Navigation Links */}
               <nav className="px-6 py-8 space-y-1">
                 <Link
-                  href="/#problem"
+                  href="#problem"
                   onClick={() => setIsMobileMenuOpen(false)}
                   className="block w-full text-left px-4 py-3 text-base font-semibold text-gray-700 hover:text-coral-600 hover:bg-coral-50 rounded-lg transition-colors"
                 >
                   Why RelationFlips?
                 </Link>
                 <Link
-                  href="/#comparison"
+                  href="#comparison"
                   onClick={() => setIsMobileMenuOpen(false)}
                   className="block w-full text-left px-4 py-3 text-base font-semibold text-gray-700 hover:text-coral-600 hover:bg-coral-50 rounded-lg transition-colors"
                 >
                   Features
                 </Link>
                 <Link
-                  href="/#test-drive"
+                  href="#test-drive"
                   onClick={() => setIsMobileMenuOpen(false)}
                   className="block w-full text-left px-4 py-3 text-base font-semibold text-gray-700 hover:text-coral-600 hover:bg-coral-50 rounded-lg transition-colors"
                 >
                   Test Drive
                 </Link>
                 <Link
-                  href="/#cta"
+                  href="#cta"
                   onClick={() => setIsMobileMenuOpen(false)}
                   className="block w-full text-left px-4 py-3 text-base font-semibold text-gray-700 hover:text-coral-600 hover:bg-coral-50 rounded-lg transition-colors"
                 >
@@ -294,25 +294,25 @@ export function PreReleaseHeader({ isAdmin = false }: PreReleaseHeaderProps) {
           {/* Center Navigation - Hidden on mobile */}
           <nav className="hidden lg:flex items-center gap-6">
             <Link
-              href="/#problem"
+              href="#problem"
               className="text-sm font-semibold text-gray-700 hover:text-coral-600 transition-colors"
             >
               Why RelationFlips?
             </Link>
             <Link
-              href="/#comparison"
+              href="#comparison"
               className="text-sm font-semibold text-gray-700 hover:text-coral-600 transition-colors"
             >
               Features
             </Link>
             <Link
-              href="/#test-drive"
+              href="#test-drive"
               className="text-sm font-semibold text-gray-700 hover:text-coral-600 transition-colors"
             >
               Test Drive
             </Link>
             <Link
-              href="/#cta"
+              href="#cta"
               className="text-sm font-semibold text-gray-700 hover:text-coral-600 transition-colors"
             >
               Pricing
