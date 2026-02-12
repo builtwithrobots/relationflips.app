@@ -1,8 +1,9 @@
 // File: middleware.ts
 // Created: 2024-12-16
-// Version: 2.2.0
-// Last Version: 2.1.0
+// Version: 2.3.0
+// Last Version: 2.2.0
 // RelationFlips™ - Pre-Release Admin-Only Middleware
+// CHANGES v2.3.0: Allow authenticated users to access early adopter routes (/flipsession-beta)
 // CHANGES v2.2.0: Allow authenticated users to access user API routes (/api/user/*, /api/checkout/*, /api/trial/*)
 // CHANGES v2.1.0: Fixed admin check to use Supabase instead of broken Clerk JWT template
 // CHANGES v2.0.0: Restrict all routes to admin-only except landing, waitlist, and auth pages
@@ -117,6 +118,11 @@ const isLaunchUpdatesRoute = createRouteMatcher([
   '/launch-updates',
 ]);
 
+// Routes accessible to early adopters (requires authentication + early adopter status check in page)
+const isEarlyAdopterRoute = createRouteMatcher([
+  '/flipsession-beta(.*)',
+]);
+
 // API routes that authenticated users can access (not admin-only)
 const isUserApiRoute = createRouteMatcher([
   '/api/user/status',
@@ -191,6 +197,20 @@ export default clerkMiddleware(async (auth, request) => {
     }
 
     // User is authenticated → allow access to launch-updates
+    return NextResponse.next();
+  }
+
+  // Special handling for early adopter routes: allow authenticated users (page will check early adopter status)
+  if (isEarlyAdopterRoute(request)) {
+    if (!userId) {
+      // Not authenticated → redirect to sign-in
+      const signInUrl = new URL('/sign-in', request.url);
+      signInUrl.searchParams.set('redirect_url', pathname);
+      return NextResponse.redirect(signInUrl);
+    }
+
+    // User is authenticated → allow access (page will verify early adopter status)
+    console.log('✅ Middleware: Authenticated user accessing early adopter route:', pathname);
     return NextResponse.next();
   }
 
