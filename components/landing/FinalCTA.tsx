@@ -1,8 +1,11 @@
 // File: components/landing/FinalCTA.tsx
 // Created: 2026-01-25
-// Version: 2.3.0
-// Last Version: 2.2.0
+// Version: 2.4.0
+// Last Version: 2.3.0
 // RelationFlips™ - Final Call-to-Action Section
+// CHANGES v2.4.0:
+// - Added conditional button logic based on Early Adopter status
+// - Early Adopters see "Access FlipSession™ Beta" instead of purchase button
 // CHANGES v2.3.0:
 // - "Become Early Adopter" button now initiates Stripe checkout and redirects to /launch-updates
 // - Added error handling for checkout failures
@@ -15,6 +18,7 @@ import { useAuth, useClerk } from '@clerk/nextjs';
 import { useRouter } from 'next/navigation';
 import { Container } from '@/components/ui/Container';
 import { InfoPopover } from '@/components/ui/InfoPopover';
+import { useEarlyAdopterStatus } from '@/hooks/useEarlyAdopterStatus';
 
 export interface FinalCTAProps {
   className?: string;
@@ -24,6 +28,7 @@ export function FinalCTA({ className = '' }: FinalCTAProps) {
   const { isSignedIn } = useAuth();
   const { openSignUp } = useClerk();
   const router = useRouter();
+  const { isEarlyAdopter, loading } = useEarlyAdopterStatus();
 
   // Handle Stay Updated button - opens Clerk sign up modal or goes to /launch-updates if signed in
   const handleStayUpdated = () => {
@@ -38,6 +43,12 @@ export function FinalCTA({ className = '' }: FinalCTAProps) {
 
   // Handle Early Adopter button - Stripe API then redirect to /launch-updates
   const handleEarlyAdopter = async () => {
+    // If already an Early Adopter, go to launch updates
+    if (isEarlyAdopter) {
+      router.push('/launch-updates');
+      return;
+    }
+
     if (isSignedIn) {
       // Initiate Stripe checkout for Early Adopter
       try {
@@ -216,12 +227,14 @@ export function FinalCTA({ className = '' }: FinalCTAProps) {
             </ul>
 
             {/* CTA Button - PAID - Always at bottom */}
-            <button
-              onClick={handleEarlyAdopter}
-              className="w-full px-8 py-4 text-lg font-bold text-white bg-gradient-to-r from-coral-500 to-coral-600 rounded-xl hover:from-coral-600 hover:to-coral-700 shadow-lg hover:shadow-xl transition-all duration-200 transform hover:scale-105"
-            >
-              Become Early Adopter - $15.99
-            </button>
+            {!loading && (
+              <button
+                onClick={handleEarlyAdopter}
+                className="w-full px-8 py-4 text-lg font-bold text-white bg-gradient-to-r from-coral-500 to-coral-600 rounded-xl hover:from-coral-600 hover:to-coral-700 shadow-lg hover:shadow-xl transition-all duration-200 transform hover:scale-105"
+              >
+                {isEarlyAdopter ? 'Access FlipSession™ Beta' : 'Become Early Adopter - $15.99'}
+              </button>
+            )}
           </motion.div>
         </div>
       </Container>

@@ -1,7 +1,9 @@
 // File: components/landing/SandboxHighlight.tsx
 // Created: 2026-01-28
-// Version: 1.0.0
+// Version: 1.1.0
+// Last Version: 1.0.0
 // RelationFlips™ - Sandbox Highlight Section
+// CHANGES v1.1.0: Added conditional button based on Early Adopter status
 // Purpose: Test drive emphasis with feature comparison
 
 'use client';
@@ -9,6 +11,9 @@
 import { motion } from 'framer-motion';
 import { Check, X, Sparkles } from 'lucide-react';
 import { Container } from '@/components/ui/Container';
+import { useAuth, useClerk } from '@clerk/nextjs';
+import { useRouter } from 'next/navigation';
+import { useEarlyAdopterStatus } from '@/hooks/useEarlyAdopterStatus';
 
 export interface SandboxHighlightProps {
   className?: string;
@@ -48,6 +53,48 @@ const comparisonFeatures = [
 ];
 
 export function SandboxHighlight({ className = '' }: SandboxHighlightProps) {
+  const { isSignedIn } = useAuth();
+  const { openSignUp } = useClerk();
+  const router = useRouter();
+  const { isEarlyAdopter, loading } = useEarlyAdopterStatus();
+
+  // Handle CTA button click
+  const handleCTAClick = async () => {
+    // If already an Early Adopter, go to launch updates
+    if (isEarlyAdopter) {
+      router.push('/launch-updates');
+      return;
+    }
+
+    // If signed in but not Early Adopter, initiate Stripe checkout
+    if (isSignedIn) {
+      try {
+        const response = await fetch('/api/checkout/early-adopter', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+        });
+
+        const data = await response.json();
+
+        if (!response.ok) {
+          alert(data.error || 'Failed to create checkout session');
+          return;
+        }
+
+        // Redirect to Stripe Checkout
+        if (data.url) {
+          window.location.href = data.url;
+        }
+      } catch (error) {
+        console.error('Early Adopter checkout error:', error);
+        alert('Failed to start checkout. Please try again.');
+      }
+    } else {
+      // Not signed in - open Clerk sign up modal
+      openSignUp();
+    }
+  };
+
   return (
     <section className={`py-20 bg-gray-50 ${className}`}>
       <Container>
@@ -150,19 +197,16 @@ export function SandboxHighlight({ className = '' }: SandboxHighlightProps) {
           transition={{ duration: 0.6, delay: 0.6 }}
           className="text-center mt-12"
         >
-          <motion.button
-            whileHover={{ scale: 1.05 }}
-            whileTap={{ scale: 0.95 }}
-            className="px-10 py-5 text-lg font-bold text-white bg-gradient-to-r from-coral-500 to-coral-600 rounded-xl shadow-xl hover:shadow-2xl transition-all duration-200"
-            onClick={() => {
-              const element = document.getElementById('early-adopter-package');
-              if (element) {
-                element.scrollIntoView({ behavior: 'smooth', block: 'start' });
-              }
-            }}
-          >
-            Get Sandbox Access - $15.99
-          </motion.button>
+          {!loading && (
+            <motion.button
+              whileHover={{ scale: 1.05 }}
+              whileTap={{ scale: 0.95 }}
+              className="px-10 py-5 text-lg font-bold text-white bg-gradient-to-r from-coral-500 to-coral-600 rounded-xl shadow-xl hover:shadow-2xl transition-all duration-200"
+              onClick={handleCTAClick}
+            >
+              {isEarlyAdopter ? 'Access FlipSession™ Beta' : 'Get Sandbox Access - $15.99'}
+            </motion.button>
+          )}
         </motion.div>
 
         {/* Image Placeholder */}
