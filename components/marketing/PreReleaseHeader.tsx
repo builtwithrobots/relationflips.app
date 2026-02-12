@@ -227,6 +227,13 @@ export function PreReleaseHeader({ isAdmin = false }: PreReleaseHeaderProps) {
                 >
                   Pricing
                 </Link>
+                <Link
+                  href="#faq"
+                  onClick={() => setIsMobileMenuOpen(false)}
+                  className="block w-full text-left px-4 py-3 text-base font-semibold text-gray-700 hover:text-coral-600 hover:bg-coral-50 rounded-lg transition-colors"
+                >
+                  FAQ
+                </Link>
                 <button
                   onClick={handleAboutClick}
                   className="w-full text-left px-4 py-3 text-base font-semibold text-gray-700 hover:text-coral-600 hover:bg-coral-50 rounded-lg transition-colors"
@@ -309,6 +316,12 @@ export function PreReleaseHeader({ isAdmin = false }: PreReleaseHeaderProps) {
               className="text-sm font-semibold text-gray-700 hover:text-coral-600 transition-colors"
             >
               Pricing
+            </Link>
+            <Link
+              href="#faq"
+              className="text-sm font-semibold text-gray-700 hover:text-coral-600 transition-colors"
+            >
+              FAQ
             </Link>
             <button
               onClick={() => setIsAboutModalOpen(true)}

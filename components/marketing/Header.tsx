@@ -183,13 +183,21 @@ export function Header({ isAdmin = false }: HeaderProps) {
               </Link>
 
               {/* Library */}
-              <Link 
-                href="/library" 
+              <Link
+                href="/library"
                 className="inline-flex items-center text-sm font-semibold text-gray-700 hover:text-coral-500 transition-colors duration-200"
               >
                 Library
               </Link>
-              
+
+              {/* FAQ */}
+              <Link
+                href="/waitlist#faq"
+                className="inline-flex items-center text-sm font-semibold text-gray-700 hover:text-coral-500 transition-colors duration-200"
+              >
+                FAQ
+              </Link>
+
               {/* User Dropdown - Only when signed in */}
               <SignedIn>
                 <div 
@@ -354,7 +362,8 @@ export function Header({ isAdmin = false }: HeaderProps) {
                               <MobileNavLink href="/pricing">Pricing</MobileNavLink>
                               <MobileNavLink href="/store">Store</MobileNavLink>
                               <MobileNavLink href="/library">Library</MobileNavLink>
-                              
+                              <MobileNavLink href="/waitlist#faq">FAQ</MobileNavLink>
+
                               {/* User Section - Mobile */}
                               <SignedIn>
                                 <div className="pt-4 border-t border-gray-200">
