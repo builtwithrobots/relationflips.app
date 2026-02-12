@@ -1,8 +1,11 @@
 // File: components/landing/TimelineSection.tsx
 // Created: 2026-01-28
-// Version: 1.5.0
-// Last Version: 1.4.7
+// Version: 1.6.0
+// Last Version: 1.5.0
 // RelationFlips™ - Timeline Section
+// CHANGES v1.6.0:
+// - Added conditional button logic based on Early Adopter status
+// - Early Adopters see "Access FlipSession™ Beta" instead of purchase button
 // CHANGES v1.5.0: Added Stripe checkout integration for Early Adopter button
 // Purpose: Early Adopter journey visualization with immediate sandbox emphasis
 
@@ -13,6 +16,7 @@ import { Gamepad2, Rocket, Gem, Infinity } from 'lucide-react';
 import { useAuth, useClerk } from '@clerk/nextjs';
 import { useRouter } from 'next/navigation';
 import { Container } from '@/components/ui/Container';
+import { useEarlyAdopterStatus } from '@/hooks/useEarlyAdopterStatus';
 
 export interface TimelineSectionProps {
   className?: string;
@@ -75,9 +79,16 @@ export function TimelineSection({ className = '' }: TimelineSectionProps) {
   const { isSignedIn } = useAuth();
   const { openSignUp } = useClerk();
   const router = useRouter();
+  const { isEarlyAdopter, loading } = useEarlyAdopterStatus();
 
   // Handle Early Adopter button - Stripe API then redirect to /launch-updates
   const handleEarlyAdopter = async () => {
+    // If already an Early Adopter, go to launch updates
+    if (isEarlyAdopter) {
+      router.push('/launch-updates');
+      return;
+    }
+
     if (isSignedIn) {
       // Initiate Stripe checkout for Early Adopter
       try {
@@ -234,14 +245,16 @@ export function TimelineSection({ className = '' }: TimelineSectionProps) {
           transition={{ duration: 0.6, delay: 0.6 }}
           className="text-center"
         >
-          <motion.button
-            whileHover={{ scale: 1.05 }}
-            whileTap={{ scale: 0.95 }}
-            className="px-10 py-5 text-lg font-bold text-white bg-gradient-to-r from-coral-500 to-coral-600 rounded-xl shadow-xl hover:shadow-2xl transition-all duration-200"
-            onClick={handleEarlyAdopter}
-          >
-            Become an Early Adopter - $15.99
-          </motion.button>
+          {!loading && (
+            <motion.button
+              whileHover={{ scale: 1.05 }}
+              whileTap={{ scale: 0.95 }}
+              className="px-10 py-5 text-lg font-bold text-white bg-gradient-to-r from-coral-500 to-coral-600 rounded-xl shadow-xl hover:shadow-2xl transition-all duration-200"
+              onClick={handleEarlyAdopter}
+            >
+              {isEarlyAdopter ? 'Access FlipSession™ Beta' : 'Become an Early Adopter - $15.99'}
+            </motion.button>
+          )}
         </motion.div>
       </Container>
     </section>
