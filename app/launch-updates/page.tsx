@@ -9,9 +9,10 @@
 
 import { Container } from '@/components/ui/Container';
 import { Modal } from '@/components/ui/Modal';
-import { FAQ } from '@/components/marketing/FAQ';
 import { ScrollToTop } from '@/components/ScrollToTop';
-import { Beaker, TrendingUp, Calendar, Mail, CheckCircle, Circle } from 'lucide-react';
+import { Beaker, TrendingUp, Calendar, Mail, CheckCircle, Circle, HelpCircle, Plus as PlusIcon, Minus as MinusIcon } from 'lucide-react';
+import { Disclosure, DisclosureButton, DisclosurePanel } from '@headlessui/react';
+import { prelaunchFaqs } from '@/components/marketing/faqData';
 import { useUser } from '@clerk/nextjs';
 import Link from 'next/link';
 import { useEffect, useState } from 'react';
@@ -262,14 +263,13 @@ Stay tuned for the official launch date announcement!`,
             </motion.div>
           </div>
 
-          {/* Bottom Row: Latest Updates + Newsletter */}
-          <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
-            {/* 3. Latest Updates Container - Takes 2 columns on desktop */}
+          {/* Latest Updates - Full Width Row */}
+          <div className="mb-6">
             <motion.div
               initial={{ opacity: 0, y: 20 }}
               animate={{ opacity: 1, y: 0 }}
               transition={{ delay: 0.3 }}
-              className="lg:col-span-2 bg-white rounded-2xl shadow-lg border border-gray-200 p-8"
+              className="bg-white rounded-2xl shadow-lg border border-gray-200 p-8"
             >
               <div className="flex items-center gap-3 mb-6">
                 <div className="inline-flex items-center justify-center w-12 h-12 bg-gradient-to-br from-coral-500 to-coral-600 rounded-xl">
@@ -313,12 +313,53 @@ Stay tuned for the official launch date announcement!`,
                 ))}
               </div>
             </motion.div>
+          </div>
 
-            {/* 4. Get Launch Updates Container - Newsletter */}
+          {/* Bottom Banner: FAQ + Get Updates */}
+          <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
+            {/* FAQ - Inline Version */}
             <motion.div
               initial={{ opacity: 0, y: 20 }}
               animate={{ opacity: 1, y: 0 }}
               transition={{ delay: 0.4 }}
+              className="bg-white rounded-2xl shadow-lg border border-gray-200 p-8"
+            >
+              <div className="flex items-center gap-3 mb-6">
+                <div className="inline-flex items-center justify-center w-12 h-12 bg-gradient-to-br from-indigo-500 to-indigo-600 rounded-xl">
+                  <HelpCircle className="w-6 h-6 text-white" />
+                </div>
+                <h2 className="text-2xl font-bold text-gray-900">FAQ</h2>
+              </div>
+              <div className="space-y-4 max-h-[500px] overflow-y-auto pr-2 scrollbar-thin scrollbar-thumb-gray-300 scrollbar-track-gray-100">
+                {prelaunchFaqs.map((faq, index) => (
+                  <Disclosure as="div" key={index} className="border-b border-gray-200 pb-4">
+                    {({ open }) => (
+                      <>
+                        <DisclosureButton className="flex w-full items-start justify-between text-left">
+                          <span className="text-base font-semibold text-gray-900">{faq.question}</span>
+                          <span className="ml-6 flex h-7 items-center flex-shrink-0">
+                            {open ? (
+                              <MinusIcon className="h-5 w-5 text-coral-500" />
+                            ) : (
+                              <PlusIcon className="h-5 w-5 text-gray-400" />
+                            )}
+                          </span>
+                        </DisclosureButton>
+                        <DisclosurePanel className="mt-2 pr-12">
+                          <p className="text-sm text-gray-600">{faq.answer}</p>
+                        </DisclosurePanel>
+                      </>
+                    )}
+                  </Disclosure>
+                ))}
+              </div>
+            </motion.div>
+
+            {/* Get Updates Newsletter */}
+            <motion.div
+              initial={{ opacity: 0, y: 20 }}
+              animate={{ opacity: 1, y: 0 }}
+              transition={{ delay: 0.5 }}
               className="bg-gradient-to-br from-coral-500 to-coral-600 rounded-2xl shadow-lg p-8 text-white"
             >
               <div className="flex items-center gap-3 mb-6">
@@ -360,9 +401,6 @@ Stay tuned for the official launch date announcement!`,
           </div>
         </div>
       </Container>
-
-      {/* FAQ Section - Full Width at Bottom */}
-      <FAQ />
 
       {/* Update Details Modal */}
       {selectedUpdate && (

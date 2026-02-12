@@ -87,7 +87,7 @@ export function FinalCTA({ className = '' }: FinalCTAProps) {
   };
 
   return (
-    <section id="cta" className={`py-20 bg-gray-50 ${className}`}>
+    <section id="cta" className={`py-20 bg-white ${className}`}>
       <Container>
         {/* Header */}
         <motion.div
