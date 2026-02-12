@@ -14,6 +14,7 @@ import { SignInButton, SignUpButton, UserButton, SignedIn, SignedOut } from '@cl
 import { Bell, X, User, Menu } from 'lucide-react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { Logo } from '@/components/brand/Logo';
+import { useEarlyAdopterStatus } from '@/hooks/useEarlyAdopterStatus';
 
 interface PreReleaseHeaderProps {
   isAdmin?: boolean;
@@ -23,10 +24,25 @@ export function PreReleaseHeader({ isAdmin = false }: PreReleaseHeaderProps) {
   const [isAboutModalOpen, setIsAboutModalOpen] = useState(false);
   const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false);
   const [mounted, setMounted] = useState(false);
+  const { isEarlyAdopter, loading: earlyAdopterLoading } = useEarlyAdopterStatus();
 
   useEffect(() => {
     setMounted(true);
   }, []);
+
+  // Debug logging for early adopter status
+  useEffect(() => {
+    console.log('🔴 [PreReleaseHeader] Component Mounted');
+  }, []);
+
+  useEffect(() => {
+    console.log('🟢 [PreReleaseHeader] Early Adopter Status Changed:', {
+      isEarlyAdopter,
+      loading: earlyAdopterLoading,
+      isAdmin,
+      shouldShowButton: !earlyAdopterLoading && (isEarlyAdopter || isAdmin)
+    });
+  }, [isEarlyAdopter, earlyAdopterLoading, isAdmin]);
 
   // Prevent body scroll when mobile menu is open
   useEffect(() => {
@@ -231,7 +247,7 @@ export function PreReleaseHeader({ isAdmin = false }: PreReleaseHeaderProps) {
                 </SignedOut>
 
                 <SignedIn>
-                  {isAdmin && (
+                  {!earlyAdopterLoading && (isEarlyAdopter || isAdmin) && (
                     <Link
                       href="/launch-updates"
                       onClick={() => setIsMobileMenuOpen(false)}
@@ -310,9 +326,9 @@ export function PreReleaseHeader({ isAdmin = false }: PreReleaseHeaderProps) {
 
             {/* Desktop Auth Buttons - Hidden on mobile */}
             <div className="hidden lg:flex items-center gap-4">
-              {/* Updates Button - Shows for signed-in users */}
+              {/* Updates Button - Shows for signed-in early adopters and admins */}
               <SignedIn>
-              {isAdmin && (
+              {!earlyAdopterLoading && (isEarlyAdopter || isAdmin) && (
                 <Link
                   href="/launch-updates"
                   className="flex items-center gap-2 px-4 py-2 text-sm font-semibold text-white bg-coral-500 hover:bg-coral-600 rounded-lg shadow-md hover:shadow-lg transition-all"
