@@ -1,7 +1,9 @@
 // File: hooks/useEarlyAdopterStatus.ts
 // Created: 2026-02-12
-// Version: 1.0.0
+// Version: 1.1.0
+// Last Version: 1.0.0
 // RelationFlips™ - Early Adopter Status Hook
+// CHANGES v1.1.0: Fixed hydration error by using mounted state
 // Purpose: Custom hook to fetch and cache user's Early Adopter status
 
 import { useEffect, useState } from 'react';
@@ -18,8 +20,17 @@ export function useEarlyAdopterStatus(): EarlyAdopterStatus {
   const [isEarlyAdopter, setIsEarlyAdopter] = useState(false);
   const [earlyAdopterNumber, setEarlyAdopterNumber] = useState<number | null>(null);
   const [loading, setLoading] = useState(true);
+  const [mounted, setMounted] = useState(false);
 
+  // First effect: Mark component as mounted (client-side only)
   useEffect(() => {
+    setMounted(true);
+  }, []);
+
+  // Second effect: Fetch Early Adopter status
+  useEffect(() => {
+    if (!mounted) return;
+
     async function fetchEarlyAdopterStatus() {
       if (!isSignedIn) {
         setIsEarlyAdopter(false);
@@ -45,7 +56,7 @@ export function useEarlyAdopterStatus(): EarlyAdopterStatus {
     }
 
     fetchEarlyAdopterStatus();
-  }, [user, isSignedIn]);
+  }, [mounted, user, isSignedIn]);
 
   return { isEarlyAdopter, earlyAdopterNumber, loading };
 }
