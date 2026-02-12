@@ -12,6 +12,7 @@ import { ComparisonSection } from '@/components/landing/ComparisonSection';
 import { FoundationsGrid } from '@/components/landing/FoundationsGrid';
 import { TimelineSection } from '@/components/landing/TimelineSection';
 import { FinalCTA } from '@/components/landing/FinalCTA';
+import { FAQ } from '@/components/marketing/FAQ';
 import { ScrollToTop } from '@/components/ScrollToTop';
 import type { Metadata } from 'next';
 
@@ -87,6 +88,9 @@ export default function WaitlistPage() {
 
       {/* Final CTA with Early Adopter Pricing */}
       <FinalCTA />
+
+      {/* FAQ Section - Full Width at Bottom */}
+      <FAQ />
 
       {/* Scroll to Top Button */}
       <ScrollToTop />

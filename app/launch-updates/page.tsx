@@ -9,6 +9,7 @@
 
 import { Container } from '@/components/ui/Container';
 import { Modal } from '@/components/ui/Modal';
+import { FAQ } from '@/components/marketing/FAQ';
 import { ScrollToTop } from '@/components/ScrollToTop';
 import { Beaker, TrendingUp, Calendar, Mail, CheckCircle, Circle } from 'lucide-react';
 import { useUser } from '@clerk/nextjs';
@@ -359,6 +360,9 @@ Stay tuned for the official launch date announcement!`,
           </div>
         </div>
       </Container>
+
+      {/* FAQ Section - Full Width at Bottom */}
+      <FAQ />
 
       {/* Update Details Modal */}
       {selectedUpdate && (
