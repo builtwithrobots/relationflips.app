@@ -10,7 +10,7 @@
 import { Container } from '@/components/ui/Container';
 import { Modal } from '@/components/ui/Modal';
 import { ScrollToTop } from '@/components/ScrollToTop';
-import { Beaker, TrendingUp, Calendar, ArrowLeft, Mail } from 'lucide-react';
+import { Beaker, TrendingUp, Calendar, Mail, CheckCircle, Circle } from 'lucide-react';
 import { useUser } from '@clerk/nextjs';
 import Link from 'next/link';
 import { useEffect, useState } from 'react';
@@ -136,19 +136,6 @@ Stay tuned for the official launch date announcement!`,
 
   return (
     <main className="min-h-screen bg-gradient-to-br from-coral-50 via-peach-50 to-white">
-      {/* Back to Home Link */}
-      <div className="bg-white/50 backdrop-blur-sm border-b border-gray-200">
-        <Container className="py-4">
-          <Link
-            href="/"
-            className="inline-flex items-center gap-2 text-sm font-medium text-gray-700 hover:text-coral-600 transition-colors"
-          >
-            <ArrowLeft className="w-4 h-4" />
-            Back to Home
-          </Link>
-        </Container>
-      </div>
-
       <Container className="py-12 md:py-16">
         <div className="max-w-6xl mx-auto">
           {/* Header */}
@@ -171,16 +158,19 @@ Stay tuned for the official launch date announcement!`,
               className="bg-white rounded-2xl shadow-lg border border-gray-200 p-8 flex flex-col items-center justify-center min-h-[280px]"
             >
               <div className="text-center mb-6">
+                <h2 className="text-2xl font-bold text-gray-900 mb-4">
+                  Sandbox
+                </h2>
                 <div className="inline-flex items-center justify-center w-16 h-16 bg-gradient-to-br from-purple-500 to-indigo-600 rounded-2xl mb-4">
                   <Beaker className="w-8 h-8 text-white" />
                 </div>
-                <h2 className="text-2xl font-bold text-gray-900 mb-2">
+                <h3 className="text-xl font-semibold text-gray-800 mb-2">
                   FlipSession™ Beta
-                </h2>
-                <p className="text-gray-600">
+                </h3>
+                <p className="text-gray-600 text-sm">
                   {isEarlyAdopter
-                    ? 'Access your exclusive beta testing environment'
-                    : 'Join early adopters to unlock exclusive access'}
+                    ? 'Test our AI-powered relationship insights in a safe environment'
+                    : 'Join early adopters to unlock exclusive beta access'}
                 </p>
               </div>
 
@@ -196,7 +186,7 @@ Stay tuned for the official launch date announcement!`,
                     </Link>
                   ) : (
                     <Link
-                      href="/waitlist"
+                      href="/waitlist#join"
                       className="inline-flex flex-col items-center px-8 py-4 bg-gradient-to-r from-coral-500 to-coral-600 text-white rounded-xl shadow-lg hover:shadow-xl transition-all duration-300 hover:scale-105 font-semibold"
                     >
                       <span className="text-sm opacity-90">Become an</span>
@@ -224,7 +214,7 @@ Stay tuned for the official launch date announcement!`,
               </div>
 
               {/* Progress Bar */}
-              <div className="relative">
+              <div className="relative mb-6">
                 <div className="flex justify-between items-center mb-2">
                   <span className="text-sm font-medium text-gray-700">Launch Progress</span>
                   <span className="text-sm font-bold text-teal-600">{progress}%</span>
@@ -236,6 +226,36 @@ Stay tuned for the official launch date announcement!`,
                     animate={{ width: `${progress}%` }}
                     transition={{ duration: 1.5, ease: 'easeOut' }}
                   />
+                </div>
+              </div>
+
+              {/* Milestones */}
+              <div className="space-y-3">
+                {/* Completed Milestone */}
+                <div className="flex items-center gap-3">
+                  <CheckCircle className="w-5 h-5 text-teal-500 flex-shrink-0" />
+                  <span className="text-sm font-medium text-teal-700">
+                    Core Platform & FlipSession Built
+                  </span>
+                </div>
+                <div className="flex items-center gap-3">
+                  <CheckCircle className="w-5 h-5 text-teal-500 flex-shrink-0" />
+                  <span className="text-sm font-medium text-teal-700">
+                    Beta Testing Launched
+                  </span>
+                </div>
+                {/* Upcoming Milestones */}
+                <div className="flex items-center gap-3">
+                  <Circle className="w-5 h-5 text-gray-300 flex-shrink-0" />
+                  <span className="text-sm font-medium text-gray-400">
+                    Final Polish & Optimization
+                  </span>
+                </div>
+                <div className="flex items-center gap-3">
+                  <Circle className="w-5 h-5 text-gray-300 flex-shrink-0" />
+                  <span className="text-sm font-medium text-gray-400">
+                    Public Launch
+                  </span>
                 </div>
               </div>
             </motion.div>
