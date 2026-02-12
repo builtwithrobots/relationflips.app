@@ -6,6 +6,14 @@
 
 export const prelaunchFaqs = [
   {
+    question: 'What is RelationFlips Standard™?',
+    answer: 'RelationFlips Standard™ is our core product—a one-time purchase that gives you lifetime access to our complete library of 1,500+ psychology-backed conversation prompts. It includes the full FlipSession™ experience with our 12 Foundations framework, VibeCheck™ intensity control, anti-stale algorithms, and voice transcription. Standard is everything you need for meaningful conversations—no subscription required.',
+  },
+  {
+    question: 'What is RelationFlips Plus™?',
+    answer: 'RelationFlips Plus™ is an optional monthly subscription that adds AI-powered intelligence to your Standard experience. It includes our InsightEngine™ that analyzes both partners\' responses in real-time, identifies relationship patterns, provides personalized growth recommendations, and tracks progress over time. Plus transforms your conversations into actionable relationship intelligence.',
+  },
+  {
     question: 'What is the Early Adopter program?',
     answer: 'Early Adopters are our founding members who join before the official launch. You receive lifetime 30% off all products, 40% affiliate commission on referrals, priority access to new features, and exclusive beta testing opportunities. Plus, you help shape the future of RelationFlips with your feedback.',
   },
