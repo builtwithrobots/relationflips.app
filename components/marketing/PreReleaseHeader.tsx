@@ -1,8 +1,9 @@
 // File: components/marketing/PreReleaseHeader.tsx
 // Created: 2024-12-10
-// Version: 2.0.0
-// Last Version: 1.x.x
+// Version: 2.1.0
+// Last Version: 2.0.0
 // RelationFlips™ - Pre-Release Header
+// CHANGES v2.1.0: Fixed navigation links to use homepage anchors (works from any page)
 // CHANGES v2.0.0: Added isAdmin prop and Updates button for authorized users
 
 'use client';
@@ -198,30 +199,34 @@ export function PreReleaseHeader({ isAdmin = false }: PreReleaseHeaderProps) {
 
               {/* Navigation Links */}
               <nav className="px-6 py-8 space-y-1">
-                <button
-                  onClick={() => scrollToSection('problem')}
-                  className="w-full text-left px-4 py-3 text-base font-semibold text-gray-700 hover:text-coral-600 hover:bg-coral-50 rounded-lg transition-colors"
+                <Link
+                  href="/#problem"
+                  onClick={() => setIsMobileMenuOpen(false)}
+                  className="block w-full text-left px-4 py-3 text-base font-semibold text-gray-700 hover:text-coral-600 hover:bg-coral-50 rounded-lg transition-colors"
                 >
                   Why RelationFlips?
-                </button>
-                <button
-                  onClick={() => scrollToSection('comparison')}
-                  className="w-full text-left px-4 py-3 text-base font-semibold text-gray-700 hover:text-coral-600 hover:bg-coral-50 rounded-lg transition-colors"
+                </Link>
+                <Link
+                  href="/#comparison"
+                  onClick={() => setIsMobileMenuOpen(false)}
+                  className="block w-full text-left px-4 py-3 text-base font-semibold text-gray-700 hover:text-coral-600 hover:bg-coral-50 rounded-lg transition-colors"
                 >
                   Features
-                </button>
-                <button
-                  onClick={() => scrollToSection('test-drive')}
-                  className="w-full text-left px-4 py-3 text-base font-semibold text-gray-700 hover:text-coral-600 hover:bg-coral-50 rounded-lg transition-colors"
+                </Link>
+                <Link
+                  href="/#test-drive"
+                  onClick={() => setIsMobileMenuOpen(false)}
+                  className="block w-full text-left px-4 py-3 text-base font-semibold text-gray-700 hover:text-coral-600 hover:bg-coral-50 rounded-lg transition-colors"
                 >
                   Test Drive
-                </button>
-                <button
-                  onClick={() => scrollToSection('cta')}
-                  className="w-full text-left px-4 py-3 text-base font-semibold text-gray-700 hover:text-coral-600 hover:bg-coral-50 rounded-lg transition-colors"
+                </Link>
+                <Link
+                  href="/#cta"
+                  onClick={() => setIsMobileMenuOpen(false)}
+                  className="block w-full text-left px-4 py-3 text-base font-semibold text-gray-700 hover:text-coral-600 hover:bg-coral-50 rounded-lg transition-colors"
                 >
                   Pricing
-                </button>
+                </Link>
                 <button
                   onClick={handleAboutClick}
                   className="w-full text-left px-4 py-3 text-base font-semibold text-gray-700 hover:text-coral-600 hover:bg-coral-50 rounded-lg transition-colors"
@@ -281,30 +286,30 @@ export function PreReleaseHeader({ isAdmin = false }: PreReleaseHeaderProps) {
 
           {/* Center Navigation - Hidden on mobile */}
           <nav className="hidden lg:flex items-center gap-6">
-            <button
-              onClick={() => scrollToSection('problem')}
+            <Link
+              href="/#problem"
               className="text-sm font-semibold text-gray-700 hover:text-coral-600 transition-colors"
             >
               Why RelationFlips?
-            </button>
-            <button
-              onClick={() => scrollToSection('comparison')}
+            </Link>
+            <Link
+              href="/#comparison"
               className="text-sm font-semibold text-gray-700 hover:text-coral-600 transition-colors"
             >
               Features
-            </button>
-            <button
-              onClick={() => scrollToSection('test-drive')}
+            </Link>
+            <Link
+              href="/#test-drive"
               className="text-sm font-semibold text-gray-700 hover:text-coral-600 transition-colors"
             >
               Test Drive
-            </button>
-            <button
-              onClick={() => scrollToSection('cta')}
+            </Link>
+            <Link
+              href="/#cta"
               className="text-sm font-semibold text-gray-700 hover:text-coral-600 transition-colors"
             >
               Pricing
-            </button>
+            </Link>
             <button
               onClick={() => setIsAboutModalOpen(true)}
               className="text-sm font-semibold text-gray-700 hover:text-coral-600 transition-colors"
