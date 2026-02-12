@@ -315,9 +315,8 @@ Stay tuned for the official launch date announcement!`,
             </motion.div>
           </div>
 
-          {/* Bottom Banner: FAQ + Get Updates */}
-          <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
-            {/* FAQ - Inline Version */}
+          {/* FAQ Section - Full Width */}
+          <div className="mb-6">
             <motion.div
               initial={{ opacity: 0, y: 20 }}
               animate={{ opacity: 1, y: 0 }}
@@ -354,41 +353,43 @@ Stay tuned for the official launch date announcement!`,
                 ))}
               </div>
             </motion.div>
+          </div>
 
-            {/* Get Updates Newsletter */}
-            <motion.div
-              initial={{ opacity: 0, y: 20 }}
-              animate={{ opacity: 1, y: 0 }}
-              transition={{ delay: 0.5 }}
-              className="bg-gradient-to-br from-coral-500 to-coral-600 rounded-2xl shadow-lg p-8 text-white"
-            >
-              <div className="flex items-center gap-3 mb-6">
+          {/* Get Updates Banner - Above Footer */}
+          <motion.div
+            initial={{ opacity: 0, y: 20 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ delay: 0.5 }}
+            className="bg-gradient-to-br from-coral-500 to-coral-600 rounded-2xl shadow-xl p-8 text-white"
+          >
+            <div className="max-w-3xl mx-auto">
+              <div className="flex items-center justify-center gap-3 mb-6">
                 <div className="inline-flex items-center justify-center w-12 h-12 bg-white/20 rounded-xl">
                   <Mail className="w-6 h-6 text-white" />
                 </div>
                 <h2 className="text-2xl font-bold">Get Updates</h2>
               </div>
 
-              <p className="text-white/90 mb-6">
+              <p className="text-white/90 mb-6 text-center">
                 Stay in the loop with the latest features, updates, and exclusive early adopter perks.
               </p>
 
-              <div className="space-y-3">
+              <div className="flex flex-col sm:flex-row gap-3 max-w-xl mx-auto">
                 <input
                   type="email"
                   placeholder="Enter your email"
-                  className="w-full px-4 py-3 rounded-lg bg-white/10 backdrop-blur-sm border border-white/20 text-white placeholder-white/60 focus:outline-none focus:ring-2 focus:ring-white/50 transition-all"
+                  className="flex-1 px-4 py-3 rounded-lg bg-white/10 backdrop-blur-sm border border-white/20 text-white placeholder-white/60 focus:outline-none focus:ring-2 focus:ring-white/50 transition-all"
                 />
-                <button className="w-full px-4 py-3 bg-white text-coral-600 font-semibold rounded-lg hover:bg-gray-50 transition-all shadow-lg hover:shadow-xl">
+                <button className="px-6 py-3 bg-white text-coral-600 font-semibold rounded-lg hover:bg-gray-50 transition-all shadow-lg hover:shadow-xl whitespace-nowrap">
                   Subscribe
                 </button>
               </div>
 
-              <p className="text-xs text-white/70 mt-4">
+              <p className="text-xs text-white/70 mt-4 text-center">
                 We respect your privacy. Unsubscribe anytime.
               </p>
-            </motion.div>
-          </div>
+            </div>
+          </motion.div>
 
           {/* Footer */}
           <div className="text-center text-gray-600 mt-12">
