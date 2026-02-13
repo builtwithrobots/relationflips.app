@@ -136,7 +136,7 @@ export function FoundationsGrid({ className = '' }: FoundationsGridProps) {
     : foundations.filter(f => f.category === activeCategory);
 
   return (
-    <section id="foundations" className={`relative py-20 overflow-hidden bg-gray-50 shadow-[0_12px_24px_-6px_rgba(0,0,0,0.06)] ${className}`}>
+    <section id="foundations" className={`py-20 bg-gray-50 shadow-[0_12px_24px_-6px_rgba(0,0,0,0.06)] ${className}`}>
       <Container>
         <motion.div
           initial={{ opacity: 0, y: 20 }}
