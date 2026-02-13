@@ -119,7 +119,7 @@ export function TimelineSection({ className = '' }: TimelineSectionProps) {
   };
 
   return (
-    <section id="test-drive" className={`relative py-20 shadow-[0_12px_24px_-6px_rgba(0,0,0,0.06)] ${className}`}>
+    <section id="test-drive" className={`relative py-20 shadow-[0_12px_24px_-6px_rgba(0,0,0,0.15)] ${className}`}>
       {/* Animated Coral/Peach Background - Same as Hero at 40% opacity */}
       <div className="absolute inset-0 relationflips-bg-coral-peach-animated opacity-40 -z-10 overflow-hidden" />
 
