@@ -137,7 +137,7 @@ async function sendWelcomeEmail(email: string, firstName: string | null) {
                 Questions? Reach us at <a href="mailto:support@relationflips.com" style="color: #2d7d7d; text-decoration: none;">support@relationflips.com</a>
               </p>
               <p style="margin: 0; font-size: 11px; color: #c4c4c4;">
-                This email is sent by the team at <a href="https://relationflips.app" style="color: #2d7d7d; text-decoration: none;">relationflips.app</a>
+                relationflips.com and <a href="https://relationflips.app" style="color: #2d7d7d; text-decoration: none;">relationflips.app</a> are operated by the same company.
               </p>
             </td>
           </tr>

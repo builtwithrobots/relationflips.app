@@ -168,10 +168,11 @@ export function BrandLayout({
                 </Text>
               )}
               <Text style={styles.domainNote}>
-                This email is sent by the team at{' '}
+                relationflips.com and{' '}
                 <Link href={brand.urls.home} style={styles.footerLink}>
                   relationflips.app
-                </Link>
+                </Link>{' '}
+                are operated by the same company.
               </Text>
             </Section>
           </Section>
