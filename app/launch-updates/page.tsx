@@ -13,7 +13,7 @@ import { Container } from '@/components/ui/Container';
 import { Modal } from '@/components/ui/Modal';
 import { FeedbackModal } from '@/components/ui/FeedbackModal';
 import { ScrollToTop } from '@/components/ScrollToTop';
-import { Beaker, TrendingUp, Calendar, Mail, CheckCircle, Circle, HelpCircle, Plus as PlusIcon, Minus as MinusIcon, MessageSquareHeart, Sparkles, Check, SmilePlus } from 'lucide-react';
+import { Beaker, TrendingUp, Calendar, Mail, CheckCircle, Circle, HelpCircle, Plus as PlusIcon, Minus as MinusIcon, MessageSquareHeart, Sparkles, Check, SmilePlus, Loader2 } from 'lucide-react';
 import { Badge } from '@/components/ui/Badge';
 import { Disclosure, DisclosureButton, DisclosurePanel } from '@headlessui/react';
 import { prelaunchFaqs } from '@/components/marketing/faqData';
@@ -38,6 +38,12 @@ export default function LaunchUpdatesPage() {
   const [progress, setProgress] = useState(0);
   const [selectedUpdate, setSelectedUpdate] = useState<Update | null>(null);
   const [showFeedbackModal, setShowFeedbackModal] = useState(false);
+
+  // Newsletter subscription state
+  const [newsletterEmail, setNewsletterEmail] = useState('');
+  const [newsletterLoading, setNewsletterLoading] = useState(false);
+  const [newsletterSuccess, setNewsletterSuccess] = useState(false);
+  const [newsletterError, setNewsletterError] = useState<string | null>(null);
 
   // Check if user is admin
   const isAdmin = user?.publicMetadata?.role === 'admin';
@@ -70,6 +76,52 @@ export default function LaunchUpdatesPage() {
     }, 300);
     return () => clearTimeout(timer);
   }, []);
+
+  // Pre-fill newsletter email from Clerk user
+  useEffect(() => {
+    if (user?.primaryEmailAddress?.emailAddress && !newsletterEmail) {
+      setNewsletterEmail(user.primaryEmailAddress.emailAddress);
+    }
+  }, [user]);
+
+  const handleNewsletterSubscribe = async (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!newsletterEmail || !newsletterEmail.includes('@')) {
+      setNewsletterError('Please enter a valid email address');
+      return;
+    }
+    if (!user) {
+      setNewsletterError('Please sign in to subscribe');
+      return;
+    }
+
+    setNewsletterLoading(true);
+    setNewsletterError(null);
+
+    try {
+      const response = await fetch('/api/newsletter/subscribe', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          email: newsletterEmail,
+          firstName: user.firstName || '',
+          lastName: user.lastName || '',
+        }),
+      });
+
+      const data = await response.json();
+
+      if (!response.ok) {
+        throw new Error(data.error || 'Failed to subscribe');
+      }
+
+      setNewsletterSuccess(true);
+    } catch (err) {
+      setNewsletterError(err instanceof Error ? err.message : 'Something went wrong');
+    } finally {
+      setNewsletterLoading(false);
+    }
+  };
 
   // Updates data with full content for modals
   const updates: Update[] = [
@@ -416,29 +468,64 @@ Stay tuned for the official launch date announcement!`,
             <div className="max-w-3xl mx-auto">
               <div className="flex items-center justify-center gap-3 mb-6">
                 <div className="inline-flex items-center justify-center w-12 h-12 bg-white/20 rounded-xl">
-                  <Mail className="w-6 h-6 text-white" />
+                  {newsletterSuccess ? (
+                    <CheckCircle className="w-6 h-6 text-white" />
+                  ) : (
+                    <Mail className="w-6 h-6 text-white" />
+                  )}
                 </div>
-                <h2 className="text-2xl font-bold">Get Updates</h2>
+                <h2 className="text-2xl font-bold">
+                  {newsletterSuccess ? "You're Subscribed!" : 'Get Updates'}
+                </h2>
               </div>
 
-              <p className="text-white/90 mb-6 text-center">
-                Stay in the loop with the latest features, updates, and exclusive early adopter perks.
-              </p>
+              {newsletterSuccess ? (
+                <p className="text-white/90 text-center">
+                  You'll receive launch updates and exclusive early adopter news at{' '}
+                  <span className="font-semibold">{newsletterEmail}</span>.
+                </p>
+              ) : (
+                <>
+                  <p className="text-white/90 mb-6 text-center">
+                    Stay in the loop with the latest features, updates, and exclusive early adopter perks.
+                  </p>
 
-              <div className="flex flex-col sm:flex-row gap-3 max-w-xl mx-auto">
-                <input
-                  type="email"
-                  placeholder="Enter your email"
-                  className="flex-1 px-4 py-3 rounded-lg bg-white/10 backdrop-blur-sm border border-white/20 text-white placeholder-white/60 focus:outline-none focus:ring-2 focus:ring-white/50 transition-all"
-                />
-                <button className="px-6 py-3 bg-white text-coral-600 font-semibold rounded-lg hover:bg-gray-50 transition-all shadow-lg hover:shadow-xl whitespace-nowrap">
-                  Subscribe
-                </button>
-              </div>
+                  <form onSubmit={handleNewsletterSubscribe} className="flex flex-col sm:flex-row gap-3 max-w-xl mx-auto">
+                    <input
+                      type="email"
+                      value={newsletterEmail}
+                      onChange={(e) => setNewsletterEmail(e.target.value)}
+                      placeholder="Enter your email"
+                      required
+                      className="flex-1 px-4 py-3 rounded-lg bg-white/10 backdrop-blur-sm border border-white/20 text-white placeholder-white/60 focus:outline-none focus:ring-2 focus:ring-white/50 transition-all"
+                    />
+                    <button
+                      type="submit"
+                      disabled={newsletterLoading}
+                      className="px-6 py-3 bg-white text-coral-600 font-semibold rounded-lg hover:bg-gray-50 transition-all shadow-lg hover:shadow-xl whitespace-nowrap disabled:opacity-50 disabled:cursor-not-allowed flex items-center justify-center gap-2"
+                    >
+                      {newsletterLoading ? (
+                        <>
+                          <Loader2 className="w-4 h-4 animate-spin" />
+                          Subscribing...
+                        </>
+                      ) : (
+                        'Subscribe'
+                      )}
+                    </button>
+                  </form>
 
-              <p className="text-xs text-white/70 mt-4 text-center">
-                We respect your privacy. Unsubscribe anytime.
-              </p>
+                  {newsletterError && (
+                    <p className="text-sm text-white/90 bg-white/10 rounded-lg px-4 py-2 mt-3 max-w-xl mx-auto text-center">
+                      {newsletterError}
+                    </p>
+                  )}
+
+                  <p className="text-xs text-white/70 mt-4 text-center">
+                    We respect your privacy. Unsubscribe anytime.
+                  </p>
+                </>
+              )}
             </div>
           </motion.div>
 

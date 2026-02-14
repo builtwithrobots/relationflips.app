@@ -1,121 +1,98 @@
 <!--
   FILE: emails/clerk-verification-template.html
-  PURPOSE: Branded Clerk verification code email template
+  PURPOSE: Branded Clerk verification code email template (Clerk re-* format)
 
   ─── HOW TO USE ──────────────────────────────────────────────
   1. Go to clerk.com/dashboard → Customization → Emails
   2. Click "Verification code" (or whichever template you want)
-  3. Toggle "Custom template" ON
-  4. Paste this entire HTML into the template editor
-  5. Preview and save
+  3. Toggle "Edit template" ON
+  4. Delete the default template
+  5. Paste everything BELOW this comment block into the editor
+  6. Preview and save
 
   ─── CLERK TEMPLATE VARIABLES ────────────────────────────────
-  {{verification_code}}  — The 6-digit OTP code
-  {{app_name}}           — Your app name ("RelationFlips")
-
-  You can also use these in other Clerk templates:
-  {{verification_link}}  — Magic link URL (for magic link templates)
-  {{invitation_link}}    — Invitation URL (for invitation templates)
-  {{reset_password_link}} — Password reset URL
+  {{otp_code}}       — The 6-digit OTP code
+  {{app.name}}       — Your app name ("RelationFlips")
+  {{> app_logo}}     — Your app logo (set in Clerk dashboard)
+  {{requested_from}} — IP / device info
+  {{requested_at}}   — Timestamp of request
   ─────────────────────────────────────────────────────────────
 -->
-<!DOCTYPE html>
-<html lang="en">
-<head>
-  <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Verify your email — RelationFlips</title>
-</head>
-<body style="margin: 0; padding: 0; background-color: #f5f5f5; font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif; color: #333333;">
-  <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="background-color: #f5f5f5; padding: 40px 16px;">
-    <tr>
-      <td align="center">
-        <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="max-width: 560px; background-color: #ffffff; border-radius: 12px; overflow: hidden; box-shadow: 0 2px 8px rgba(0,0,0,0.06);">
+<re-html>
+<re-head>
+    <re-title>
+        {{otp_code}} is your RelationFlips verification code
+    </re-title>
+</re-head>
+<re-body background-color="#f5f5f5" padding="40px 16px">
+    <re-preheader>
+        Your RelationFlips verification code
+    </re-preheader>
 
-          <!-- ═══════════════════════════════════════════ -->
-          <!-- HEADER — Coral gradient                    -->
-          <!-- ═══════════════════════════════════════════ -->
-          <tr>
-            <td style="background: linear-gradient(135deg, #ff6f61 0%, #ff8a82 50%, #ffd9c0 100%); padding: 40px 32px; text-align: center;">
-              <h1 style="margin: 0; font-size: 28px; font-weight: 700; color: #ffffff; letter-spacing: -0.5px;">
-                RelationFlips
-              </h1>
-              <p style="margin: 8px 0 0; font-size: 14px; color: rgba(255,255,255,0.9); font-weight: 400;">
-                Transform Your Relationships One Card at a Time
-              </p>
-            </td>
-          </tr>
+    <!-- ═══════════════════════════════════════════ -->
+    <!-- HEADER — Coral brand bar                   -->
+    <!-- ═══════════════════════════════════════════ -->
+    <re-header padding="40px 32px" background-color="#ff6f61">
+        <re-text font-size="28px" font-weight="bold" color="#ffffff" align="center" margin="0">
+            RelationFlips
+        </re-text>
+        <re-text font-size="14px" color="#ffffff" align="center" margin="8px 0 0 0">
+            Transform Your Relationships One Card at a Time
+        </re-text>
+    </re-header>
 
-          <!-- ═══════════════════════════════════════════ -->
-          <!-- BODY                                       -->
-          <!-- ═══════════════════════════════════════════ -->
-          <tr>
-            <td style="padding: 36px 32px 24px;">
-              <h2 style="margin: 0 0 16px; font-size: 22px; font-weight: 600; color: #333333;">
+    <!-- ═══════════════════════════════════════════ -->
+    <!-- BODY                                       -->
+    <!-- ═══════════════════════════════════════════ -->
+    <re-main background-color="#ffffff" border-radius="0px">
+        <re-block padding="36px 32px 32px 32px" background-color="#ffffff" align="left">
+            <re-heading margin="0 0 16px 0" level="h2" align="left" color="#333333">
                 Verify your email
-              </h2>
-              <p style="margin: 0 0 24px; font-size: 15px; line-height: 1.6; color: #525252;">
+            </re-heading>
+            <re-text margin="0 0 24px 0" font-size="15px" color="#525252">
                 Enter the code below to verify your email address and get started with RelationFlips.
-              </p>
+            </re-text>
 
-              <!-- Verification Code Box -->
-              <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="margin-bottom: 24px;">
-                <tr>
-                  <td align="center">
-                    <table role="presentation" cellpadding="0" cellspacing="0" style="background-color: #fff5f4; border-radius: 10px; border: 1px dashed #ff6f61;">
-                      <tr>
-                        <td style="padding: 20px 40px;">
-                          <p style="margin: 0 0 4px; font-size: 12px; font-weight: 600; text-transform: uppercase; letter-spacing: 1px; color: #ff6f61; text-align: center;">
-                            Your verification code
-                          </p>
-                          <p style="margin: 0; font-size: 36px; font-weight: 700; letter-spacing: 8px; color: #333333; text-align: center; font-family: 'SF Mono', 'Fira Code', 'Courier New', monospace;">
-                            {{verification_code}}
-                          </p>
-                        </td>
-                      </tr>
-                    </table>
-                  </td>
-                </tr>
-              </table>
+            <!-- Code label -->
+            <re-text font-size="11px" font-weight="bold" color="#ff6f61" align="center" margin="0 0 4px 0">
+                YOUR VERIFICATION CODE
+            </re-text>
 
-              <p style="margin: 0 0 8px; font-size: 14px; line-height: 1.6; color: #737373; text-align: center;">
+            <!-- The OTP code -->
+            <re-text font-size="40px" font-weight="bold" color="#333333" align="center" margin="0 0 24px 0">
+                {{otp_code}}
+            </re-text>
+
+            <re-text margin="0 0 8px 0" font-size="14px" color="#737373" align="center">
                 This code expires in 10 minutes.
-              </p>
-              <p style="margin: 0; font-size: 14px; line-height: 1.6; color: #737373; text-align: center;">
-                If you didn't request this, you can safely ignore this email.
-              </p>
-            </td>
-          </tr>
+            </re-text>
+            <re-text margin="0 0 0 0" font-size="14px" color="#737373" align="center">
+                To protect your account, do not share this code.
+            </re-text>
 
-          <!-- ═══════════════════════════════════════════ -->
-          <!-- DIVIDER                                    -->
-          <!-- ═══════════════════════════════════════════ -->
-          <tr>
-            <td style="padding: 0 32px;">
-              <hr style="border: none; border-top: 1px solid #e5e5e5; margin: 0;" />
-            </td>
-          </tr>
+            <!-- Didn't request this -->
+            <re-text margin="40px 0 0 0" font-size="14px" font-weight="bold" color="#333333">
+                Didn't request this?
+            </re-text>
+            <re-text margin="4px 0 0 0" font-size="14px" color="#525252">
+                This code was requested from <b>{{requested_from}}</b> at <b>{{requested_at}}</b>. If you didn't make this request, you can safely ignore this email.
+            </re-text>
+        </re-block>
 
-          <!-- ═══════════════════════════════════════════ -->
-          <!-- FOOTER                                     -->
-          <!-- ═══════════════════════════════════════════ -->
-          <tr>
-            <td style="padding: 24px 32px 32px; text-align: center;">
-              <p style="margin: 0 0 8px; font-size: 13px; color: #a3a3a3;">
+        <!-- ═══════════════════════════════════════════ -->
+        <!-- FOOTER                                     -->
+        <!-- ═══════════════════════════════════════════ -->
+        <re-block padding="24px 32px 32px 32px" background-color="#fafafa" align="center">
+            <re-text font-size="13px" color="#a3a3a3" align="center" margin="0 0 8px 0">
                 RelationFlips™ — Psychology-backed relationship intelligence
-              </p>
-              <p style="margin: 0 0 8px; font-size: 12px; color: #a3a3a3;">
-                Questions? <a href="mailto:support@relationflips.com" style="color: #2d7d7d; text-decoration: none;">support@relationflips.com</a>
-              </p>
-              <p style="margin: 0; font-size: 11px; color: #c4c4c4;">
-                &#x1F4A1; We are relationflips.com and <a href="https://relationflips.app" style="color: #2d7d7d; text-decoration: none;"><b>relationflips.app</b></a> — we use both for RelationFlips&#x2122;
-              </p>
-            </td>
-          </tr>
-
-        </table>
-      </td>
-    </tr>
-  </table>
-</body>
-</html>
+            </re-text>
+            <re-text font-size="12px" color="#a3a3a3" align="center" margin="0 0 8px 0">
+                Questions? support@relationflips.com
+            </re-text>
+            <re-text font-size="11px" color="#c4c4c4" align="center" margin="0">
+                💡 We are relationflips.com and relationflips.app — we use both for RelationFlips™
+            </re-text>
+        </re-block>
+    </re-main>
+</re-body>
+</re-html>
