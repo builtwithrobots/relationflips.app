@@ -36,6 +36,14 @@ export const authLimiter = new Ratelimit({
   prefix: 'ratelimit:auth',
 });
 
+// Feedback limiter: 3 submissions per 24 hours
+export const feedbackLimiter = new Ratelimit({
+  redis,
+  limiter: Ratelimit.slidingWindow(3, '24 h'),
+  analytics: true,
+  prefix: 'ratelimit:feedback',
+});
+
 // Helper function to check rate limit
 export async function checkRateLimit(
   identifier: string,
