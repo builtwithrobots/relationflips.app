@@ -12,7 +12,7 @@
 import { Container } from '@/components/ui/Container';
 import { Modal } from '@/components/ui/Modal';
 import { ScrollToTop } from '@/components/ScrollToTop';
-import { Beaker, TrendingUp, Calendar, Mail, CheckCircle, Circle, HelpCircle, Plus as PlusIcon, Minus as MinusIcon, MessageSquareHeart, Sparkles, Check } from 'lucide-react';
+import { Beaker, TrendingUp, Calendar, Mail, CheckCircle, Circle, HelpCircle, Plus as PlusIcon, Minus as MinusIcon, MessageSquareHeart, Sparkles, Check, SmilePlus } from 'lucide-react';
 import { Badge } from '@/components/ui/Badge';
 import { Disclosure, DisclosureButton, DisclosurePanel } from '@headlessui/react';
 import { prelaunchFaqs } from '@/components/marketing/faqData';
@@ -36,6 +36,7 @@ export default function LaunchUpdatesPage() {
   const [loading, setLoading] = useState(true);
   const [progress, setProgress] = useState(0);
   const [selectedUpdate, setSelectedUpdate] = useState<Update | null>(null);
+  const [showFeedbackModal, setShowFeedbackModal] = useState(false);
 
   // Check if user is admin
   const isAdmin = user?.publicMetadata?.role === 'admin';
@@ -212,6 +213,21 @@ Stay tuned for the official launch date announcement!`,
                   transition={{ delay: 0.2 }}
                   className="relative bg-gradient-to-br from-coral-50 to-peach-50 rounded-xl p-6 border-2 border-coral-300 hover:shadow-xl transition-all"
                 >
+                  {/* Feedback Icon - Upper Right */}
+                  <button
+                    onClick={() => setShowFeedbackModal(true)}
+                    className="absolute top-3 right-3 flex flex-col items-center gap-1 group z-10"
+                  >
+                    <motion.div
+                      animate={{ scale: [1, 1.08, 1], opacity: [0.85, 1, 0.85] }}
+                      transition={{ duration: 2.5, repeat: Infinity, ease: 'easeInOut' }}
+                      className="relative flex items-center justify-center w-10 h-10 rounded-full bg-white/80 border border-coral-200 shadow-sm group-hover:shadow-md group-hover:border-coral-400 transition-all"
+                    >
+                      <SmilePlus className="w-5 h-5 text-coral-500" />
+                    </motion.div>
+                    <span className="text-[10px] font-medium text-coral-400 tracking-wide">feedback</span>
+                  </button>
+
                   {/* Badge */}
                   <div className="absolute -top-3 left-1/2 -translate-x-1/2">
                     <Badge variant="coral" size="md">Early Adopter Access</Badge>
@@ -458,6 +474,22 @@ Stay tuned for the official launch date announcement!`,
           }}
         />
       )}
+
+      {/* Feedback Modal */}
+      <Modal
+        open={showFeedbackModal}
+        onClose={() => setShowFeedbackModal(false)}
+        variant="info"
+        size="md"
+        title="Share Your Feedback"
+        description={"We'd love to hear from you! This feature is coming soon.\n\nAs an early adopter, your feedback helps shape RelationFlips™. We're building a feedback form that will let you:\n\n• Rate your experience with the sandbox\n• Suggest new features or improvements\n• Report any issues you encounter\n• Share what you love about RelationFlips™\n\nStay tuned — this will be live shortly!"}
+        showCloseButton={true}
+        primaryAction={{
+          label: 'Got It',
+          onClick: () => setShowFeedbackModal(false),
+          variant: 'coral',
+        }}
+      />
 
       {/* Scroll to Top Button */}
       <ScrollToTop />
