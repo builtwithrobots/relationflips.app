@@ -10,7 +10,8 @@
 import { Container } from '@/components/ui/Container';
 import { Modal } from '@/components/ui/Modal';
 import { ScrollToTop } from '@/components/ScrollToTop';
-import { Beaker, TrendingUp, Calendar, Mail, CheckCircle, Circle, HelpCircle, Plus as PlusIcon, Minus as MinusIcon } from 'lucide-react';
+import { Beaker, TrendingUp, Calendar, Mail, CheckCircle, Circle, HelpCircle, Plus as PlusIcon, Minus as MinusIcon, Heart, Sparkles, Check } from 'lucide-react';
+import { Badge } from '@/components/ui/Badge';
 import { Disclosure, DisclosureButton, DisclosurePanel } from '@headlessui/react';
 import { prelaunchFaqs } from '@/components/marketing/faqData';
 import { useUser } from '@clerk/nextjs';
@@ -136,6 +137,21 @@ Stay tuned for the official launch date announcement!`,
     },
   ];
 
+  // Product features
+  const standardFeatures = [
+    '1,500+ conversation prompts',
+    'FlipSession™ beta access',
+    'Lifetime access to all updates',
+    'Anti-stale algorithm',
+  ];
+
+  const plusFeatures = [
+    'Everything in Standard',
+    'AI InsightEngine™ analysis',
+    'Real-time pattern identification',
+    'Personalized growth recommendations',
+  ];
+
   return (
     <main className="min-h-screen bg-gradient-to-br from-coral-50 via-peach-50 to-white">
       <Container className="py-12 md:py-16">
@@ -152,51 +168,111 @@ Stay tuned for the official launch date announcement!`,
 
           {/* Top Row: Sandbox + Launch Progress */}
           <div className="grid grid-cols-1 lg:grid-cols-2 gap-6 mb-6">
-            {/* 1. Sandbox Container */}
+            {/* 1. Product Showcase - Two Cards */}
             <motion.div
               initial={{ opacity: 0, y: 20 }}
               animate={{ opacity: 1, y: 0 }}
               transition={{ delay: 0.1 }}
-              className="bg-white rounded-2xl shadow-lg border border-gray-200 p-8 flex flex-col items-center justify-center min-h-[280px]"
+              className="bg-white rounded-2xl shadow-lg border border-gray-200 p-6"
             >
-              <div className="text-center mb-6">
-                <h2 className="text-2xl font-bold text-gray-900 mb-4">
-                  Sandbox
-                </h2>
-                <div className="inline-flex items-center justify-center w-16 h-16 bg-gradient-to-br from-purple-500 to-indigo-600 rounded-2xl mb-4">
-                  <Beaker className="w-8 h-8 text-white" />
-                </div>
-                <h3 className="text-xl font-semibold text-gray-800 mb-2">
-                  FlipSession™ Beta
-                </h3>
-                <p className="text-gray-600 text-sm">
-                  {isEarlyAdopter
-                    ? 'Test our AI-powered relationship insights in a safe environment'
-                    : 'Join early adopters to unlock exclusive beta access'}
-                </p>
-              </div>
+              <h2 className="text-2xl font-bold text-gray-900 mb-6 text-center">
+                Our Products
+              </h2>
 
-              {!loading && (
-                <>
-                  {isEarlyAdopter || isAdmin ? (
-                    <Link
-                      href="/flipsession-beta"
-                      className="group inline-flex items-center gap-3 px-8 py-4 bg-gradient-to-r from-purple-500 to-indigo-600 text-white rounded-xl shadow-lg hover:shadow-xl transition-all duration-300 hover:scale-105 font-semibold text-lg"
-                    >
-                      <Beaker className="w-5 h-5 group-hover:rotate-12 transition-transform duration-300" />
-                      Try FlipSession
-                    </Link>
-                  ) : (
-                    <Link
-                      href="/waitlist#join"
-                      className="inline-flex flex-col items-center px-8 py-4 bg-gradient-to-r from-coral-500 to-coral-600 text-white rounded-xl shadow-lg hover:shadow-xl transition-all duration-300 hover:scale-105 font-semibold"
-                    >
-                      <span className="text-sm opacity-90">Become an</span>
-                      <span className="text-lg">Early Adopter</span>
-                    </Link>
+              <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                {/* LEFT CARD: RelationFlips™ Standard */}
+                <motion.div
+                  initial={{ opacity: 0, x: -20 }}
+                  animate={{ opacity: 1, x: 0 }}
+                  transition={{ delay: 0.2 }}
+                  className="relative bg-gradient-to-br from-coral-50 to-peach-50 rounded-xl p-6 border-2 border-coral-300 hover:shadow-xl transition-all"
+                >
+                  {/* Badge */}
+                  <div className="absolute -top-3 left-1/2 -translate-x-1/2">
+                    <Badge variant="coral" size="md">Early Adopter Access</Badge>
+                  </div>
+
+                  {/* Icon & Title */}
+                  <div className="mt-2 mb-4 text-center">
+                    <div className="inline-flex items-center justify-center w-14 h-14 bg-gradient-to-br from-coral-500 to-coral-600 rounded-xl mb-3">
+                      <Heart className="w-7 h-7 text-white" />
+                    </div>
+                    <h3 className="text-xl font-bold text-gray-900">RelationFlips™ Standard</h3>
+                    <p className="text-sm text-coral-600 font-medium mt-1">$24.99 • Lifetime Access</p>
+                  </div>
+
+                  {/* Features */}
+                  <ul className="space-y-2 mb-6">
+                    {standardFeatures.map((feature, i) => (
+                      <li key={i} className="flex items-start gap-2">
+                        <Check className="w-4 h-4 text-coral-500 flex-shrink-0 mt-0.5" />
+                        <span className="text-sm text-gray-700">{feature}</span>
+                      </li>
+                    ))}
+                  </ul>
+
+                  {/* Conditional Button */}
+                  {!loading && (
+                    <>
+                      {isEarlyAdopter || isAdmin ? (
+                        <Link
+                          href="/flipsession-beta"
+                          className="block w-full px-6 py-3 bg-gradient-to-r from-coral-500 to-coral-600 text-white rounded-lg shadow-lg hover:shadow-xl hover:from-coral-600 hover:to-coral-700 transition-all duration-300 hover:scale-105 font-semibold text-center"
+                        >
+                          Try RelationFlips Standard
+                        </Link>
+                      ) : (
+                        <Link
+                          href="/waitlist#join"
+                          className="block w-full px-6 py-3 bg-white border-2 border-coral-500 text-coral-600 rounded-lg hover:bg-coral-50 transition-all duration-300 font-semibold text-center"
+                        >
+                          Become an Early Adopter
+                        </Link>
+                      )}
+                    </>
                   )}
-                </>
-              )}
+                </motion.div>
+
+                {/* RIGHT CARD: RelationFlips™ Plus */}
+                <motion.div
+                  initial={{ opacity: 0, x: 20 }}
+                  animate={{ opacity: 1, x: 0 }}
+                  transition={{ delay: 0.3 }}
+                  className="relative bg-gray-50 rounded-xl p-6 border-2 border-gray-200 opacity-70"
+                >
+                  {/* Badge */}
+                  <div className="absolute -top-3 left-1/2 -translate-x-1/2">
+                    <Badge variant="gray" size="md">Beta in Development</Badge>
+                  </div>
+
+                  {/* Icon & Title */}
+                  <div className="mt-2 mb-4 text-center">
+                    <div className="inline-flex items-center justify-center w-14 h-14 bg-gray-300 rounded-xl mb-3">
+                      <Sparkles className="w-7 h-7 text-gray-500" />
+                    </div>
+                    <h3 className="text-xl font-bold text-gray-600">RelationFlips™ Plus</h3>
+                    <p className="text-sm text-gray-500 font-medium mt-1">$19.99/mo • Requires Standard</p>
+                  </div>
+
+                  {/* Features */}
+                  <ul className="space-y-2 mb-6">
+                    {plusFeatures.map((feature, i) => (
+                      <li key={i} className="flex items-start gap-2">
+                        <Check className="w-4 h-4 text-gray-400 flex-shrink-0 mt-0.5" />
+                        <span className="text-sm text-gray-600">{feature}</span>
+                      </li>
+                    ))}
+                  </ul>
+
+                  {/* Disabled Button */}
+                  <button
+                    disabled
+                    className="block w-full px-6 py-3 bg-gray-300 text-gray-500 rounded-lg cursor-not-allowed font-semibold text-center"
+                  >
+                    Coming Soon
+                  </button>
+                </motion.div>
+              </div>
             </motion.div>
 
             {/* 2. Launch Progress Container */}
