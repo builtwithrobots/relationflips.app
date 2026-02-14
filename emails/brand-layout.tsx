@@ -39,7 +39,7 @@ export const brand = {
     primary: "'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif",
   },
   urls: {
-    home: 'https://relationflips.com',
+    home: 'https://relationflips.app',
     play: 'https://relationflips.com/play',
     support: 'mailto:support@relationflips.com',
     unsubscribe: '{{{RESEND_UNSUBSCRIBE_URL}}}',
@@ -108,6 +108,11 @@ const styles = {
     fontSize: '11px',
     color: brand.colors.textFaint,
   } as React.CSSProperties,
+  domainNote: {
+    margin: '8px 0 0',
+    fontSize: '11px',
+    color: '#c4c4c4',
+  } as React.CSSProperties,
 };
 
 // ─── Layout Component ───────────────────────────────────────
@@ -162,6 +167,12 @@ export function BrandLayout({
                   from future emails
                 </Text>
               )}
+              <Text style={styles.domainNote}>
+                This email is sent by the team at{' '}
+                <Link href={brand.urls.home} style={styles.footerLink}>
+                  relationflips.app
+                </Link>
+              </Text>
             </Section>
           </Section>
         </Container>
