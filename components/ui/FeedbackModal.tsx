@@ -68,7 +68,7 @@ export function FeedbackModal({ open, onClose }: FeedbackModalProps) {
           message: message.trim(),
           category: selectedCategory || 'General',
           userEmail: user?.primaryEmailAddress?.emailAddress,
-          userName: user?.fullName || user?.firstName || 'Anonymous',
+          userName: user?.fullName || user?.firstName || user?.primaryEmailAddress?.emailAddress?.split('@')[0] || 'Anonymous',
         }),
       });
 
