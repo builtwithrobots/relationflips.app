@@ -141,6 +141,7 @@ const isUserApiRoute = createRouteMatcher([
   '/api/user/status',
   '/api/checkout/(.*)',
   '/api/trial/(.*)',
+  '/api/feedback/submit', // User feedback submission
   '/api/admin/fix-early-adopter', // Temporary fix for webhook failures
   '/api/sessions/create-standard', // Sandbox session creation for early adopters
   '/api/questions/sandbox', // Sandbox question loading for early adopters
