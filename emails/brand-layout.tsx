@@ -168,11 +168,11 @@ export function BrandLayout({
                 </Text>
               )}
               <Text style={styles.domainNote}>
-                relationflips.com and{' '}
-                <Link href={brand.urls.home} style={styles.footerLink}>
+                💡 relationflips.com and{' '}
+                <Link href={brand.urls.home} style={{ ...styles.footerLink, fontWeight: '700' }}>
                   relationflips.app
                 </Link>{' '}
-                are operated by the same company.
+                are both us — we use both for RelationFlips™
               </Text>
             </Section>
           </Section>
