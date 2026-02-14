@@ -1,8 +1,9 @@
 // File: middleware.ts
 // Created: 2024-12-16
-// Version: 2.3.0
-// Last Version: 2.2.0
+// Version: 2.4.0
+// Last Version: 2.3.0
 // RelationFlips™ - Pre-Release Admin-Only Middleware
+// CHANGES v2.4.0: Use Clerk session claims for admin check (fast), Supabase as fallback
 // CHANGES v2.3.0: Allow authenticated users to access early adopter routes (/flipsession-beta)
 // CHANGES v2.2.0: Allow authenticated users to access user API routes (/api/user/*, /api/checkout/*, /api/trial/*)
 // CHANGES v2.1.0: Fixed admin check to use Supabase instead of broken Clerk JWT template
@@ -29,8 +30,15 @@ const getSupabase = () => {
   return createClient(url, key);
 };
 
-// Check if user is admin from Supabase (more reliable than JWT templates)
-async function checkIsAdmin(userId: string): Promise<boolean> {
+// Check if user is admin - uses Clerk session claims first (fast), Supabase as fallback
+async function checkIsAdmin(userId: string, sessionClaims?: Record<string, unknown> | null): Promise<boolean> {
+  // 1. Check Clerk session claims first (no DB round-trip, matches auth-helpers.ts)
+  if (sessionClaims?.user_role === 'admin') {
+    console.log('✅ Middleware: Admin confirmed via session claims');
+    return true;
+  }
+
+  // 2. Fallback to Supabase profiles table
   try {
     const supabase = getSupabase();
     if (!supabase) return false;
@@ -46,7 +54,12 @@ async function checkIsAdmin(userId: string): Promise<boolean> {
       return false;
     }
 
-    return user.role === 'admin';
+    if (user.role === 'admin') {
+      console.log('✅ Middleware: Admin confirmed via Supabase fallback');
+      return true;
+    }
+
+    return false;
   } catch (error) {
     console.error('❌ Middleware: Error checking admin status:', error);
     return false;
@@ -142,7 +155,7 @@ export default clerkMiddleware(async (auth, request) => {
   if (ipCheck) return ipCheck;
 
   // THEN: Continue with Clerk authentication
-  const { userId } = await auth();
+  const { userId, sessionClaims } = await auth();
   const pathname = request.nextUrl.pathname;
 
   // Allow public routes (no auth required)
@@ -154,8 +167,8 @@ export default clerkMiddleware(async (auth, request) => {
         return NextResponse.redirect(new URL('/waitlist', request.url));
       }
 
-      // Check if user is admin (from Supabase, not JWT template)
-      const isAdmin = await checkIsAdmin(userId);
+      // Check if user is admin (session claims first, Supabase fallback)
+      const isAdmin = await checkIsAdmin(userId, sessionClaims);
 
       // Non-admin authenticated user → redirect to /waitlist
       if (!isAdmin) {
@@ -224,8 +237,8 @@ export default clerkMiddleware(async (auth, request) => {
     return NextResponse.redirect(signInUrl);
   }
 
-  // For all other routes, check if user is admin (from Supabase)
-  const isAdmin = await checkIsAdmin(userId);
+  // For all other routes, check if user is admin (session claims first, Supabase fallback)
+  const isAdmin = await checkIsAdmin(userId, sessionClaims);
 
   console.log('🔍 Middleware Admin Check:', {
     userId,
