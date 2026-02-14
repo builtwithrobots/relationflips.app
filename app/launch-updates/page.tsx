@@ -11,6 +11,7 @@
 
 import { Container } from '@/components/ui/Container';
 import { Modal } from '@/components/ui/Modal';
+import { FeedbackModal } from '@/components/ui/FeedbackModal';
 import { ScrollToTop } from '@/components/ScrollToTop';
 import { Beaker, TrendingUp, Calendar, Mail, CheckCircle, Circle, HelpCircle, Plus as PlusIcon, Minus as MinusIcon, MessageSquareHeart, Sparkles, Check, SmilePlus } from 'lucide-react';
 import { Badge } from '@/components/ui/Badge';
@@ -476,19 +477,9 @@ Stay tuned for the official launch date announcement!`,
       )}
 
       {/* Feedback Modal */}
-      <Modal
+      <FeedbackModal
         open={showFeedbackModal}
         onClose={() => setShowFeedbackModal(false)}
-        variant="info"
-        size="md"
-        title="Share Your Feedback"
-        description={"We'd love to hear from you! This feature is coming soon.\n\nAs an early adopter, your feedback helps shape RelationFlips™. We're building a feedback form that will let you:\n\n• Rate your experience with the sandbox\n• Suggest new features or improvements\n• Report any issues you encounter\n• Share what you love about RelationFlips™\n\nStay tuned — this will be live shortly!"}
-        showCloseButton={true}
-        primaryAction={{
-          label: 'Got It',
-          onClick: () => setShowFeedbackModal(false),
-          variant: 'coral',
-        }}
       />
 
       {/* Scroll to Top Button */}
