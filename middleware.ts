@@ -145,6 +145,7 @@ const isUserApiRoute = createRouteMatcher([
   '/api/admin/fix-early-adopter', // Temporary fix for webhook failures
   '/api/sessions/create-standard', // Sandbox session creation for early adopters
   '/api/questions/sandbox', // Sandbox question loading for early adopters
+  '/api/newsletter/subscribe', // Newsletter opt-in from /launch-updates
 ]);
 
 // All other routes require admin access during pre-release
