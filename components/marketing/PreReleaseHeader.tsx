@@ -13,7 +13,7 @@ import { createPortal } from 'react-dom';
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
 import { SignInButton, SignUpButton, UserButton, SignedIn, SignedOut } from '@clerk/nextjs';
-import { X, User, Menu } from 'lucide-react';
+import { Bell, X, User, Menu } from 'lucide-react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { Logo } from '@/components/brand/Logo';
 import { useEarlyAdopterStatus } from '@/hooks/useEarlyAdopterStatus';
@@ -206,34 +206,46 @@ export function PreReleaseHeader({ isAdmin = false }: PreReleaseHeaderProps) {
               {/* Navigation Links */}
               <nav className="px-6 py-8 space-y-1">
                 <Link
-                  href="/waitlist#problem"
+                  href={`${linkPrefix}#problem`}
                   onClick={() => setIsMobileMenuOpen(false)}
                   className="block w-full text-left px-4 py-3 text-base font-semibold text-gray-700 hover:text-coral-600 hover:bg-coral-50 rounded-lg transition-colors"
                 >
                   Why RelationFlips?
                 </Link>
-                {isLaunchUpdatesPage && (
-                  <>
-                    <button
-                      onClick={() => {
-                        setIsMobileMenuOpen(false);
-                        scrollToSection('updates');
-                      }}
-                      className="w-full text-left px-4 py-3 text-base font-semibold text-gray-700 hover:text-coral-600 hover:bg-coral-50 rounded-lg transition-colors"
-                    >
-                      Updates
-                    </button>
-                    <button
-                      onClick={() => {
-                        setIsMobileMenuOpen(false);
-                        scrollToSection('faq');
-                      }}
-                      className="w-full text-left px-4 py-3 text-base font-semibold text-gray-700 hover:text-coral-600 hover:bg-coral-50 rounded-lg transition-colors"
-                    >
-                      FAQ
-                    </button>
-                  </>
-                )}
+                <Link
+                  href={`${linkPrefix}#comparison`}
+                  onClick={() => setIsMobileMenuOpen(false)}
+                  className="block w-full text-left px-4 py-3 text-base font-semibold text-gray-700 hover:text-coral-600 hover:bg-coral-50 rounded-lg transition-colors"
+                >
+                  Features
+                </Link>
+                <Link
+                  href={`${linkPrefix}#test-drive`}
+                  onClick={() => setIsMobileMenuOpen(false)}
+                  className="block w-full text-left px-4 py-3 text-base font-semibold text-gray-700 hover:text-coral-600 hover:bg-coral-50 rounded-lg transition-colors"
+                >
+                  Test Drive
+                </Link>
+                <Link
+                  href={`${linkPrefix}#cta`}
+                  onClick={() => setIsMobileMenuOpen(false)}
+                  className="block w-full text-left px-4 py-3 text-base font-semibold text-gray-700 hover:text-coral-600 hover:bg-coral-50 rounded-lg transition-colors"
+                >
+                  Pricing
+                </Link>
+                <Link
+                  href={`${linkPrefix}#faq`}
+                  onClick={() => setIsMobileMenuOpen(false)}
+                  className="block w-full text-left px-4 py-3 text-base font-semibold text-gray-700 hover:text-coral-600 hover:bg-coral-50 rounded-lg transition-colors"
+                >
+                  FAQ
+                </Link>
+                <button
+                  onClick={handleAboutClick}
+                  className="w-full text-left px-4 py-3 text-base font-semibold text-gray-700 hover:text-coral-600 hover:bg-coral-50 rounded-lg transition-colors"
+                >
+                  About
+                </button>
               </nav>
 
               {/* Auth Section */}
@@ -251,6 +263,19 @@ export function PreReleaseHeader({ isAdmin = false }: PreReleaseHeaderProps) {
                     </button>
                   </SignUpButton>
                 </SignedOut>
+
+                <SignedIn>
+                  {!earlyAdopterLoading && (isEarlyAdopter || isAdmin) && (
+                    <Link
+                      href="/launch-updates"
+                      onClick={() => setIsMobileMenuOpen(false)}
+                      className="flex items-center justify-center gap-2 w-full px-4 py-3 text-base font-semibold text-white bg-coral-500 hover:bg-coral-600 rounded-lg shadow-md hover:shadow-lg transition-all"
+                    >
+                      <Bell className="w-5 h-5" />
+                      <span>Updates</span>
+                    </Link>
+                  )}
+                </SignedIn>
               </div>
             </motion.div>
           </>
@@ -275,35 +300,41 @@ export function PreReleaseHeader({ isAdmin = false }: PreReleaseHeaderProps) {
           {/* Center Navigation - Hidden on mobile */}
           <nav className="hidden lg:flex items-center gap-6">
             <Link
-              href="/waitlist#problem"
+              href={`${linkPrefix}#problem`}
               className="text-sm font-semibold text-gray-700 hover:text-coral-600 transition-colors"
             >
               Why RelationFlips?
             </Link>
-            {isLaunchUpdatesPage && (
-              <>
-                <Link
-                  href="#updates"
-                  onClick={(e) => {
-                    e.preventDefault();
-                    scrollToSection('updates');
-                  }}
-                  className="text-sm font-semibold text-gray-700 hover:text-coral-600 transition-colors"
-                >
-                  Updates
-                </Link>
-                <Link
-                  href="#faq"
-                  onClick={(e) => {
-                    e.preventDefault();
-                    scrollToSection('faq');
-                  }}
-                  className="text-sm font-semibold text-gray-700 hover:text-coral-600 transition-colors"
-                >
-                  FAQ
-                </Link>
-              </>
-            )}
+            <Link
+              href={`${linkPrefix}#comparison`}
+              className="text-sm font-semibold text-gray-700 hover:text-coral-600 transition-colors"
+            >
+              Features
+            </Link>
+            <Link
+              href={`${linkPrefix}#test-drive`}
+              className="text-sm font-semibold text-gray-700 hover:text-coral-600 transition-colors"
+            >
+              Test Drive
+            </Link>
+            <Link
+              href={`${linkPrefix}#cta`}
+              className="text-sm font-semibold text-gray-700 hover:text-coral-600 transition-colors"
+            >
+              Pricing
+            </Link>
+            <Link
+              href={`${linkPrefix}#faq`}
+              className="text-sm font-semibold text-gray-700 hover:text-coral-600 transition-colors"
+            >
+              FAQ
+            </Link>
+            <button
+              onClick={() => setIsAboutModalOpen(true)}
+              className="text-sm font-semibold text-gray-700 hover:text-coral-600 transition-colors"
+            >
+              About
+            </button>
           </nav>
 
           {/* Right Side - Auth Buttons & Mobile Menu */}
@@ -319,6 +350,31 @@ export function PreReleaseHeader({ isAdmin = false }: PreReleaseHeaderProps) {
 
             {/* Desktop Auth Buttons - Hidden on mobile */}
             <div className="hidden lg:flex items-center gap-4">
+              {/* Updates Button - Shows for signed-in early adopters and admins */}
+              <SignedIn>
+              {!earlyAdopterLoading && (isEarlyAdopter || isAdmin) && (
+                <Link
+                  href="/launch-updates"
+                  className="flex items-center gap-2 px-4 py-2 text-sm font-semibold text-white bg-coral-500 hover:bg-coral-600 rounded-lg shadow-md hover:shadow-lg transition-all"
+                >
+                  <motion.div
+                    animate={{
+                      rotate: [0, -10, 10, -10, 10, 0],
+                    }}
+                    transition={{
+                      duration: 0.5,
+                      repeat: Infinity,
+                      repeatDelay: 3,
+                      ease: "easeInOut",
+                    }}
+                  >
+                    <Bell className="w-4 h-4" />
+                  </motion.div>
+                  <span className="hidden sm:inline">Updates</span>
+                </Link>
+              )}
+            </SignedIn>
+
             <SignedOut>
               <SignInButton mode="modal">
                 <button className="px-4 py-2 text-sm font-semibold text-gray-700 hover:text-coral-600 transition-colors">
