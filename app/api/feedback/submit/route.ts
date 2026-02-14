@@ -85,8 +85,8 @@ export async function POST(request: NextRequest) {
     // Send notification email to support
     try {
       await resend.emails.send({
-        from: 'RelationFlips Feedback <notifications@relationflips.app>',
-        to: 'support@relationflips.app',
+        from: 'RelationFlips Feedback <notifications@relationflips.com>',
+        to: 'support@relationflips.com',
         subject: `New Feedback: ${category || 'General'} — from ${userName || 'Anonymous'}`,
         html: `
           <h2>New Feedback Received</h2>

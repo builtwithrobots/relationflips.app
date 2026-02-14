@@ -216,7 +216,7 @@ export function FeedbackModal({ open, onClose }: FeedbackModalProps) {
                   </Button>
 
                   <p className="text-[11px] text-gray-400 text-center mt-3">
-                    Feedback is sent to our team at support@relationflips.app
+                    Feedback is sent to our team at support@relationflips.com
                   </p>
                 </motion.div>
               ) : (
