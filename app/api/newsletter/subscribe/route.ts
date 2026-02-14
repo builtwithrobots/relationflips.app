@@ -15,12 +15,10 @@ interface SubscribeRequest {
   email: string;
   firstName?: string;
   lastName?: string;
-  clerkUserId: string;
 }
 
 export async function POST(request: NextRequest) {
   try {
-    // Verify user is authenticated
     const { userId } = await auth();
 
     if (!userId) {
@@ -30,19 +28,9 @@ export async function POST(request: NextRequest) {
       );
     }
 
-    // Parse request body
     const body: SubscribeRequest = await request.json();
-    const { email, firstName, lastName, clerkUserId } = body;
+    const { email, firstName, lastName } = body;
 
-    // Verify the authenticated user matches the request
-    if (userId !== clerkUserId) {
-      return NextResponse.json(
-        { error: 'Unauthorized' },
-        { status: 401 }
-      );
-    }
-
-    // Validate email
     if (!email || !email.includes('@')) {
       return NextResponse.json(
         { error: 'Invalid email address' },
@@ -57,7 +45,7 @@ export async function POST(request: NextRequest) {
       .from('newsletter_subscribers')
       .upsert(
         {
-          clerk_user_id: clerkUserId,
+          clerk_user_id: userId,
           email,
           first_name: firstName || null,
           last_name: lastName || null,
@@ -79,10 +67,8 @@ export async function POST(request: NextRequest) {
       );
     }
 
-    // Add to Resend audience
+    // Add to Resend audience for broadcast newsletters
     try {
-      // Create or get audience (you'll need to create this in Resend dashboard first)
-      // For now, we'll just add the contact
       const audienceId = process.env.RESEND_AUDIENCE_ID;
 
       if (audienceId) {
