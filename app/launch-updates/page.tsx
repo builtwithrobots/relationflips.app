@@ -1,8 +1,9 @@
 // File: app/launch-updates/page.tsx
 // Created: 2026-01-25
-// Version: 3.1.0
-// Last Version: 3.0.0
+// Version: 3.2.0
+// Last Version: 3.1.0
 // RelationFlips™ - Pre-Release Launch Updates Page
+// CHANGES v3.2.0: Updated Sandbox Access section, card content, icons, spacing, and pricing
 // CHANGES v3.1.0: Replaced static gradient with animated coral-peach background matching /waitlist hero
 // CHANGES v3.0.0: Complete redesign with 4-container layout, back to home link, scroll to top
 
@@ -11,7 +12,7 @@
 import { Container } from '@/components/ui/Container';
 import { Modal } from '@/components/ui/Modal';
 import { ScrollToTop } from '@/components/ScrollToTop';
-import { Beaker, TrendingUp, Calendar, Mail, CheckCircle, Circle, HelpCircle, Plus as PlusIcon, Minus as MinusIcon, Heart, Sparkles, Check } from 'lucide-react';
+import { Beaker, TrendingUp, Calendar, Mail, CheckCircle, Circle, HelpCircle, Plus as PlusIcon, Minus as MinusIcon, MessageSquareHeart, Sparkles, Check } from 'lucide-react';
 import { Badge } from '@/components/ui/Badge';
 import { Disclosure, DisclosureButton, DisclosurePanel } from '@headlessui/react';
 import { prelaunchFaqs } from '@/components/marketing/faqData';
@@ -140,17 +141,17 @@ Stay tuned for the official launch date announcement!`,
 
   // Product features
   const standardFeatures = [
-    '1,500+ conversation prompts',
-    'FlipSession™ beta access',
-    'Lifetime access to all updates',
-    'Anti-stale algorithm',
+    'Try the FlipSession™ beta',
+    'Test questions - all foundations',
+    'Provide developer feedback',
+    'Unlimited use in beta',
   ];
 
   const plusFeatures = [
-    'Everything in Standard',
-    'AI InsightEngine™ analysis',
-    'Real-time pattern identification',
-    'Personalized growth recommendations',
+    'Everything in RelationFlips Standard beta',
+    'AI Conversation insights',
+    'Gentle Pattern feedback observation',
+    'Relationship Intelligence feedback each session',
   ];
 
   return (
@@ -170,7 +171,7 @@ Stay tuned for the official launch date announcement!`,
           </div>
 
           {/* Product Showcase - Full Width */}
-          <div className="space-y-6">
+          <div className="space-y-6 mb-6">
             {/* 1. Product Showcase - Two Cards */}
             <motion.div
               initial={{ opacity: 0, y: 20 }}
@@ -178,16 +179,16 @@ Stay tuned for the official launch date announcement!`,
               transition={{ delay: 0.1 }}
               className="bg-white rounded-2xl shadow-lg border border-gray-200 p-6"
             >
-              <div className="text-center mb-6">
-                <h2 className="text-2xl font-bold text-gray-900 mb-1">
-                  Sandbox
+              <div className="text-center mb-8">
+                <h2 className="text-2xl font-bold text-gray-900 mb-2">
+                  Sandbox Access
                 </h2>
-                <p className="text-sm text-gray-600 mb-4">
-                  Try Our Products
+                <p className="text-base text-gray-600 mb-6">
+                  Try Our Products - Leave Development Feedback
                 </p>
 
                 {/* Simple Progress Bar */}
-                <div className="max-w-md mx-auto">
+                <div className="max-w-md mx-auto mb-8">
                   <div className="flex justify-between items-center mb-2">
                     <span className="text-xs font-medium text-gray-600">Launch Progress</span>
                     <span className="text-xs font-bold text-teal-600">{progress}%</span>
@@ -219,10 +220,10 @@ Stay tuned for the official launch date announcement!`,
                   {/* Icon & Title */}
                   <div className="mt-2 mb-4 text-center">
                     <div className="inline-flex items-center justify-center w-14 h-14 bg-gradient-to-br from-coral-500 to-coral-600 rounded-xl mb-3">
-                      <Heart className="w-7 h-7 text-white" />
+                      <MessageSquareHeart className="w-7 h-7 text-white" />
                     </div>
                     <h3 className="text-xl font-bold text-gray-900">RelationFlips™ Standard</h3>
-                    <p className="text-sm text-coral-600 font-medium mt-1">$24.99 • Lifetime Access</p>
+                    <p className="text-sm text-coral-600 font-medium mt-1">Lifetime Access to Full Version</p>
                   </div>
 
                   {/* Features */}
@@ -266,16 +267,16 @@ Stay tuned for the official launch date announcement!`,
                 >
                   {/* Badge */}
                   <div className="absolute -top-3 left-1/2 -translate-x-1/2">
-                    <Badge variant="gray" size="md">Beta in Development</Badge>
+                    <Badge variant="gray" size="md">In Development</Badge>
                   </div>
 
                   {/* Icon & Title */}
                   <div className="mt-2 mb-4 text-center">
                     <div className="inline-flex items-center justify-center w-14 h-14 bg-gray-300 rounded-xl mb-3">
-                      <Sparkles className="w-7 h-7 text-gray-500" />
+                      <MessageSquareHeart className="w-7 h-7 text-gray-500" />
                     </div>
                     <h3 className="text-xl font-bold text-gray-600">RelationFlips™ Plus</h3>
-                    <p className="text-sm text-gray-500 font-medium mt-1">$19.99/mo • Requires Standard</p>
+                    <p className="text-sm text-gray-500 font-medium mt-1">Requires Standard</p>
                   </div>
 
                   {/* Features */}
