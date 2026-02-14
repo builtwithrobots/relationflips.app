@@ -179,9 +179,25 @@ Stay tuned for the official launch date announcement!`,
                 <h2 className="text-2xl font-bold text-gray-900 mb-1">
                   Sandbox
                 </h2>
-                <p className="text-sm text-gray-600">
+                <p className="text-sm text-gray-600 mb-4">
                   Try Our Products
                 </p>
+
+                {/* Simple Progress Bar */}
+                <div className="max-w-md mx-auto">
+                  <div className="flex justify-between items-center mb-2">
+                    <span className="text-xs font-medium text-gray-600">Launch Progress</span>
+                    <span className="text-xs font-bold text-teal-600">{progress}%</span>
+                  </div>
+                  <div className="h-2 bg-gray-200 rounded-full overflow-hidden">
+                    <motion.div
+                      className="h-full bg-gradient-to-r from-teal-500 to-teal-600 rounded-full"
+                      initial={{ width: 0 }}
+                      animate={{ width: `${progress}%` }}
+                      transition={{ duration: 1.5, ease: 'easeOut' }}
+                    />
+                  </div>
+                </div>
               </div>
 
               <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
@@ -279,73 +295,10 @@ Stay tuned for the official launch date announcement!`,
                 </motion.div>
               </div>
             </motion.div>
-
-            {/* 2. Development Status - Below Product Cards */}
-            <motion.div
-              initial={{ opacity: 0, y: 20 }}
-              animate={{ opacity: 1, y: 0 }}
-              transition={{ delay: 0.2 }}
-              className="bg-white rounded-2xl shadow-lg border border-gray-200 p-8"
-            >
-              <div className="flex items-center gap-3 mb-6">
-                <div className="inline-flex items-center justify-center w-12 h-12 bg-gradient-to-br from-teal-500 to-teal-600 rounded-xl">
-                  <TrendingUp className="w-6 h-6 text-white" />
-                </div>
-                <h2 className="text-2xl font-bold text-gray-900">
-                  Development Status
-                </h2>
-              </div>
-
-              {/* Progress Bar */}
-              <div className="relative mb-6">
-                <div className="flex justify-between items-center mb-2">
-                  <span className="text-sm font-medium text-gray-700">Launch Progress</span>
-                  <span className="text-sm font-bold text-teal-600">{progress}%</span>
-                </div>
-                <div className="h-4 bg-gray-200 rounded-full overflow-hidden">
-                  <motion.div
-                    className="h-full bg-gradient-to-r from-teal-500 to-teal-600 rounded-full"
-                    initial={{ width: 0 }}
-                    animate={{ width: `${progress}%` }}
-                    transition={{ duration: 1.5, ease: 'easeOut' }}
-                  />
-                </div>
-              </div>
-
-              {/* Milestones */}
-              <div className="space-y-3">
-                {/* Completed Milestone */}
-                <div className="flex items-center gap-3">
-                  <CheckCircle className="w-5 h-5 text-teal-500 flex-shrink-0" />
-                  <span className="text-sm font-medium text-teal-700">
-                    Core Platform & FlipSession Built
-                  </span>
-                </div>
-                <div className="flex items-center gap-3">
-                  <CheckCircle className="w-5 h-5 text-teal-500 flex-shrink-0" />
-                  <span className="text-sm font-medium text-teal-700">
-                    Beta Testing Launched
-                  </span>
-                </div>
-                {/* Upcoming Milestones */}
-                <div className="flex items-center gap-3">
-                  <Circle className="w-5 h-5 text-gray-300 flex-shrink-0" />
-                  <span className="text-sm font-medium text-gray-400">
-                    Final Polish & Optimization
-                  </span>
-                </div>
-                <div className="flex items-center gap-3">
-                  <Circle className="w-5 h-5 text-gray-300 flex-shrink-0" />
-                  <span className="text-sm font-medium text-gray-400">
-                    Public Launch
-                  </span>
-                </div>
-              </div>
-            </motion.div>
           </div>
 
           {/* Latest Updates - Full Width Row */}
-          <div className="mb-6">
+          <div id="updates" className="mb-6">
             <motion.div
               initial={{ opacity: 0, y: 20 }}
               animate={{ opacity: 1, y: 0 }}
@@ -397,7 +350,7 @@ Stay tuned for the official launch date announcement!`,
           </div>
 
           {/* FAQ Section - Full Width */}
-          <div className="mb-6">
+          <div id="faq" className="mb-6">
             <motion.div
               initial={{ opacity: 0, y: 20 }}
               animate={{ opacity: 1, y: 0 }}
