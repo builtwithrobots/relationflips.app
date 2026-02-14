@@ -1,8 +1,9 @@
 // File: components/marketing/PreReleaseHeader.tsx
 // Created: 2024-12-10
-// Version: 2.1.0
-// Last Version: 2.0.0
+// Version: 2.2.0
+// Last Version: 2.1.0
 // RelationFlips™ - Pre-Release Header
+// CHANGES v2.2.0: Added user info with avatar to mobile menu, animated bell on mobile updates button
 // CHANGES v2.1.0: Fixed navigation links to use homepage anchors (works from any page)
 // CHANGES v2.0.0: Added isAdmin prop and Updates button for authorized users
 
@@ -265,13 +266,24 @@ export function PreReleaseHeader({ isAdmin = false }: PreReleaseHeaderProps) {
                 </SignedOut>
 
                 <SignedIn>
+                  {/* User Info with Avatar */}
+                  <div className="flex items-center gap-3 px-4 py-3 bg-gray-50 rounded-lg mb-3">
+                    <UserButton afterSignOutUrl="/" appearance={{ elements: { avatarBox: "w-10 h-10" } }} />
+                    <span className="text-sm font-medium text-gray-700">My Account</span>
+                  </div>
+
                   {!earlyAdopterLoading && (isEarlyAdopter || isAdmin) && (
                     <Link
                       href="/launch-updates"
                       onClick={() => setIsMobileMenuOpen(false)}
                       className="flex items-center justify-center gap-2 w-full px-4 py-3 text-base font-semibold text-white bg-coral-500 hover:bg-coral-600 rounded-lg shadow-md hover:shadow-lg transition-all"
                     >
-                      <Bell className="w-5 h-5" />
+                      <motion.div
+                        animate={{ rotate: [0, -10, 10, -10, 10, 0] }}
+                        transition={{ duration: 0.5, repeat: Infinity, repeatDelay: 3, ease: "easeInOut" }}
+                      >
+                        <Bell className="w-5 h-5" />
+                      </motion.div>
                       <span>Updates</span>
                     </Link>
                   )}
