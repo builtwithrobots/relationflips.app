@@ -8,9 +8,21 @@ import { NextRequest, NextResponse } from 'next/server';
 import { auth } from '@clerk/nextjs/server';
 import { createServerSupabaseClient } from '@/lib/supabase/server';
 import { Resend } from 'resend';
-import { feedbackLimiter, checkRateLimit } from '@/lib/rate-limit';
-
 const resend = new Resend(process.env.RESEND_API_KEY);
+
+// Dynamically import rate limiter only when Redis is configured
+async function tryRateLimit(userId: string): Promise<{ success: boolean; remaining: number }> {
+  if (!process.env.UPSTASH_REDIS_REST_URL || !process.env.UPSTASH_REDIS_REST_TOKEN) {
+    return { success: true, remaining: -1 };
+  }
+  try {
+    const { feedbackLimiter, checkRateLimit } = await import('@/lib/rate-limit');
+    const result = await checkRateLimit(userId, feedbackLimiter);
+    return { success: result.success, remaining: result.remaining };
+  } catch {
+    return { success: true, remaining: -1 };
+  }
+}
 
 export async function POST(request: NextRequest) {
   try {
@@ -24,15 +36,14 @@ export async function POST(request: NextRequest) {
       );
     }
 
-    // Check rate limit: 3 submissions per 24 hours
-    const rateLimitResult = await checkRateLimit(userId, feedbackLimiter);
+    // Check rate limit: 3 submissions per 24 hours (skipped if Redis not configured)
+    const rateLimitResult = await tryRateLimit(userId);
 
     if (!rateLimitResult.success) {
       return NextResponse.json(
         {
           error: 'You\'ve reached the feedback limit. You can submit up to 3 feedback messages per 24 hours.',
           remaining: rateLimitResult.remaining,
-          resetAt: rateLimitResult.reset,
         },
         { status: 429 }
       );
