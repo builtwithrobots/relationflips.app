@@ -1,8 +1,9 @@
 // File: app/launch-updates/page.tsx
 // Created: 2026-01-25
-// Version: 3.0.0
-// Last Version: 2.2.0
+// Version: 3.1.0
+// Last Version: 3.0.0
 // RelationFlips™ - Pre-Release Launch Updates Page
+// CHANGES v3.1.0: Replaced static gradient with animated coral-peach background matching /waitlist hero
 // CHANGES v3.0.0: Complete redesign with 4-container layout, back to home link, scroll to top
 
 'use client';
@@ -153,7 +154,9 @@ Stay tuned for the official launch date announcement!`,
   ];
 
   return (
-    <main className="min-h-screen bg-gradient-to-br from-coral-50 via-peach-50 to-white">
+    <main className="relative min-h-screen overflow-hidden">
+      {/* Animated Coral/Peach Background - matches /waitlist hero */}
+      <div className="fixed inset-0 relationflips-bg-coral-peach-animated -z-10" />
       <Container className="py-12 md:py-16">
         <div className="max-w-6xl mx-auto">
           {/* Header */}

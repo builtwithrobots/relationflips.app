@@ -1,8 +1,9 @@
 // File: components/marketing/LaunchUpdatesHeader.tsx
 // Created: 2026-02-14
-// Version: 1.0.0
+// Version: 1.1.0
+// Last Version: 1.0.0
 // RelationFlips™ - Launch Updates Page Header
-// Simple header for /launch-updates with minimal navigation
+// CHANGES v1.1.0: Mobile menu matches /waitlist (user info, avatar, animated bell), renamed nav link to Waitlist, centered desktop nav
 
 'use client';
 
@@ -10,13 +11,15 @@ import { useState, useEffect } from 'react';
 import { createPortal } from 'react-dom';
 import Link from 'next/link';
 import { SignInButton, SignUpButton, UserButton, SignedIn, SignedOut } from '@clerk/nextjs';
-import { X, Menu } from 'lucide-react';
+import { Bell, X, Menu } from 'lucide-react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { Logo } from '@/components/brand/Logo';
+import { useEarlyAdopterStatus } from '@/hooks/useEarlyAdopterStatus';
 
 export function LaunchUpdatesHeader() {
   const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false);
   const [mounted, setMounted] = useState(false);
+  const { isEarlyAdopter, loading: earlyAdopterLoading } = useEarlyAdopterStatus();
 
   useEffect(() => {
     setMounted(true);
@@ -85,11 +88,11 @@ export function LaunchUpdatesHeader() {
               {/* Navigation Links */}
               <nav className="px-6 py-8 space-y-1">
                 <Link
-                  href="/waitlist#problem"
+                  href="/waitlist"
                   onClick={() => setIsMobileMenuOpen(false)}
                   className="block w-full text-left px-4 py-3 text-base font-semibold text-gray-700 hover:text-coral-600 hover:bg-coral-50 rounded-lg transition-colors"
                 >
-                  Why RelationFlips?
+                  Waitlist
                 </Link>
                 <button
                   onClick={() => {
@@ -126,6 +129,30 @@ export function LaunchUpdatesHeader() {
                     </button>
                   </SignUpButton>
                 </SignedOut>
+
+                <SignedIn>
+                  {/* User Info with Avatar */}
+                  <div className="flex items-center gap-3 px-4 py-3 bg-gray-50 rounded-lg mb-3">
+                    <UserButton afterSignOutUrl="/" appearance={{ elements: { avatarBox: "w-10 h-10" } }} />
+                    <span className="text-sm font-medium text-gray-700">My Account</span>
+                  </div>
+
+                  {!earlyAdopterLoading && isEarlyAdopter && (
+                    <Link
+                      href="/launch-updates"
+                      onClick={() => setIsMobileMenuOpen(false)}
+                      className="flex items-center justify-center gap-2 w-full px-4 py-3 text-base font-semibold text-white bg-coral-500 hover:bg-coral-600 rounded-lg shadow-md hover:shadow-lg transition-all"
+                    >
+                      <motion.div
+                        animate={{ rotate: [0, -10, 10, -10, 10, 0] }}
+                        transition={{ duration: 0.5, repeat: Infinity, repeatDelay: 3, ease: "easeInOut" }}
+                      >
+                        <Bell className="w-5 h-5" />
+                      </motion.div>
+                      <span>Updates</span>
+                    </Link>
+                  )}
+                </SignedIn>
               </div>
             </motion.div>
           </>
@@ -138,7 +165,7 @@ export function LaunchUpdatesHeader() {
   return (
     <header className="sticky top-0 z-50 w-full border-b border-gray-200 bg-white/95 backdrop-blur supports-[backdrop-filter]:bg-white/60">
       <div className="container mx-auto px-4 sm:px-6 lg:px-8">
-        <div className="flex h-16 items-center justify-between">
+        <div className="relative flex h-16 items-center justify-between">
           {/* Logo */}
           <Link href="/" className="flex items-center gap-1.5">
             <Logo size={24} className="w-6 h-6 text-coral-500" />
@@ -147,13 +174,13 @@ export function LaunchUpdatesHeader() {
             </span>
           </Link>
 
-          {/* Center Navigation - Hidden on mobile */}
-          <nav className="hidden lg:flex items-center gap-6">
+          {/* Center Navigation - Hidden on mobile, absolutely centered */}
+          <nav className="hidden lg:flex items-center gap-6 absolute left-1/2 -translate-x-1/2">
             <Link
-              href="/waitlist#problem"
+              href="/waitlist"
               className="text-sm font-semibold text-gray-700 hover:text-coral-600 transition-colors"
             >
-              Why RelationFlips?
+              Waitlist
             </Link>
             <Link
               href="#updates"
