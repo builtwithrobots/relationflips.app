@@ -35,7 +35,6 @@ export function NewsletterOptIn() {
           email: user.primaryEmailAddress.emailAddress,
           firstName: user.firstName || '',
           lastName: user.lastName || '',
-          clerkUserId: user.id,
         }),
       });
 
