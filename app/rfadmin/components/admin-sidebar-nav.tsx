@@ -1,9 +1,9 @@
 // File: app/rfadmin/components/admin-sidebar-nav.tsx
 // Created: 2024-12-22
-// Version: 1.8.0
-// Last Version: 1.7.0
+// Version: 1.9.0
+// Last Version: 1.8.0
 // RelationFlips™ - Admin Desktop Sidebar Navigation
-// CHANGES v1.8.0: Added PostHog test page link with Activity icon
+// CHANGES v1.9.0: Removed Business/Content stubs, added User Feedback below Link Health
 
 'use client';
 
@@ -13,9 +13,7 @@ import { useUser } from '@clerk/nextjs';
 import { useState, useEffect } from 'react';
 import {
   LayoutDashboard,
-  DollarSign,
   Users,
-  FileText,
   MessageSquare,
   BookOpen,
   Sparkles,
@@ -26,20 +24,20 @@ import {
   Link as LinkIcon,
   Heart,
   Activity,
-  Wand2 // Icon for Deck Animation
+  Wand2,
+  MessageSquareHeart,
 } from 'lucide-react';
 import { SignOutButton } from '@clerk/nextjs';
 import { cn } from '@/lib/utils';
 
 const navigation = [
   { name: 'Overview', href: '/rfadmin', icon: LayoutDashboard },
-  { name: 'Business', href: '/rfadmin/business', icon: DollarSign },
   { name: 'Users', href: '/rfadmin/users', icon: Users },
-  { name: 'Content', href: '/rfadmin/content', icon: FileText },
   { name: 'Questions', href: '/rfadmin/question-mgmt', icon: MessageSquare },
   { name: 'Books', href: '/rfadmin/books', icon: BookOpen },
   { name: 'Stages', href: '/rfadmin/relationship-stages', icon: Heart },
   { name: 'Link Health', href: '/rfadmin/link-health', icon: LinkIcon },
+  { name: 'User Feedback', href: '/rfadmin/user-feedback', icon: MessageSquareHeart },
   { name: 'Deck Animation', href: '/rfadmin/deck-animation', icon: Wand2 },
   { name: 'PostHog', href: '/rfadmin/posthog-test', icon: Activity },
   { name: 'InsightEngine', href: '/rfadmin/insightengine-tester', icon: Sparkles },
