@@ -38,62 +38,53 @@ export async function POST(request: NextRequest) {
       );
     }
 
-    const supabase = await createServerSupabaseClient();
+    // Add to Resend audience for broadcast newsletters (primary)
+    const audienceId = process.env.RESEND_AUDIENCE_ID;
 
-    // Store newsletter subscription in Supabase
-    const { data: subscription, error: dbError } = await supabase
-      .from('newsletter_subscribers')
-      .upsert(
-        {
-          clerk_user_id: userId,
-          email,
-          first_name: firstName || null,
-          last_name: lastName || null,
-          subscribed_at: new Date().toISOString(),
-          is_subscribed: true,
-        },
-        {
-          onConflict: 'clerk_user_id',
-        }
-      )
-      .select()
-      .single();
+    if (audienceId) {
+      await resend.contacts.create({
+        email,
+        firstName: firstName || undefined,
+        lastName: lastName || undefined,
+        unsubscribed: false,
+        audienceId,
+      });
 
-    if (dbError) {
-      console.error('Supabase error:', dbError);
-      return NextResponse.json(
-        { error: 'Failed to save subscription' },
-        { status: 500 }
-      );
+      console.log('✅ Added to Resend audience:', email);
+    } else {
+      console.warn('⚠️ RESEND_AUDIENCE_ID not set - skipping Resend integration');
     }
 
-    // Add to Resend audience for broadcast newsletters
+    // Store newsletter subscription in Supabase (non-fatal tracking)
     try {
-      const audienceId = process.env.RESEND_AUDIENCE_ID;
+      const supabase = await createServerSupabaseClient();
 
-      if (audienceId) {
-        await resend.contacts.create({
-          email,
-          firstName: firstName || undefined,
-          lastName: lastName || undefined,
-          unsubscribed: false,
-          audienceId,
-        });
+      const { error: dbError } = await supabase
+        .from('newsletter_subscribers')
+        .upsert(
+          {
+            clerk_user_id: userId,
+            email,
+            first_name: firstName || null,
+            last_name: lastName || null,
+            subscribed_at: new Date().toISOString(),
+            is_subscribed: true,
+          },
+          {
+            onConflict: 'clerk_user_id',
+          }
+        );
 
-        console.log('✅ Added to Resend audience:', email);
-      } else {
-        console.warn('⚠️ RESEND_AUDIENCE_ID not set - skipping Resend integration');
+      if (dbError) {
+        console.warn('⚠️ Supabase tracking error (non-fatal):', dbError.message);
       }
-    } catch (resendError) {
-      // Log error but don't fail the request
-      // Subscription is still saved in Supabase
-      console.error('Resend error (non-fatal):', resendError);
+    } catch (dbError) {
+      console.warn('⚠️ Supabase tracking error (non-fatal):', dbError);
     }
 
     return NextResponse.json({
       success: true,
       message: 'Successfully subscribed to newsletter',
-      subscription,
     });
   } catch (error) {
     console.error('Newsletter subscription error:', error);
