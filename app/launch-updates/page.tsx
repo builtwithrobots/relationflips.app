@@ -166,8 +166,8 @@ Stay tuned for the official launch date announcement!`,
             </p>
           </div>
 
-          {/* Top Row: Sandbox + Launch Progress */}
-          <div className="grid grid-cols-1 lg:grid-cols-2 gap-6 mb-6">
+          {/* Product Showcase - Full Width */}
+          <div className="space-y-6">
             {/* 1. Product Showcase - Two Cards */}
             <motion.div
               initial={{ opacity: 0, y: 20 }}
@@ -175,9 +175,14 @@ Stay tuned for the official launch date announcement!`,
               transition={{ delay: 0.1 }}
               className="bg-white rounded-2xl shadow-lg border border-gray-200 p-6"
             >
-              <h2 className="text-2xl font-bold text-gray-900 mb-6 text-center">
-                Our Products
-              </h2>
+              <div className="text-center mb-6">
+                <h2 className="text-2xl font-bold text-gray-900 mb-1">
+                  Sandbox
+                </h2>
+                <p className="text-sm text-gray-600">
+                  Try Our Products
+                </p>
+              </div>
 
               <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                 {/* LEFT CARD: RelationFlips™ Standard */}
@@ -275,12 +280,12 @@ Stay tuned for the official launch date announcement!`,
               </div>
             </motion.div>
 
-            {/* 2. Launch Progress Container */}
+            {/* 2. Development Status - Below Product Cards */}
             <motion.div
               initial={{ opacity: 0, y: 20 }}
               animate={{ opacity: 1, y: 0 }}
               transition={{ delay: 0.2 }}
-              className="bg-white rounded-2xl shadow-lg border border-gray-200 p-8 flex flex-col justify-center min-h-[280px]"
+              className="bg-white rounded-2xl shadow-lg border border-gray-200 p-8"
             >
               <div className="flex items-center gap-3 mb-6">
                 <div className="inline-flex items-center justify-center w-12 h-12 bg-gradient-to-br from-teal-500 to-teal-600 rounded-xl">
