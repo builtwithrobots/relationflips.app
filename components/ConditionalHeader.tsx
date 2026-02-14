@@ -1,15 +1,16 @@
 // File: components/ConditionalHeader.tsx
 // Created: 2024-12-10
-// Version: 1.9.0
-// Last Version: 1.8.0
+// Version: 2.0.0
+// Last Version: 1.9.0
 // RelationFlips™ - Conditional Header
-// CHANGES v1.9.0: Added /flipsession-beta to hideHeader routes for immersive beta experience
+// CHANGES v2.0.0: Added separate LaunchUpdatesHeader for /launch-updates page
 
 'use client';
 
 import { usePathname } from 'next/navigation';
 import { Header } from '@/components/marketing/Header';
 import { PreReleaseHeader } from '@/components/marketing/PreReleaseHeader';
+import { LaunchUpdatesHeader } from '@/components/marketing/LaunchUpdatesHeader';
 
 interface ConditionalHeaderProps {
   isAdmin: boolean;
@@ -31,11 +32,14 @@ export function ConditionalHeader({ isAdmin }: ConditionalHeaderProps) {
     return null;
   }
 
-  // Show PreReleaseHeader on waitlist and launch-updates pages for ALL users
-  // This ensures everyone (including admins) sees the Updates button when signed in
-  const showPreReleaseHeader = pathname === '/waitlist' || pathname === '/launch-updates';
+  // Show LaunchUpdatesHeader on /launch-updates page
+  if (pathname === '/launch-updates') {
+    return <LaunchUpdatesHeader />;
+  }
 
-  if (showPreReleaseHeader) {
+  // Show PreReleaseHeader on waitlist page for ALL users
+  // This ensures everyone (including admins) sees the Updates button when signed in
+  if (pathname === '/waitlist') {
     return <PreReleaseHeader isAdmin={isAdmin} />;
   }
 
