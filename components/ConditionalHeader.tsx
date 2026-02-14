@@ -34,7 +34,7 @@ export function ConditionalHeader({ isAdmin }: ConditionalHeaderProps) {
 
   // Show LaunchUpdatesHeader on /launch-updates page
   if (pathname === '/launch-updates') {
-    return <LaunchUpdatesHeader />;
+    return <LaunchUpdatesHeader isAdmin={isAdmin} />;
   }
 
   // Show PreReleaseHeader on waitlist page for ALL users

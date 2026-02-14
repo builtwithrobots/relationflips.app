@@ -14,7 +14,7 @@ import { createPortal } from 'react-dom';
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
 import { SignInButton, SignUpButton, UserButton, SignedIn, SignedOut } from '@clerk/nextjs';
-import { Bell, X, User, Menu } from 'lucide-react';
+import { Bell, X, User, Menu, Shield } from 'lucide-react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { Logo } from '@/components/brand/Logo';
 import { useEarlyAdopterStatus } from '@/hooks/useEarlyAdopterStatus';
@@ -247,6 +247,16 @@ export function PreReleaseHeader({ isAdmin = false }: PreReleaseHeaderProps) {
                 >
                   About
                 </button>
+                {isAdmin && (
+                  <Link
+                    href="/rfadmin"
+                    onClick={() => setIsMobileMenuOpen(false)}
+                    className="flex items-center gap-2 w-full px-4 py-3 text-base font-semibold text-coral-600 hover:text-coral-700 hover:bg-coral-50 rounded-lg transition-colors"
+                  >
+                    <Shield className="w-4 h-4" />
+                    Admin Dashboard
+                  </Link>
+                )}
               </nav>
 
               {/* Auth Section */}
@@ -347,6 +357,15 @@ export function PreReleaseHeader({ isAdmin = false }: PreReleaseHeaderProps) {
             >
               About
             </button>
+            {isAdmin && (
+              <Link
+                href="/rfadmin"
+                className="flex items-center gap-1.5 text-sm font-semibold text-coral-600 hover:text-coral-700 transition-colors"
+              >
+                <Shield className="w-3.5 h-3.5" />
+                Admin
+              </Link>
+            )}
           </nav>
 
           {/* Right Side - Auth Buttons & Mobile Menu */}
