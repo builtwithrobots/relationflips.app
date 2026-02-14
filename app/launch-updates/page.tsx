@@ -186,7 +186,7 @@ Stay tuned for the official launch date announcement!`,
                   Sandbox Access
                 </h2>
                 <p className="text-base text-gray-600 mb-6">
-                  Try Our Products - Leave Development Feedback
+                  Preview Our Product Builds - Leave Developer Feedback
                 </p>
 
                 {/* Simple Progress Bar */}
@@ -236,9 +236,7 @@ Stay tuned for the official launch date announcement!`,
 
                   {/* Icon & Title */}
                   <div className="mt-2 mb-4 text-center">
-                    <div className="inline-flex items-center justify-center w-14 h-14 bg-gradient-to-br from-coral-500 to-coral-600 rounded-xl mb-3">
-                      <MessageSquareHeart className="w-7 h-7 text-white" />
-                    </div>
+                    <MessageSquareHeart className="w-8 h-8 text-coral-500 mx-auto mb-3" />
                     <h3 className="text-xl font-bold text-gray-900">RelationFlips™ Standard</h3>
                     <p className="text-sm text-coral-600 font-medium mt-1">Lifetime Access to Full Version</p>
                   </div>
@@ -289,9 +287,7 @@ Stay tuned for the official launch date announcement!`,
 
                   {/* Icon & Title */}
                   <div className="mt-2 mb-4 text-center">
-                    <div className="inline-flex items-center justify-center w-14 h-14 bg-gray-300 rounded-xl mb-3">
-                      <MessageSquareHeart className="w-7 h-7 text-gray-500" />
-                    </div>
+                    <MessageSquareHeart className="w-8 h-8 text-gray-400 mx-auto mb-3" />
                     <h3 className="text-xl font-bold text-gray-600">RelationFlips™ Plus</h3>
                     <p className="text-sm text-gray-500 font-medium mt-1">Requires Standard</p>
                   </div>
