@@ -1,9 +1,9 @@
 // File: app/rfadmin/question-mgmt/components/browse-tab.tsx
 // Created: 2024-12-23
-// Version: 1.5.0
-// Last Version: 1.4.0
+// Version: 1.6.0
+// Last Version: 1.5.0
 // RelationFlips™ - Question Browser Orchestrator
-// CHANGES v1.5.0: Added sticky header, configurable results per page (10/25/50)
+// CHANGES v1.6.0: Added batch edit modal for bulk field updates on selected questions
 
 'use client';
 
@@ -14,6 +14,7 @@ import { BulkActionsBar } from './browse/bulk-actions-bar';
 import { QuestionTable } from './browse/question-table';
 import { PaginationControls } from './browse/pagination-controls';
 import { QuestionEditorModal } from './editing/question-editor-modal';
+import { BatchEditModal } from './browse/batch-edit-modal';
 
 interface Question {
   id: string;
@@ -46,6 +47,7 @@ export function BrowseTab() {
   const [currentPage, setCurrentPage] = useState(1);
   const [selectedIds, setSelectedIds] = useState<Set<string>>(new Set());
   const [editingQuestion, setEditingQuestion] = useState<Question | null>(null);
+  const [showBatchEditModal, setShowBatchEditModal] = useState(false);
   
   // Column widths
   const [columnWidths, setColumnWidths] = useState({
@@ -293,6 +295,33 @@ export function BrowseTab() {
     }
   };
 
+  const handleBatchEdit = async (updates: Record<string, any>) => {
+    if (selectedIds.size === 0) return;
+
+    try {
+      const response = await fetch('/api/admin/questions/batch-update', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          questionIds: Array.from(selectedIds),
+          updates,
+        })
+      });
+
+      if (response.ok) {
+        const data = await response.json();
+        console.log(`✅ Batch updated ${data.updated_count} questions`);
+        clearSelection();
+        loadQuestions();
+      } else {
+        throw new Error('Batch update failed');
+      }
+    } catch (error) {
+      console.error('Failed to batch edit:', error);
+      throw error;
+    }
+  };
+
   const clearDateFilters = () => {
     setDateFromFilter('');
     setDateToFilter('');
@@ -350,6 +379,7 @@ export function BrowseTab() {
       <BulkActionsBar
         selectedCount={selectedIds.size}
         onDelete={handleBulkDelete}
+        onBatchEdit={() => setShowBatchEditModal(true)}
       />
 
       <QuestionTable
@@ -379,6 +409,15 @@ export function BrowseTab() {
           question={editingQuestion}
           onClose={() => setEditingQuestion(null)}
           onSave={handleSaveEdit}
+        />
+      )}
+
+      {/* Batch Edit Modal */}
+      {showBatchEditModal && (
+        <BatchEditModal
+          selectedCount={selectedIds.size}
+          onClose={() => setShowBatchEditModal(false)}
+          onApply={handleBatchEdit}
         />
       )}
 
