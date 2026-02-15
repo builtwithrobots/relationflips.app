@@ -433,7 +433,7 @@ Stay tuned for the official launch date announcement!`,
                 </div>
                 <h2 className="text-2xl font-bold text-gray-900">FAQ</h2>
               </div>
-              <div className="space-y-4 max-h-[500px] overflow-y-auto pr-2 scrollbar-thin scrollbar-thumb-gray-300 scrollbar-track-gray-100">
+              <div className="space-y-4">
                 {prelaunchFaqs.map((faq, index) => (
                   <Disclosure as="div" key={index} className="border-b border-gray-200 pb-4">
                     {({ open }) => (
