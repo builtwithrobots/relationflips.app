@@ -1,9 +1,9 @@
 // File: components/marketing/PreReleaseFooter.tsx
 // Created: 2026-01-25
-// Version: 1.1.0
-// Last Version: 1.0.0
+// Version: 1.2.0
+// Last Version: 1.1.0
 // RelationFlips™ - Pre-Release Landing Page Footer
-// CHANGES v1.1.0: Replaced live-site links with popup modals for Privacy, Terms, Contact
+// CHANGES v1.2.0: Rich content modals with left-aligned text, proper formatting, .com emails
 // Purpose: Simplified footer for pre-launch waitlist campaign
 
 'use client';
@@ -145,14 +145,32 @@ export function PreReleaseFooter() {
         variant="info"
         size="md"
         title="Privacy Policy"
-        description={`RelationFlips is committed to protecting your privacy.\n\nDuring this pre-launch phase, we only collect your email address and name to manage your waitlist spot and send you launch updates.\n\nWe will never sell or share your personal information with third parties. A full privacy policy will be available when the product launches.\n\nQuestions? Reach out at hello@relationflips.app`}
         showCloseButton
         primaryAction={{
           label: 'Got It',
           onClick: () => setActiveModal(null),
           variant: 'coral',
         }}
-      />
+      >
+        <div className="space-y-3">
+          <p>RelationFlips is committed to protecting your privacy.</p>
+          <p>
+            During this pre-launch phase, we only collect your email address and
+            name to manage your waitlist spot and send you launch updates.
+          </p>
+          <p>
+            We will never sell or share your personal information with third
+            parties. A full privacy policy will be available when the product
+            launches.
+          </p>
+          <p className="pt-1 text-gray-500 text-xs">
+            Questions? Reach out at{' '}
+            <a href="mailto:security@relationflips.com" className="text-coral-500 hover:underline">
+              security@relationflips.com
+            </a>
+          </p>
+        </div>
+      </Modal>
 
       {/* Terms of Service Modal */}
       <Modal
@@ -161,14 +179,32 @@ export function PreReleaseFooter() {
         variant="info"
         size="md"
         title="Terms of Service"
-        description={`By joining the RelationFlips waitlist, you agree to the following:\n\n• You are providing your information voluntarily to receive launch updates and early access.\n• You may unsubscribe from communications at any time.\n• RelationFlips is currently in pre-launch and features are subject to change.\n\nFull terms of service will be published when the product officially launches.\n\nQuestions? Reach out at hello@relationflips.app`}
         showCloseButton
         primaryAction={{
           label: 'Got It',
           onClick: () => setActiveModal(null),
           variant: 'coral',
         }}
-      />
+      >
+        <div className="space-y-3">
+          <p>By joining the RelationFlips waitlist, you agree to the following:</p>
+          <ul className="list-disc pl-5 space-y-1.5 text-gray-600">
+            <li>You are providing your information voluntarily to receive launch updates and early access.</li>
+            <li>You may unsubscribe from communications at any time.</li>
+            <li>RelationFlips is currently in pre-launch and features are subject to change.</li>
+          </ul>
+          <p>
+            Full terms of service will be published when the product officially
+            launches.
+          </p>
+          <p className="pt-1 text-gray-500 text-xs">
+            Questions? Reach out at{' '}
+            <a href="mailto:hello@relationflips.com" className="text-coral-500 hover:underline">
+              hello@relationflips.com
+            </a>
+          </p>
+        </div>
+      </Modal>
 
       {/* Contact Us Modal */}
       <Modal
@@ -177,14 +213,31 @@ export function PreReleaseFooter() {
         variant="info"
         size="md"
         title="Contact Us"
-        description={`We'd love to hear from you!\n\nEmail: hello@relationflips.app\n\nWhether you have questions about the waitlist, feedback on the concept, or just want to say hi — drop us a line and we'll get back to you as soon as possible.\n\nFollow us on social media for the latest updates.`}
         showCloseButton
         primaryAction={{
           label: 'Got It',
           onClick: () => setActiveModal(null),
           variant: 'coral',
         }}
-      />
+      >
+        <div className="space-y-3">
+          <p>We&apos;d love to hear from you!</p>
+          <p>
+            Whether you have questions about the waitlist, feedback on the
+            concept, or just want to say hi — drop us a line and we&apos;ll get
+            back to you as soon as possible.
+          </p>
+          <div className="bg-gray-50 rounded-lg px-4 py-3">
+            <p className="font-medium text-gray-900 text-sm">Email</p>
+            <a href="mailto:hello@relationflips.com" className="text-coral-500 hover:underline">
+              hello@relationflips.com
+            </a>
+          </div>
+          <p className="text-gray-500">
+            Follow us on social media for the latest updates.
+          </p>
+        </div>
+      </Modal>
     </footer>
   );
 }

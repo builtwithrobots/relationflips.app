@@ -1,11 +1,13 @@
 // File: components/ui/Modal.tsx
 // Created: 2024-11-30
-// Version: 1.0.0
+// Version: 1.1.0
+// Last Version: 1.0.0
 // RelationFlips™ - Reusable Modal Component
+// CHANGES v1.1.0: Added optional children prop for rich content (left-aligned body)
 
 'use client';
 
-import { Fragment } from 'react';
+import { type ReactNode, Fragment } from 'react';
 import { Dialog, DialogBackdrop, DialogPanel, DialogTitle } from '@headlessui/react';
 import { CheckCircle, AlertCircle, Info, X } from '@/lib/icons';
 import { Button } from './Button';
@@ -43,7 +45,8 @@ interface ModalProps {
   variant?: ModalVariant;
   size?: ModalSize;
   title: string;
-  description: string;
+  description?: string;
+  children?: ReactNode;
   primaryAction?: {
     label: string;
     onClick: () => void;
@@ -63,6 +66,7 @@ export function Modal({
   size = 'md',
   title,
   description,
+  children,
   primaryAction,
   secondaryAction,
   showCloseButton = false,
@@ -101,13 +105,19 @@ export function Modal({
             </div>
 
             {/* Content */}
-            <div className="text-center">
-              <DialogTitle as="h3" className="text-base font-semibold text-gray-900">
+            <div className={children ? 'text-center' : 'text-center'}>
+              <DialogTitle as="h3" className="text-base font-semibold text-gray-900 text-center">
                 {title}
               </DialogTitle>
-              <div className="mt-2">
-                <p className="text-sm text-gray-500 whitespace-pre-line">{description}</p>
-              </div>
+              {children ? (
+                <div className="mt-3 text-left text-sm text-gray-600">
+                  {children}
+                </div>
+              ) : description ? (
+                <div className="mt-2">
+                  <p className="text-sm text-gray-500 whitespace-pre-line">{description}</p>
+                </div>
+              ) : null}
             </div>
 
             {/* Actions */}
