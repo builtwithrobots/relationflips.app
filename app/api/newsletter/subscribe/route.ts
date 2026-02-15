@@ -38,21 +38,32 @@ export async function POST(request: NextRequest) {
       );
     }
 
-    // Add to Resend audience for broadcast newsletters (primary)
+    // Add to Resend contacts for broadcast newsletters
     const audienceId = process.env.RESEND_AUDIENCE_ID;
 
-    if (audienceId) {
-      await resend.contacts.create({
-        email,
-        firstName: firstName || undefined,
-        lastName: lastName || undefined,
-        unsubscribed: false,
-        audienceId,
-      });
+    const contactPayload: {
+      email: string;
+      firstName?: string;
+      lastName?: string;
+      unsubscribed: boolean;
+      audienceId?: string;
+    } = {
+      email,
+      firstName: firstName || undefined,
+      lastName: lastName || undefined,
+      unsubscribed: false,
+    };
 
-      console.log('✅ Added to Resend audience:', email);
+    if (audienceId) {
+      contactPayload.audienceId = audienceId;
+    }
+
+    const { error: resendError } = await resend.contacts.create(contactPayload);
+
+    if (resendError) {
+      console.error('❌ Resend error:', resendError);
     } else {
-      console.warn('⚠️ RESEND_AUDIENCE_ID not set - skipping Resend integration');
+      console.log('✅ Added to Resend contacts:', email);
     }
 
     // Store newsletter subscription in Supabase (non-fatal tracking)
