@@ -85,7 +85,7 @@ export function WhyItMattersModal({
                         Why It Matters
                       </Dialog.Title>
                       <p className="text-xs text-gray-500 mt-0.5">
-                        <span style={{ color: foundationColor }} className="font-medium">{foundation}</span>
+                        <span style={{ color: foundationColor }} className="font-medium">{foundation.replace(/_/g, ' ')}</span>
                         {' · '}
                         <span className="capitalize">{vibe}</span>
                       </p>
