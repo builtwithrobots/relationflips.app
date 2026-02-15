@@ -7,7 +7,8 @@
 
 import { useState, useEffect } from 'react';
 import { Dialog, DialogBackdrop, DialogPanel, DialogTitle } from '@headlessui/react';
-import { X, Send, MessageSquareHeart, Sparkles } from 'lucide-react';
+import { X, Send, Sparkles } from 'lucide-react';
+import { Logo } from '@/components/brand/Logo';
 import { useUser } from '@clerk/nextjs';
 import { motion, AnimatePresence } from 'framer-motion';
 import { Button } from './Button';
@@ -124,7 +125,7 @@ export function FeedbackModal({ open, onClose }: FeedbackModalProps) {
                   {/* Header */}
                   <div className="text-center mb-5">
                     <div className="mx-auto flex size-12 items-center justify-center rounded-full bg-coral-100 mb-3">
-                      <MessageSquareHeart className="size-6 text-coral-600" />
+                      <Logo className="text-coral-600" size={24} />
                     </div>
                     <DialogTitle as="h3" className="text-lg font-bold text-gray-900">
                       Share Your Feedback

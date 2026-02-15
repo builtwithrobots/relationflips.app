@@ -13,7 +13,8 @@ import { Container } from '@/components/ui/Container';
 import { Modal } from '@/components/ui/Modal';
 import { FeedbackModal } from '@/components/ui/FeedbackModal';
 import { ScrollToTop } from '@/components/ScrollToTop';
-import { Beaker, TrendingUp, Calendar, Mail, CheckCircle, Circle, HelpCircle, Plus as PlusIcon, Minus as MinusIcon, MessageSquareHeart, Sparkles, Check, SmilePlus, Loader2 } from 'lucide-react';
+import { Beaker, TrendingUp, Calendar, Mail, CheckCircle, Circle, HelpCircle, Plus as PlusIcon, Minus as MinusIcon, Sparkles, Check, SmilePlus, Loader2 } from 'lucide-react';
+import { Logo } from '@/components/brand/Logo';
 import { Badge } from '@/components/ui/Badge';
 import { Disclosure, DisclosureButton, DisclosurePanel } from '@headlessui/react';
 import { prelaunchFaqs } from '@/components/marketing/faqData';
@@ -288,7 +289,7 @@ Stay tuned for the official launch date announcement!`,
 
                   {/* Icon & Title */}
                   <div className="mt-2 mb-4 text-center">
-                    <MessageSquareHeart className="w-10 h-10 text-coral-500 mx-auto mb-3" />
+                    <div className="mx-auto mb-3"><Logo className="text-coral-500" size={40} /></div>
                     <h3 className="text-xl font-bold text-gray-900">RelationFlips™ Standard</h3>
                     <p className="text-sm text-coral-600 font-medium mt-1">Lifetime Access to Full Version</p>
                   </div>
@@ -339,7 +340,7 @@ Stay tuned for the official launch date announcement!`,
 
                   {/* Icon & Title */}
                   <div className="mt-2 mb-4 text-center">
-                    <MessageSquareHeart className="w-10 h-10 text-gray-400 mx-auto mb-3" />
+                    <div className="mx-auto mb-3"><Logo className="text-gray-400" size={40} /></div>
                     <h3 className="text-xl font-bold text-gray-600">RelationFlips™ Plus</h3>
                     <p className="text-sm text-gray-500 font-medium mt-1">Requires Standard</p>
                   </div>
