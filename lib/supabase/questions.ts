@@ -160,7 +160,8 @@ export async function getStandardSessionQuestions(
 
   // For Standard: prefer non-directed questions for simplicity
   // (directed questions work better with voice/turn-taking in Plus)
-  query = query.is('directed', null);
+  // Note: directed can be null, false, or 'false' depending on creation path — match all non-'true' values
+  query = query.or('directed.is.null,directed.neq.true');
 
   // Exclude recently-seen questions (anti-stale)
   if (excludedIds.length > 0) {
@@ -250,7 +251,8 @@ export async function getSandboxSessionQuestions(
 
   // For Standard: prefer non-directed questions for simplicity
   // (directed questions work better with voice/turn-taking in Plus)
-  query = query.is('directed', null);
+  // Note: directed can be null, false, or 'false' depending on creation path — match all non-'true' values
+  query = query.or('directed.is.null,directed.neq.true');
 
   // Exclude recently-seen questions (anti-stale)
   if (excludedIds.length > 0) {

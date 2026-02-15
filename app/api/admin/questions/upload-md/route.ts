@@ -126,7 +126,7 @@ export async function POST(request: NextRequest) {
         // Question content (universal questions only)
         question_text: q.question_text,
         template_if_directed: null,
-        directed: false,
+        directed: null, // Universal questions use null, not false
 
         // Classification
         foundation: q.foundation,

@@ -77,7 +77,7 @@ export async function POST(request: NextRequest) {
         // Question content (universal questions only)
         question_text: q.question_text,
         template_if_directed: null, // Not used in CSV uploads
-        directed: false, // All CSV uploads are universal questions
+        directed: null, // All CSV uploads are universal questions
         player_number: q.player_number || 'both',
 
         // Classification
