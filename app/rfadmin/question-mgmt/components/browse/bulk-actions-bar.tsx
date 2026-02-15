@@ -1,20 +1,22 @@
 // File: app/rfadmin/question-mgmt/components/browse/bulk-actions-bar.tsx
 // Created: 2024-12-23
-// Version: 1.0.0
-// Last Version: N/A
+// Version: 1.1.0
+// Last Version: 1.0.0
 // RelationFlips™ - Bulk Actions Bar Component
+// CHANGES v1.1.0: Added "Edit Selected" button for batch editing
 
 'use client';
 
-import { Trash2 } from 'lucide-react';
+import { Trash2, Edit2 } from 'lucide-react';
 import { AnimatePresence, motion } from 'framer-motion';
 
 interface BulkActionsBarProps {
   selectedCount: number;
   onDelete: () => void;
+  onBatchEdit: () => void;
 }
 
-export function BulkActionsBar({ selectedCount, onDelete }: BulkActionsBarProps) {
+export function BulkActionsBar({ selectedCount, onDelete, onBatchEdit }: BulkActionsBarProps) {
   if (selectedCount === 0) return null;
 
   return (
@@ -38,6 +40,13 @@ export function BulkActionsBar({ selectedCount, onDelete }: BulkActionsBarProps)
           </div>
 
           <div className="flex items-center gap-3">
+            <button
+              onClick={onBatchEdit}
+              className="flex items-center gap-2 px-4 py-2 text-sm font-medium text-white bg-coral-500 rounded-lg hover:bg-coral-600 transition-colors"
+            >
+              <Edit2 className="w-4 h-4" />
+              Edit Selected
+            </button>
             <button
               onClick={onDelete}
               className="flex items-center gap-2 px-4 py-2 text-sm font-medium text-white bg-red-600 rounded-lg hover:bg-red-700 transition-colors"
