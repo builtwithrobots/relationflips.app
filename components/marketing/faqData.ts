@@ -1,9 +1,9 @@
 // File: components/marketing/faqData.ts
 // Created: 2026-02-12
-// Version: 2.2.0
-// Last Version: 2.1.0
+// Version: 2.2.1
+// Last Version: 2.2.0
 // RelationFlips™ - Pre-Launch FAQ Data
-// CHANGES v2.2.0: Reworked Early Adopter FAQs with updated pricing
+// CHANGES v2.2.1: Introduced VibeCheck(tm) naturally in first FAQ answer
 // - Standard EA price: $15.99 (lead with price, no percentage)
 // - Plus EA: 30% off for first 3 months ($13.99/mo), then $19.99/mo
 // - 25% off all Life Stage FlipPacks
@@ -19,7 +19,7 @@ export const prelaunchFaqs = [
   {
     question: 'What is RelationFlips\u2122?',
     answer:
-      'RelationFlips\u2122 is a relationship intelligence platform that helps couples, friends, and families have the conversations that actually matter. We give you more than 1,000 psychology-backed conversation prompts organized around 12 core relationship foundations like Trust, Communication, Intimacy, and Emotional Intelligence. But it\'s way more than a list of questions. Our smart technology adapts to your comfort level in real time, keeps things from getting stale or awkward, and (with our Plus tier) uses AI to uncover relationship patterns you can\'t see on your own.',
+      'RelationFlips\u2122 is a relationship intelligence platform that helps couples, friends, and families have the conversations that actually matter. We give you more than 1,000 psychology-backed conversation prompts organized around 12 core relationship foundations like Trust, Communication, Intimacy, and Emotional Intelligence. But it\'s way more than a list of questions. VibeCheck\u2122, our vibe adjustment system, helps you adapt to your question comfort level in real time, keeps things from getting stale or awkward, and (with our Plus tier) uses AI to uncover relationship patterns you can\'t see on your own.',
   },
   {
     question: 'How does it actually work?',
