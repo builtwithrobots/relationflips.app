@@ -307,7 +307,7 @@ async function callClaudeWithRetry(
       questions = parsed.map((q: any) => ({
         question_text: q.question_text || "",
         template_if_directed: q.template_if_directed || "",
-        directed: q.directed === 'true' ? 'true' : '',
+        directed: q.directed === 'true' ? 'true' : null,
         player_number: q.player_number || "both",
         foundation: q.foundation || params.foundation,
         vibe: q.vibe || params.vibe,
