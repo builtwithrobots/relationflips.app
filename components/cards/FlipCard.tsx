@@ -161,7 +161,7 @@ const CardFront = memo(function CardFront({ card, foundationColor }: CardFacePro
               className={`${small.size} ${small.transform} font-semibold`}
               style={{ color: foundationColor }}
             >
-              {foundation}
+              {foundation.replace(/_/g, ' ')}
             </span>
             <span className={`${small.size} text-gray-500 ${small.transform}`}>
               {vibe} vibe
