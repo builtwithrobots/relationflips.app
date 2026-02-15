@@ -39,26 +39,13 @@ export async function POST(request: NextRequest) {
     }
 
     // Add to Resend contacts for broadcast newsletters
-    const audienceId = process.env.RESEND_AUDIENCE_ID;
-
-    const contactPayload: {
-      email: string;
-      firstName?: string;
-      lastName?: string;
-      unsubscribed: boolean;
-      audienceId?: string;
-    } = {
+    const { error: resendError } = await resend.contacts.create({
       email,
       firstName: firstName || undefined,
       lastName: lastName || undefined,
       unsubscribed: false,
-    };
-
-    if (audienceId) {
-      contactPayload.audienceId = audienceId;
-    }
-
-    const { error: resendError } = await resend.contacts.create(contactPayload);
+      ...(process.env.RESEND_AUDIENCE_ID && { audienceId: process.env.RESEND_AUDIENCE_ID }),
+    });
 
     if (resendError) {
       console.error('❌ Resend error:', resendError);
