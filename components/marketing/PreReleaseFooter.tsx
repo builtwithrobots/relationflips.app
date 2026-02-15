@@ -1,11 +1,18 @@
 // File: components/marketing/PreReleaseFooter.tsx
 // Created: 2026-01-25
-// Version: 1.0.0
+// Version: 1.1.0
+// Last Version: 1.0.0
 // RelationFlips™ - Pre-Release Landing Page Footer
+// CHANGES v1.1.0: Replaced live-site links with popup modals for Privacy, Terms, Contact
 // Purpose: Simplified footer for pre-launch waitlist campaign
 
-import Link from 'next/link';
+'use client';
+
+import { useState } from 'react';
 import { Logo } from '@/components/brand/Logo';
+import { Modal } from '@/components/ui/Modal';
+
+type FooterModal = 'privacy' | 'terms' | 'contact' | null;
 
 const socialLinks = [
   {
@@ -59,6 +66,8 @@ const socialLinks = [
 ];
 
 export function PreReleaseFooter() {
+  const [activeModal, setActiveModal] = useState<FooterModal>(null);
+
   return (
     <footer className="bg-white border-t border-gray-200">
       <div className="mx-auto max-w-7xl px-6 py-12 md:py-16">
@@ -92,36 +101,90 @@ export function PreReleaseFooter() {
 
           {/* Legal Links */}
           <div className="flex flex-wrap items-center justify-center gap-x-6 gap-y-2 text-sm text-gray-600 mb-6">
-            <Link href="/privacy" className="hover:text-coral-500 transition-colors">
+            <button
+              onClick={() => setActiveModal('privacy')}
+              className="hover:text-coral-500 transition-colors"
+            >
               Privacy Policy
-            </Link>
-            <span className="text-gray-300">•</span>
-            <Link href="/privacy" className="hover:text-coral-500 transition-colors">
+            </button>
+            <span className="text-gray-300">&bull;</span>
+            <button
+              onClick={() => setActiveModal('terms')}
+              className="hover:text-coral-500 transition-colors"
+            >
               Terms of Service
-            </Link>
-            <span className="text-gray-300">•</span>
-            <a
-              href="mailto:hello@relationflips.app"
+            </button>
+            <span className="text-gray-300">&bull;</span>
+            <button
+              onClick={() => setActiveModal('contact')}
               className="hover:text-coral-500 transition-colors"
             >
               Contact Us
-            </a>
+            </button>
           </div>
 
           {/* Copyright */}
           <p className="text-sm text-gray-500">
-            © {new Date().getFullYear()} RelationFlips. All rights reserved.
+            &copy; {new Date().getFullYear()} RelationFlips. All rights reserved.
           </p>
 
           {/* Pre-Release Badge */}
           <div className="mt-6 inline-flex items-center gap-2 px-4 py-2 bg-coral-50 rounded-full">
             <div className="w-2 h-2 bg-coral-500 rounded-full animate-pulse" />
             <span className="text-xs font-semibold text-coral-700 uppercase tracking-wide">
-              Pre-Launch • Join Waitlist
+              Pre-Launch &bull; Join Waitlist
             </span>
           </div>
         </div>
       </div>
+
+      {/* Privacy Policy Modal */}
+      <Modal
+        open={activeModal === 'privacy'}
+        onClose={() => setActiveModal(null)}
+        variant="info"
+        size="md"
+        title="Privacy Policy"
+        description={`RelationFlips is committed to protecting your privacy.\n\nDuring this pre-launch phase, we only collect your email address and name to manage your waitlist spot and send you launch updates.\n\nWe will never sell or share your personal information with third parties. A full privacy policy will be available when the product launches.\n\nQuestions? Reach out at hello@relationflips.app`}
+        showCloseButton
+        primaryAction={{
+          label: 'Got It',
+          onClick: () => setActiveModal(null),
+          variant: 'coral',
+        }}
+      />
+
+      {/* Terms of Service Modal */}
+      <Modal
+        open={activeModal === 'terms'}
+        onClose={() => setActiveModal(null)}
+        variant="info"
+        size="md"
+        title="Terms of Service"
+        description={`By joining the RelationFlips waitlist, you agree to the following:\n\n• You are providing your information voluntarily to receive launch updates and early access.\n• You may unsubscribe from communications at any time.\n• RelationFlips is currently in pre-launch and features are subject to change.\n\nFull terms of service will be published when the product officially launches.\n\nQuestions? Reach out at hello@relationflips.app`}
+        showCloseButton
+        primaryAction={{
+          label: 'Got It',
+          onClick: () => setActiveModal(null),
+          variant: 'coral',
+        }}
+      />
+
+      {/* Contact Us Modal */}
+      <Modal
+        open={activeModal === 'contact'}
+        onClose={() => setActiveModal(null)}
+        variant="info"
+        size="md"
+        title="Contact Us"
+        description={`We'd love to hear from you!\n\nEmail: hello@relationflips.app\n\nWhether you have questions about the waitlist, feedback on the concept, or just want to say hi — drop us a line and we'll get back to you as soon as possible.\n\nFollow us on social media for the latest updates.`}
+        showCloseButton
+        primaryAction={{
+          label: 'Got It',
+          onClick: () => setActiveModal(null),
+          variant: 'coral',
+        }}
+      />
     </footer>
   );
 }
