@@ -9,6 +9,7 @@
 import React, { Fragment } from 'react';
 import { Dialog, Transition } from '@headlessui/react';
 import { X, Lightbulb } from 'lucide-react';
+import { Logo } from '@/components/brand/Logo';
 
 interface WhyItMattersModalProps {
   isOpen: boolean;
@@ -85,7 +86,7 @@ export function WhyItMattersModal({
                         Why It Matters
                       </Dialog.Title>
                       <p className="text-xs text-gray-500 mt-0.5">
-                        <span style={{ color: foundationColor }} className="font-medium">{foundation.replace(/_/g, ' ')}</span>
+                        <span style={{ color: foundationColor }} className="font-medium">{foundation.replace(/_/g, ' ').replace(/\b\w/g, c => c.toUpperCase())}</span>
                         {' · '}
                         <span className="capitalize">{vibe}</span>
                       </p>
@@ -105,10 +106,14 @@ export function WhyItMattersModal({
                     </p>
                   )}
 
-                  {/* Decorative footer */}
+                  {/* Branding footer */}
                   <div className="mt-5 pt-4 border-t border-gray-100">
-                    <p className="text-xs text-gray-400 text-center">
-                      Questions are curated by relationship experts to spark meaningful conversations.
+                    <div className="flex items-center justify-center gap-1.5">
+                      <Logo className="text-coral-500" size={18} />
+                      <span className="text-sm font-semibold text-gray-700">RelationFlips&trade;</span>
+                    </div>
+                    <p className="text-xs text-gray-400 text-center mt-1">
+                      Curated for Relationship Intelligence
                     </p>
                   </div>
                 </div>
