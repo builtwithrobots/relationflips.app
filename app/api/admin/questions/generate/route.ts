@@ -35,7 +35,7 @@ interface GenerateRequest {
 interface GeneratedQuestion {
   question_text: string;
   template_if_directed: string;
-  directed: string;
+  directed: string | null;
   player_number: string;
   foundation: string;
   vibe: string;
