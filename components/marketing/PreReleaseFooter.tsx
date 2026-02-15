@@ -1,9 +1,9 @@
 // File: components/marketing/PreReleaseFooter.tsx
 // Created: 2026-01-25
-// Version: 1.2.0
-// Last Version: 1.1.0
+// Version: 1.3.0
+// Last Version: 1.2.0
 // RelationFlips™ - Pre-Release Landing Page Footer
-// CHANGES v1.2.0: Rich content modals with left-aligned text, proper formatting, .com emails
+// CHANGES v1.3.0: Replace mailto links with copy-to-clipboard email display
 // Purpose: Simplified footer for pre-launch waitlist campaign
 
 'use client';
@@ -11,8 +11,36 @@
 import { useState } from 'react';
 import { Logo } from '@/components/brand/Logo';
 import { Modal } from '@/components/ui/Modal';
+import { Copy, Check } from '@/lib/icons';
 
 type FooterModal = 'privacy' | 'terms' | 'contact' | null;
+
+function CopyableEmail({ email }: { email: string }) {
+  const [copied, setCopied] = useState(false);
+
+  const handleCopy = async () => {
+    await navigator.clipboard.writeText(email);
+    setCopied(true);
+    setTimeout(() => setCopied(false), 2000);
+  };
+
+  return (
+    <span className="inline-flex items-center gap-2 bg-gray-50 rounded-md px-3 py-1.5">
+      <span className="text-coral-500 font-medium select-all">{email}</span>
+      <button
+        onClick={handleCopy}
+        className="text-gray-400 hover:text-coral-500 transition-colors"
+        aria-label="Copy email"
+      >
+        {copied ? (
+          <Check className="w-4 h-4 text-green-500" />
+        ) : (
+          <Copy className="w-4 h-4" />
+        )}
+      </button>
+    </span>
+  );
+}
 
 const socialLinks = [
   {
@@ -163,12 +191,10 @@ export function PreReleaseFooter() {
             parties. A full privacy policy will be available when the product
             launches.
           </p>
-          <p className="pt-1 text-gray-500 text-xs">
-            Questions? Reach out at{' '}
-            <a href="mailto:security@relationflips.com" className="text-coral-500 hover:underline">
-              security@relationflips.com
-            </a>
-          </p>
+          <div className="pt-1 text-gray-500 text-xs">
+            <p className="mb-1.5">Questions? Reach out at</p>
+            <CopyableEmail email="security@relationflips.com" />
+          </div>
         </div>
       </Modal>
 
@@ -197,12 +223,10 @@ export function PreReleaseFooter() {
             Full terms of service will be published when the product officially
             launches.
           </p>
-          <p className="pt-1 text-gray-500 text-xs">
-            Questions? Reach out at{' '}
-            <a href="mailto:hello@relationflips.com" className="text-coral-500 hover:underline">
-              hello@relationflips.com
-            </a>
-          </p>
+          <div className="pt-1 text-gray-500 text-xs">
+            <p className="mb-1.5">Questions? Reach out at</p>
+            <CopyableEmail email="hello@relationflips.com" />
+          </div>
         </div>
       </Modal>
 
@@ -228,10 +252,8 @@ export function PreReleaseFooter() {
             back to you as soon as possible.
           </p>
           <div className="bg-gray-50 rounded-lg px-4 py-3">
-            <p className="font-medium text-gray-900 text-sm">Email</p>
-            <a href="mailto:hello@relationflips.com" className="text-coral-500 hover:underline">
-              hello@relationflips.com
-            </a>
+            <p className="font-medium text-gray-900 text-sm mb-1.5">Email</p>
+            <CopyableEmail email="hello@relationflips.com" />
           </div>
           <p className="text-gray-500">
             Follow us on social media for the latest updates.
