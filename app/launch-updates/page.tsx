@@ -289,7 +289,7 @@ Stay tuned for the official launch date announcement!`,
 
                   {/* Icon & Title */}
                   <div className="mt-2 mb-4 text-center">
-                    <Logo size={24} className="w-6 h-6 text-coral-500 mx-auto mb-3" />
+                    <Logo size={40} className="w-10 h-10 text-coral-500 mx-auto mb-3" />
                     <h3 className="text-xl font-bold text-gray-900">RelationFlips™ Standard</h3>
                     <p className="text-sm text-coral-600 font-medium mt-1">Lifetime Access to Full Version</p>
                   </div>
@@ -340,7 +340,7 @@ Stay tuned for the official launch date announcement!`,
 
                   {/* Icon & Title */}
                   <div className="mt-2 mb-4 text-center">
-                    <Logo size={24} className="w-6 h-6 text-gray-400 mx-auto mb-3" />
+                    <Logo size={40} className="w-10 h-10 text-gray-400 mx-auto mb-3" />
                     <h3 className="text-xl font-bold text-gray-600">RelationFlips™ Plus</h3>
                     <p className="text-sm text-gray-500 font-medium mt-1">Requires Standard</p>
                   </div>
