@@ -64,14 +64,14 @@ export function HeroCardDemo({ className = '' }: HeroCardDemoProps) {
 
   // Stop auto-play after 20 cards have been discarded
   useEffect(() => {
-    if (discardPile.length >= 20 && isAutoPlaying) {
+    if (discardPile.length >= 10 && isAutoPlaying) {
       setIsAutoPlaying(false);
     }
   }, [discardPile.length, isAutoPlaying, setIsAutoPlaying]);
 
   // Play/pause handler: if stopped at limit, clear pile and restart fresh
   const handlePlayPause = () => {
-    if (!isAutoPlaying && discardPile.length >= 20) {
+    if (!isAutoPlaying && discardPile.length >= 10) {
       setResetKey(prev => prev + 1);
       reset();
     } else {
