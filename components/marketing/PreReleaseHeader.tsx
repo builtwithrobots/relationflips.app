@@ -15,7 +15,7 @@ import { createPortal } from 'react-dom';
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
 import { SignInButton, SignUpButton, UserButton, SignedIn, SignedOut } from '@clerk/nextjs';
-import { Bell, X, User, Menu, Shield } from 'lucide-react';
+import { Bell, X, Menu, Shield } from 'lucide-react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { Logo } from '@/components/brand/Logo';
 import { useEarlyAdopterStatus } from '@/hooks/useEarlyAdopterStatus';
@@ -126,11 +126,13 @@ export function PreReleaseHeader({ isAdmin = false }: PreReleaseHeaderProps) {
 
                 {/* Content */}
                 <div className="p-6 space-y-6">
-                  {/* Photo placeholder - to be replaced with actual photo */}
+                  {/* Founders Photo */}
                   <div className="flex justify-center">
-                    <div className="w-40 h-40 rounded-full bg-gradient-to-br from-coral-400 to-peach-400 flex items-center justify-center shadow-lg">
-                      <User className="w-20 h-20 text-white" />
-                    </div>
+                    <img
+                      src="/images/about-photo.png"
+                      alt="Rob and Kari, founders of RelationFlips"
+                      className="w-48 h-48 rounded-full object-cover shadow-lg"
+                    />
                   </div>
 
                   {/* About Copy */}
@@ -158,7 +160,14 @@ export function PreReleaseHeader({ isAdmin = false }: PreReleaseHeaderProps) {
                     </p>
                   </div>
 
-                  {/* Signature placeholder - to be replaced with personalized signature */}
+                  {/* Signature */}
+                  <div className="flex justify-center">
+                    <img
+                      src="/images/about-signature.png"
+                      alt="Rob & Kari"
+                      className="h-16 w-auto"
+                    />
+                  </div>
 
                   {/* Close Button */}
                   <div className="flex justify-end pt-4">
