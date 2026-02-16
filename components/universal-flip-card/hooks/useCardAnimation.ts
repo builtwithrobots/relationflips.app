@@ -1,9 +1,10 @@
 // File: components/universal-flip-card/hooks/useCardAnimation.ts
 // Created: 2024-12-05
-// Version: 2.3.0
-// Last Version: 2.2.0
+// Version: 2.4.0
+// Last Version: 2.3.0
 // RelationFlips™ - Card Animation Hook
-// CHANGE: Added animationConfig parameter to support centralized brand default settings
+// CHANGE v2.4.0: Added reset() function to clear discard pile and restart animation from scratch
+// CHANGE v2.3.0: Added animationConfig parameter to support centralized brand default settings
 
 import { useState, useEffect, useCallback } from 'react';
 import type { VibeLevel, CardAnimationState, DiscardCard } from '../types';
@@ -228,6 +229,25 @@ export function useCardAnimation({
     setCardRotation(prev => prev === 0 ? 180 : 0);
   }, []);
 
+  // Reset all state and restart entry animation from scratch
+  const reset = useCallback(() => {
+    setCurrentCardIndex(0);
+    setDiscardPile([]);
+    setDroppingCard(null);
+    setDroppingCardOffset(null);
+    setCardRotation(180);
+    setAnimationState('entering');
+    setIsAutoPlaying(true);
+
+    // Trigger entry animation sequence
+    setTimeout(() => {
+      setAnimationState('showing');
+      setTimeout(() => {
+        setCardRotation(0);
+      }, config.entry.settleDelay * 1000);
+    }, config.entry.duration * 1000);
+  }, [config.entry.duration, config.entry.settleDelay]);
+
   return {
     currentCard,
     currentCardIndex,
@@ -239,6 +259,7 @@ export function useCardAnimation({
     droppingCardOffset,
     setIsAutoPlaying,
     handleNextCard,
-    handleFlip
+    handleFlip,
+    reset
   };
 }
