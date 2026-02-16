@@ -137,11 +137,8 @@ export function PreReleaseHeader({ isAdmin = false }: PreReleaseHeaderProps) {
 
                   {/* About Copy */}
                   <div className="space-y-4 text-gray-700 leading-relaxed">
-                    <p className="text-lg font-semibold text-gray-900">
-                      Hi, we&apos;re Rob and Kari.
-                    </p>
                     <p>
-                      RelationFlips started on a road trip. After our own long-term relationships ended, we wanted to get it right this time. So we did what two operations nerds do &mdash; we built a process. Twelve relationship foundations. Hours of honest conversation. A framework we called our &ldquo;Relationship Bill of Rights.&rdquo;
+                      RelationFlips&trade; started on a road trip. After our own long-term relationships ended, we wanted to get it right this time. So we did what two operations nerds do &mdash; we built a process. Twelve relationship foundations. Hours of honest conversation. A framework we called our &ldquo;Relationship Bill of Rights.&rdquo;
                     </p>
                     <p>
                       Then we tried physical cards and online questions to keep going deeper. They often went stale or hit a dead end. They didn&apos;t always fit. And pulling &ldquo;What&apos;s your deepest childhood trauma?&rdquo; while we were laughing about something ridiculous? Complete mood destroyer.
@@ -161,23 +158,14 @@ export function PreReleaseHeader({ isAdmin = false }: PreReleaseHeaderProps) {
                   </div>
 
                   {/* Signature */}
-                  <div className="flex justify-center">
+                  <div>
                     <img
                       src="/images/about-signature.png"
                       alt="Rob & Kari"
-                      className="h-16 w-auto"
+                      className="h-32 w-auto"
                     />
                   </div>
 
-                  {/* Close Button */}
-                  <div className="flex justify-end pt-4">
-                    <button
-                      onClick={() => setIsAboutModalOpen(false)}
-                      className="px-6 py-3 bg-gradient-to-r from-coral-500 to-coral-600 text-white font-semibold rounded-lg hover:from-coral-600 hover:to-coral-700 transition-all shadow-md hover:shadow-lg"
-                    >
-                      Close
-                    </button>
-                  </div>
                 </div>
               </div>
             </motion.div>
