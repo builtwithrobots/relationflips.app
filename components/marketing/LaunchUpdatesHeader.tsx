@@ -1,8 +1,9 @@
 // File: components/marketing/LaunchUpdatesHeader.tsx
 // Created: 2026-02-14
-// Version: 1.1.0
-// Last Version: 1.0.0
+// Version: 1.2.0
+// Last Version: 1.1.0
 // RelationFlips™ - Launch Updates Page Header
+// CHANGES v1.2.0: Added About link and AboutModal with founder photo and signature
 // CHANGES v1.1.0: Mobile menu matches /waitlist (user info, avatar, animated bell), renamed nav link to Waitlist, centered desktop nav
 
 'use client';
@@ -21,6 +22,7 @@ interface LaunchUpdatesHeaderProps {
 }
 
 export function LaunchUpdatesHeader({ isAdmin = false }: LaunchUpdatesHeaderProps) {
+  const [isAboutModalOpen, setIsAboutModalOpen] = useState(false);
   const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false);
   const [mounted, setMounted] = useState(false);
   const { isEarlyAdopter, loading: earlyAdopterLoading } = useEarlyAdopterStatus();
@@ -47,6 +49,117 @@ export function LaunchUpdatesHeader({ isAdmin = false }: LaunchUpdatesHeaderProp
     if (element) {
       element.scrollIntoView({ behavior: 'smooth', block: 'start' });
     }
+  };
+
+  const handleAboutClick = () => {
+    setIsMobileMenuOpen(false);
+    setIsAboutModalOpen(true);
+  };
+
+  // About Modal Component
+  const AboutModal = () => {
+    if (!mounted) return null;
+
+    return createPortal(
+      <AnimatePresence>
+        {isAboutModalOpen && (
+          <>
+            {/* Backdrop */}
+            <motion.div
+              initial={{ opacity: 0 }}
+              animate={{ opacity: 1 }}
+              exit={{ opacity: 0 }}
+              onClick={() => setIsAboutModalOpen(false)}
+              className="fixed inset-0 bg-black/60 backdrop-blur-sm z-[9998]"
+            />
+
+            {/* Modal */}
+            <motion.div
+              initial={{ opacity: 0, scale: 0.95, y: 20 }}
+              animate={{ opacity: 1, scale: 1, y: 0 }}
+              exit={{ opacity: 0, scale: 0.95, y: 20 }}
+              transition={{ duration: 0.2 }}
+              className="fixed inset-0 z-[9999] flex items-center justify-center p-4"
+              onClick={() => setIsAboutModalOpen(false)}
+            >
+              <div
+                className="bg-white rounded-2xl shadow-2xl max-w-2xl w-full max-h-[90vh] overflow-y-auto"
+                onClick={(e) => e.stopPropagation()}
+              >
+                {/* Header */}
+                <div className="sticky top-0 bg-white border-b border-gray-200 px-6 py-4 flex items-center justify-between rounded-t-2xl z-10">
+                  <h2 className="text-2xl font-bold text-gray-900">About RelationFlips</h2>
+                  <button
+                    onClick={() => setIsAboutModalOpen(false)}
+                    className="p-2 hover:bg-gray-100 rounded-lg transition-colors"
+                    aria-label="Close modal"
+                  >
+                    <X className="w-5 h-5 text-gray-500" />
+                  </button>
+                </div>
+
+                {/* Content */}
+                <div className="p-6 space-y-6">
+                  {/* Founders Photo */}
+                  <div className="flex justify-center">
+                    <img
+                      src="/images/about-photo.png"
+                      alt="Rob and Kari, founders of RelationFlips"
+                      className="w-48 h-48 rounded-full object-cover shadow-lg"
+                    />
+                  </div>
+
+                  {/* About Copy */}
+                  <div className="space-y-4 text-gray-700 leading-relaxed">
+                    <p className="text-lg font-semibold text-gray-900">
+                      Hi, we&apos;re Rob and Kari.
+                    </p>
+                    <p>
+                      RelationFlips started on a road trip. After our own long-term relationships ended, we wanted to get it right this time. So we did what two operations nerds do &mdash; we built a process. Twelve relationship foundations. Hours of honest conversation. A framework we called our &ldquo;Relationship Bill of Rights.&rdquo;
+                    </p>
+                    <p>
+                      Then we tried physical cards and online questions to keep going deeper. They often went stale or hit a dead end. They didn&apos;t always fit. And pulling &ldquo;What&apos;s your deepest childhood trauma?&rdquo; while we were laughing about something ridiculous? Complete mood destroyer.
+                    </p>
+                    <p>
+                      We needed something more. So we built it.
+                    </p>
+                    <p>
+                      Anti-stale technology that keeps questions fresh. VibeCheck&trade; that helps you match the vibe in the moment. Twelve psychological foundations that actually matter. Tools and resources that help you identify gaps and dig deeper as your relationship evolves. All tested on our own relationship, sometimes awkwardly.
+                    </p>
+                    <p>
+                      This is Relationship Intelligence. Tools that help you see your relationship with fresh eyes and explore at your own pace, without pressure, without judgment. Just better conversations that make you smarter about yourself and the people you love.
+                    </p>
+                    <p>
+                      We&apos;re still learning, still growing, still having those conversations. We&apos;d love for you to join us on the journey.
+                    </p>
+                  </div>
+
+                  {/* Signature */}
+                  <div className="flex justify-center">
+                    <img
+                      src="/images/about-signature.png"
+                      alt="Rob & Kari"
+                      className="h-16 w-auto"
+                    />
+                  </div>
+
+                  {/* Close Button */}
+                  <div className="flex justify-end pt-4">
+                    <button
+                      onClick={() => setIsAboutModalOpen(false)}
+                      className="px-6 py-3 bg-gradient-to-r from-coral-500 to-coral-600 text-white font-semibold rounded-lg hover:from-coral-600 hover:to-coral-700 transition-all shadow-md hover:shadow-lg"
+                    >
+                      Close
+                    </button>
+                  </div>
+                </div>
+              </div>
+            </motion.div>
+          </>
+        )}
+      </AnimatePresence>,
+      document.body
+    );
   };
 
   // Mobile Menu Component
@@ -115,6 +228,12 @@ export function LaunchUpdatesHeader({ isAdmin = false }: LaunchUpdatesHeaderProp
                   className="w-full text-left px-4 py-3 text-base font-semibold text-gray-700 hover:text-coral-600 hover:bg-coral-50 rounded-lg transition-colors"
                 >
                   FAQ
+                </button>
+                <button
+                  onClick={handleAboutClick}
+                  className="w-full text-left px-4 py-3 text-base font-semibold text-gray-700 hover:text-coral-600 hover:bg-coral-50 rounded-lg transition-colors"
+                >
+                  About
                 </button>
                 {isAdmin && (
                   <Link
@@ -216,6 +335,12 @@ export function LaunchUpdatesHeader({ isAdmin = false }: LaunchUpdatesHeaderProp
             >
               FAQ
             </Link>
+            <button
+              onClick={() => setIsAboutModalOpen(true)}
+              className="text-sm font-semibold text-gray-700 hover:text-coral-600 transition-colors"
+            >
+              About
+            </button>
             {isAdmin && (
               <Link
                 href="/rfadmin"
@@ -264,6 +389,9 @@ export function LaunchUpdatesHeader({ isAdmin = false }: LaunchUpdatesHeaderProp
 
       {/* Mobile Menu - Rendered via portal */}
       <MobileMenu />
+
+      {/* About Modal - Rendered via portal */}
+      <AboutModal />
     </header>
   );
 }
