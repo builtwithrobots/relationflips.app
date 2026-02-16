@@ -1,9 +1,10 @@
 // File: components/landing/HeroCardDemo.tsx
 // Created: 2026-01-27
-// Version: 1.0.15
-// Last Version: 1.0.14
+// Version: 1.1.0
+// Last Version: 1.0.15
 // RelationFlips™ - Hero Section Card Demo
-// CHANGE: Updated CSS selector to properly target foundation/vibe container positioning
+// CHANGE v1.1.0: Auto-play stops after 20 cards; play button clears pile and restarts fresh
+// CHANGE v1.0.15: Updated CSS selector to properly target foundation/vibe container positioning
 
 'use client';
 
@@ -48,7 +49,8 @@ export function HeroCardDemo({ className = '' }: HeroCardDemoProps) {
     animationState,
     isAutoPlaying,
     setIsAutoPlaying,
-    handleFlip
+    handleFlip,
+    reset
   } = useCardAnimation({
     cards: shuffledQuestions,
     currentVibe,
@@ -60,17 +62,22 @@ export function HeroCardDemo({ className = '' }: HeroCardDemoProps) {
     }
   });
 
-  // Reset animation after 20 cards
+  // Stop auto-play after 20 cards have been discarded
   useEffect(() => {
-    if (discardPile.length >= 20) {
-      // Wait a moment before resetting to ensure smooth transition
-      const resetTimer = setTimeout(() => {
-        setResetKey(prev => prev + 1);
-      }, 2000);
-
-      return () => clearTimeout(resetTimer);
+    if (discardPile.length >= 20 && isAutoPlaying) {
+      setIsAutoPlaying(false);
     }
-  }, [discardPile.length]);
+  }, [discardPile.length, isAutoPlaying, setIsAutoPlaying]);
+
+  // Play/pause handler: if stopped at limit, clear pile and restart fresh
+  const handlePlayPause = () => {
+    if (!isAutoPlaying && discardPile.length >= 20) {
+      setResetKey(prev => prev + 1);
+      reset();
+    } else {
+      setIsAutoPlaying(!isAutoPlaying);
+    }
+  };
 
   return (
       <div key={resetKey} className={`flex flex-col items-center gap-10 ${className}`}>
@@ -108,7 +115,7 @@ export function HeroCardDemo({ className = '' }: HeroCardDemoProps) {
             <div className="flex gap-2 w-full">
               {/* Play/Pause - Compact */}
               <button
-                onClick={() => setIsAutoPlaying(!isAutoPlaying)}
+                onClick={handlePlayPause}
                 className="flex items-center justify-center w-16 py-4 rounded-xl bg-gradient-to-r from-coral-500 to-coral-600 hover:from-coral-600 hover:to-coral-700 text-white shadow-lg hover:shadow-xl transition-all"
                 aria-label={isAutoPlaying ? 'Pause card demo' : 'Play card demo'}
               >
