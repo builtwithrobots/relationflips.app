@@ -1,9 +1,9 @@
 /* File: app/globals.css
    Created: 2024-11-30
-   Version: 4.5.0
-   Last Version: 4.4.0
+   Version: 4.6.0
+   Last Version: 4.5.0
    RelationFlips™ - Complete Design System with Tailwind v4
-   CHANGES v4.5.0: Fixed sticky header by replacing overflow-x:hidden with overflow-x:clip on html
+   CHANGES v4.6.0: Fixed sticky header on /waitlist by replacing overflow-x:hidden with overflow-x:clip on both html and body
    CHANGES v4.4.0: Added scroll-padding-top to html for sticky header offset */
 
 @layer theme, base, clerk, components, utilities;
@@ -151,7 +151,7 @@
     background: var(--color-gray-100); /* Light gray #f5f5f5 */
     color: var(--color-gray-800);      /* Charcoal #333333 */
     font-family: var(--font-sans);
-    overflow-x: hidden; /* Prevent horizontal scroll on mobile */
+    overflow-x: clip; /* Prevent horizontal scroll without breaking position:sticky */
   }
 
   /* Smooth scrolling with sticky header offset */

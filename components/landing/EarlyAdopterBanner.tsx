@@ -1,9 +1,9 @@
 // File: components/landing/EarlyAdopterBanner.tsx
 // Created: 2026-01-28
-// Version: 2.3.0
-// Last Version: 2.2.0
+// Version: 2.4.0
+// Last Version: 2.3.0
 // RelationFlips™ - Early Adopter Banner
-// CHANGES v2.3.0: Added auto-scroll with user interaction detection
+// CHANGES v2.4.0: Fixed overflow-y-hidden/overflow-x-visible CSS contradiction that broke sticky header
 // Purpose: Dismissible top banner with auto-scrolling text that pauses on user touch
 
 'use client';
@@ -113,7 +113,7 @@ export function EarlyAdopterBanner({ className = '' }: EarlyAdopterBannerProps) 
           animate={{ height: 'auto', opacity: 1 }}
           exit={{ height: 0, opacity: 0 }}
           transition={{ duration: 0.3, ease: 'easeInOut' }}
-          className={`relative overflow-y-hidden overflow-x-visible ${className}`}
+          className={`relative overflow-y-clip ${className}`}
         >
           <div className="bg-gradient-to-r from-purple-600 via-pink-500 to-coral-500 shadow-lg">
             {/* Mobile Layout - Horizontal Scroll */}
