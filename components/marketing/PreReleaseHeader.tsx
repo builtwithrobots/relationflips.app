@@ -1,8 +1,9 @@
 // File: components/marketing/PreReleaseHeader.tsx
 // Created: 2024-12-10
-// Version: 2.2.0
-// Last Version: 2.1.0
+// Version: 2.3.0
+// Last Version: 2.2.0
 // RelationFlips™ - Pre-Release Header
+// CHANGES v2.3.0: Replaced placeholder about modal copy with real founder story content
 // CHANGES v2.2.0: Added user info with avatar to mobile menu, animated bell on mobile updates button
 // CHANGES v2.1.0: Fixed navigation links to use homepage anchors (works from any page)
 // CHANGES v2.0.0: Added isAdmin prop and Updates button for authorized users
@@ -125,25 +126,39 @@ export function PreReleaseHeader({ isAdmin = false }: PreReleaseHeaderProps) {
 
                 {/* Content */}
                 <div className="p-6 space-y-6">
-                  {/* Placeholder Image */}
+                  {/* Photo placeholder - to be replaced with actual photo */}
                   <div className="flex justify-center">
                     <div className="w-40 h-40 rounded-full bg-gradient-to-br from-coral-400 to-peach-400 flex items-center justify-center shadow-lg">
                       <User className="w-20 h-20 text-white" />
                     </div>
                   </div>
 
-                  {/* Placeholder Text */}
+                  {/* About Copy */}
                   <div className="space-y-4 text-gray-700 leading-relaxed">
-                    <p>
-                      Lorem ipsum dolor sit amet, consectetur adipiscing elit. Sed do eiusmod tempor incididunt ut labore et dolore magna aliqua. Ut enim ad minim veniam, quis nostrud exercitation ullamco laboris nisi ut aliquip ex ea commodo consequat.
+                    <p className="text-lg font-semibold text-gray-900">
+                      Hi, we&apos;re Rob and Kari.
                     </p>
                     <p>
-                      Duis aute irure dolor in reprehenderit in voluptate velit esse cillum dolore eu fugiat nulla pariatur. Excepteur sint occaecat cupidatat non proident, sunt in culpa qui officia deserunt mollit anim id est laborum.
+                      RelationFlips started on a road trip. After our own long-term relationships ended, we wanted to get it right this time. So we did what two operations nerds do &mdash; we built a process. Twelve relationship foundations. Hours of honest conversation. A framework we called our &ldquo;Relationship Bill of Rights.&rdquo;
                     </p>
                     <p>
-                      Sed ut perspiciatis unde omnis iste natus error sit voluptatem accusantium doloremque laudantium, totam rem aperiam, eaque ipsa quae ab illo inventore veritatis et quasi architecto beatae vitae dicta sunt explicabo.
+                      Then we tried physical cards and online questions to keep going deeper. They often went stale or hit a dead end. They didn&apos;t always fit. And pulling &ldquo;What&apos;s your deepest childhood trauma?&rdquo; while we were laughing about something ridiculous? Complete mood destroyer.
+                    </p>
+                    <p>
+                      We needed something more. So we built it.
+                    </p>
+                    <p>
+                      Anti-stale technology that keeps questions fresh. VibeCheck&trade; that helps you match the vibe in the moment. Twelve psychological foundations that actually matter. Tools and resources that help you identify gaps and dig deeper as your relationship evolves. All tested on our own relationship, sometimes awkwardly.
+                    </p>
+                    <p>
+                      This is Relationship Intelligence. Tools that help you see your relationship with fresh eyes and explore at your own pace, without pressure, without judgment. Just better conversations that make you smarter about yourself and the people you love.
+                    </p>
+                    <p>
+                      We&apos;re still learning, still growing, still having those conversations. We&apos;d love for you to join us on the journey.
                     </p>
                   </div>
+
+                  {/* Signature placeholder - to be replaced with personalized signature */}
 
                   {/* Close Button */}
                   <div className="flex justify-end pt-4">
