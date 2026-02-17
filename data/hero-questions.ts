@@ -134,7 +134,7 @@ export const HERO_QUESTIONS: HeroQuestion[] = [
   // ================================================================
   {
     id: '3f2aa8db-8f78-420a-a7a9-1fbd83b80e36',
-    question: 'When do you feel closest to someone — talking, doing something together, or just sitting there?',
+    question: 'When do you feel closest to someone: talking, doing something together, or just sitting there?',
     foundation: 'Intimacy',
     vibe: 'chill'
   },
