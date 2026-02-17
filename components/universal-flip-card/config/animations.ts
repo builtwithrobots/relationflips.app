@@ -52,7 +52,7 @@ export const ANIMATION_CONFIG = {
   },
   
   // Time showing question before auto-actions
-  rest: 2500  // 2.5 seconds
+  rest: 3500  // 3.5 seconds
 };
 
 // ================================================================
