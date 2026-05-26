@@ -129,22 +129,25 @@ Goal: only show this step if the user's answer in step 2 implies a partner relat
 - [ ] Backend: `POST /api/onboarding/partner-invite/generate`, `POST /api/onboarding/partner-invite/claim`.
 - [ ] DB: bidirectional `partner_user_id` linking on claim. Verify code hasn't expired or been claimed already.
 
-### Phase 5d — Step 4 (Vibe + Foundations)
+### Phase 5d — Step 4 (Vibe + Foundations) ✅ shipped
 
 Goal: show actual content at each vibe level so the user self-selects based on what they want to read. Then pick 3 starting Foundations.
 
-- [ ] **Vibe selector:** 3 cards side-by-side (Chill / Bold / Wild). Each card shows ONE real prompt previewed beneath the label. Examples (rough — pull real ones from `questions` table):
-  - Chill: "What's a small thing your partner did this week that made you smile?"
-  - Bold: "When was the last time you felt truly seen by me?"
-  - Wild: "Tell me the version of yourself you've never let me meet."
-- [ ] Tap a card to select. Visual: selected card gets a coral border + subtle scale. Other cards dim slightly.
-- [ ] Below: "Continue" button activates after a vibe is selected.
-- [ ] DB: write `default_vibe` on tap.
-- [ ] **Foundation picker:** the same 12-Foundation grid from the homepage. Heading: "Pick 3 that feel important right now." Tap to toggle, ≤3 selected. Selected tiles get a colored border in their Foundation's color (Trust=emerald, Communication=coral-orange, etc.).
-- [ ] Counter shows "2 of 3 picked." Continue button activates at 3.
-- [ ] DB: write `preferred_foundations` (text[]) when Continue tapped.
-- [ ] Reorderable? **Not in 5d.** Defer to polish.
-- [ ] Backend: `POST /api/onboarding/preferences` writes both fields atomically.
+- [x] **Vibe selector:** 3 cards side-by-side (Chill / Bold / Wild). Each card shows ONE preview prompt beneath the label. Current copy (stage-neutral placeholders — swap for tagged DB previews when available):
+  - Chill: "What's something small that made you smile this week?"
+  - Bold: "When was the last time you felt truly seen?"
+  - Wild: "Tell me the version of yourself you've never shown anyone."
+- [x] Tap a card to select. Selected card gets a coral border + subtle scale; other cards dim to 50% opacity.
+- [x] DB: writes `default_vibe` on tap via `POST /api/onboarding/preferences` (save-as-you-go).
+- [x] **Foundation picker** appears (motion-fade) after vibe selected — the 12-Foundation grid using `FOUNDATIONS_ARRAY` from `lib/constants/foundations.ts`. Selected tiles get a border in their Foundation's color via inline style (since the colors are CSS-variable hex strings, not Tailwind utility classes).
+- [x] Counter shows "X of 3 picked." Continue button activates at 3 and a vibe.
+- [x] If user taps a 4th tile, a hint toast prompts them to swap one out.
+- [x] DB: writes `preferred_foundations` (text[]) when Continue is tapped.
+- [x] Reorderable? **Not in 5d.** Deferred.
+- [x] Backend: `POST /api/onboarding/preferences` accepts either field independently (so vibe can commit on tap and foundations can commit on Continue, without a second endpoint). Both validated against canonical allowlists.
+- [x] Step router (`lib/onboarding/step-router.ts`) routes users with incomplete preferences to `/onboarding/preferences`; users with complete preferences hand off to `/dashboard?skip_onboarding=1` until 5e lands.
+- [x] Profile step (solo path) + Partner step (skip path) now route forward to `/onboarding/preferences`.
+- [x] Telemetry events added: `onboarding_preferences_viewed`, `onboarding_vibe_selected`, `onboarding_foundation_toggled`, `onboarding_preferences_completed`.
 
 ### Phase 5e — Step 5 (First session = the finish line)
 
@@ -247,3 +250,4 @@ Goal: schema no longer mints new EAs, but preserves the 3 existing EAs' badge da
 - 2026-05-26: Phases 1–4 shipped. `/` is the live landing, EA marketing/API surface is gone, `/flipsession-beta` renamed to `/flip-session` (hotfix #312 resolved a route-group collision). Phase 4.5 opened `/dashboard` to all signed-in users.
 - 2026-05-26: Phase 5a shipped. `/onboarding` scaffold + DB columns (`onboarded_at`, `relationship_stage`, `default_vibe`, `preferred_foundations`, `partner_invite_code`, `partner_user_id`) live in prod. Existing users backfilled to `onboarded_at = created_at` so they aren't routed into the flow. **Action required:** flip `NEXT_PUBLIC_CLERK_SIGN_UP_FORCE_REDIRECT_URL=/onboarding` in Vercel env.
 - 2026-05-26: Phase 5 elevated to **elite onboarding** mandate. Re-scoped plan above. The Welcome step shipped in 5a is functional but **will be redesigned in 5b** around a live card-flip demo. Locked decisions: Linear/Stripe/Notion visual ref, one step per PR (5b–5e), save-as-you-go DB writes, `onboarded_at` set on first card tap in the real session (no "Finish" button).
+- 2026-05-26: Phase 5d shipped. `/onboarding/preferences` now collects `default_vibe` (chill/bold/wild) and exactly 3 `preferred_foundations` from the canonical 12-Foundation grid. Vibe cards show stage-neutral preview prompts; swap to DB-tagged previews when the `questions` table grows that surface. Vibe writes on tap (save-as-you-go); foundations write on Continue. Step router updated so solo + post-partner paths land here. Next: Phase 5e (first-session handoff, `onboarded_at` on first card tap).

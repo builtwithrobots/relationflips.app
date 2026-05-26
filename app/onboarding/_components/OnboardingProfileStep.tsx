@@ -1,6 +1,9 @@
 // File: app/onboarding/_components/OnboardingProfileStep.tsx
 // Created: 2026-05-26
-// Version: 1.0.0
+// Version: 1.1.0
+// Last Version: 1.0.0
+// CHANGES v1.1.0: Phase 5d. Solo path now routes to /onboarding/preferences
+//   instead of the dashboard skip flag.
 // RelationFlips™ - Onboarding Step 2: Relationship stage
 // Purpose: Single-tap tile selector for "who are you here with?" Each tile commits
 //   the choice to profiles.relationship_stage and advances. No "Continue" button —
@@ -81,10 +84,8 @@ export function OnboardingProfileStep() {
       }
 
       // Solo users skip the partner-invite step entirely (nobody to invite).
-      // Everyone else goes to /onboarding/partner. The dashboard skip-flag
-      // destination for solo users is temporary until Phase 5d lands the
-      // preferences step.
-      const next = key === 'solo' ? '/dashboard?skip_onboarding=1' : '/onboarding/partner';
+      // Everyone else goes to /onboarding/partner first.
+      const next = key === 'solo' ? '/onboarding/preferences' : '/onboarding/partner';
       router.push(next);
     } catch (e) {
       setError(e instanceof Error ? e.message : 'Something went wrong.');

@@ -1,6 +1,9 @@
 // File: app/onboarding/_components/OnboardingPartnerStep.tsx
 // Created: 2026-05-26
-// Version: 1.0.0
+// Version: 1.1.0
+// Last Version: 1.0.0
+// CHANGES v1.1.0: Phase 5d. "I'll do this later" now advances to /onboarding/preferences
+//   so partner-stage users still complete vibe + foundations before landing on the dashboard.
 // RelationFlips™ - Onboarding Step 3 (partner invite share UI)
 // Purpose: Elite share experience. Display the code prominently, one-tap
 //   Copy, one-tap SMS on mobile, regenerate with confirm, softer "I'll do
@@ -89,7 +92,7 @@ export function OnboardingPartnerStep({
 
   const handleSkip = () => {
     track('onboarding_partner_invite_skipped', {});
-    router.push('/dashboard?skip_onboarding=1');
+    router.push('/onboarding/preferences');
   };
 
   return (
