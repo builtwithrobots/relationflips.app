@@ -1,14 +1,24 @@
 // File: next.config.js
 // Created: 2024-12-01
-// Version: 1.3.0
-// Last Version: 1.2.0
+// Version: 1.4.0
+// Last Version: 1.3.0
 // RelationFlips™ - Next.js Configuration with Security Headers + PostHog CSP
+// CHANGES v1.4.0: Added 301 redirect /waitlist → / (Phase 1 of EA wind-down refactor)
 // CHANGES v1.3.0: Added PostHog domains to CSP for analytics and session recordings
 
 /** @type {import('next').NextConfig} */
 const nextConfig = {
   trailingSlash: false, // Prevent 308 redirects on API routes
   skipTrailingSlashRedirect: true, // Skip automatic trailing slash redirects
+  async redirects() {
+    return [
+      {
+        source: '/waitlist',
+        destination: '/',
+        permanent: true,
+      },
+    ];
+  },
   async headers() {
     return [
       {
