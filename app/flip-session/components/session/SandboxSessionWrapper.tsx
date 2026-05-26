@@ -1,4 +1,4 @@
-// File: app/flipsession-beta/components/session/SandboxSessionWrapper.tsx
+// File: app/flip-session/components/session/SandboxSessionWrapper.tsx
 // Created: 2026-01-30
 // Version: 1.0.0
 // RelationFlips™ - Sandbox Session Wrapper (FlipSession Beta)
@@ -81,7 +81,7 @@ export const SandboxSessionWrapper: React.FC<SandboxSessionWrapperProps> = ({
         <motion.div initial={{ opacity: 0, scale: 0.9 }} animate={{ opacity: 1, scale: 1 }} className="text-center">
           <Loader2 className="w-16 h-16 mx-auto mb-4 text-primary-500 animate-spin" />
           <h2 className="text-2xl font-bold text-gray-900 mb-2">Creating Your Beta Session</h2>
-          <p className="text-gray-600">Setting up your FlipSession Beta experience...</p>
+          <p className="text-gray-600">Setting up your FlipSession™ experience...</p>
         </motion.div>
       </div>
     );

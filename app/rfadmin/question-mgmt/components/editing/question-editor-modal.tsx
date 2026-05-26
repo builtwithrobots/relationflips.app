@@ -352,7 +352,7 @@ export function QuestionEditorModal({ question, onClose, onSave }: QuestionEdito
                   </div>
                   <p className="text-xs text-gray-500 mt-2">
                     {editedStatus === 'live' && 'Published and available in production FlipSession'}
-                    {editedStatus === 'beta' && 'Available in FlipSession Beta (sandbox-curated)'}
+                    {editedStatus === 'beta' && 'Sandbox-curated subset (shown to beta-status sessions)'}
                     {editedStatus === 'inactive' && 'Not published - saved as draft'}
                   </p>
                 </div>

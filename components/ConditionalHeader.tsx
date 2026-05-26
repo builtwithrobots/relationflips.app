@@ -25,8 +25,7 @@ export function ConditionalHeader({ isAdmin }: ConditionalHeaderProps) {
     pathname?.startsWith('/sign-in') ||
     pathname?.startsWith('/sign-up') ||
     pathname?.startsWith('/rfadmin') ||
-    pathname?.startsWith('/flip-session') ||
-    pathname?.startsWith('/flipsession-beta');
+    pathname?.startsWith('/flip-session');
 
   if (hideHeader) {
     return null;

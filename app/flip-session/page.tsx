@@ -1,4 +1,4 @@
-// File: app/flipsession-beta/page.tsx
+// File: app/flip-session/page.tsx
 // Created: 2026-01-30
 // Version: 1.1.0
 // Last Version: 1.0.0
