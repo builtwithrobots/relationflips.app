@@ -1,12 +1,14 @@
 // File: app/dashboard/page.tsx
 // Created: 2024-12-10
-// Version: 1.7.0
-// Last Version: 1.6.0
+// Version: 1.8.0
+// Last Version: 1.7.0
 // RelationFlips™ - Dashboard Home Page with Purchase Success Handling
-// CHANGES v1.7.0: Phase 4.5 (gate fix). Removed admin-only redirect that bounced
-//   non-admin authenticated users back to /. Dashboard is now open to any signed-in
-//   user — gate is enforced in middleware.ts.
-// CHANGES v1.6.0: Restrict dashboard access to admin users only during pre-release
+// CHANGES v1.8.0: Phase 5 (onboarding nudge). If profile.onboarded_at is NULL and
+//   the user didn't explicitly skip (?skip_onboarding=1), redirect to /onboarding
+//   so the first-run flow can complete. Existing users (admins, EAs) have
+//   onboarded_at NULL too — they're handled by setting that flag manually or by
+//   the skip path.
+// CHANGES v1.7.0: Phase 4.5 (gate fix). Removed admin-only redirect.
 
 import { auth } from '@clerk/nextjs/server';
 import { redirect } from 'next/navigation';
@@ -181,6 +183,23 @@ export default async function DashboardPage({ searchParams }: PageProps) {
     const params = await searchParams;
     const purchaseSuccess = params.success === 'true';
     const purchaseType = params.purchase as string | undefined;
+    const skipOnboarding = params.skip_onboarding === '1';
+
+    // Onboarding nudge: if the user hasn't finished /onboarding and didn't
+    // explicitly skip, route them through it. Existing users have onboarded_at
+    // backfilled (see migration 20260526_backfill_onboarded_at.sql) so this
+    // only catches genuine new sign-ups.
+    if (!skipOnboarding) {
+      const supabaseForCheck = await createServerSupabaseClient();
+      const { data: onboardingProfile } = await supabaseForCheck
+        .from('profiles')
+        .select('onboarded_at')
+        .eq('id', userId)
+        .single();
+      if (onboardingProfile && !onboardingProfile.onboarded_at) {
+        redirect('/onboarding');
+      }
+    }
 
     const [stats, hasPlus, purchaseInfo] = await Promise.all([
       getDashboardStats(userId),

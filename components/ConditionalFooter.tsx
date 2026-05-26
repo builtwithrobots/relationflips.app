@@ -26,7 +26,8 @@ export function ConditionalFooter({ isAdmin: _isAdmin }: ConditionalFooterProps)
     pathname?.startsWith('/sign-in') ||
     pathname?.startsWith('/sign-up') ||
     pathname?.startsWith('/rfadmin') ||
-    pathname?.startsWith('/flip-session');
+    pathname?.startsWith('/flip-session') ||
+    pathname?.startsWith('/onboarding');
 
   if (hideFooter) {
     return null;
