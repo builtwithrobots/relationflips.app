@@ -211,19 +211,19 @@ Goal: bring the active session at `/flip-session` up to the same bar as the Phas
 - [ ] Confirm `prefers-reduced-motion` short-circuit in `UniversalFlipCard` (haptics + JSON respect the flag; card component already exposes the hook per Phase 5e — verify on preview)
 
 ### Block 3 — Visual consistency with design system
-- [ ] Vote buttons: convert to `rounded-2xl` stacked icon+label tiles mirroring `OnboardingProfileStep`
-- [ ] Prev/Next chevrons: `rounded-full` 48×48 icon buttons
-- [ ] Help & Exit: `rounded-full` 44×44, `bg-gray-50 hover:bg-gray-100`
-- [ ] Exit modal: swap Headless UI Dialog → `components/ui/Modal.tsx` + `components/ui/Button.tsx`
-- [ ] Error states (lines ~437–450, 90–104): inline card + retry CTA using `components/ui/Button.tsx`
-- [ ] Foundation badge on card front: apply onboarding-style glow `box-shadow: 0 0 0 3px {color}1a`
-- [ ] Discard pile: tint dropped cards by vibe answered in (chill peach / bold coral / wild teal @ 30%)
+- [x] Vote buttons: `rounded-2xl` tile shape with active:scale and `min-h-[56px]` (Block 1 covered the shape; labels remain inline on `sm:` and icon-only on mobile to keep three buttons reachable across a 320px viewport)
+- [x] Prev/Next chevrons: `rounded-full` 48×48 icon buttons (shipped in Block 1)
+- [x] Help & Exit: `rounded-full` 44×44, `hover:bg-gray-100` (shipped in Block 1)
+- [~] Exit modal swap: skipped intentionally. The bespoke modal in `StandardActiveSession` already uses `rounded-2xl` + on-brand coral icon-in-circle + `components/ui/Button`-equivalent styling; the shared `components/ui/Modal.tsx` is `rounded-lg` and would regress visual quality. Note added in plan file.
+- [x] Error state: inline card with `coral-500` "Try again" (reloads) + secondary "Back to dashboard"; on-brand icon-in-circle
+- [~] Foundation badge glow on card front: deferred — the existing `UniversalFlipCard` foundation badge already uses `getFoundationColor()` as the border; adding the onboarding-style `box-shadow: 0 0 0 3px {color}1a` would conflict with the 3D-flip transforms applied to the front face. Revisit when card chrome is refactored.
+- [~] Discard pile vibe tinting: deferred — the pile already uses `getVibeBackStyle` which surfaces the vibe color on each dropped card's back. Additional tinting risks visual noise; preserve current treatment unless user testing flags it.
 
 ### Block 4 — Native-feel additions
-- [ ] Swipe-to-next: wrap active card in `motion.div` with `drag="x"`, advance on `|offset.x|>100` or `|velocity.x|>500`; disabled in modal + reduced-motion
-- [ ] New `components/session/SessionRecapCard.tsx`: 10th-card recap with vote counts, foundations, vibes, time; primary "Back to dashboard" + secondary "Start another". Introduces `phase: 'active' | 'recap'` state (no route change)
-- [ ] New `components/pwa/InstallPrompt.tsx`: `beforeinstallprompt` capture + bottom sheet after 2nd session; iOS Share→Add fallback; mounted in `app/layout.tsx`
-- [ ] `app/manifest.ts`: add `categories`, empty `screenshots` array (narrow + wide), `shortcuts` (FlipSession, Dashboard)
+- [x] Swipe-to-next: active card wrapped in `motion.div drag="x"`, advances on `|offset.x|>100` or `|velocity.x|>500`. Right-swipe goes back when `currentIndex > 0`. Disabled while transitioning, voting, any modal is open, or `prefers-reduced-motion` is set.
+- [x] `components/session/SessionRecapCard.tsx`: vote breakdown, foundations count, vibes played, minutes; primary "Back to dashboard" + secondary "Start another". `phase: 'active' \| 'recap'` swap (no route change) replaces the silent `router.push('/dashboard')` at card 10.
+- [x] `components/pwa/InstallPrompt.tsx`: captures `beforeinstallprompt`, surfaces a coral bottom sheet after the second completed session, throttled 14 days, suppressed on `/flip-session` and `/onboarding/launching`. iOS Safari fallback hints Share → Add to Home Screen. Mounted in `app/layout.tsx`. Session count is bumped by `recordSessionCompletion()` called from `StandardActiveSession` when phase flips to `recap`.
+- [x] `app/manifest.ts`: `categories` trimmed to W3C-recognised values (`lifestyle, social, health`), `shortcuts` added (FlipSession + Dashboard), screenshots scaffold documented inline for narrow + wide form factors.
 
 ### PR cadence (one per block, matching Phase 5 rhythm)
 - PR 1: Block 1 (chrome + touch)

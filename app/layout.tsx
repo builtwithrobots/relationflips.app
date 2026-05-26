@@ -3,6 +3,11 @@
 // Version: 5.2.0
 // Last Version: 5.1.0
 // RelationFlips™ - Root Layout with PostHog Analytics & Cookie Consent
+// CHANGES v5.3.0: Phase 5.5 Block 4. Mount <InstallPrompt /> globally — soft
+//   bottom-sheet that surfaces beforeinstallprompt (or an iOS Share→Add hint)
+//   after the user finishes their second session, throttled 14 days. Suppresses
+//   itself inside /flip-session and /onboarding/launching so it never intrudes
+//   on the immersive flow.
 // CHANGES v5.2.0: Phase 5.5 Block 1. Added a Next.js `viewport` export so the
 //   app respects iOS notches/home-indicator (viewport-fit=cover) and paints the
 //   status bar coral on installed PWAs (themeColor). Required so safe-area-inset
@@ -20,6 +25,7 @@ import { ConditionalHeader } from "@/components/ConditionalHeader";
 import { ConditionalFooter } from "@/components/ConditionalFooter";
 import { AnnouncementBanner } from "@/components/marketing/AnnouncementBanner";
 import { Toaster } from "@/components/Toaster";
+import { InstallPrompt } from "@/components/pwa/InstallPrompt";
 import { CartProvider } from "@/contexts/CartContext";
 import { PHProvider } from "./providers/posthog";
 import { CookieConsent } from "@/components/cookie-consent";
@@ -198,6 +204,7 @@ export default async function RootLayout({
               <ConditionalFooter isAdmin={isAdmin} />
               <CookieConsent />
               <Toaster />
+              <InstallPrompt />
             </CartProvider>
           </PHProvider>
         </body>
