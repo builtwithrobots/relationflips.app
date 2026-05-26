@@ -1,105 +1,94 @@
 // File: app/onboarding/_components/OnboardingWelcome.tsx
 // Created: 2026-05-26
-// Version: 1.0.0
+// Version: 2.0.0
+// Last Version: 1.0.0
 // RelationFlips™ - Onboarding Step 1: Welcome
-// Purpose: First screen new users see after sign-up. Sets context for the flow,
-//   gives a "Get started" CTA, and an optional "Skip for now" escape hatch that
-//   sends to /dashboard without marking onboarded_at.
+// CHANGES v2.0.0: Phase 5b. Redesigned around a live card-flip moment. Removed
+//   feature cards (tell, don't show) and dropped "Skip for now" from step 1
+//   (the steps are short — no escape hatch needed this early). Primary CTA
+//   reveals only after the user flips the card.
 
 'use client';
 
-import { motion } from 'framer-motion';
+import { motion, AnimatePresence } from 'framer-motion';
 import { useRouter } from 'next/navigation';
 import { useState } from 'react';
-import { Heart, Sparkles, MessageCircle, Brain } from 'lucide-react';
 import { Logo } from '@/components/brand/Logo';
 import { ProgressDots } from './ProgressDots';
+import { OnboardingDemoCard } from './OnboardingDemoCard';
+
+const DEMO_PROMPTS = {
+  front: "What's a moment you felt unmistakably loved?",
+  back: "Your turn: pick a topic and we'll start with the right kind of question for you both.",
+};
 
 export function OnboardingWelcome() {
   const router = useRouter();
-  const [skipping, setSkipping] = useState(false);
-
-  const handleSkip = async () => {
-    setSkipping(true);
-    router.push('/dashboard');
-  };
+  const [hasFlipped, setHasFlipped] = useState(false);
 
   const handleContinue = () => {
-    // PR 5b will wire this to step 2 (profile). Until then, dashboard.
-    router.push('/dashboard');
+    router.push('/onboarding/profile');
   };
 
   return (
     <main className="min-h-screen flex flex-col">
-      {/* Top: logo + step indicator */}
-      <header className="px-6 py-6 flex items-center justify-between">
-        <Logo size={32} className="text-coral-500" />
+      <header className="px-6 py-6 flex items-center justify-between max-w-5xl mx-auto w-full">
+        <Logo size={28} className="text-coral-500" />
         <ProgressDots total={5} current={1} />
       </header>
 
-      {/* Center content */}
       <section className="flex-1 flex items-center justify-center px-6 py-8">
-        <motion.div
-          initial={{ opacity: 0, y: 20 }}
-          animate={{ opacity: 1, y: 0 }}
-          transition={{ duration: 0.6, ease: 'easeOut' }}
-          className="max-w-2xl w-full text-center"
-        >
-          <div className="inline-flex items-center justify-center w-16 h-16 bg-coral-500 rounded-2xl mb-6 shadow-lg">
-            <Heart className="w-8 h-8 text-white" />
-          </div>
+        <div className="max-w-xl w-full mx-auto">
+          <motion.div
+            initial={{ opacity: 0, y: 12 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ duration: 0.5, ease: 'easeOut' }}
+            className="text-center mb-10"
+          >
+            <h1 className="text-3xl sm:text-4xl font-semibold tracking-tight text-gray-900 mb-3">
+              First, see how this works.
+            </h1>
+            <p className="text-base sm:text-lg text-gray-600">
+              Tap the card. Then we'll set you up in under a minute.
+            </p>
+          </motion.div>
 
-          <h1 className="text-4xl sm:text-5xl font-bold text-gray-900 mb-4">
-            Welcome to RelationFlips
-          </h1>
-          <p className="text-lg text-gray-700 mb-10 max-w-xl mx-auto">
-            Let's set up your account so your first conversation lands on the
-            topics that matter most to you. Takes about 2 minutes.
-          </p>
+          <motion.div
+            initial={{ opacity: 0, y: 20 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ duration: 0.6, delay: 0.15, ease: 'easeOut' }}
+          >
+            <OnboardingDemoCard
+              front={DEMO_PROMPTS.front}
+              back={DEMO_PROMPTS.back}
+              onFlip={() => setHasFlipped(true)}
+            />
+          </motion.div>
 
-          <div className="grid sm:grid-cols-3 gap-4 mb-12 text-left">
-            <Feature icon={MessageCircle} title="Real conversations" body="1,000+ prompts across 12 Foundations." />
-            <Feature icon={Brain} title="Psychology-backed" body="Built on Gottman, attachment theory, and emotional intelligence research." />
-            <Feature icon={Sparkles} title="VibeCheck™ control" body="Dial intensity from Chill to Wild — never awkward, always intentional." />
-          </div>
-
-          <div className="flex flex-col sm:flex-row gap-3 justify-center">
-            <button
-              onClick={handleContinue}
-              className="px-8 py-4 text-lg font-semibold text-white bg-gradient-to-r from-coral-500 to-coral-600 rounded-xl hover:from-coral-600 hover:to-coral-700 shadow-lg hover:shadow-xl transition-all duration-200"
-            >
-              Let's get started
-            </button>
-            <button
-              onClick={handleSkip}
-              disabled={skipping}
-              className="px-8 py-4 text-base font-medium text-gray-600 hover:text-gray-900 transition-colors disabled:opacity-50"
-            >
-              {skipping ? 'Taking you in…' : 'Skip for now'}
-            </button>
-          </div>
-        </motion.div>
+          <AnimatePresence>
+            {hasFlipped && (
+              <motion.div
+                initial={{ opacity: 0, y: 16 }}
+                animate={{ opacity: 1, y: 0 }}
+                exit={{ opacity: 0 }}
+                transition={{ duration: 0.4, ease: 'easeOut' }}
+                className="mt-10 flex justify-center"
+              >
+                <button
+                  onClick={handleContinue}
+                  autoFocus
+                  className="px-8 py-3.5 text-base font-medium text-white bg-gray-900 hover:bg-gray-800 rounded-xl transition-colors duration-150 focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-coral-200 inline-flex items-center gap-2"
+                >
+                  Try it for yourself
+                  <svg width="14" height="14" viewBox="0 0 16 16" fill="none" aria-hidden="true">
+                    <path d="M3.5 8h9m0 0L8.5 4m4 4l-4 4" stroke="currentColor" strokeWidth="1.75" strokeLinecap="round" strokeLinejoin="round" />
+                  </svg>
+                </button>
+              </motion.div>
+            )}
+          </AnimatePresence>
+        </div>
       </section>
     </main>
-  );
-}
-
-function Feature({
-  icon: Icon,
-  title,
-  body,
-}: {
-  icon: React.ComponentType<{ className?: string }>;
-  title: string;
-  body: string;
-}) {
-  return (
-    <div className="bg-white rounded-xl border border-coral-100 p-5 shadow-sm">
-      <div className="w-10 h-10 bg-coral-50 rounded-lg flex items-center justify-center mb-3">
-        <Icon className="w-5 h-5 text-coral-600" />
-      </div>
-      <h3 className="font-semibold text-gray-900 mb-1">{title}</h3>
-      <p className="text-sm text-gray-600">{body}</p>
-    </div>
   );
 }
