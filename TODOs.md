@@ -5,7 +5,7 @@ Living checklist for the "remove early-adopter gate, promote EA landing to live 
 ## Decisions locked in
 
 - `/waitlist` → **301 redirect to `/`** (preserve SEO + inbound links)
-- Early Adopter program → **dropped completely** (see Phase 0 safety step)
+- Early Adopter program → **wound down, but DB columns preserved** for the 3 existing EAs (see `docs/archive/EARLY_ADOPTER_WINDDOWN.md`). No new EAs. Plus trial obligation dropped.
 - Post-auth destination → **onboarding flow → `/dashboard`**
 - Entry model → **free tier, upgrade later**
 
@@ -20,11 +20,11 @@ Living checklist for the "remove early-adopter gate, promote EA landing to live 
 
 ## Phase 0 — Safety net before destructive work
 
-- [ ] Confirm whether any production users have `is_early_adopter = true` in Supabase (`select count(*) from profiles where is_early_adopter`).
-- [ ] If yes: export EA roster to CSV (clerk id, email, ea number, joined_at, stripe customer id) and commit to `docs/archive/early-adopter-roster.csv` (or store off-repo if PII).
-- [ ] Document refund/honoring decision in `docs/archive/EARLY_ADOPTER_WINDDOWN.md` so the audit trail exists even after columns are dropped.
-- [ ] Archive Stripe product/price for early adopter ($15.99, `price_1SzTEsEmTvwe1j5YkvSzEMTs`) so no stale link can create a new purchase. (Manual step in Stripe dashboard.)
-- [ ] Snapshot current `main` branch tag (`pre-refactor-YYYYMMDD`) for easy rollback.
+- [x] Confirm whether any production users have `is_early_adopter = true` in Supabase. **Result: 3 EAs (rob@, teamkarob@, larabethcroft@) — see roster.**
+- [x] Export EA roster to CSV — `docs/archive/early-adopter-roster.csv`.
+- [x] Document refund/honoring decision — `docs/archive/EARLY_ADOPTER_WINDDOWN.md`.
+- [ ] Archive Stripe product/price for early adopter ($15.99, `price_1SzTEsEmTvwe1j5YkvSzEMTs`) so no stale link can create a new purchase. **Manual step in Stripe dashboard — owner: rob.**
+- [~] Snapshot current `main` branch tag (`pre-refactor-20260526`) for easy rollback. **Tag created locally pointing at `a5fac72` (merge of #305) but remote push was rejected (HTTP 403 from sandbox proxy). Owner: rob — push the tag from local or create a release in the GitHub UI.**
 
 ## Phase 1 — Promote EA landing to `/` and open the gate
 
@@ -99,12 +99,16 @@ Goal: an unpaid signed-in user has a real (limited) experience instead of bounci
 
 ## Phase 7 — Database cleanup
 
-Goal: schema no longer reflects the EA program.
+Goal: schema no longer mints new EAs, but preserves the 3 existing EAs' badge data.
 
-- [ ] Migration: drop `is_early_adopter`, `early_adopter_number`, `early_adopter_joined_at` from `profiles` (along with their indexes from `supabase/migrations/20260211_add_early_adopter_columns.sql`).
-- [ ] Audit `profiles` defaults so a freshly-created row is usable for a free-tier drop-in user.
-- [ ] Drop any RLS policies or triggers that referenced EA columns (search `supabase/` for them).
-- [ ] Regenerate Supabase TS types and update `types/`.
+**Revised after Phase 0 (3 real EAs found):** keep columns, no new EAs, drop the Plus-trial obligation. See `docs/archive/EARLY_ADOPTER_WINDDOWN.md`.
+
+- [ ] Confirm `is_early_adopter`, `early_adopter_number`, `early_adopter_joined_at` columns + their indexes from `20260211_add_early_adopter_columns.sql` stay in place (do NOT drop).
+- [ ] Audit `profiles` defaults so a freshly-created row is usable for a free-tier drop-in user with `is_early_adopter = false` (the column default).
+- [ ] Verify nothing in code path writes new EA rows after Phase 3 (the webhook EA branch + admin fix endpoint are gone — defense-in-depth check).
+- [ ] Drop any RLS policies or triggers that referenced EA columns (search `supabase/` for them). RLS isn't on yet, so this is forward-looking.
+- [ ] Regenerate Supabase TS types and update `types/` so the columns remain typed.
+- [ ] (Optional) Display an EA badge in `/dashboard` or profile UI for users with `is_early_adopter = true`, as a thank-you. Defer if not in scope.
 
 ## Phase 8 — Env, config, and docs
 
@@ -118,12 +122,13 @@ Goal: schema no longer reflects the EA program.
 
 - [ ] Typecheck + lint clean.
 - [ ] Grep audit (these should return zero hits in `app/`, `components/`, `hooks/`, `lib/`):
-  - [ ] `early_adopter`
-  - [ ] `earlyAdopter`
-  - [ ] `EarlyAdopter`
+  - [ ] `earlyAdopter` *(camelCase code references)*
+  - [ ] `EarlyAdopter` *(PascalCase component references)*
+  - [ ] `useEarlyAdopterStatus`
   - [ ] `flipsession-beta` *(unless intentionally kept)*
   - [ ] `launch-updates`
   - [ ] `IP_WHITELIST`
+  - Note: `is_early_adopter` (DB column) and `early_adopter_number` (DB column) ARE expected in `supabase/migrations/` and any type definitions — those columns are preserved for the 3 existing EAs.
 - [ ] Manual smoke tests:
   - [ ] Logged-out visitor → `/` renders, no redirect loop.
   - [ ] Sign-up flow → lands in onboarding/dashboard, not `/launch-updates`.
@@ -146,3 +151,4 @@ Goal: schema no longer reflects the EA program.
 
 - 2026-05-26: Initial plan created. Branch: `claude/friendly-mccarthy-hm8jV`. Phase 0 not yet started.
 - 2026-05-26: Renamed `CLAUDE_MASTER_GUIDE.md` → `CLAUDE.md`; split specialist content into `.claude/experts/{frontend,backend,ai-psychology,devops,governance}.md` (lazy-loaded). Always-on footprint cut from 411 → 107 lines. Original snapshot at `docs/archive/CLAUDE_MASTER_GUIDE_v4.1.md`. Stack facts corrected (Next.js 16, React 19, Tailwind 4).
+- 2026-05-26: Phase 0 complete. Found 3 real EAs in prod (rob@, teamkarob@, larabethcroft@). Roster archived at `docs/archive/early-adopter-roster.csv`. Decisions revised: **keep EA columns** (don't drop), **no new EAs**, **drop the deferred Plus-trial obligation**. See `docs/archive/EARLY_ADOPTER_WINDDOWN.md` for the full audit trail. Phase 7 of this checklist updated accordingly. Outstanding manual Phase 0 items: archive Stripe price `price_1SzTEsEmTvwe1j5YkvSzEMTs`; tag `pre-refactor-20260526` on main.
