@@ -1,7 +1,9 @@
 // File: lib/telemetry/events.ts
 // Created: 2026-05-26
-// Version: 1.0.0
-// RelationFlips™ - Typed telemetry layer (Phase 5c extraction)
+// Version: 1.1.0
+// Last Version: 1.0.0
+// RelationFlips™ - Typed telemetry layer
+// CHANGES v1.1.0: Phase 5d. Added vibe + foundation preference events.
 // Purpose: Centralized, type-safe wrapper over posthog-js so call sites
 //   reference named events with typed properties instead of magic strings.
 //   Future phases add to the `Events` map; misnamed events fail typecheck.
@@ -37,6 +39,19 @@ export type Events = {
   partner_join_claim_attempted: Record<string, never>;
   partner_join_claim_succeeded: { partner_id: string };
   partner_join_claim_failed: { reason: ClaimFailureReason };
+
+  // Onboarding step 4 (Preferences — vibe + foundations) — Phase 5d
+  onboarding_preferences_viewed: Record<string, never>;
+  onboarding_vibe_selected: { vibe: 'chill' | 'bold' | 'wild' };
+  onboarding_foundation_toggled: {
+    foundation: string;
+    action: 'add' | 'remove';
+    selected_count: number;
+  };
+  onboarding_preferences_completed: {
+    vibe: 'chill' | 'bold' | 'wild';
+    foundations: string[];
+  };
 };
 
 /**

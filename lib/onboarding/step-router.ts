@@ -1,11 +1,14 @@
 // File: lib/onboarding/step-router.ts
 // Created: 2026-05-26
-// Version: 1.0.0
-// RelationFlips™ - Onboarding step router (Phase 5c extraction)
+// Version: 2.0.0
+// Last Version: 1.0.0
+// RelationFlips™ - Onboarding step router
+// CHANGES v2.0.0: Phase 5d. Adds preferences branch (vibe + foundations).
+//   Until 5e lands, completing preferences hands off to /dashboard with the
+//   skip flag.
 // Purpose: Single source of truth for where a user belongs in the onboarding
 //   flow given their profile state. Replaces duplicated decision logic in
-//   app/onboarding/page.tsx and per-step page.tsx guards. Future phases
-//   (5d vibe+foundations, 5e first-session) each add one branch here.
+//   app/onboarding/page.tsx and per-step page.tsx guards.
 
 export interface OnboardingProfile {
   onboarded_at: string | null;
@@ -23,14 +26,16 @@ export type NextStep = {
   reason: string;
 };
 
+const REQUIRED_FOUNDATION_COUNT = 3;
+
 /**
  * Decide where the user should be in onboarding. `currentPath` lets a page
  * call this in its server guard and only redirect if the answer is different
  * from the current location.
  *
  * Solo users skip step 3 (partner invite) since there's nobody to invite.
- * Step 4 (vibe + foundations) lands in PR 5d; until then both solo and
- * partner paths hand off to /dashboard with the skip flag.
+ * Step 5 (first session) lands in PR 5e; until then completed preferences
+ * hand off to /dashboard with the skip flag.
  */
 export function nextOnboardingStep(
   profile: OnboardingProfile | null,
@@ -51,8 +56,7 @@ export function nextOnboardingStep(
     return decide('/onboarding', 'needs-welcome', currentPath);
   }
 
-  // Step 3: partner invite. Solo users skip. After 5d lands this branch will
-  // forward to /onboarding/preferences instead of /dashboard.
+  // Step 3: partner invite. Solo users skip.
   const partnerStepDone = !!profile.partner_user_id;
   const partnerStepSkippable = profile.relationship_stage === 'solo';
 
@@ -60,9 +64,18 @@ export function nextOnboardingStep(
     return decide('/onboarding/partner', 'needs-partner', currentPath);
   }
 
-  // Step 4 (vibe + foundations) lands in 5d. Until then, dashboard with skip
+  // Step 4: vibe + foundations. Both must be filled to advance.
+  const foundations = profile.preferred_foundations ?? [];
+  const preferencesDone =
+    !!profile.default_vibe && foundations.length >= REQUIRED_FOUNDATION_COUNT;
+
+  if (!preferencesDone) {
+    return decide('/onboarding/preferences', 'needs-preferences', currentPath);
+  }
+
+  // Step 5 (first session) lands in 5e. Until then, dashboard with skip
   // flag so the dashboard nudge doesn't loop the user back to /onboarding.
-  return decide('/dashboard?skip_onboarding=1', 'awaiting-5d', currentPath);
+  return decide('/dashboard?skip_onboarding=1', 'awaiting-5e', currentPath);
 }
 
 function decide(path: string, reason: string, currentPath?: string): NextStep {
