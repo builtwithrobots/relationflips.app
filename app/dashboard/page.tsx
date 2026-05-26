@@ -1,8 +1,11 @@
 // File: app/dashboard/page.tsx
 // Created: 2024-12-10
-// Version: 1.6.0
-// Last Version: 1.5.0
+// Version: 1.7.0
+// Last Version: 1.6.0
 // RelationFlips™ - Dashboard Home Page with Purchase Success Handling
+// CHANGES v1.7.0: Phase 4.5 (gate fix). Removed admin-only redirect that bounced
+//   non-admin authenticated users back to /. Dashboard is now open to any signed-in
+//   user — gate is enforced in middleware.ts.
 // CHANGES v1.6.0: Restrict dashboard access to admin users only during pre-release
 
 import { auth } from '@clerk/nextjs/server';
@@ -168,38 +171,10 @@ function ErrorState({ message }: { message: string }) {
 
 export default async function DashboardPage({ searchParams }: PageProps) {
   try {
-    const { userId, getToken } = await auth();
+    const { userId } = await auth();
 
     if (!userId) {
       redirect('/sign-in');
-    }
-
-    // Check if user is admin - only admins can access dashboard during pre-release
-    let isAdmin = false;
-    try {
-      const token = await getToken({ template: 'rf-defaultv2' });
-
-      if (token) {
-        const base64Url = token.split('.')[1];
-        const base64 = base64Url.replace(/-/g, '+').replace(/_/g, '/');
-        const jsonPayload = decodeURIComponent(
-          Buffer.from(base64, 'base64')
-            .toString('utf-8')
-            .split('')
-            .map((c) => '%' + ('00' + c.charCodeAt(0).toString(16)).slice(-2))
-            .join('')
-        );
-
-        const claims = JSON.parse(jsonPayload);
-        isAdmin = claims.role === 'admin';
-      }
-    } catch (error) {
-      console.error('Error checking admin status:', error);
-    }
-
-    // Redirect non-admin users to landing page
-    if (!isAdmin) {
-      redirect('/');
     }
 
     // Await searchParams
