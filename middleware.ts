@@ -38,12 +38,13 @@ const isAuthenticatedRoute = createRouteMatcher([
   '/store(.*)',
   '/checkout(.*)',
   '/flip-session(.*)',
+  '/onboarding(.*)',
   '/api/user/(.*)',
+  '/api/onboarding/(.*)',
   '/api/checkout/(.*)',
   '/api/trial/(.*)',
   '/api/feedback/submit',
   '/api/sessions/(.*)',
-  '/api/questions/sandbox',
   '/api/bugs/(.*)',
 ]);
 
