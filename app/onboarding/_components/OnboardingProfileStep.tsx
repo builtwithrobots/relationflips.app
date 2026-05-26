@@ -80,10 +80,11 @@ export function OnboardingProfileStep() {
         throw new Error(body?.error || 'Could not save. Try again.');
       }
 
-      // Solo users skip the partner-invite step (5c will land at /onboarding/partner).
-      // For now both paths route to /onboarding/preferences (5d), which doesn't
-      // exist yet — fall back to /dashboard with skip flag.
-      const next = key === 'solo' ? '/dashboard?skip_onboarding=1' : '/dashboard?skip_onboarding=1';
+      // Solo users skip the partner-invite step entirely (nobody to invite).
+      // Everyone else goes to /onboarding/partner. The dashboard skip-flag
+      // destination for solo users is temporary until Phase 5d lands the
+      // preferences step.
+      const next = key === 'solo' ? '/dashboard?skip_onboarding=1' : '/onboarding/partner';
       router.push(next);
     } catch (e) {
       setError(e instanceof Error ? e.message : 'Something went wrong.');
