@@ -1,11 +1,12 @@
 // File: lib/onboarding/step-router.ts
 // Created: 2026-05-26
-// Version: 2.0.0
-// Last Version: 1.0.0
+// Version: 3.0.0
+// Last Version: 2.0.0
 // RelationFlips™ - Onboarding step router
+// CHANGES v3.0.0: Phase 5e. Users with complete preferences but no onboarded_at
+//   now route to /onboarding/launching (the first-session handoff) instead of
+//   /dashboard. The launching endpoint sets onboarded_at on first card tap.
 // CHANGES v2.0.0: Phase 5d. Adds preferences branch (vibe + foundations).
-//   Until 5e lands, completing preferences hands off to /dashboard with the
-//   skip flag.
 // Purpose: Single source of truth for where a user belongs in the onboarding
 //   flow given their profile state. Replaces duplicated decision logic in
 //   app/onboarding/page.tsx and per-step page.tsx guards.
@@ -73,9 +74,9 @@ export function nextOnboardingStep(
     return decide('/onboarding/preferences', 'needs-preferences', currentPath);
   }
 
-  // Step 5 (first session) lands in 5e. Until then, dashboard with skip
-  // flag so the dashboard nudge doesn't loop the user back to /onboarding.
-  return decide('/dashboard?skip_onboarding=1', 'awaiting-5e', currentPath);
+  // Step 5: first session handoff. The launching endpoint creates the session
+  // and sets onboarded_at on the user's first card tap.
+  return decide('/onboarding/launching', 'needs-first-session', currentPath);
 }
 
 function decide(path: string, reason: string, currentPath?: string): NextStep {

@@ -1,6 +1,8 @@
 // File: app/onboarding/_components/OnboardingPreferencesStep.tsx
 // Created: 2026-05-26
-// Version: 1.0.0
+// Version: 1.1.0
+// Last Version: 1.0.0
+// CHANGES v1.1.0: Phase 5e. Continue advances to /onboarding/launching (first-session handoff).
 // RelationFlips™ - Onboarding Step 4 (vibe + foundations)
 // Purpose: Two-section composer. Top section: 3 vibe cards (Chill/Bold/Wild),
 //   each previews a real prompt so the user self-selects on content rather than
@@ -142,9 +144,7 @@ export function OnboardingPreferencesStep({
         throw new Error(body?.error || 'Could not save your picks.');
       }
       track('onboarding_preferences_completed', { vibe, foundations });
-      // 5e wires the first-session handoff. Until then land on dashboard with
-      // the skip flag so the dashboard nudge doesn't loop them back here.
-      router.push('/dashboard?skip_onboarding=1');
+      router.push('/onboarding/launching');
     } catch (e) {
       toast.error(e instanceof Error ? e.message : 'Could not save your picks.');
       setSubmitting(false);

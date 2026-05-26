@@ -1,8 +1,9 @@
 // File: lib/telemetry/events.ts
 // Created: 2026-05-26
-// Version: 1.1.0
-// Last Version: 1.0.0
+// Version: 1.2.0
+// Last Version: 1.1.0
 // RelationFlips™ - Typed telemetry layer
+// CHANGES v1.2.0: Phase 5e. Added launch + first-flip + completion events.
 // CHANGES v1.1.0: Phase 5d. Added vibe + foundation preference events.
 // Purpose: Centralized, type-safe wrapper over posthog-js so call sites
 //   reference named events with typed properties instead of magic strings.
@@ -52,6 +53,19 @@ export type Events = {
     vibe: 'chill' | 'bold' | 'wild';
     foundations: string[];
   };
+
+  // Onboarding step 5 (Launching — first session handoff) — Phase 5e
+  onboarding_launching_viewed: Record<string, never>;
+  onboarding_session_created: { session_id: string };
+  onboarding_launch_failed: {
+    reason:
+      | 'unauthorized'
+      | 'profile_missing'
+      | 'already_onboarded'
+      | 'preferences_incomplete'
+      | 'session_create_failed';
+  };
+  onboarding_first_card_flipped: Record<string, never>;
 };
 
 /**
