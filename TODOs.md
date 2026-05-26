@@ -78,15 +78,107 @@ Goal: `/flipsession-beta` either becomes the real product surface or goes away.
 - [ ] Update any internal links pointing at `/flipsession-beta`.
 - [ ] Update navigation / dashboard CTAs accordingly.
 
-## Phase 5 — Auth flow + onboarding
+## Phase 5 — Auth flow + elite onboarding
 
-Goal: a brand-new visitor can sign up, get oriented, and reach `/dashboard` in a usable state.
+Goal: an elite onboarding experience that lands the user in their first FlipSession with content tailored to them, in under 60 seconds. "Apps live and die by onboarding" — every screen earns its existence.
 
-- [ ] Set Clerk `afterSignInUrl` / `afterSignUpUrl` to `/onboarding` (new route) or `/dashboard` if onboarding is deferred.
-- [ ] Audit `app/sign-in` and `app/sign-up` for hard-coded `redirect_url` defaults still pointing at `/launch-updates`.
-- [ ] Build `app/onboarding/` route — minimum: welcome screen + "Go to dashboard" button. Iterate from there based on onboarding-steps decision.
-- [ ] Ensure `/dashboard` renders cleanly for a user with `purchased_products = []` (no crash, no "you must be an early adopter" walls).
-- [ ] Update first-run hooks/triggers in `app/api/user/*` so profile is created with sane defaults on first auth.
+### Locked decisions
+- 5-step flow at `/onboarding`, standalone route (not modal).
+- Visual reference: **Linear / Stripe / Notion** — restrained, tasteful, lots of whitespace, single primary action per screen.
+- Partner invite via **share link / code** (not email invite), only shown when relevant.
+- Mobile-first. Tap targets ≥ 56px. Single column.
+- **One step per PR** (5b–5e) so each is reviewable end-to-end.
+- DB writes are **save-as-you-go** — every selection persists immediately so returning users resume at their last step.
+- `onboarded_at` is set when the user **taps their first card in the real session**, not when they click a "Finish" button.
+
+### Core principle
+**Don't build a form. Build the moment.** The user must feel the magic of RelationFlips *during* onboarding. They leave the flow having flipped a real card with a real prompt that landed.
+
+### Status
+- ✅ Phase 5a: scaffold (DB, route, Welcome step v1, dashboard nudge, env wiring). The Welcome step shipped is *functional* but **will be redesigned in 5b** around the live card-flip moment described below.
+
+### Phase 5b — Redesigned Welcome + Step 2 (Profile)
+
+Goal: redo the Welcome screen around an actual card-flip moment, then collect "who are you here with?" with visual tap-tiles.
+
+- [ ] **Welcome (redesigned):** single full-bleed prompt card animates in. "What's a moment you felt closest to someone?" Tap to flip → see a follow-up prompt. The user has experienced the product *before* they enter the flow. Below: single primary "Try it for yourself →" button. No feature cards.
+- [ ] **Step 2 — Who are you here with?** Big visual tap-tiles (5–6 tiles): Partner, Friend, Family, Myself, Group. Single column on mobile, 2-column on desktop. One tap commits + advances. No "Continue" button — the tap IS the action.
+- [ ] DB: write `relationship_stage` on tile tap (single, dating, married_partnered, friend, family, myself, group). Schema column is already `relationship_stage TEXT`.
+- [ ] Name is pulled from Clerk; only asked if missing.
+- [ ] Progress framing: "Step 2 of 5 — almost there." Dots stay but the word "almost there" appears at step 3+.
+- [ ] No "Skip for now" button on Welcome or Step 2 (steps are too short).
+- [ ] Animation: tile tap has a satisfying response (slight scale + color shift, ~150ms ease-out). Step transitions use a soft slide.
+- [ ] Backend: new `POST /api/onboarding/profile` route. Writes `relationship_stage` + ensures the profile row exists.
+
+### Phase 5c — Step 3 (Partner invite, conditional)
+
+Goal: only show this step if the user's answer in step 2 implies a partner relationship. Otherwise auto-skip.
+
+- [ ] **Conditional render:** if `relationship_stage` ∈ {partner, dating, married_partnered, friend, family, group} show step 3. If `myself`, skip directly to step 4.
+- [ ] Generate a `partner_invite_code` server-side on first render (8-char alphanumeric, unique). Store in `profiles.partner_invite_code`.
+- [ ] Show the share UX:
+  - Big visible `/join/{code}` link with a one-tap **Copy** button (lights up green on copy).
+  - One-tap **Send via SMS** button (mobile only — uses `sms:?&body=…`).
+  - Pre-written message: "I want to try something with you. It's a card-based way to have better conversations — takes 2 minutes. → {link}"
+  - Optional "Send via Email" link as fallback.
+- [ ] "I'll do this later" link — softer escape hatch. From step 3 onwards skip is fine.
+- [ ] **Claim flow** (`/join/{code}`):
+  - Route `app/join/[code]/page.tsx`. Public marketing page that explains "Your partner invited you to RelationFlips."
+  - Primary action: sign up (Clerk modal). After sign-up, a server action sets `partner_user_id` on both profiles (bidirectional link).
+  - If recipient is already signed in, link immediately and redirect to `/onboarding`.
+- [ ] Backend: `POST /api/onboarding/partner-invite/generate`, `POST /api/onboarding/partner-invite/claim`.
+- [ ] DB: bidirectional `partner_user_id` linking on claim. Verify code hasn't expired or been claimed already.
+
+### Phase 5d — Step 4 (Vibe + Foundations)
+
+Goal: show actual content at each vibe level so the user self-selects based on what they want to read. Then pick 3 starting Foundations.
+
+- [ ] **Vibe selector:** 3 cards side-by-side (Chill / Bold / Wild). Each card shows ONE real prompt previewed beneath the label. Examples (rough — pull real ones from `questions` table):
+  - Chill: "What's a small thing your partner did this week that made you smile?"
+  - Bold: "When was the last time you felt truly seen by me?"
+  - Wild: "Tell me the version of yourself you've never let me meet."
+- [ ] Tap a card to select. Visual: selected card gets a coral border + subtle scale. Other cards dim slightly.
+- [ ] Below: "Continue" button activates after a vibe is selected.
+- [ ] DB: write `default_vibe` on tap.
+- [ ] **Foundation picker:** the same 12-Foundation grid from the homepage. Heading: "Pick 3 that feel important right now." Tap to toggle, ≤3 selected. Selected tiles get a colored border in their Foundation's color (Trust=emerald, Communication=coral-orange, etc.).
+- [ ] Counter shows "2 of 3 picked." Continue button activates at 3.
+- [ ] DB: write `preferred_foundations` (text[]) when Continue tapped.
+- [ ] Reorderable? **Not in 5d.** Defer to polish.
+- [ ] Backend: `POST /api/onboarding/preferences` writes both fields atomically.
+
+### Phase 5e — Step 5 (First session = the finish line)
+
+Goal: no "Finish" button. The user is delivered straight into their first real FlipSession with content tailored to their picks. Tapping the first card is what marks them as onboarded.
+
+- [ ] Build a short "Setting up your first session…" transition (2-3s) with subtle animation. NOT a fake loading spinner — actually create the session in the background.
+- [ ] Server action creates a `user_sessions` row using `default_vibe`, `preferred_foundations`, and `relationship_stage`. Returns the session id.
+- [ ] Client navigates to `/flip-session?onboarding=1&sessionId=…`.
+- [ ] On `/flip-session`, when the first card is tapped (flipped), fire `POST /api/onboarding/complete` which sets `onboarded_at = now()` on the profile.
+- [ ] If `?onboarding=1` is in the URL, show a one-time toast/banner: "You're in. Welcome to RelationFlips." Dismissible.
+- [ ] Edge case: user closes the tab during the loading state. `onboarded_at` stays NULL → dashboard nudge sends them to `/onboarding` → page.tsx step router skips them to step 5 (their selections persisted) → they retry the session start.
+
+### Cross-cutting tasks (any 5b–5e PR can pick these up)
+- [ ] **Step routing:** `app/onboarding/page.tsx` must read profile state and route to the correct step based on what's filled in. Already does the basics in 5a; needs to handle each new column as it's added.
+- [ ] **`/api/onboarding/status` GET:** returns `{ currentStep, relationship_stage, default_vibe, preferred_foundations, partner_invite_code, onboarded_at }`. Lets the client know where to resume.
+- [ ] **Resume URL:** if a user with a partial profile clicks /onboarding, they land at the right step automatically.
+- [ ] **Telemetry:** PostHog events at each step entry + exit + skip. `onboarding_step_viewed`, `onboarding_step_completed`, `onboarding_skipped`. Use the existing `posthog-js` setup.
+- [ ] **Accessibility:** focus management on each step transition, ESC to close any modal, keyboard nav for tile selection.
+
+### Quality bar (apply to every step)
+- Whole flow under 60 seconds for a determined user.
+- Single primary action per screen.
+- Tap targets ≥ 56px.
+- Save-as-you-go to DB on every selection.
+- Soft Framer Motion physics (no harsh transitions).
+- Match the production card-flip animation in any preview cards.
+- No marketing-speak copy. Conversational tone throughout.
+- Respect `prefers-reduced-motion`.
+
+### Reused from 5a (don't rebuild)
+- `app/onboarding/_components/ProgressDots.tsx` (extend to optionally show step label)
+- DB columns (added in `20260526_add_onboarding_columns.sql`)
+- Middleware + ConditionalHeader/Footer routing for `/onboarding`
+- Welcome scaffold + step router pattern in `app/onboarding/page.tsx` (will be rebuilt in 5b)
 
 ## Phase 6 — Free-tier product model
 
@@ -152,3 +244,6 @@ Goal: schema no longer mints new EAs, but preserves the 3 existing EAs' badge da
 - 2026-05-26: Initial plan created. Branch: `claude/friendly-mccarthy-hm8jV`. Phase 0 not yet started.
 - 2026-05-26: Renamed `CLAUDE_MASTER_GUIDE.md` → `CLAUDE.md`; split specialist content into `.claude/experts/{frontend,backend,ai-psychology,devops,governance}.md` (lazy-loaded). Always-on footprint cut from 411 → 107 lines. Original snapshot at `docs/archive/CLAUDE_MASTER_GUIDE_v4.1.md`. Stack facts corrected (Next.js 16, React 19, Tailwind 4).
 - 2026-05-26: Phase 0 complete. Found 3 real EAs in prod (rob@, teamkarob@, larabethcroft@). Roster archived at `docs/archive/early-adopter-roster.csv`. Decisions revised: **keep EA columns** (don't drop), **no new EAs**, **drop the deferred Plus-trial obligation**. See `docs/archive/EARLY_ADOPTER_WINDDOWN.md` for the full audit trail. Phase 7 of this checklist updated accordingly. Outstanding manual Phase 0 items: archive Stripe price `price_1SzTEsEmTvwe1j5YkvSzEMTs`; tag `pre-refactor-20260526` on main.
+- 2026-05-26: Phases 1–4 shipped. `/` is the live landing, EA marketing/API surface is gone, `/flipsession-beta` renamed to `/flip-session` (hotfix #312 resolved a route-group collision). Phase 4.5 opened `/dashboard` to all signed-in users.
+- 2026-05-26: Phase 5a shipped. `/onboarding` scaffold + DB columns (`onboarded_at`, `relationship_stage`, `default_vibe`, `preferred_foundations`, `partner_invite_code`, `partner_user_id`) live in prod. Existing users backfilled to `onboarded_at = created_at` so they aren't routed into the flow. **Action required:** flip `NEXT_PUBLIC_CLERK_SIGN_UP_FORCE_REDIRECT_URL=/onboarding` in Vercel env.
+- 2026-05-26: Phase 5 elevated to **elite onboarding** mandate. Re-scoped plan above. The Welcome step shipped in 5a is functional but **will be redesigned in 5b** around a live card-flip demo. Locked decisions: Linear/Stripe/Notion visual ref, one step per PR (5b–5e), save-as-you-go DB writes, `onboarded_at` set on first card tap in the real session (no "Finish" button).
