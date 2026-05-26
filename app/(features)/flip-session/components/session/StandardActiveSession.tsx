@@ -1,9 +1,12 @@
 // File: app/(features)/flip-session/components/session/StandardActiveSession.tsx
 // Created: 2026-01-13
-// Version: 5.0.0
-// Last Version: 4.0.0
+// Version: 5.1.0
+// Last Version: 5.0.0
 // RelationFlips™ - Standard Session with UniversalFlipCard & VibeCheck
-// CHANGES: Updated header to use ProgressDots instead of "1/10" format
+// CHANGES v5.1.0: Phase 5e. Optional onFirstFlip callback fires once when the
+//   user makes their first deliberate card flip — onboarding mode uses this to
+//   set profiles.onboarded_at without needing a "Finish" button.
+// CHANGES v5.0.0: Updated header to use ProgressDots instead of "1/10" format
 
 'use client';
 
@@ -35,6 +38,9 @@ interface StandardActiveSessionProps {
   participantCount: number;
   initialVibe: VibeLevel;
   onComplete: () => void;
+  /** Fires once on the user's first deliberate card flip. Used by onboarding
+   *  mode to set profiles.onboarded_at without a "Finish" button. */
+  onFirstFlip?: () => void;
 }
 
 type VoteType = 'love' | 'meh' | 'skip' | null;
@@ -62,7 +68,8 @@ export const StandardActiveSession: React.FC<StandardActiveSessionProps> = ({
   foundations,
   participantCount,
   initialVibe,
-  onComplete
+  onComplete,
+  onFirstFlip
 }) => {
   const router = useRouter();
 
@@ -299,11 +306,16 @@ export const StandardActiveSession: React.FC<StandardActiveSessionProps> = ({
   // ============================================================================
   // CARD NAVIGATION
   // ============================================================================
+  const firstFlipFiredRef = useRef(false);
   const handleFlip = useCallback(() => {
     if (!isTransitioning) {
       setCardRotation(prev => prev === 0 ? 180 : 0);
+      if (!firstFlipFiredRef.current) {
+        firstFlipFiredRef.current = true;
+        onFirstFlip?.();
+      }
     }
-  }, [isTransitioning]);
+  }, [isTransitioning, onFirstFlip]);
 
   const transitionToNextCard = useCallback(() => {
     if (isTransitioning || !currentQuestion) return;

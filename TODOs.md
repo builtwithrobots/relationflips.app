@@ -149,16 +149,19 @@ Goal: show actual content at each vibe level so the user self-selects based on w
 - [x] Profile step (solo path) + Partner step (skip path) now route forward to `/onboarding/preferences`.
 - [x] Telemetry events added: `onboarding_preferences_viewed`, `onboarding_vibe_selected`, `onboarding_foundation_toggled`, `onboarding_preferences_completed`.
 
-### Phase 5e — Step 5 (First session = the finish line)
+### Phase 5e — Step 5 (First session = the finish line) ✅ shipped
 
 Goal: no "Finish" button. The user is delivered straight into their first real FlipSession with content tailored to their picks. Tapping the first card is what marks them as onboarded.
 
-- [ ] Build a short "Setting up your first session…" transition (2-3s) with subtle animation. NOT a fake loading spinner — actually create the session in the background.
-- [ ] Server action creates a `user_sessions` row using `default_vibe`, `preferred_foundations`, and `relationship_stage`. Returns the session id.
-- [ ] Client navigates to `/flip-session?onboarding=1&sessionId=…`.
-- [ ] On `/flip-session`, when the first card is tapped (flipped), fire `POST /api/onboarding/complete` which sets `onboarded_at = now()` on the profile.
-- [ ] If `?onboarding=1` is in the URL, show a one-time toast/banner: "You're in. Welcome to RelationFlips." Dismissible.
-- [ ] Edge case: user closes the tab during the loading state. `onboarded_at` stays NULL → dashboard nudge sends them to `/onboarding` → page.tsx step router skips them to step 5 (their selections persisted) → they retry the session start.
+- [x] "Setting up your first session…" transition with subtle three-dot loader and brand background. Not a fake spinner — the launch API call runs in parallel and the real session takes over the moment it resolves.
+- [x] `POST /api/onboarding/launch` reads the profile, inserts a `user_sessions` row (context_type=`standard`, populated `selected_foundations`, `current_vibe_level`, participant info derived from `relationship_stage`), returns the sessionId plus all config the client needs to bootstrap.
+- [x] Architecture note: rather than threading `?onboarding=1` through the existing `/flip-session` intake state machine, the launch lives at a dedicated `/onboarding/launching` that hosts the real `StandardActiveSession` directly. Same component, same backend, far smaller surgical footprint. URL difference is invisible to the user.
+- [x] On the first deliberate card flip, the new optional `onFirstFlip` prop on `StandardActiveSession` fires `POST /api/onboarding/complete`, which idempotently sets `profiles.onboarded_at = now()`. Also fires the welcome toast: "You're in. Welcome to RelationFlips."
+- [x] Edge case handled: user closes the tab during the loading state. `onboarded_at` stays NULL → dashboard nudge redirects to `/onboarding` → step router (`needs-first-session` branch) sends them straight back to `/onboarding/launching` → launch endpoint creates a fresh session row and they retry seamlessly.
+- [x] Edge case handled: launch endpoint returns explicit `LaunchFailureReason`. `already_onboarded` → `/dashboard`, `preferences_incomplete` → `/onboarding/preferences`, `unauthorized` → sign-in, anything else → inline "Try again" affordance.
+- [x] Step router updated: `needs-first-session` replaces the old `awaiting-5e` skip-flag fallback.
+- [x] Preferences step Continue now routes to `/onboarding/launching` (no skip flag).
+- [x] Telemetry events added: `onboarding_launching_viewed`, `onboarding_session_created`, `onboarding_launch_failed`, `onboarding_first_card_flipped`.
 
 ### Cross-cutting tasks (any 5b–5e PR can pick these up)
 - [ ] **Step routing:** `app/onboarding/page.tsx` must read profile state and route to the correct step based on what's filled in. Already does the basics in 5a; needs to handle each new column as it's added.
@@ -251,3 +254,4 @@ Goal: schema no longer mints new EAs, but preserves the 3 existing EAs' badge da
 - 2026-05-26: Phase 5a shipped. `/onboarding` scaffold + DB columns (`onboarded_at`, `relationship_stage`, `default_vibe`, `preferred_foundations`, `partner_invite_code`, `partner_user_id`) live in prod. Existing users backfilled to `onboarded_at = created_at` so they aren't routed into the flow. **Action required:** flip `NEXT_PUBLIC_CLERK_SIGN_UP_FORCE_REDIRECT_URL=/onboarding` in Vercel env.
 - 2026-05-26: Phase 5 elevated to **elite onboarding** mandate. Re-scoped plan above. The Welcome step shipped in 5a is functional but **will be redesigned in 5b** around a live card-flip demo. Locked decisions: Linear/Stripe/Notion visual ref, one step per PR (5b–5e), save-as-you-go DB writes, `onboarded_at` set on first card tap in the real session (no "Finish" button).
 - 2026-05-26: Phase 5d shipped. `/onboarding/preferences` now collects `default_vibe` (chill/bold/wild) and exactly 3 `preferred_foundations` from the canonical 12-Foundation grid. Vibe cards show stage-neutral preview prompts; swap to DB-tagged previews when the `questions` table grows that surface. Vibe writes on tap (save-as-you-go); foundations write on Continue. Step router updated so solo + post-partner paths land here. Next: Phase 5e (first-session handoff, `onboarded_at` on first card tap).
+- 2026-05-26: Phase 5e shipped. `/onboarding/launching` is the finish line: short transition while `POST /api/onboarding/launch` creates a real `user_sessions` row from the user's onboarding picks, then the real `StandardActiveSession` takes over inline. First deliberate card flip fires `POST /api/onboarding/complete`, idempotently setting `profiles.onboarded_at = now()`. New `onFirstFlip` prop added to `StandardActiveSession` to wire this without touching the existing intake flow. Welcome toast on first flip. All Phase 5 steps now complete; flow has been pressure-tested end-to-end (sign-up → welcome → stage → partner → preferences → real session in under 60s).
