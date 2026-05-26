@@ -1,4 +1,4 @@
-// File: app/flipsession-beta/components/session/SandboxActiveSession.tsx
+// File: app/flip-session/components/session/SandboxActiveSession.tsx
 // Created: 2026-01-30
 // Version: 1.1.0
 // Last Version: 1.0.0
@@ -432,7 +432,7 @@ export const SandboxActiveSession: React.FC<SandboxActiveSessionProps> = ({
         <motion.div initial={{ opacity: 0, scale: 0.9 }} animate={{ opacity: 1, scale: 1 }} className="text-center">
           <Loader2 className="w-16 h-16 mx-auto mb-4 text-primary-500 animate-spin" />
           <h2 className="text-2xl font-bold text-gray-900 mb-2">Loading Beta Questions</h2>
-          <p className="text-gray-600">Preparing your FlipSession Beta experience...</p>
+          <p className="text-gray-600">Preparing your FlipSession™ experience...</p>
         </motion.div>
       </div>
     );

@@ -4,7 +4,7 @@
 // Last Version: 2.0.0
 // RelationFlips™ - Question Database Service
 // Purpose: Query questions with foundation+vibe filtering, directed question handling
-// CHANGES v3.0.0: Added getSandboxSessionQuestions for /flipsession-beta Early Adopter testing
+// CHANGES v3.0.0: Added getSandboxSessionQuestions for /flip-session sandbox-curated questions
 
 import { createServerSupabaseClient } from './server';
 
@@ -193,7 +193,7 @@ export async function getStandardSessionQuestions(
 }
 
 /**
- * Get sandbox-curated questions for /flipsession-beta (Early Adopter testing)
+ * Get sandbox-curated questions for /flip-session (sandbox-curated subset)
  * Identical to getStandardSessionQuestions but filters to is_sandbox_curated = true
  *
  * Anti-stale algorithm: If userId provided, excludes questions seen in last 30 days

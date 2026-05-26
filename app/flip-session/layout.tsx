@@ -1,4 +1,4 @@
-// File: app/flipsession-beta/layout.tsx
+// File: app/flip-session/layout.tsx
 // Created: 2026-01-30
 // Version: 1.0.0
 // RelationFlips™ - FlipSession Beta Layout (No Header/Footer)

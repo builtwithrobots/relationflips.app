@@ -1,8 +1,9 @@
 // File: next.config.js
 // Created: 2024-12-01
-// Version: 1.4.0
-// Last Version: 1.3.0
+// Version: 1.5.0
+// Last Version: 1.4.0
 // RelationFlips™ - Next.js Configuration with Security Headers + PostHog CSP
+// CHANGES v1.5.0: Added 301 redirect /flipsession-beta → /flip-session (Phase 4)
 // CHANGES v1.4.0: Added 301 redirect /waitlist → / (Phase 1 of EA wind-down refactor)
 // CHANGES v1.3.0: Added PostHog domains to CSP for analytics and session recordings
 
@@ -15,6 +16,16 @@ const nextConfig = {
       {
         source: '/waitlist',
         destination: '/',
+        permanent: true,
+      },
+      {
+        source: '/flipsession-beta',
+        destination: '/flip-session',
+        permanent: true,
+      },
+      {
+        source: '/flipsession-beta/:path*',
+        destination: '/flip-session/:path*',
         permanent: true,
       },
     ];

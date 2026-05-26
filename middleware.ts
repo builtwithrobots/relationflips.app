@@ -37,7 +37,7 @@ const isAuthenticatedRoute = createRouteMatcher([
   '/library(.*)',
   '/store(.*)',
   '/checkout(.*)',
-  '/flipsession-beta(.*)', // Phase 4 will decide: keep, rename, or fold into /dashboard
+  '/flip-session(.*)',
   '/api/user/(.*)',
   '/api/checkout/(.*)',
   '/api/trial/(.*)',
