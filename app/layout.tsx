@@ -1,12 +1,11 @@
 // File: app/layout.tsx
 // Created: 2024-11-30
-// Version: 5.0.0
-// Last Version: 4.9.0
+// Version: 5.1.0
+// Last Version: 5.0.0
 // RelationFlips™ - Root Layout with PostHog Analytics & Cookie Consent
+// CHANGES v5.1.0: Phase 5c. Mount <Toaster /> (sonner) for app-wide toast feedback.
 // CHANGES v5.0.0: Phase 2 of EA wind-down. Replaced EarlyAdopterBanner with generic
-//   env-driven AnnouncementBanner (default OFF — set NEXT_PUBLIC_ANNOUNCEMENT_BANNER_*
-//   env vars to surface a banner).
-// CHANGES v4.9.0: Added Google Analytics 4 integration for SEO Phase 2
+//   env-driven AnnouncementBanner.
 
 import type { Metadata } from "next";
 import { ClerkProvider } from "@clerk/nextjs";
@@ -16,6 +15,7 @@ import "./globals.css";
 import { ConditionalHeader } from "@/components/ConditionalHeader";
 import { ConditionalFooter } from "@/components/ConditionalFooter";
 import { AnnouncementBanner } from "@/components/marketing/AnnouncementBanner";
+import { Toaster } from "@/components/Toaster";
 import { CartProvider } from "@/contexts/CartContext";
 import { PHProvider } from "./providers/posthog";
 import { CookieConsent } from "@/components/cookie-consent";
@@ -186,6 +186,7 @@ export default async function RootLayout({
               
               <ConditionalFooter isAdmin={isAdmin} />
               <CookieConsent />
+              <Toaster />
             </CartProvider>
           </PHProvider>
         </body>

@@ -1,8 +1,10 @@
 // File: middleware.ts
 // Created: 2024-12-16
-// Version: 3.0.0
-// Last Version: 2.4.0
+// Version: 3.1.0
+// Last Version: 3.0.0
 // RelationFlips™ - Open Site Auth Middleware
+// CHANGES v3.1.0: Phase 5c. Added /join/(.*) to isPublicRoute so partner-invite
+//   claim links work for signed-out recipients.
 // CHANGES v3.0.0: Phase 1 of EA wind-down refactor. Removed pre-release admin gate,
 //   /waitlist redirect from /, IP whitelist, launch-updates routing, and early-adopter
 //   route handling. Site is now open to all visitors. Authenticated routes still gated.
@@ -25,6 +27,7 @@ const isPublicRoute = createRouteMatcher([
   '/privacy',
   '/sign-in(.*)',
   '/sign-up(.*)',
+  '/join/(.*)', // Phase 5c partner-invite claim landing
   '/api/webhooks(.*)',
   '/api/questions/landing',
   '/api/animation-theme/config/(.*)',
