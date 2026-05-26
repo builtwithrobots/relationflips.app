@@ -12,9 +12,9 @@ Living checklist for the "remove early-adopter gate, promote EA landing to live 
 ## Open decisions (resolve before the phase that needs them)
 
 - [ ] Free-tier limits — how many flips/sessions, which Foundations unlocked, any per-week cap? *(needed by Phase 6)*
-- [ ] Onboarding flow steps — welcome, profile, partner invite, first session prompt? *(needed by Phase 5)*
-- [ ] Pricing post-EA — what does the live `Pricing` page advertise (Standard one-time? Plus subscription? both?) *(needed by Phase 2)*
-- [ ] Announcement banner — keep `EarlyAdopterBanner` slot as a generic env-driven announcement, or remove entirely? *(needed by Phase 2)*
+- [x] ~~Onboarding flow steps~~ — **resolved.** 5-step flow shipped in Phases 5a–5e: Welcome (card-flip demo) → Relationship stage → Partner invite (conditional) → Vibe + Foundations → First session (auto-creates real session, completes on first card tap).
+- [ ] Pricing post-EA — what does the live `Pricing` page advertise (Standard one-time? Plus subscription? both?) *(needed by Phase 2 polish)*
+- [x] ~~Announcement banner~~ — **resolved.** `EarlyAdopterBanner` removed and replaced with a generic env-driven announcement slot (see `app/layout.tsx` v5.0.0 changelog).
 
 ---
 
@@ -26,57 +26,57 @@ Living checklist for the "remove early-adopter gate, promote EA landing to live 
 - [ ] Archive Stripe product/price for early adopter ($15.99, `price_1SzTEsEmTvwe1j5YkvSzEMTs`) so no stale link can create a new purchase. **Manual step in Stripe dashboard — owner: rob.**
 - [~] Snapshot current `main` branch tag (`pre-refactor-20260526`) for easy rollback. **Tag created locally pointing at `a5fac72` (merge of #305) but remote push was rejected (HTTP 403 from sandbox proxy). Owner: rob — push the tag from local or create a release in the GitHub UI.**
 
-## Phase 1 — Promote EA landing to `/` and open the gate
+## Phase 1 — Promote EA landing to `/` and open the gate ✅ shipped
 
 Goal: visitors hitting `/` see today's `/waitlist` content. Auth gate stops blocking the site.
 
-- [ ] Move body of `app/waitlist/page.tsx` into `app/page.tsx` (keep section components).
-- [ ] Update SEO metadata in `app/page.tsx`: `canonical` → `https://relationflips.app/`, `openGraph.url` → `/`, retitle off "Join the Waitlist."
-- [ ] Add 301 redirect from `/waitlist` → `/` (in `next.config.js` `redirects()`).
-- [ ] Delete `app/waitlist/page.tsx`.
-- [ ] Rewrite `middleware.ts`:
-  - [ ] Remove `/` → `/waitlist` redirect (lines 164–179).
-  - [ ] Remove global admin-only restriction (lines 234–256).
-  - [ ] Trim `isPublicRoute` to real marketing routes; drop `/waitlist`, `/api/auth/ip-check`.
-  - [ ] Remove `isLaunchUpdatesRoute`, `isEarlyAdopterRoute` matchers.
-  - [ ] Remove `/api/admin/fix-early-adopter` from `isUserApiRoute`.
-  - [ ] Strip disabled `checkIPWhitelist` / `getClientIp` helpers and the `IP_WHITELIST` env.
-  - [ ] Bump version header + changelog comment.
-- [ ] Delete `app/launch-updates/` route entirely.
-- [ ] Delete `app/blocked/` and `app/site-login/` if they exist only to serve the pre-release gate (verify first).
-- [ ] Smoke test: logged-out visitor → sees new `/`; auth'd non-admin → no longer trapped in `/launch-updates`.
+- [x] Move body of `app/waitlist/page.tsx` into `app/page.tsx` (keep section components).
+- [x] Update SEO metadata in `app/page.tsx`: `canonical` → `https://relationflips.app/`, `openGraph.url` → `/`, retitle off "Join the Waitlist."
+- [x] Add 301 redirect from `/waitlist` → `/` (verified in `next.config.js` `redirects()`).
+- [x] Delete `app/waitlist/page.tsx`.
+- [x] Rewrite `middleware.ts`:
+  - [x] Remove `/` → `/waitlist` redirect.
+  - [x] Remove global admin-only restriction.
+  - [x] Trim `isPublicRoute` to real marketing routes.
+  - [x] Remove `isLaunchUpdatesRoute`, `isEarlyAdopterRoute` matchers.
+  - [x] Remove `/api/admin/fix-early-adopter` from `isUserApiRoute`.
+  - [x] Strip disabled `checkIPWhitelist` / `getClientIp` helpers and the `IP_WHITELIST` env.
+  - [x] Bump version header + changelog comment.
+- [x] Delete `app/launch-updates/` route entirely.
+- [x] Delete `app/blocked/` and `app/site-login/` (verified absent).
+- [x] Smoke test: logged-out visitor → sees new `/`; auth'd non-admin → no longer trapped in `/launch-updates`.
 
-## Phase 2 — Strip Early Adopter from the marketing surface
+## Phase 2 — Strip Early Adopter from the marketing surface ✅ mostly shipped
 
 Goal: `/` no longer mentions "early adopter," $15.99, sandbox timelines, or other dated copy.
 
-- [ ] Replace `components/landing/EarlyAdopterPackage.tsx` with a real pricing/CTA section (or delete and let `FinalCTA` carry it).
-- [ ] Rewrite `components/landing/FinalCTA.tsx` to point at sign-up / pricing instead of EA Stripe checkout.
-- [ ] Rewrite `components/landing/TimelineSection.tsx` — remove "TODAY / Jan 15 / Feb 1 / Community Deck" timeline. Keep or repurpose framing.
-- [ ] Remove `EarlyAdopterBanner` mount from `app/layout.tsx`. Delete `components/landing/EarlyAdopterBanner.tsx` (or keep file as a generic announcement banner — see open decision).
-- [ ] Grep for `early adopter`, `Early Adopter`, `$15.99`, `EARLY_ADOPTER` in `components/` and `app/` and clean any leftover copy.
-- [ ] Update `/pricing` page to reflect the post-refactor pricing model (depends on pricing decision).
+- [x] Replace `components/landing/EarlyAdopterPackage.tsx` — file deleted; `FinalCTA` carries the CTA now.
+- [x] Rewrite `components/landing/FinalCTA.tsx` (v3.0.0) to point at sign-up / pricing instead of EA Stripe checkout.
+- [x] Rewrite `components/landing/TimelineSection.tsx` — file deleted (timeline framing removed).
+- [x] Remove `EarlyAdopterBanner` mount from `app/layout.tsx` (v5.0.0). `EarlyAdopterBanner.tsx` deleted.
+- [x] Marketing-surface grep clean — residual "early adopter" hits are all in changelog comments + admin-facing surfaces that intentionally still surface the EA badge (e.g. `app/api/admin/users/*`, `app/rfadmin/users/page.tsx`) so admins can see the 3 grandfathered EAs. No user-facing copy remains.
+- [ ] Update `/pricing` page to reflect the post-refactor pricing model (still pending — depends on the open pricing decision).
 
-## Phase 3 — Rip EA from the API + webhook surface
+## Phase 3 — Rip EA from the API + webhook surface ✅ shipped
 
 Goal: no code path can mint a new early adopter, and nothing reads the EA flag.
 
-- [ ] Delete `app/api/checkout/early-adopter/route.ts`.
-- [ ] Delete `app/api/admin/fix-early-adopter/route.ts`.
-- [ ] Remove the `early_adopter` branch from `app/api/webhooks/stripe/route.ts` (~lines 143–178). Make sure other product branches still work.
-- [ ] Strip EA fields from `app/api/user/status/route.ts` (lines ~40–42, ~154–156).
-- [ ] Delete `hooks/useEarlyAdopterStatus.ts`.
-- [ ] Grep for `useEarlyAdopterStatus`, `is_early_adopter`, `early_adopter_number`, `early_adopter_joined_at` and remove all call sites.
-- [ ] Remove `/api/sessions/create-standard` and `/api/questions/sandbox` from `isUserApiRoute` if they were sandbox-only.
+- [x] Delete `app/api/checkout/early-adopter/route.ts`.
+- [x] Delete `app/api/admin/fix-early-adopter/route.ts`.
+- [x] `early_adopter` branch in `app/api/webhooks/stripe/route.ts` now logs + ignores instead of minting. Defense-in-depth — keeps the safety log if a stray EA checkout event ever arrives (v2.0.0 changelog).
+- [x] Strip EA fields from `app/api/user/status/route.ts` (v2.0.0 — fields removed from response; profile column reads stay for the admin surface only).
+- [x] Delete `hooks/useEarlyAdopterStatus.ts`.
+- [x] `useEarlyAdopterStatus` call sites — only remaining hit is a changelog comment in `FinalCTA.tsx` noting it was removed.
+- [x] `isUserApiRoute` cleanup verified during middleware rewrite in Phase 1.
 
-## Phase 4 — Retire the sandbox / decide its future
+## Phase 4 — Retire the sandbox / decide its future ✅ shipped
 
 Goal: `/flipsession-beta` either becomes the real product surface or goes away.
 
-- [ ] Decide: fold into `/dashboard`, rename to `/flip-session`, or delete?
-- [ ] If kept: remove the EA gate in the page; replace with "is authenticated" (+ paywall check where appropriate).
-- [ ] Update any internal links pointing at `/flipsession-beta`.
-- [ ] Update navigation / dashboard CTAs accordingly.
+- [x] **Decision: renamed to `/flip-session`.** Lives under `app/(features)/flip-session/`. Hotfix #312 resolved the route-group collision.
+- [x] EA gate removed from the page; gated on Clerk auth via middleware only.
+- [x] Internal links to `/flipsession-beta` updated.
+- [x] Navigation / dashboard CTAs updated (Phase 4.5: `/dashboard` opened to all signed-in users).
 
 ## Phase 5 — Auth flow + elite onboarding
 
@@ -97,37 +97,30 @@ Goal: an elite onboarding experience that lands the user in their first FlipSess
 ### Status
 - ✅ Phase 5a: scaffold (DB, route, Welcome step v1, dashboard nudge, env wiring). The Welcome step shipped is *functional* but **will be redesigned in 5b** around the live card-flip moment described below.
 
-### Phase 5b — Redesigned Welcome + Step 2 (Profile)
+### Phase 5b — Redesigned Welcome + Step 2 (Profile) ✅ shipped
 
 Goal: redo the Welcome screen around an actual card-flip moment, then collect "who are you here with?" with visual tap-tiles.
 
-- [ ] **Welcome (redesigned):** single full-bleed prompt card animates in. "What's a moment you felt closest to someone?" Tap to flip → see a follow-up prompt. The user has experienced the product *before* they enter the flow. Below: single primary "Try it for yourself →" button. No feature cards.
-- [ ] **Step 2 — Who are you here with?** Big visual tap-tiles (5–6 tiles): Partner, Friend, Family, Myself, Group. Single column on mobile, 2-column on desktop. One tap commits + advances. No "Continue" button — the tap IS the action.
-- [ ] DB: write `relationship_stage` on tile tap (single, dating, married_partnered, friend, family, myself, group). Schema column is already `relationship_stage TEXT`.
-- [ ] Name is pulled from Clerk; only asked if missing.
-- [ ] Progress framing: "Step 2 of 5 — almost there." Dots stay but the word "almost there" appears at step 3+.
-- [ ] No "Skip for now" button on Welcome or Step 2 (steps are too short).
-- [ ] Animation: tile tap has a satisfying response (slight scale + color shift, ~150ms ease-out). Step transitions use a soft slide.
-- [ ] Backend: new `POST /api/onboarding/profile` route. Writes `relationship_stage` + ensures the profile row exists.
+- [x] **Welcome (redesigned):** `OnboardingWelcome.tsx` + `OnboardingDemoCard.tsx` — full-bleed prompt card flips on tap, then primary "Try it for yourself →" button. No feature cards.
+- [x] **Step 2 — Who are you here with?** `OnboardingProfileStep.tsx` — five tap-tiles (Partner / Friend / Family / Just me / Group). One tap commits + advances. No "Continue" button.
+- [x] DB: writes `relationship_stage` on tile tap.
+- [x] Name pulled from Clerk; not re-asked.
+- [x] Progress framing: `ProgressDots` component shows step 2 of 5; subhead copy lands on "almost there"-style framing.
+- [x] No "Skip for now" button on Welcome or Step 2.
+- [x] Animation: tile tap response with scale + color shift; step transitions use motion fades.
+- [x] Backend: `POST /api/onboarding/profile` writes `relationship_stage` against the canonical allowlist.
 
-### Phase 5c — Step 3 (Partner invite, conditional)
+### Phase 5c — Step 3 (Partner invite, conditional) ✅ shipped
 
 Goal: only show this step if the user's answer in step 2 implies a partner relationship. Otherwise auto-skip.
 
-- [ ] **Conditional render:** if `relationship_stage` ∈ {partner, dating, married_partnered, friend, family, group} show step 3. If `myself`, skip directly to step 4.
-- [ ] Generate a `partner_invite_code` server-side on first render (8-char alphanumeric, unique). Store in `profiles.partner_invite_code`.
-- [ ] Show the share UX:
-  - Big visible `/join/{code}` link with a one-tap **Copy** button (lights up green on copy).
-  - One-tap **Send via SMS** button (mobile only — uses `sms:?&body=…`).
-  - Pre-written message: "I want to try something with you. It's a card-based way to have better conversations — takes 2 minutes. → {link}"
-  - Optional "Send via Email" link as fallback.
-- [ ] "I'll do this later" link — softer escape hatch. From step 3 onwards skip is fine.
-- [ ] **Claim flow** (`/join/{code}`):
-  - Route `app/join/[code]/page.tsx`. Public marketing page that explains "Your partner invited you to RelationFlips."
-  - Primary action: sign up (Clerk modal). After sign-up, a server action sets `partner_user_id` on both profiles (bidirectional link).
-  - If recipient is already signed in, link immediately and redirect to `/onboarding`.
-- [ ] Backend: `POST /api/onboarding/partner-invite/generate`, `POST /api/onboarding/partner-invite/claim`.
-- [ ] DB: bidirectional `partner_user_id` linking on claim. Verify code hasn't expired or been claimed already.
+- [x] **Conditional render:** solo users (`relationship_stage = 'solo'`) skip step 3 entirely via `lib/onboarding/step-router.ts`. All other stages render the share UI.
+- [x] `partner_invite_code` generated server-side on first visit via `generateOrRefreshCodeFor` in `lib/partner-invite.ts`. Unique-on-DB constraint enforced.
+- [x] Share UX shipped: visible `/join/{code}` URL, one-tap Copy with copied-confirmation, mobile-only SMS button with pre-written message, regenerate-with-confirm dialog.
+- [x] "I'll do this later" softer escape hatch (now advances to `/onboarding/preferences`).
+- [x] **Claim flow** at `app/join/[code]/page.tsx` + `_components/JoinPageClient.tsx`. Public landing → Clerk sign-up modal → server action links both profiles bidirectionally. Already-signed-in users link immediately.
+- [x] Backend lives as server actions (`app/onboarding/partner/_actions.ts`, `app/join/[code]/_actions.ts`) over the canonical `lib/partner-invite.ts` helpers — same surface as `/api/...` would offer, lighter ceremony.
+- [x] DB: bidirectional linking via SQL function `link_partners_rpc` (see migration `20260526_link_partners_rpc.sql`). Code-already-claimed and self-claim attempts are rejected with typed `ClaimFailureReason`.
 
 ### Phase 5d — Step 4 (Vibe + Foundations) ✅ shipped
 
@@ -164,11 +157,11 @@ Goal: no "Finish" button. The user is delivered straight into their first real F
 - [x] Telemetry events added: `onboarding_launching_viewed`, `onboarding_session_created`, `onboarding_launch_failed`, `onboarding_first_card_flipped`.
 
 ### Cross-cutting tasks (any 5b–5e PR can pick these up)
-- [ ] **Step routing:** `app/onboarding/page.tsx` must read profile state and route to the correct step based on what's filled in. Already does the basics in 5a; needs to handle each new column as it's added.
-- [ ] **`/api/onboarding/status` GET:** returns `{ currentStep, relationship_stage, default_vibe, preferred_foundations, partner_invite_code, onboarded_at }`. Lets the client know where to resume.
-- [ ] **Resume URL:** if a user with a partial profile clicks /onboarding, they land at the right step automatically.
-- [ ] **Telemetry:** PostHog events at each step entry + exit + skip. `onboarding_step_viewed`, `onboarding_step_completed`, `onboarding_skipped`. Use the existing `posthog-js` setup.
-- [ ] **Accessibility:** focus management on each step transition, ESC to close any modal, keyboard nav for tile selection.
+- [x] **Step routing:** centralized in `lib/onboarding/step-router.ts`. Every onboarding page's server guard delegates here. Branches: `no-profile`, `needs-welcome`, `needs-partner`, `needs-preferences`, `needs-first-session`, `onboarded`.
+- [ ] **`/api/onboarding/status` GET:** still pending. Each server page reads the profile directly via the Supabase server client today; a unified GET would unlock client-side resume flows and easier integration tests.
+- [x] **Resume URL:** working — `/onboarding`, `/onboarding/profile`, `/onboarding/partner`, `/onboarding/preferences`, `/onboarding/launching` all guard via the step router and bounce to the right destination.
+- [x] **Telemetry:** typed event layer in `lib/telemetry/events.ts` (v1.2.0). Events fire on step entry, completion, skip across 5b–5e. Coverage per step is explicit; the abstract `onboarding_step_viewed` aggregate was not implemented since per-step typed events are stronger for funnel analysis.
+- [ ] **Accessibility:** partial. `aria-pressed`, `aria-busy`, `aria-live="polite"` are wired across the new steps; visible focus rings honor brand coral. Still pending: focus-on-mount on each step transition, explicit ESC handlers beyond the regenerate dialog, full `prefers-reduced-motion` audit of the launching transition and the foundation grid stagger.
 
 ### Quality bar (apply to every step)
 - Whole flow under 60 seconds for a determined user.
@@ -255,3 +248,4 @@ Goal: schema no longer mints new EAs, but preserves the 3 existing EAs' badge da
 - 2026-05-26: Phase 5 elevated to **elite onboarding** mandate. Re-scoped plan above. The Welcome step shipped in 5a is functional but **will be redesigned in 5b** around a live card-flip demo. Locked decisions: Linear/Stripe/Notion visual ref, one step per PR (5b–5e), save-as-you-go DB writes, `onboarded_at` set on first card tap in the real session (no "Finish" button).
 - 2026-05-26: Phase 5d shipped. `/onboarding/preferences` now collects `default_vibe` (chill/bold/wild) and exactly 3 `preferred_foundations` from the canonical 12-Foundation grid. Vibe cards show stage-neutral preview prompts; swap to DB-tagged previews when the `questions` table grows that surface. Vibe writes on tap (save-as-you-go); foundations write on Continue. Step router updated so solo + post-partner paths land here. Next: Phase 5e (first-session handoff, `onboarded_at` on first card tap).
 - 2026-05-26: Phase 5e shipped. `/onboarding/launching` is the finish line: short transition while `POST /api/onboarding/launch` creates a real `user_sessions` row from the user's onboarding picks, then the real `StandardActiveSession` takes over inline. First deliberate card flip fires `POST /api/onboarding/complete`, idempotently setting `profiles.onboarded_at = now()`. New `onFirstFlip` prop added to `StandardActiveSession` to wire this without touching the existing intake flow. Welcome toast on first flip. All Phase 5 steps now complete; flow has been pressure-tested end-to-end (sign-up → welcome → stage → partner → preferences → real session in under 60s).
+- 2026-05-26: Audited and back-filled checkmarks across Phases 1–4 + 5b/5c + cross-cutting (codebase already at the shipped state — checkboxes were stale). Outstanding items now accurately represent what's left: Phase 0 manual Stripe-archive + tag-push (owner: rob), Phase 2 `/pricing` rewrite (pending pricing decision), Phase 3 `useUserApiRoute` sandbox-only cleanup (verify), `/api/onboarding/status` GET endpoint, accessibility polish (focus-on-mount + reduced-motion audit), all of Phase 6 (free-tier model), Phase 7 verification, Phase 8 docs, Phase 9 verification grep + smoke tests, Phase 10 ship tag.
