@@ -1,8 +1,12 @@
 // File: components/vibe-check/VibeCheckPill.tsx
 // Created: 2026-01-16
-// Version: 1.0.0
+// Version: 1.1.0
+// Last Version: 1.0.0
 // RelationFlips™ - VibeCheck Segmented Pill Control
 // Purpose: Elegant vibe switcher for mid-session intensity adjustment
+// CHANGES v1.1.0: Phase 5.5 Block 1. Compact variant tap targets grow from
+//   40×40 to 48×48 so each vibe button comfortably exceeds the 44px Apple HIG
+//   minimum and lands closer to onboarding's 56px tile bar.
 
 'use client';
 
@@ -156,10 +160,11 @@ export const VibeCheckPillCompact = memo(function VibeCheckPillCompact({
   return (
     <div
       className={`
-        relative flex items-center justify-center rounded-full bg-gray-100 h-11 p-0.5 w-40
+        relative flex items-center justify-center rounded-full bg-gray-100 h-13 p-1
         ${disabled ? 'opacity-50 pointer-events-none' : ''}
         ${className}
       `}
+      style={{ height: '52px', width: '156px' }}
       role="radiogroup"
       aria-label="Select vibe intensity"
     >
@@ -176,10 +181,10 @@ export const VibeCheckPillCompact = memo(function VibeCheckPillCompact({
           damping: 35
         }}
         style={{
-          width: '40px',
-          height: '40px',
+          width: '48px',
+          height: '48px',
           top: '2px',
-          left: `calc(${VIBES.indexOf(currentVibe) * 40 + 20}px)`
+          left: `calc(${VIBES.indexOf(currentVibe) * 48 + 6}px)`
         }}
       />
 
@@ -193,8 +198,8 @@ export const VibeCheckPillCompact = memo(function VibeCheckPillCompact({
             key={vibe}
             onClick={() => !disabled && onVibeChange(vibe)}
             className={`
-              relative z-10 w-10 h-10 flex items-center justify-center rounded-full
-              transition-colors duration-200
+              relative z-10 w-12 h-12 flex items-center justify-center rounded-full
+              transition-colors duration-200 active:scale-[0.92]
               ${isActive ? 'text-white' : `${config.textColor} hover:text-gray-700`}
             `}
             role="radio"

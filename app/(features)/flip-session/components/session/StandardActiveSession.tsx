@@ -1,8 +1,17 @@
 // File: app/(features)/flip-session/components/session/StandardActiveSession.tsx
 // Created: 2026-01-13
-// Version: 5.1.0
-// Last Version: 5.0.0
+// Version: 5.2.0
+// Last Version: 5.1.0
 // RelationFlips™ - Standard Session with UniversalFlipCard & VibeCheck
+// CHANGES v5.2.0: Phase 5.5 Block 1 (app chrome & touch foundation).
+//   - Header pads for safe-area-inset-top and icon buttons grow to 44×44.
+//   - Floating control panel uses max-w-[min(22rem,calc(100vw-24px))] so the
+//     22rem fixed width never overflows on 320px phones.
+//   - Footer pads for safe-area-inset-bottom; vote buttons become min-h-[56px]
+//     equal flex columns with active:scale-[0.99] press feedback. Prev/Next
+//     turn into 48×48 rounded-full icon steppers — mobile-app shape.
+//   - Card-area top/bottom anchors switched to dvh-aware values via inline
+//     calc() so the centered card never hides behind the new chrome.
 // CHANGES v5.1.0: Phase 5e. Optional onFirstFlip callback fires once when the
 //   user makes their first deliberate card flip — onboarding mode uses this to
 //   set profiles.onboarded_at without needing a "Finish" button.
@@ -457,8 +466,11 @@ export const StandardActiveSession: React.FC<StandardActiveSessionProps> = ({
     <div className="relative min-h-screen">
       <div className="absolute inset-0 relationflips-bg-coral-peach-animated -z-10" />
 
-      {/* Header - Single row only */}
-      <div className="fixed top-0 left-0 right-0 bg-white z-40 px-4 py-3 shadow-[0_2px_8px_rgba(0,0,0,0.04),inset_0_1px_0_rgba(0,0,0,0.06),inset_0_-2px_6px_rgba(0,0,0,0.02)]">
+      {/* Header - Single row only. Safe-area aware (pt env() handles iOS notch). */}
+      <div
+        className="fixed top-0 left-0 right-0 bg-white z-40 px-4 pb-3 shadow-[0_2px_8px_rgba(0,0,0,0.04),inset_0_1px_0_rgba(0,0,0,0.06),inset_0_-2px_6px_rgba(0,0,0,0.02)]"
+        style={{ paddingTop: 'calc(env(safe-area-inset-top, 0px) + 12px)' }}
+      >
         <div className="max-w-4xl mx-auto">
           <div className="flex items-center justify-between">
             <div className="flex items-center gap-2">
@@ -475,14 +487,14 @@ export const StandardActiveSession: React.FC<StandardActiveSessionProps> = ({
             <div className="flex items-center gap-1">
               <button
                 onClick={() => setIsHelpModalOpen(true)}
-                className="p-2 text-gray-400 hover:text-gray-600 hover:bg-gray-100/80 rounded-xl transition-all duration-200"
+                className="min-w-[44px] min-h-[44px] flex items-center justify-center text-gray-500 hover:text-gray-900 hover:bg-gray-100 active:scale-[0.96] rounded-full transition-all duration-150"
                 aria-label="Help"
               >
                 <HelpCircle className="w-5 h-5" />
               </button>
               <button
                 onClick={handleExit}
-                className="p-2 text-gray-400 hover:text-gray-600 hover:bg-gray-100/80 rounded-xl transition-all duration-200"
+                className="min-w-[44px] min-h-[44px] flex items-center justify-center text-gray-500 hover:text-gray-900 hover:bg-gray-100 active:scale-[0.96] rounded-full transition-all duration-150"
                 aria-label="Exit session"
               >
                 <Skip className="w-5 h-5" />
@@ -492,9 +504,12 @@ export const StandardActiveSession: React.FC<StandardActiveSessionProps> = ({
         </div>
       </div>
 
-      {/* Unified Control Panel - VibeCheck + Progress */}
-      <div className="fixed left-0 right-0 z-30 flex justify-center px-6 sm:px-8" style={{ top: '76px' }}>
-        <div className="w-full max-w-[22rem] sm:max-w-[26rem] bg-white/90 backdrop-blur-xl rounded-2xl shadow-lg border border-gray-200 px-6 py-4">
+      {/* Unified Control Panel - VibeCheck + Progress. Never overflows on 320px viewports. */}
+      <div
+        className="fixed left-0 right-0 z-30 flex justify-center px-3 sm:px-6"
+        style={{ top: 'calc(env(safe-area-inset-top, 0px) + 64px)' }}
+      >
+        <div className="w-full max-w-[min(22rem,calc(100vw-24px))] sm:max-w-[26rem] bg-white/90 backdrop-blur-xl rounded-2xl shadow-lg border border-gray-200 px-5 sm:px-6 py-4">
           {/* VibeCheck Controls */}
           <div className="flex items-center justify-center gap-3 mb-3">
             <span className="text-sm font-medium text-gray-600">Intensity:</span>
@@ -520,8 +535,16 @@ export const StandardActiveSession: React.FC<StandardActiveSessionProps> = ({
         </div>
       </div>
 
-      {/* Card Area with Discard Pile - Positioned directly below control panel */}
-      <div className="fixed inset-0 top-[160px] bottom-[64px] sm:top-[160px] sm:bottom-[64px] flex items-start justify-center px-6 pt-14 pb-4 sm:px-8 sm:pt-20 sm:pb-6">
+      {/* Card Area with Discard Pile - Positioned directly below control panel.
+          Safe-area aware on top/bottom so the card never hides behind the notch
+          or the home indicator. */}
+      <div
+        className="fixed inset-0 flex items-start justify-center px-6 pt-14 pb-4 sm:px-8 sm:pt-20 sm:pb-6"
+        style={{
+          top: 'calc(env(safe-area-inset-top, 0px) + 160px)',
+          bottom: 'calc(env(safe-area-inset-bottom, 0px) + 72px)'
+        }}
+      >
         <div className="w-full max-w-[22rem] sm:max-w-[26rem] relative" style={{ aspectRatio: '5/7', maxHeight: '100%' }}>
           <DiscardPile
             discardPile={discardPile}
@@ -555,26 +578,39 @@ export const StandardActiveSession: React.FC<StandardActiveSessionProps> = ({
         </div>
       </div>
 
-      {/* Controls - Footer */}
-      <div className="fixed bottom-0 left-0 right-0 bg-white px-4 py-3 shadow-[0_-2px_8px_rgba(0,0,0,0.04),inset_0_-1px_0_rgba(0,0,0,0.06),inset_0_2px_6px_rgba(0,0,0,0.02)]">
+      {/* Controls - Footer. Safe-area aware (pb env() handles the iOS home indicator).
+          Equal flex columns + larger tap targets for app-grade thumb reach. */}
+      <div
+        className="fixed bottom-0 left-0 right-0 bg-white px-3 sm:px-4 pt-3 shadow-[0_-2px_8px_rgba(0,0,0,0.04),inset_0_-1px_0_rgba(0,0,0,0.06),inset_0_2px_6px_rgba(0,0,0,0.02)]"
+        style={{ paddingBottom: 'calc(env(safe-area-inset-bottom, 0px) + 12px)' }}
+      >
         <div className="max-w-2xl mx-auto">
-          <div className="flex items-center justify-between">
+          <div className="flex items-center gap-2 sm:gap-3">
             <button
               onClick={handlePrevious}
               disabled={currentIndex === 0 || isTransitioning}
-              className={`flex items-center gap-1 p-2 sm:px-3 sm:py-2 rounded-lg font-medium transition-colors ${(currentIndex === 0 || isTransitioning) ? 'text-gray-400 cursor-not-allowed' : 'text-gray-700 hover:bg-gray-100'}`}
+              aria-label="Previous question"
+              className={`w-12 h-12 sm:w-12 sm:h-12 flex-shrink-0 flex items-center justify-center rounded-full transition-all duration-150 active:scale-[0.94] ${
+                (currentIndex === 0 || isTransitioning)
+                  ? 'text-gray-300 cursor-not-allowed'
+                  : 'text-gray-700 bg-gray-50 hover:bg-gray-100'
+              }`}
             >
               <ChevronLeft className="w-5 h-5" />
-              <span className="hidden sm:inline">Previous</span>
             </button>
 
-            <div className="flex items-center gap-1.5 sm:gap-2">
+            <div className="flex-1 flex items-center gap-2 sm:gap-3">
               <motion.button
                 onClick={() => handleVote('love')}
                 disabled={isVoting || isTransitioning}
-                className={`flex items-center justify-center gap-1 sm:gap-2 px-3 sm:px-5 py-2 sm:py-2.5 rounded-xl font-semibold transition-all ${currentVote === 'love' ? 'bg-primary-500 text-white' : 'bg-white border-2 border-gray-300 text-gray-700 hover:border-primary-500'} ${(isVoting || isTransitioning) ? 'opacity-50 cursor-not-allowed' : ''}`}
-                whileHover={{ scale: isVoting || isTransitioning ? 1 : 1.05 }}
-                whileTap={{ scale: isVoting || isTransitioning ? 1 : 0.95 }}
+                className={`flex-1 flex items-center justify-center gap-2 min-h-[56px] px-2 rounded-2xl font-semibold transition-colors duration-150 active:scale-[0.99] ${
+                  currentVote === 'love'
+                    ? 'bg-primary-500 text-white border-2 border-primary-500 shadow-md'
+                    : 'bg-white border-2 border-gray-200 text-gray-700 hover:border-primary-500'
+                } ${(isVoting || isTransitioning) ? 'opacity-60 cursor-not-allowed' : ''}`}
+                whileTap={{ scale: isVoting || isTransitioning ? 1 : 0.97 }}
+                transition={{ type: 'spring', stiffness: 500, damping: 25 }}
+                aria-label="Love this question"
               >
                 <Heart className={`w-5 h-5 ${currentVote === 'love' ? 'fill-white' : ''}`} />
                 <span className="hidden sm:inline">Love</span>
@@ -582,9 +618,14 @@ export const StandardActiveSession: React.FC<StandardActiveSessionProps> = ({
               <motion.button
                 onClick={() => handleVote('meh')}
                 disabled={isVoting || isTransitioning}
-                className={`flex items-center justify-center gap-1 sm:gap-2 px-3 sm:px-5 py-2 sm:py-2.5 rounded-xl font-semibold transition-all ${currentVote === 'meh' ? 'bg-gray-500 text-white' : 'bg-white border-2 border-gray-300 text-gray-700 hover:border-gray-500'} ${(isVoting || isTransitioning) ? 'opacity-50 cursor-not-allowed' : ''}`}
-                whileHover={{ scale: isVoting || isTransitioning ? 1 : 1.05 }}
-                whileTap={{ scale: isVoting || isTransitioning ? 1 : 0.95 }}
+                className={`flex-1 flex items-center justify-center gap-2 min-h-[56px] px-2 rounded-2xl font-semibold transition-colors duration-150 active:scale-[0.99] ${
+                  currentVote === 'meh'
+                    ? 'bg-gray-700 text-white border-2 border-gray-700 shadow-md'
+                    : 'bg-white border-2 border-gray-200 text-gray-700 hover:border-gray-500'
+                } ${(isVoting || isTransitioning) ? 'opacity-60 cursor-not-allowed' : ''}`}
+                whileTap={{ scale: isVoting || isTransitioning ? 1 : 0.97 }}
+                transition={{ type: 'spring', stiffness: 500, damping: 25 }}
+                aria-label="Meh on this question"
               >
                 <Meh className="w-5 h-5" />
                 <span className="hidden sm:inline">Meh</span>
@@ -592,9 +633,14 @@ export const StandardActiveSession: React.FC<StandardActiveSessionProps> = ({
               <motion.button
                 onClick={() => handleVote('skip')}
                 disabled={isVoting || isTransitioning}
-                className={`flex items-center justify-center gap-1 sm:gap-2 px-3 sm:px-5 py-2 sm:py-2.5 rounded-xl font-semibold transition-all ${currentVote === 'skip' ? 'bg-red-500 text-white' : 'bg-white border-2 border-gray-300 text-gray-700 hover:border-red-500'} ${(isVoting || isTransitioning) ? 'opacity-50 cursor-not-allowed' : ''}`}
-                whileHover={{ scale: isVoting || isTransitioning ? 1 : 1.05 }}
-                whileTap={{ scale: isVoting || isTransitioning ? 1 : 0.95 }}
+                className={`flex-1 flex items-center justify-center gap-2 min-h-[56px] px-2 rounded-2xl font-semibold transition-colors duration-150 active:scale-[0.99] ${
+                  currentVote === 'skip'
+                    ? 'bg-red-500 text-white border-2 border-red-500 shadow-md'
+                    : 'bg-white border-2 border-gray-200 text-gray-700 hover:border-red-500'
+                } ${(isVoting || isTransitioning) ? 'opacity-60 cursor-not-allowed' : ''}`}
+                whileTap={{ scale: isVoting || isTransitioning ? 1 : 0.97 }}
+                transition={{ type: 'spring', stiffness: 500, damping: 25 }}
+                aria-label="Pass on this question"
               >
                 <Skip className="w-5 h-5" />
                 <span className="hidden sm:inline">Pass</span>
@@ -604,9 +650,13 @@ export const StandardActiveSession: React.FC<StandardActiveSessionProps> = ({
             <button
               onClick={handleNext}
               disabled={isTransitioning}
-              className={`flex items-center gap-1 p-2 sm:px-3 sm:py-2 rounded-lg font-medium transition-colors ${isTransitioning ? 'text-gray-400 cursor-not-allowed' : 'text-gray-700 hover:bg-gray-100'}`}
+              aria-label="Next question"
+              className={`w-12 h-12 sm:w-12 sm:h-12 flex-shrink-0 flex items-center justify-center rounded-full transition-all duration-150 active:scale-[0.94] ${
+                isTransitioning
+                  ? 'text-gray-300 cursor-not-allowed'
+                  : 'text-gray-700 bg-gray-50 hover:bg-gray-100'
+              }`}
             >
-              <span className="hidden sm:inline">Next</span>
               <ChevronRight className="w-5 h-5" />
             </button>
           </div>
