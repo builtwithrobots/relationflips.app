@@ -1,8 +1,20 @@
 // File: app/(features)/flip-session/components/session/StandardActiveSession.tsx
 // Created: 2026-01-13
-// Version: 5.2.0
-// Last Version: 5.1.0
+// Version: 5.4.0
+// Last Version: 5.3.0
 // RelationFlips™ - Standard Session with UniversalFlipCard & VibeCheck
+// CHANGES v5.4.0: Phase 5.5 Blocks 3 + 4.
+//   - Block 3: error state restyled with on-brand icon-in-circle, primary
+//     "Try again" CTA (window.reload) + secondary "Back to dashboard". Mirrors
+//     onboarding's coral-button-over-soft-secondary pattern.
+//   - Block 4: active card wrapped in a drag-x motion layer. Horizontal swipes
+//     past 100px (or with velocity > 500) advance to the next card; swiping
+//     right when index > 0 goes back. Drag is disabled while a transition is
+//     in flight, when a modal is open, or when prefers-reduced-motion is set.
+//   - Block 4: 10th-card completion now routes to a SessionRecapCard (in-place
+//     phase swap, no navigation) showing vote breakdown + foundations + vibes
+//     + total time. Primary CTA goes to /dashboard; secondary starts another
+//     session. onComplete() fires when the user accepts the recap.
 // CHANGES v5.3.0: Phase 5.5 Block 2 (motion + state feedback polish).
 //   - Vote / vibe-change / session-complete moments now fire Sonner toasts plus
 //     navigator.vibrate haptics via the new lib/haptics.ts helper (gated on
@@ -43,6 +55,8 @@ import { CardBookModal } from '@/components/cards/CardBookModal';
 import { getFoundationColor } from '@/components/universal-flip-card/config/foundations';
 import { Skeleton } from '@/components/ui/Skeleton';
 import * as haptics from '@/lib/haptics';
+import { SessionRecapCard, type RecapStats } from '@/components/session/SessionRecapCard';
+import { recordSessionCompletion } from '@/components/pwa/InstallPrompt';
 import type { CardAnimationState, DiscardCard, AnimationOverrides, VibeLevel } from '@/components/universal-flip-card/types';
 import type { CardData, CardOffset } from '@/components/universal-flip-card/hooks/useCardAnimation';
 import { ANIMATION_CONFIG } from '@/components/universal-flip-card/config/animations';
@@ -141,6 +155,12 @@ export const StandardActiveSession: React.FC<StandardActiveSessionProps> = ({
   const [isExitModalOpen, setIsExitModalOpen] = useState(false);
   const [isHelpModalOpen, setIsHelpModalOpen] = useState(false);
 
+  // Phase 5.5 Block 4: active → recap phase swap and a count of cards
+  // answered per vibe so the recap can show vibe distribution.
+  const [phase, setPhase] = useState<'active' | 'recap'>('active');
+  const [vibeCounts, setVibeCounts] = useState<Partial<Record<VibeLevel, number>>>({});
+  const sessionStartedAtRef = useRef<number>(Date.now());
+
   const animationStartedRef = useRef(false);
 
   // ============================================================================
@@ -148,6 +168,24 @@ export const StandardActiveSession: React.FC<StandardActiveSessionProps> = ({
   // ============================================================================
   const questions = questionsByVibe[currentVibe];
   const currentQuestion = questions[currentIndex % questions.length]; // Wrap around if needed
+
+  // Block 4: swipe-to-next is enabled only when no transition is in flight, no
+  // modal is open, and the user hasn't asked for reduced motion. We read the
+  // OS preference once on mount; matchMedia changes mid-session are vanishingly
+  // rare and not worth the listener cost.
+  const reducedMotionRef = useRef<boolean>(false);
+  useEffect(() => {
+    if (typeof window === 'undefined' || !window.matchMedia) return;
+    reducedMotionRef.current = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  }, []);
+  const swipeEnabled =
+    !isTransitioning &&
+    !isVoting &&
+    !isWhyItMattersOpen &&
+    !isBookModalOpen &&
+    !isExitModalOpen &&
+    !isHelpModalOpen &&
+    !reducedMotionRef.current;
   const progress = ((currentIndex + 1) / QUESTIONS_PER_SESSION) * 100;
   const currentVote = votes[currentIndex];
   const totalQuestionsLoaded = questionsByVibe.chill.length + questionsByVibe.bold.length + questionsByVibe.wild.length;
@@ -363,6 +401,11 @@ export const StandardActiveSession: React.FC<StandardActiveSessionProps> = ({
       setCardRotation(180);
     }
 
+    // Block 4: tally the vibe the user actually answered in so the recap can
+    // surface a vibe distribution. Capture before async timers fire.
+    const answeredVibe = currentVibe;
+    setVibeCounts(prev => ({ ...prev, [answeredVibe]: (prev[answeredVibe] ?? 0) + 1 }));
+
     setTimeout(() => {
       setDroppingCard(exitingCard);
       setDroppingCardOffset(targetOffset);
@@ -384,9 +427,9 @@ export const StandardActiveSession: React.FC<StandardActiveSessionProps> = ({
 
         if (currentIndex >= QUESTIONS_PER_SESSION - 1) {
           haptics.celebrate();
-          toast.success('Session complete', { duration: 2000 });
-          router.push('/dashboard');
-          onComplete();
+          recordSessionCompletion();
+          setPhase('recap');
+          setIsTransitioning(false);
           return;
         }
 
@@ -498,17 +541,74 @@ export const StandardActiveSession: React.FC<StandardActiveSessionProps> = ({
 
   if (error || totalQuestionsLoaded === 0) {
     return (
-      <div className="relative min-h-screen flex items-center justify-center p-4">
+      <div className="relative min-h-[100dvh] flex items-center justify-center p-4">
         <div className="absolute inset-0 relationflips-bg-coral-peach-animated -z-10" />
-        <motion.div initial={{ opacity: 0, scale: 0.9 }} animate={{ opacity: 1, scale: 1 }} className="bg-white rounded-3xl shadow-2xl p-8 max-w-md w-full text-center">
-          <AlertCircle className="w-16 h-16 mx-auto mb-4 text-red-500" />
-          <h2 className="text-2xl font-bold text-gray-900 mb-4">Unable to Load Questions</h2>
-          <p className="text-gray-600 mb-6">{error || 'No questions available'}</p>
-          <button onClick={() => router.push('/dashboard')} className="w-full bg-primary-500 text-white py-3 rounded-xl font-semibold hover:bg-primary-600 transition-colors">
-            Return to Dashboard
-          </button>
+        <motion.div
+          initial={{ opacity: 0, y: 12 }}
+          animate={{ opacity: 1, y: 0 }}
+          transition={{ duration: 0.4, ease: 'easeOut' }}
+          className="bg-white rounded-3xl shadow-xl border border-gray-200 p-7 max-w-md w-full"
+        >
+          <div className="flex items-center justify-center w-12 h-12 mx-auto mb-4 rounded-full bg-red-50">
+            <AlertCircle className="w-6 h-6 text-red-500" />
+          </div>
+          <h2 className="text-xl font-bold text-gray-900 mb-2 text-center">Couldn't load questions</h2>
+          <p className="text-sm text-gray-600 mb-6 text-center">
+            {error || 'No questions available right now. Give it another try in a moment.'}
+          </p>
+          <div className="flex flex-col gap-2.5">
+            <button
+              onClick={() => window.location.reload()}
+              className="w-full min-h-[56px] rounded-2xl bg-coral-500 text-white font-semibold transition-colors duration-150 hover:bg-coral-600 active:scale-[0.99]"
+            >
+              Try again
+            </button>
+            <button
+              onClick={() => router.push('/dashboard')}
+              className="w-full min-h-[48px] rounded-2xl bg-white border border-gray-200 text-gray-700 font-medium transition-colors duration-150 hover:bg-gray-50 active:scale-[0.99]"
+            >
+              Back to dashboard
+            </button>
+          </div>
         </motion.div>
       </div>
+    );
+  }
+
+  // ============================================================================
+  // RECAP PHASE (Block 4)
+  // ============================================================================
+  if (phase === 'recap') {
+    const loveCount = Object.values(votes).filter(v => v === 'love').length;
+    const mehCount = Object.values(votes).filter(v => v === 'meh').length;
+    const skipCount = Object.values(votes).filter(v => v === 'skip').length;
+    const minutes = Math.max(
+      1,
+      Math.round((Date.now() - sessionStartedAtRef.current) / 60000)
+    );
+    const recapStats: RecapStats = {
+      total: QUESTIONS_PER_SESSION,
+      love: loveCount,
+      meh: mehCount,
+      skip: skipCount,
+      foundations: foundations,
+      vibeCounts,
+      minutes,
+    };
+
+    return (
+      <SessionRecapCard
+        stats={recapStats}
+        participantNames={participantNames}
+        onAccept={() => {
+          onComplete();
+          router.push('/dashboard');
+        }}
+        onStartAnother={() => {
+          onComplete();
+          router.push('/flip-session');
+        }}
+      />
     );
   }
 
@@ -516,7 +616,7 @@ export const StandardActiveSession: React.FC<StandardActiveSessionProps> = ({
   // RENDER
   // ============================================================================
   return (
-    <div className="relative min-h-screen">
+    <div className="relative min-h-[100dvh]">
       <div className="absolute inset-0 relationflips-bg-coral-peach-animated -z-10" />
 
       {/* Header - Single row only. Safe-area aware (pt env() handles iOS notch). */}
@@ -611,21 +711,43 @@ export const StandardActiveSession: React.FC<StandardActiveSessionProps> = ({
 
           <AnimatePresence mode="wait">
             {currentQuestion && (
-              <UniversalFlipCard
-                key={`${currentVibe}-${currentIndex}`}
-                question={getCurrentQuestionText()}
-                foundation={getFoundationDisplay()}
-                vibe={currentVibe}
-                participantNames={participantNames}
-                whyItMatters={currentQuestion.why_it_matters}
-                hasBook={!!currentQuestion.assignedBook}
-                cardRotation={cardRotation}
-                animationState={animationState}
-                onFlip={handleFlip}
-                onWhyItMattersClick={() => setIsWhyItMattersOpen(true)}
-                onBookClick={() => setIsBookModalOpen(true)}
-                animationOverrides={cardAnimationOverrides}
-              />
+              <motion.div
+                key={`swipe-${currentVibe}-${currentIndex}`}
+                className="absolute inset-0 touch-pan-y"
+                drag={swipeEnabled ? 'x' : false}
+                dragConstraints={{ left: 0, right: 0 }}
+                dragElastic={0.18}
+                dragMomentum={false}
+                onDragEnd={(_, info) => {
+                  if (!swipeEnabled) return;
+                  const passed = Math.abs(info.offset.x) > 100 || Math.abs(info.velocity.x) > 500;
+                  if (!passed) return;
+                  if (info.offset.x < 0) {
+                    // Swipe left → advance.
+                    haptics.tap();
+                    transitionToNextCard();
+                  } else if (currentIndex > 0) {
+                    // Swipe right → go back if possible.
+                    haptics.tap();
+                    handlePrevious();
+                  }
+                }}
+              >
+                <UniversalFlipCard
+                  question={getCurrentQuestionText()}
+                  foundation={getFoundationDisplay()}
+                  vibe={currentVibe}
+                  participantNames={participantNames}
+                  whyItMatters={currentQuestion.why_it_matters}
+                  hasBook={!!currentQuestion.assignedBook}
+                  cardRotation={cardRotation}
+                  animationState={animationState}
+                  onFlip={handleFlip}
+                  onWhyItMattersClick={() => setIsWhyItMattersOpen(true)}
+                  onBookClick={() => setIsBookModalOpen(true)}
+                  animationOverrides={cardAnimationOverrides}
+                />
+              </motion.div>
             )}
           </AnimatePresence>
         </div>
