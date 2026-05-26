@@ -192,7 +192,7 @@ export function Header({ isAdmin = false }: HeaderProps) {
 
               {/* FAQ */}
               <Link
-                href="/waitlist#faq"
+                href="/#faq"
                 className="inline-flex items-center text-sm font-semibold text-gray-700 hover:text-coral-500 transition-colors duration-200"
               >
                 FAQ
@@ -362,7 +362,7 @@ export function Header({ isAdmin = false }: HeaderProps) {
                               <MobileNavLink href="/pricing">Pricing</MobileNavLink>
                               <MobileNavLink href="/store">Store</MobileNavLink>
                               <MobileNavLink href="/library">Library</MobileNavLink>
-                              <MobileNavLink href="/waitlist#faq">FAQ</MobileNavLink>
+                              <MobileNavLink href="/#faq">FAQ</MobileNavLink>
 
                               {/* User Section - Mobile */}
                               <SignedIn>

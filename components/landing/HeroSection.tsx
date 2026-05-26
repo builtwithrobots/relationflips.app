@@ -1,19 +1,18 @@
 // File: components/landing/HeroSection.tsx
 // Created: 2026-01-25
-// Version: 2.2.0
-// Last Version: 2.1.2
+// Version: 3.0.0
+// Last Version: 2.2.0
 // RelationFlips™ - Landing Page Hero Section
-// CHANGES v2.2.0: Added conditional "Go to Updates" button for early adopters
-// CHANGES v2.1.2: Reduced shadow opacity to 0.06 for very subtle effect
+// CHANGES v3.0.0: Phase 2 of EA wind-down. Removed early-adopter hook + /waitlist redirect.
+//   Signed-out CTA opens Clerk sign-up modal → /dashboard. Signed-in users go to /dashboard.
 
 'use client';
 
 import { motion } from 'framer-motion';
 import { SignUpButton, SignedIn, SignedOut } from '@clerk/nextjs';
+import { useRouter } from 'next/navigation';
 import { Container } from '@/components/ui/Container';
 import { HeroCardDemo } from './HeroCardDemo';
-import { useEarlyAdopterStatus } from '@/hooks/useEarlyAdopterStatus';
-import { useRouter } from 'next/navigation';
 
 export interface HeroSectionProps {
   className?: string;
@@ -21,15 +20,6 @@ export interface HeroSectionProps {
 
 export function HeroSection({ className = '' }: HeroSectionProps) {
   const router = useRouter();
-  const { isEarlyAdopter, loading } = useEarlyAdopterStatus();
-
-  const handlePrimaryButton = () => {
-    if (isEarlyAdopter) {
-      router.push('/launch-updates');
-    } else {
-      router.push('/dashboard');
-    }
-  };
 
   return (
     <section className={`relative overflow-hidden shadow-[0_12px_24px_-6px_rgba(0,0,0,0.06)] ${className}`}>
@@ -59,25 +49,20 @@ export function HeroSection({ className = '' }: HeroSectionProps) {
             {/* CTA Buttons */}
             <div className="flex flex-col sm:flex-row gap-4 justify-center lg:justify-start">
               <SignedOut>
-                <SignUpButton
-                  mode="modal"
-                  forceRedirectUrl="/waitlist"
-                >
+                <SignUpButton mode="modal">
                   <button className="px-8 py-4 text-lg font-semibold text-white bg-gradient-to-r from-coral-500 to-coral-600 rounded-xl hover:from-coral-600 hover:to-coral-700 shadow-lg hover:shadow-xl transition-all duration-200 transform hover:scale-105">
-                    Pre-Launch Portal
+                    Start Free
                   </button>
                 </SignUpButton>
               </SignedOut>
 
               <SignedIn>
-                {!loading && (
-                  <button
-                    onClick={handlePrimaryButton}
-                    className="px-8 py-4 text-lg font-semibold text-white bg-gradient-to-r from-coral-500 to-coral-600 rounded-xl hover:from-coral-600 hover:to-coral-700 shadow-lg hover:shadow-xl transition-all duration-200 transform hover:scale-105 text-center"
-                  >
-                    {isEarlyAdopter ? 'Go to Updates' : 'Go to Dashboard'}
-                  </button>
-                )}
+                <button
+                  onClick={() => router.push('/dashboard')}
+                  className="px-8 py-4 text-lg font-semibold text-white bg-gradient-to-r from-coral-500 to-coral-600 rounded-xl hover:from-coral-600 hover:to-coral-700 shadow-lg hover:shadow-xl transition-all duration-200 transform hover:scale-105 text-center"
+                >
+                  Go to Dashboard
+                </button>
               </SignedIn>
 
               <button

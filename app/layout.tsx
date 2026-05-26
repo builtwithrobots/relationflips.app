@@ -1,8 +1,11 @@
 // File: app/layout.tsx
 // Created: 2024-11-30
-// Version: 4.9.0
-// Last Version: 4.8.0
+// Version: 5.0.0
+// Last Version: 4.9.0
 // RelationFlips™ - Root Layout with PostHog Analytics & Cookie Consent
+// CHANGES v5.0.0: Phase 2 of EA wind-down. Replaced EarlyAdopterBanner with generic
+//   env-driven AnnouncementBanner (default OFF — set NEXT_PUBLIC_ANNOUNCEMENT_BANNER_*
+//   env vars to surface a banner).
 // CHANGES v4.9.0: Added Google Analytics 4 integration for SEO Phase 2
 
 import type { Metadata } from "next";
@@ -12,7 +15,7 @@ import { Inter } from "next/font/google";
 import "./globals.css";
 import { ConditionalHeader } from "@/components/ConditionalHeader";
 import { ConditionalFooter } from "@/components/ConditionalFooter";
-import { BannerWrapper } from "@/components/landing/BannerWrapper";
+import { AnnouncementBanner } from "@/components/marketing/AnnouncementBanner";
 import { CartProvider } from "@/contexts/CartContext";
 import { PHProvider } from "./providers/posthog";
 import { CookieConsent } from "@/components/cookie-consent";
@@ -173,9 +176,9 @@ export default async function RootLayout({
 
           <PHProvider>
             <CartProvider>
-              {/* Early Adopter Banner - Client-side wrapper shows only on /waitlist */}
-              <BannerWrapper />
-              
+              {/* Announcement Banner - Renders only when NEXT_PUBLIC_ANNOUNCEMENT_BANNER_ENABLED=true */}
+              <AnnouncementBanner />
+
               {/* Conditional Header - Naturally positioned below banner when visible */}
               <ConditionalHeader isAdmin={isAdmin} />
               
