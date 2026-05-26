@@ -1,9 +1,12 @@
 // File: app/api/webhooks/stripe/route.ts
 // Created: 2024-12-20
-// Version: 1.1.0
-// Last Version: 1.0.4
+// Version: 2.0.0
+// Last Version: 1.1.0
 // RelationFlips™ - Stripe Webhook Handler
-// CHANGES v1.1.0: Added Early Adopter checkout handling (marks early_adopter=true, grants Standard + 30-day Plus trial)
+// CHANGES v2.0.0: Phase 3 of EA wind-down. Removed early_adopter branch from
+//   handleCheckoutCompleted. EA program is closed — no new EAs can be minted.
+//   Existing EAs (3 users) keep their profile flags untouched.
+// CHANGES v1.1.0: Added Early Adopter checkout handling
 
 import { NextRequest, NextResponse } from 'next/server';
 import Stripe from 'stripe';
@@ -141,38 +144,17 @@ async function handleCheckoutCompleted(event: Stripe.Event) {
     const isSubscription = session.mode === 'subscription';
 
     if (productType === 'early_adopter') {
-      // Early Adopter purchase ($15.99 pre-launch package)
-      console.log('🌟 Processing Early Adopter purchase');
+      // EA program closed in Phase 3 of the wind-down. Any inbound EA event
+      // (stale link, manual retry, replay) is logged and acknowledged without
+      // mutating the profile so we don't accidentally re-mint someone.
+      console.warn(
+        `⚠️ Received early_adopter checkout event for user ${userId} (session ${session.id}). ` +
+          'EA program is closed; ignoring without profile changes.'
+      );
+      return NextResponse.json({ received: true, ignored: 'early_adopter' });
+    }
 
-      const currentProducts = user.purchased_products || [];
-      const updatedProducts = [...new Set([...currentProducts, 'standard'])];
-
-      // Get the next early adopter number
-      const { data: maxNumberData } = await supabase
-        .from('profiles')
-        .select('early_adopter_number')
-        .order('early_adopter_number', { ascending: false, nullsFirst: false })
-        .limit(1)
-        .single();
-
-      const nextNumber = (maxNumberData?.early_adopter_number || 0) + 1;
-
-      await supabase
-        .from('profiles')
-        .update({
-          stripe_customer_id: session.customer as string,
-          is_early_adopter: true,
-          early_adopter_number: nextNumber,
-          early_adopter_joined_at: new Date().toISOString(),
-          purchased_products: updatedProducts, // Includes Standard
-          // Plus trial will be granted at launch (plus_trial_ends_at stays NULL)
-          trial_ends_at: user.trial_ends_at || new Date('2000-01-01').toISOString(),
-          updated_at: new Date().toISOString()
-        })
-        .eq('id', userId);
-
-      console.log(`✅ Early Adopter #${nextNumber} activated for user: ${userId} (Standard lifetime + Plus trial pending launch)`);
-    } else if (isSubscription) {
+    if (isSubscription) {
       // Plus subscription purchase
       console.log('🚀 Processing Plus subscription');
 

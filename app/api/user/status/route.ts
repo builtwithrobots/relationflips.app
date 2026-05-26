@@ -1,9 +1,13 @@
 // File: app/api/user/status/route.ts
 // Created: 2024-12-14
-// Version: 1.2.0
-// Last Version: 1.1.0
+// Version: 2.0.0
+// Last Version: 1.2.0
 // RelationFlips™ - User Ownership Status API
-// CHANGES v1.2.0: Added is_early_adopter, early_adopter_number, and early_adopter_joined_at fields
+// CHANGES v2.0.0: Phase 3 of EA wind-down. Removed is_early_adopter / early_adopter_number
+//   / early_adopter_joined_at from the response. EA badge state still lives in the
+//   profiles table (admin pages read it via /api/admin/users), but client-side
+//   gating no longer depends on EA status.
+// CHANGES v1.2.0: Added is_early_adopter, early_adopter_number, early_adopter_joined_at
 
 import { NextResponse } from 'next/server';
 import { auth, clerkClient } from '@clerk/nextjs/server';
@@ -16,14 +20,10 @@ const supabase = createClient(
 
 export async function GET() {
   try {
-    // Check authentication
     const { userId } = await auth();
 
     if (!userId) {
-      return NextResponse.json(
-        { error: 'Unauthorized' },
-        { status: 401 }
-      );
+      return NextResponse.json({ error: 'Unauthorized' }, { status: 401 });
     }
 
     // Try to get user profile from database
@@ -36,10 +36,7 @@ export async function GET() {
         purchased_products,
         subscription_ends_at,
         trial_ends_at,
-        plus_trial_ends_at,
-        is_early_adopter,
-        early_adopter_number,
-        early_adopter_joined_at
+        plus_trial_ends_at
       `)
       .eq('id', userId)
       .single();
@@ -61,7 +58,7 @@ export async function GET() {
           purchased_products: [],
           role: 'user',
           created_at: new Date().toISOString(),
-          updated_at: new Date().toISOString()
+          updated_at: new Date().toISOString(),
         })
         .select(`
           id,
@@ -70,10 +67,7 @@ export async function GET() {
           purchased_products,
           subscription_ends_at,
           trial_ends_at,
-          plus_trial_ends_at,
-          is_early_adopter,
-          early_adopter_number,
-          early_adopter_joined_at
+          plus_trial_ends_at
         `)
         .single();
 
@@ -94,41 +88,37 @@ export async function GET() {
     // ================================================================
 
     const now = new Date();
-    
+
     // Standard Ownership
     const hasStandard = user.purchased_products?.includes('standard') || false;
-    
-    // Plus Ownership (Active subscription OR active Plus trial)
-    const hasActiveSubscription = 
-      user.subscription_status === 'plus' && 
+
+    // Plus Ownership (active subscription OR active Plus trial)
+    const hasActiveSubscription =
+      user.subscription_status === 'plus' &&
       (!user.subscription_ends_at || new Date(user.subscription_ends_at) > now);
-    
-    const hasActivePlusTrial = 
+
+    const hasActivePlusTrial =
       user.plus_trial_ends_at && new Date(user.plus_trial_ends_at) > now;
-    
+
     const hasPlus = hasActiveSubscription || hasActivePlusTrial;
 
     // ================================================================
     // TRIAL STATUS CALCULATIONS
     // ================================================================
 
-    // Standard 7-day trial
     const trialEndsAt = user.trial_ends_at ? new Date(user.trial_ends_at) : null;
     const trialActive = trialEndsAt ? trialEndsAt > now : false;
-    const trialDaysLeft = trialEndsAt && trialActive 
-      ? Math.ceil((trialEndsAt.getTime() - now.getTime()) / (1000 * 60 * 60 * 24))
-      : 0;
+    const trialDaysLeft =
+      trialEndsAt && trialActive
+        ? Math.ceil((trialEndsAt.getTime() - now.getTime()) / (1000 * 60 * 60 * 24))
+        : 0;
 
-    // Plus 30-day trial (Stripe subscription trial)
     const plusTrialEndsAt = user.plus_trial_ends_at ? new Date(user.plus_trial_ends_at) : null;
     const plusTrialActive = plusTrialEndsAt ? plusTrialEndsAt > now : false;
-    const plusTrialDaysLeft = plusTrialEndsAt && plusTrialActive
-      ? Math.ceil((plusTrialEndsAt.getTime() - now.getTime()) / (1000 * 60 * 60 * 24))
-      : 0;
-
-    // ================================================================
-    // RESPONSE DATA
-    // ================================================================
+    const plusTrialDaysLeft =
+      plusTrialEndsAt && plusTrialActive
+        ? Math.ceil((plusTrialEndsAt.getTime() - now.getTime()) / (1000 * 60 * 60 * 24))
+        : 0;
 
     return NextResponse.json({
       // Simple boolean flags (backward compatibility)
@@ -150,16 +140,10 @@ export async function GET() {
       plus_trial_days_left: plusTrialDaysLeft,
       plus_trial_ends_at: user.plus_trial_ends_at,
 
-      // Early Adopter status
-      is_early_adopter: user.is_early_adopter || false,
-      early_adopter_number: user.early_adopter_number,
-      early_adopter_joined_at: user.early_adopter_joined_at,
-
       // User info
       email: user.email,
-      user_id: user.id
+      user_id: user.id,
     });
-
   } catch (error) {
     console.error('❌ User status error:', error);
     return NextResponse.json(
