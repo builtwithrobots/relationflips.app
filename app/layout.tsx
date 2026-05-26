@@ -1,13 +1,17 @@
 // File: app/layout.tsx
 // Created: 2024-11-30
-// Version: 5.1.0
-// Last Version: 5.0.0
+// Version: 5.2.0
+// Last Version: 5.1.0
 // RelationFlips™ - Root Layout with PostHog Analytics & Cookie Consent
+// CHANGES v5.2.0: Phase 5.5 Block 1. Added a Next.js `viewport` export so the
+//   app respects iOS notches/home-indicator (viewport-fit=cover) and paints the
+//   status bar coral on installed PWAs (themeColor). Required so safe-area-inset
+//   env() values resolve correctly inside the FlipSession chrome.
 // CHANGES v5.1.0: Phase 5c. Mount <Toaster /> (sonner) for app-wide toast feedback.
 // CHANGES v5.0.0: Phase 2 of EA wind-down. Replaced EarlyAdopterBanner with generic
 //   env-driven AnnouncementBanner.
 
-import type { Metadata } from "next";
+import type { Metadata, Viewport } from "next";
 import { ClerkProvider } from "@clerk/nextjs";
 import { auth } from "@clerk/nextjs/server";
 import { Inter } from "next/font/google";
@@ -110,6 +114,13 @@ export const metadata: Metadata = {
     statusBarStyle: 'default',
     title: 'RelationFlips'
   },
+};
+
+export const viewport: Viewport = {
+  width: 'device-width',
+  initialScale: 1,
+  viewportFit: 'cover',
+  themeColor: '#ff6f61',
 };
 
 export default async function RootLayout({

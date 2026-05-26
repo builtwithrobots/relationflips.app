@@ -179,6 +179,68 @@ Goal: no "Finish" button. The user is delivered straight into their first real F
 - Middleware + ConditionalHeader/Footer routing for `/onboarding`
 - Welcome scaffold + step router pattern in `app/onboarding/page.tsx` (will be rebuilt in 5b)
 
+## Phase 5.5 — FlipSession elite app-feel uplift
+
+Goal: bring the active session at `/flip-session` up to the same bar as the Phase 5 onboarding flow — big touch targets, native-style chrome, polished motion, PWA installability. Plan file: `/root/.claude/plans/review-the-app-presentation-flow-frolicking-thacker.md`.
+
+### Design system signatures to mirror (from onboarding)
+- Tap targets `min-h-[56px]`, siblings gapped 8px+
+- Press feedback `active:scale-[0.99]` + 150ms transitions
+- Selected state `ring-4 ring-coral-200 border-coral-500` (foundation glow: `box-shadow: 0 0 0 3px {color}1a`)
+- Inactive siblings `opacity-50`
+- Radii `rounded-2xl` tiles, `rounded-xl` buttons, `rounded-full` pills
+- Spring on interactive controls (stiffness 350–500, damping 25–35); easeOut elsewhere
+- Toast on meaningful actions (Sonner is already mounted)
+- Skeletons over opacity fades
+
+### Block 1 — App chrome & touch foundation
+- [ ] `app/(features)/flip-session/layout.tsx`: `min-h-[100dvh]` and `viewport-fit=cover`
+- [ ] `app/layout.tsx`: confirm viewport meta + per-route `themeColor` if absent
+- [ ] `StandardActiveSession.tsx` header: `pt-[env(safe-area-inset-top)]`
+- [ ] `StandardActiveSession.tsx` footer: `pb-[env(safe-area-inset-bottom)]`; vote buttons to `min-h-[56px]`, equal `flex-1` columns
+- [ ] Floating control panel: `max-w-[min(22rem,calc(100vw-32px))]`
+- [ ] Help / Exit icon buttons: `min-w-[44px] min-h-[44px]`
+- [ ] `VibeCheckPill.tsx` compact: vibe buttons `w-12 h-12`, hide labels below `sm:` (icons + aria-label)
+
+### Block 2 — Motion & state feedback
+- [x] `lib/animation-configs/standard-session.json`: entry 1.4s → 0.85s; pile stagger 0.02s → 0.07s. (Spring for entry/exit deferred — the existing custom-bezier easing already feels snappy with the shorter duration; revisit only if user testing flags it.)
+- [x] New `lib/haptics.ts`: `tap()`, `success()`, `change()`, `celebrate()` over `navigator.vibrate?.()` with reduced-motion gate
+- [x] `StandardActiveSession.tsx`: toast + haptic on vote, vibe change, session complete
+- [x] Vote buttons: spring `whileTap` (Block 1 already wired `transition={{ type: 'spring', stiffness: 500, damping: 25 }}`)
+- [x] Replace question-load spinner with card-aspect-ratio skeleton
+- [ ] Confirm `prefers-reduced-motion` short-circuit in `UniversalFlipCard` (haptics + JSON respect the flag; card component already exposes the hook per Phase 5e — verify on preview)
+
+### Block 3 — Visual consistency with design system
+- [ ] Vote buttons: convert to `rounded-2xl` stacked icon+label tiles mirroring `OnboardingProfileStep`
+- [ ] Prev/Next chevrons: `rounded-full` 48×48 icon buttons
+- [ ] Help & Exit: `rounded-full` 44×44, `bg-gray-50 hover:bg-gray-100`
+- [ ] Exit modal: swap Headless UI Dialog → `components/ui/Modal.tsx` + `components/ui/Button.tsx`
+- [ ] Error states (lines ~437–450, 90–104): inline card + retry CTA using `components/ui/Button.tsx`
+- [ ] Foundation badge on card front: apply onboarding-style glow `box-shadow: 0 0 0 3px {color}1a`
+- [ ] Discard pile: tint dropped cards by vibe answered in (chill peach / bold coral / wild teal @ 30%)
+
+### Block 4 — Native-feel additions
+- [ ] Swipe-to-next: wrap active card in `motion.div` with `drag="x"`, advance on `|offset.x|>100` or `|velocity.x|>500`; disabled in modal + reduced-motion
+- [ ] New `components/session/SessionRecapCard.tsx`: 10th-card recap with vote counts, foundations, vibes, time; primary "Back to dashboard" + secondary "Start another". Introduces `phase: 'active' | 'recap'` state (no route change)
+- [ ] New `components/pwa/InstallPrompt.tsx`: `beforeinstallprompt` capture + bottom sheet after 2nd session; iOS Share→Add fallback; mounted in `app/layout.tsx`
+- [ ] `app/manifest.ts`: add `categories`, empty `screenshots` array (narrow + wide), `shortcuts` (FlipSession, Dashboard)
+
+### PR cadence (one per block, matching Phase 5 rhythm)
+- PR 1: Block 1 (chrome + touch)
+- PR 2: Block 2 (motion + feedback)
+- PR 3: Block 3 (visual consistency)
+- PR 4: Block 4 (native additions)
+
+### Verification per PR (Vercel preview, cloud-first)
+- Mobile (iOS Safari + Android Chrome): tap targets ≥ 48px, header clears notch, footer clears home indicator, control panel never overflows on 320px
+- Motion: card entry < 1s spring; vote button scales on tap; toast within 200ms; vibration on real device
+- `prefers-reduced-motion: reduce`: fades only, no vibration, no parallax
+- Side-by-side visual check `/onboarding/profile` vs `/flip-session` — radii, focus rings, press feedback identical
+- Swipe advances cards; modal-open disables drag; recap appears at 10/10 with correct counts
+- Lighthouse PWA audit green on Vercel preview
+- Existing telemetry (`card_voted`, `onboarding_first_card_flipped`, etc.) still fires
+- `npm run type-check` and `npm run lint` clean
+
 ## Phase 6 — Free-tier product model
 
 Goal: an unpaid signed-in user has a real (limited) experience instead of bouncing off paywalls everywhere.

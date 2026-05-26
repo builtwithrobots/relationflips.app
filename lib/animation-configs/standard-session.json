@@ -2,12 +2,13 @@
   "meta": {
     "name": "Standard Session",
     "description": "Animation timing optimized for flip session experience",
-    "version": "1.0.0",
-    "useCase": "active-session"
+    "version": "1.1.0",
+    "useCase": "active-session",
+    "changes": "1.1.0: Phase 5.5 Block 2. Card entry tightened 1.4s -> 0.85s and pile stagger 0.02s -> 0.07s so depth becomes legible. Easing curves unchanged for now."
   },
   "animation": {
     "entry": {
-      "duration": 1.4,
+      "duration": 0.85,
       "distance": -180,
       "ease": [0.16, 1, 0.3, 1],
       "settleDelay": 0.1
@@ -25,7 +26,7 @@
     "pile": {
       "duration": 0.4,
       "ease": [0.33, 1, 0.68, 1],
-      "stagger": 0.02,
+      "stagger": 0.07,
       "maxVisible": 20,
       "spacing": 1,
       "yOffset": 2,
