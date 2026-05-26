@@ -3,6 +3,14 @@
 // Version: 5.2.0
 // Last Version: 5.1.0
 // RelationFlips™ - Standard Session with UniversalFlipCard & VibeCheck
+// CHANGES v5.3.0: Phase 5.5 Block 2 (motion + state feedback polish).
+//   - Vote / vibe-change / session-complete moments now fire Sonner toasts plus
+//     navigator.vibrate haptics via the new lib/haptics.ts helper (gated on
+//     prefers-reduced-motion). Silent feedback was the biggest "feels like a
+//     web page, not an app" tell.
+//   - Loading state swapped from a coral spinner to a SkeletonCard rendered in
+//     the actual card aspect-ratio frame so the layout never jumps when the
+//     first question arrives.
 // CHANGES v5.2.0: Phase 5.5 Block 1 (app chrome & touch foundation).
 //   - Header pads for safe-area-inset-top and icon buttons grow to 44×44.
 //   - Floating control panel uses max-w-[min(22rem,calc(100vw-24px))] so the
@@ -23,7 +31,8 @@ import React, { useState, useEffect, useCallback, useRef, Fragment } from 'react
 import { motion, AnimatePresence } from 'framer-motion';
 import { useRouter } from 'next/navigation';
 import { Dialog, Transition } from '@headlessui/react';
-import { Loader2, Heart, Meh, X as Skip, ChevronLeft, ChevronRight, AlertCircle, Users, HelpCircle, Snowflake, Zap, Flame, Lightbulb, BookOpen } from 'lucide-react';
+import { toast } from 'sonner';
+import { Heart, Meh, X as Skip, ChevronLeft, ChevronRight, AlertCircle, Users, HelpCircle, Snowflake, Zap, Flame, Lightbulb, BookOpen } from 'lucide-react';
 import { ProgressDots } from '@/components/navigation';
 import { personalizeQuestion, type DatabaseQuestion } from '@/lib/utils/question-helpers';
 import { UniversalFlipCard } from '@/components/universal-flip-card/UniversalFlipCard';
@@ -32,6 +41,8 @@ import { VibeCheckPillCompact } from '@/components/vibe-check';
 import { WhyItMattersModal } from '@/components/cards/WhyItMattersModal';
 import { CardBookModal } from '@/components/cards/CardBookModal';
 import { getFoundationColor } from '@/components/universal-flip-card/config/foundations';
+import { Skeleton } from '@/components/ui/Skeleton';
+import * as haptics from '@/lib/haptics';
 import type { CardAnimationState, DiscardCard, AnimationOverrides, VibeLevel } from '@/components/universal-flip-card/types';
 import type { CardData, CardOffset } from '@/components/universal-flip-card/hooks/useCardAnimation';
 import { ANIMATION_CONFIG } from '@/components/universal-flip-card/config/animations';
@@ -248,6 +259,11 @@ export const StandardActiveSession: React.FC<StandardActiveSessionProps> = ({
     console.log(`[VibeCheck] Switching vibe: ${currentVibe} → ${newVibe}`);
     setIsTransitioning(true);
 
+    // Two-beat haptic + soft toast confirm the context switch — otherwise the
+    // pile drop is the only cue and that's a slow, easily-missed signal.
+    haptics.change();
+    toast(`Switched to ${newVibe.charAt(0).toUpperCase()}${newVibe.slice(1)}`, { duration: 1400 });
+
     // Pre-generate offset for dropping card
     const maxSkew = animationConfig.animation.pile.randomness.maxSkew;
     const maxRotation = animationConfig.animation.pile.randomness.maxRotation;
@@ -367,6 +383,8 @@ export const StandardActiveSession: React.FC<StandardActiveSessionProps> = ({
         });
 
         if (currentIndex >= QUESTIONS_PER_SESSION - 1) {
+          haptics.celebrate();
+          toast.success('Session complete', { duration: 2000 });
           router.push('/dashboard');
           onComplete();
           return;
@@ -396,6 +414,17 @@ export const StandardActiveSession: React.FC<StandardActiveSessionProps> = ({
 
     setIsVoting(true);
     setVotes(prev => ({ ...prev, [currentIndex]: voteType }));
+
+    // App-feel feedback: brief haptic + lightweight toast so the user knows
+    // their tap landed before the card animates out.
+    haptics.tap();
+    if (voteType === 'love') {
+      toast.success('Loved', { duration: 1200 });
+    } else if (voteType === 'meh') {
+      toast('Saved as meh', { duration: 1200 });
+    } else if (voteType === 'skip') {
+      toast('Passed', { duration: 1200 });
+    }
 
     setTimeout(() => {
       setIsVoting(false);
@@ -432,12 +461,36 @@ export const StandardActiveSession: React.FC<StandardActiveSessionProps> = ({
   // ============================================================================
   if (loading) {
     return (
-      <div className="relative min-h-screen flex items-center justify-center">
+      <div className="relative min-h-[100dvh] flex items-center justify-center px-6">
         <div className="absolute inset-0 relationflips-bg-coral-peach-animated -z-10" />
-        <motion.div initial={{ opacity: 0, scale: 0.9 }} animate={{ opacity: 1, scale: 1 }} className="text-center">
-          <Loader2 className="w-16 h-16 mx-auto mb-4 text-primary-500 animate-spin" />
-          <h2 className="text-2xl font-bold text-gray-900 mb-2">Loading Questions</h2>
-          <p className="text-gray-600">Preparing your VibeCheck session...</p>
+        <motion.div
+          initial={{ opacity: 0, y: 12 }}
+          animate={{ opacity: 1, y: 0 }}
+          transition={{ duration: 0.4, ease: 'easeOut' }}
+          className="w-full max-w-[22rem] sm:max-w-[26rem]"
+        >
+          {/* Card-shaped skeleton so the layout doesn't shift when the first
+              real question takes its place. */}
+          <div
+            className="w-full bg-white/80 backdrop-blur-sm rounded-3xl border border-white/60 shadow-lg p-6 space-y-5"
+            style={{ aspectRatio: '5/7' }}
+            role="status"
+            aria-label="Preparing your session"
+          >
+            <Skeleton className="h-4 w-24" />
+            <div className="space-y-3 pt-6">
+              <Skeleton className="h-6 w-full" />
+              <Skeleton className="h-6 w-5/6" />
+              <Skeleton className="h-6 w-3/4" />
+            </div>
+            <div className="pt-8 flex gap-2">
+              <Skeleton className="h-3 w-3" variant="circular" />
+              <Skeleton className="h-3 w-3" variant="circular" />
+              <Skeleton className="h-3 w-3" variant="circular" />
+            </div>
+            <span className="sr-only">Loading questions…</span>
+          </div>
+          <p className="text-center text-sm text-gray-700 mt-5 font-medium">Setting things up…</p>
         </motion.div>
       </div>
     );

@@ -203,12 +203,12 @@ Goal: bring the active session at `/flip-session` up to the same bar as the Phas
 - [ ] `VibeCheckPill.tsx` compact: vibe buttons `w-12 h-12`, hide labels below `sm:` (icons + aria-label)
 
 ### Block 2 — Motion & state feedback
-- [ ] `lib/animation-configs/standard-session.json`: entry 1.4s → 0.85s; pile stagger 0.02s → 0.07s; spring for entry/exit (stiffness 380, damping 28)
-- [ ] New `lib/haptics.ts`: `tap()`, `success()`, `change()`, `celebrate()` over `navigator.vibrate?.()` with reduced-motion gate
-- [ ] `StandardActiveSession.tsx`: toast + haptic on vote, vibe change, session complete
-- [ ] Vote buttons: `motion.button` with spring `whileTap={{ scale: 0.94 }}`
-- [ ] Replace question-load spinner with `<SkeletonCard />` in card aspect-ratio frame
-- [ ] Confirm `prefers-reduced-motion` short-circuit in `UniversalFlipCard`
+- [x] `lib/animation-configs/standard-session.json`: entry 1.4s → 0.85s; pile stagger 0.02s → 0.07s. (Spring for entry/exit deferred — the existing custom-bezier easing already feels snappy with the shorter duration; revisit only if user testing flags it.)
+- [x] New `lib/haptics.ts`: `tap()`, `success()`, `change()`, `celebrate()` over `navigator.vibrate?.()` with reduced-motion gate
+- [x] `StandardActiveSession.tsx`: toast + haptic on vote, vibe change, session complete
+- [x] Vote buttons: spring `whileTap` (Block 1 already wired `transition={{ type: 'spring', stiffness: 500, damping: 25 }}`)
+- [x] Replace question-load spinner with card-aspect-ratio skeleton
+- [ ] Confirm `prefers-reduced-motion` short-circuit in `UniversalFlipCard` (haptics + JSON respect the flag; card component already exposes the hook per Phase 5e — verify on preview)
 
 ### Block 3 — Visual consistency with design system
 - [ ] Vote buttons: convert to `rounded-2xl` stacked icon+label tiles mirroring `OnboardingProfileStep`
