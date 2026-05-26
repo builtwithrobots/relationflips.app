@@ -1,17 +1,16 @@
 // File: app/page.tsx
 // Created: 2026-01-25
-// Version: 3.0.0
-// Last Version: 2.1.0
+// Version: 3.1.0
+// Last Version: 3.0.0
 // RelationFlips™ - Live Site Home Page
+// CHANGES v3.1.0: Phase 2 of EA wind-down. Removed TimelineSection (pre-launch milestones).
 // CHANGES v3.0.0: Promoted /waitlist content to /. Open landing page for all visitors.
-// CHANGES v2.1.0: Removed redirect logic (now handled in middleware to prevent flash)
 // Purpose: Public live-site landing page
 
 import { HeroSection } from '@/components/landing/HeroSection';
 import { ProblemSolution } from '@/components/landing/ProblemSolution';
 import { ComparisonSection } from '@/components/landing/ComparisonSection';
 import { FoundationsGrid } from '@/components/landing/FoundationsGrid';
-import { TimelineSection } from '@/components/landing/TimelineSection';
 import { FinalCTA } from '@/components/landing/FinalCTA';
 import { FAQ } from '@/components/marketing/FAQ';
 import { ScrollToTop } from '@/components/ScrollToTop';
@@ -75,7 +74,6 @@ export default function HomePage() {
       <ProblemSolution />
       <ComparisonSection />
       <FoundationsGrid />
-      <TimelineSection />
       <FinalCTA />
       <FAQ />
       <ScrollToTop />
