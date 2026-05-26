@@ -1,8 +1,21 @@
 // File: app/(features)/flip-session/components/session/StandardActiveSession.tsx
 // Created: 2026-01-13
-// Version: 5.4.0
-// Last Version: 5.3.0
+// Version: 5.5.0
+// Last Version: 5.4.0
 // RelationFlips™ - Standard Session with UniversalFlipCard & VibeCheck
+// CHANGES v5.5.0: Phase 5.5 follow-up — de-crowd + restore card animations.
+//   - Deleted the wrapping motion.div drag layer that broke 3D perspective +
+//     pointer events. Swipe gesture now lives inside UniversalFlipCard's own
+//     motion wrapper (which owns perspective + entry/exit translate), exposed
+//     via swipeEnabled / onSwipeLeft / onSwipeRight props.
+//   - Floating control panel collapsed from a two-row labeled block (~120px)
+//     to a single rounded-full row (~56px) holding VibeCheck on the left and
+//     ProgressDots on the right. Labels and divider removed (icons + dots are
+//     self-evident). Card-area top anchor shifted from +160px to +116px.
+//   - Header pb-3→pb-2, footer pt-3→pt-2, vote buttons min-h-[56px]→[52px]
+//     (still above the 44px touch-target floor) to reclaim ~12px more.
+//   - Total chrome reclaimed: ~76px on a 667px viewport (~11% extra card
+//     real-estate), eliminating the cramped feel.
 // CHANGES v5.4.0: Phase 5.5 Blocks 3 + 4.
 //   - Block 3: error state restyled with on-brand icon-in-circle, primary
 //     "Try again" CTA (window.reload) + secondary "Back to dashboard". Mirrors
@@ -619,10 +632,12 @@ export const StandardActiveSession: React.FC<StandardActiveSessionProps> = ({
     <div className="relative min-h-[100dvh]">
       <div className="absolute inset-0 relationflips-bg-coral-peach-animated -z-10" />
 
-      {/* Header - Single row only. Safe-area aware (pt env() handles iOS notch). */}
+      {/* Header - Single row only. Safe-area aware (pt env() handles iOS notch).
+          Bottom padding tightened to pb-2 so the floating control panel below
+          sits flush against the header without crowding the card. */}
       <div
-        className="fixed top-0 left-0 right-0 bg-white z-40 px-4 pb-3 shadow-[0_2px_8px_rgba(0,0,0,0.04),inset_0_1px_0_rgba(0,0,0,0.06),inset_0_-2px_6px_rgba(0,0,0,0.02)]"
-        style={{ paddingTop: 'calc(env(safe-area-inset-top, 0px) + 12px)' }}
+        className="fixed top-0 left-0 right-0 bg-white z-40 px-4 pb-2 shadow-[0_2px_8px_rgba(0,0,0,0.04),inset_0_1px_0_rgba(0,0,0,0.06),inset_0_-2px_6px_rgba(0,0,0,0.02)]"
+        style={{ paddingTop: 'calc(env(safe-area-inset-top, 0px) + 10px)' }}
       >
         <div className="max-w-4xl mx-auto">
           <div className="flex items-center justify-between">
@@ -657,28 +672,21 @@ export const StandardActiveSession: React.FC<StandardActiveSessionProps> = ({
         </div>
       </div>
 
-      {/* Unified Control Panel - VibeCheck + Progress. Never overflows on 320px viewports. */}
+      {/* Unified Control Panel - VibeCheck + Progress on a single row. The
+          earlier two-row layout with labels ate ~120px of vertical space and
+          made the screen feel cramped; the icons + dots are self-evident on
+          their own. */}
       <div
         className="fixed left-0 right-0 z-30 flex justify-center px-3 sm:px-6"
-        style={{ top: 'calc(env(safe-area-inset-top, 0px) + 64px)' }}
+        style={{ top: 'calc(env(safe-area-inset-top, 0px) + 60px)' }}
       >
-        <div className="w-full max-w-[min(22rem,calc(100vw-24px))] sm:max-w-[26rem] bg-white/90 backdrop-blur-xl rounded-2xl shadow-lg border border-gray-200 px-5 sm:px-6 py-4">
-          {/* VibeCheck Controls */}
-          <div className="flex items-center justify-center gap-3 mb-3">
-            <span className="text-sm font-medium text-gray-600">Intensity:</span>
+        <div className="w-full max-w-[min(22rem,calc(100vw-24px))] sm:max-w-[26rem] bg-white/90 backdrop-blur-xl rounded-full shadow-lg border border-gray-200 pl-1 pr-4 sm:pr-5 py-1">
+          <div className="flex items-center justify-between gap-3">
             <VibeCheckPillCompact
               currentVibe={currentVibe}
               onVibeChange={handleVibeChange}
               disabled={isTransitioning}
             />
-          </div>
-
-          {/* Divider */}
-          <div className="border-t border-gray-200 mb-3" />
-
-          {/* Progress Dots */}
-          <div className="flex items-center justify-center gap-3">
-            <span className="text-sm font-medium text-gray-600">Question:</span>
             <ProgressDots
               currentStep={currentIndex}
               totalSteps={QUESTIONS_PER_SESSION}
@@ -692,10 +700,10 @@ export const StandardActiveSession: React.FC<StandardActiveSessionProps> = ({
           Safe-area aware on top/bottom so the card never hides behind the notch
           or the home indicator. */}
       <div
-        className="fixed inset-0 flex items-start justify-center px-6 pt-14 pb-4 sm:px-8 sm:pt-20 sm:pb-6"
+        className="fixed inset-0 flex items-start justify-center px-6 pt-10 pb-4 sm:px-8 sm:pt-14 sm:pb-6"
         style={{
-          top: 'calc(env(safe-area-inset-top, 0px) + 160px)',
-          bottom: 'calc(env(safe-area-inset-bottom, 0px) + 72px)'
+          top: 'calc(env(safe-area-inset-top, 0px) + 116px)',
+          bottom: 'calc(env(safe-area-inset-bottom, 0px) + 68px)'
         }}
       >
         <div className="w-full max-w-[22rem] sm:max-w-[26rem] relative" style={{ aspectRatio: '5/7', maxHeight: '100%' }}>
@@ -711,53 +719,48 @@ export const StandardActiveSession: React.FC<StandardActiveSessionProps> = ({
 
           <AnimatePresence mode="wait">
             {currentQuestion && (
-              <motion.div
-                key={`swipe-${currentVibe}-${currentIndex}`}
-                className="absolute inset-0 touch-pan-y"
-                drag={swipeEnabled ? 'x' : false}
-                dragConstraints={{ left: 0, right: 0 }}
-                dragElastic={0.18}
-                dragMomentum={false}
-                onDragEnd={(_, info) => {
-                  if (!swipeEnabled) return;
-                  const passed = Math.abs(info.offset.x) > 100 || Math.abs(info.velocity.x) > 500;
-                  if (!passed) return;
-                  if (info.offset.x < 0) {
-                    // Swipe left → advance.
-                    haptics.tap();
-                    transitionToNextCard();
-                  } else if (currentIndex > 0) {
-                    // Swipe right → go back if possible.
+              <UniversalFlipCard
+                key={`${currentVibe}-${currentIndex}`}
+                question={getCurrentQuestionText()}
+                foundation={getFoundationDisplay()}
+                vibe={currentVibe}
+                participantNames={participantNames}
+                whyItMatters={currentQuestion.why_it_matters}
+                hasBook={!!currentQuestion.assignedBook}
+                cardRotation={cardRotation}
+                animationState={animationState}
+                onFlip={handleFlip}
+                onWhyItMattersClick={() => setIsWhyItMattersOpen(true)}
+                onBookClick={() => setIsBookModalOpen(true)}
+                animationOverrides={cardAnimationOverrides}
+                // Swipe is hosted inside the card so the 3D perspective and
+                // tap-to-flip click handler stay intact. Haptic adapters wrap
+                // the underlying transition handlers so the swipe path still
+                // buzzes.
+                swipeEnabled={swipeEnabled}
+                onSwipeLeft={() => {
+                  haptics.tap();
+                  transitionToNextCard();
+                }}
+                onSwipeRight={() => {
+                  if (currentIndex > 0) {
                     haptics.tap();
                     handlePrevious();
                   }
                 }}
-              >
-                <UniversalFlipCard
-                  question={getCurrentQuestionText()}
-                  foundation={getFoundationDisplay()}
-                  vibe={currentVibe}
-                  participantNames={participantNames}
-                  whyItMatters={currentQuestion.why_it_matters}
-                  hasBook={!!currentQuestion.assignedBook}
-                  cardRotation={cardRotation}
-                  animationState={animationState}
-                  onFlip={handleFlip}
-                  onWhyItMattersClick={() => setIsWhyItMattersOpen(true)}
-                  onBookClick={() => setIsBookModalOpen(true)}
-                  animationOverrides={cardAnimationOverrides}
-                />
-              </motion.div>
+              />
             )}
           </AnimatePresence>
         </div>
       </div>
 
       {/* Controls - Footer. Safe-area aware (pb env() handles the iOS home indicator).
-          Equal flex columns + larger tap targets for app-grade thumb reach. */}
+          Equal flex columns + 52px vote tiles — comfortably above the 44px touch-
+          target floor and matches Material 48dp recommendation, while reclaiming
+          vertical room for the card stack. */}
       <div
-        className="fixed bottom-0 left-0 right-0 bg-white px-3 sm:px-4 pt-3 shadow-[0_-2px_8px_rgba(0,0,0,0.04),inset_0_-1px_0_rgba(0,0,0,0.06),inset_0_2px_6px_rgba(0,0,0,0.02)]"
-        style={{ paddingBottom: 'calc(env(safe-area-inset-bottom, 0px) + 12px)' }}
+        className="fixed bottom-0 left-0 right-0 bg-white px-3 sm:px-4 pt-2 shadow-[0_-2px_8px_rgba(0,0,0,0.04),inset_0_-1px_0_rgba(0,0,0,0.06),inset_0_2px_6px_rgba(0,0,0,0.02)]"
+        style={{ paddingBottom: 'calc(env(safe-area-inset-bottom, 0px) + 10px)' }}
       >
         <div className="max-w-2xl mx-auto">
           <div className="flex items-center gap-2 sm:gap-3">
@@ -778,7 +781,7 @@ export const StandardActiveSession: React.FC<StandardActiveSessionProps> = ({
               <motion.button
                 onClick={() => handleVote('love')}
                 disabled={isVoting || isTransitioning}
-                className={`flex-1 flex items-center justify-center gap-2 min-h-[56px] px-2 rounded-2xl font-semibold transition-colors duration-150 active:scale-[0.99] ${
+                className={`flex-1 flex items-center justify-center gap-2 min-h-[52px] px-2 rounded-2xl font-semibold transition-colors duration-150 active:scale-[0.99] ${
                   currentVote === 'love'
                     ? 'bg-primary-500 text-white border-2 border-primary-500 shadow-md'
                     : 'bg-white border-2 border-gray-200 text-gray-700 hover:border-primary-500'
@@ -793,7 +796,7 @@ export const StandardActiveSession: React.FC<StandardActiveSessionProps> = ({
               <motion.button
                 onClick={() => handleVote('meh')}
                 disabled={isVoting || isTransitioning}
-                className={`flex-1 flex items-center justify-center gap-2 min-h-[56px] px-2 rounded-2xl font-semibold transition-colors duration-150 active:scale-[0.99] ${
+                className={`flex-1 flex items-center justify-center gap-2 min-h-[52px] px-2 rounded-2xl font-semibold transition-colors duration-150 active:scale-[0.99] ${
                   currentVote === 'meh'
                     ? 'bg-gray-700 text-white border-2 border-gray-700 shadow-md'
                     : 'bg-white border-2 border-gray-200 text-gray-700 hover:border-gray-500'
@@ -808,7 +811,7 @@ export const StandardActiveSession: React.FC<StandardActiveSessionProps> = ({
               <motion.button
                 onClick={() => handleVote('skip')}
                 disabled={isVoting || isTransitioning}
-                className={`flex-1 flex items-center justify-center gap-2 min-h-[56px] px-2 rounded-2xl font-semibold transition-colors duration-150 active:scale-[0.99] ${
+                className={`flex-1 flex items-center justify-center gap-2 min-h-[52px] px-2 rounded-2xl font-semibold transition-colors duration-150 active:scale-[0.99] ${
                   currentVote === 'skip'
                     ? 'bg-red-500 text-white border-2 border-red-500 shadow-md'
                     : 'bg-white border-2 border-gray-200 text-gray-700 hover:border-red-500'

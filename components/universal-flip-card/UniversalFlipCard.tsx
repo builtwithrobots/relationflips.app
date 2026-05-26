@@ -1,8 +1,13 @@
 // File: components/universal-flip-card/UniversalFlipCard.tsx
 // Created: 2024-12-05
-// Version: 1.5.1
-// Last Version: 1.5.0
+// Version: 1.6.0
+// Last Version: 1.5.1
 // RelationFlips™ - Universal Flip Card Component
+// CHANGES v1.6.0: Phase 5.5 follow-up — restore card animations after the
+//   Block 4 swipe regression. Horizontal swipe is now hosted on the same
+//   motion wrapper that owns the entry/exit translate, so 3D perspective and
+//   pointer events for the flip click stay intact. Driven by new optional
+//   onSwipeLeft / onSwipeRight / swipeEnabled props.
 // CHANGE: Removed "vibe" text from vibe indicator, now shows only vibe level + icon
 
 'use client';
@@ -99,6 +104,9 @@ export const UniversalFlipCard = memo(function UniversalFlipCard({
   onNext,
   onPrev,
   onDiscard,
+  onSwipeLeft,
+  onSwipeRight,
+  swipeEnabled = false,
   onWhyItMattersClick,
   onBookClick,
   className = '',
@@ -236,6 +244,25 @@ export const UniversalFlipCard = memo(function UniversalFlipCard({
                 : animConfig.entry.duration
             ),
             ease: animationState === 'exiting' ? EASE_OUT_QUART : animConfig.entry.ease
+          }
+        }}
+        // Swipe-to-navigate. Drag lives on the SAME wrapper that owns the
+        // entry/exit translate so the inner CardInner keeps its 3D perspective
+        // and its click handler. Disabling drag (false) leaves pointer events
+        // unmodified — the previous external wrapper broke both.
+        drag={swipeEnabled && (onSwipeLeft || onSwipeRight) ? 'x' : false}
+        dragConstraints={{ left: 0, right: 0 }}
+        dragElastic={0.18}
+        dragMomentum={false}
+        onDragEnd={(_, info) => {
+          if (!swipeEnabled) return;
+          const passed =
+            Math.abs(info.offset.x) > 100 || Math.abs(info.velocity.x) > 500;
+          if (!passed) return;
+          if (info.offset.x < 0) {
+            onSwipeLeft?.();
+          } else {
+            onSwipeRight?.();
           }
         }}
       >

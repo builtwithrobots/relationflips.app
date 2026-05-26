@@ -1,9 +1,12 @@
 // File: components/universal-flip-card/types.ts
 // Created: 2024-12-05
-// Version: 1.2.0
-// Last Version: 1.1.0
+// Version: 1.3.0
+// Last Version: 1.2.0
 // RelationFlips™ - Universal Flip Card Type Definitions
-// CHANGE: Added stylingOverrides prop for portable export system
+// CHANGES v1.3.0: Phase 5.5 follow-up. Added `swipeEnabled` to UniversalCardProps
+//   so consumers can opt into the horizontal swipe gesture (advance / go back)
+//   driven by the card's own motion wrapper. This replaces the external drag
+//   wrapper in StandardActiveSession that broke 3D perspective + pointer events.
 
 import type { StylingOverrides } from '@/lib/animation-theme/export-schema';
 
@@ -94,6 +97,10 @@ export interface UniversalCardProps {
   onDiscard?: () => void;
   onSwipeLeft?: () => void;
   onSwipeRight?: () => void;
+  /** When true, horizontal drag on the card wrapper advances (left swipe) or
+   *  goes back (right swipe). Caller is responsible for disabling during
+   *  transitions, voting, modal open, or prefers-reduced-motion. */
+  swipeEnabled?: boolean;
   onWhyItMattersClick?: () => void;  // Opens Why It Matters modal
   onBookClick?: () => void;  // Opens Book Recommendation modal
 

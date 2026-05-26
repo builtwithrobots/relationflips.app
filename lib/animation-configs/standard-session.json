@@ -2,14 +2,14 @@
   "meta": {
     "name": "Standard Session",
     "description": "Animation timing optimized for flip session experience",
-    "version": "1.1.0",
+    "version": "1.2.0",
     "useCase": "active-session",
-    "changes": "1.1.0: Phase 5.5 Block 2. Card entry tightened 1.4s -> 0.85s and pile stagger 0.02s -> 0.07s so depth becomes legible. Easing curves unchanged for now."
+    "changes": "1.2.0: Phase 5.5 follow-up. Entry distance -180 -> -120 so the card slide stays inside the visible frame after de-crowding. Pile maxVisible 20 -> 8 (visual difference past 6 cards is imperceptible; saves compositor cost on low-end phones). 1.1.0: Phase 5.5 Block 2. Card entry tightened 1.4s -> 0.85s and pile stagger 0.02s -> 0.07s."
   },
   "animation": {
     "entry": {
       "duration": 0.85,
-      "distance": -180,
+      "distance": -120,
       "ease": [0.16, 1, 0.3, 1],
       "settleDelay": 0.1
     },
@@ -27,7 +27,7 @@
       "duration": 0.4,
       "ease": [0.33, 1, 0.68, 1],
       "stagger": 0.07,
-      "maxVisible": 20,
+      "maxVisible": 8,
       "spacing": 1,
       "yOffset": 2,
       "randomness": {
